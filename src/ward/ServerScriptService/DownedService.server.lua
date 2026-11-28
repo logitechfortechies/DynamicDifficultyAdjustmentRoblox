@@ -9,6 +9,9 @@
 --  * After BLEED_OUT seconds, or once nobody standing is left in range, the
 --    downed player dies normally and DeathSystemServer takes over.
 --  * Players with nobody near, and players in the lobby, simply die as before.
+--  * Nov 28 2026: allies count as rescuers too. If an ally (AllyService) can get to you, you go
+--    down instead of dying, and the nearest one runs over, kneels and revives you
+--    (_G.TLN_AllyRescue -> _G.TLN_ReviveByAlly): a medic brings you back at 60%, anyone else at 35%.
 --
 -- Player deaths are decided on the client that owns the character, so
 -- DownedClient disables the Dead humanoid state and only re-enables it when
@@ -49,6 +52,14 @@ local function anyoneStanding(except, char)
 	return false
 end
 
+-- an ally who could reach this downed survivor (AllyService)
+local function allyCanRescue(char)
+	local f = _G.TLN_AllyCanRescue
+	if not f then return false end
+	local ok, yes = pcall(f, char)
+	return ok and yes == true
+end
+
 local function removePrompt(char)
 	local root = char:FindFirstChild("HumanoidRootPart")
 	local prompt = root and root:FindFirstChild("RevivePrompt")
@@ -81,7 +92,7 @@ local function checkWipe()
 	if soloDebug() then return end
 	for _, p in ipairs(Players:GetPlayers()) do
 		local c = p.Character
-		if c and c:GetAttribute("Downed") == true and not anyoneStanding(p, c) then
+		if c and c:GetAttribute("Downed") == true and not anyoneStanding(p, c) and not allyCanRescue(c) then
 			print(("[DownedService] Nobody standing in range - %s bleeds out"):format(p.Name))
 			allowDeath(p, c)
 		end
@@ -103,6 +114,20 @@ local function revive(player, char, reviver)
 	local frac = math.min(0.9, REVIVE_HEALTH_FRACTION * (_G.TLN_RoleMult and _G.TLN_RoleMult(reviver, "revive") or 1))
 	if hum then hum.Health = math.max(1, math.floor(hum.MaxHealth * frac)) end
 	print(("[DownedService] %s revived %s"):format(reviver.Name, player.Name))
+end
+
+-- an ally finished reviving (AllyService checked range and time itself)
+_G.TLN_ReviveByAlly = function(player, frac)
+	local char = player and player.Character
+	if not char or char:GetAttribute("Downed") ~= true then return false end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	char:SetAttribute("Downed", false)
+	char:SetAttribute("BleedOutAt", nil)
+	player:SetAttribute("Downed", false)
+	removePrompt(char)
+	if hum then hum.Health = math.max(1, math.floor(hum.MaxHealth * math.clamp(tonumber(frac) or REVIVE_HEALTH_FRACTION, 0.1, 0.9))) end
+	print(("[DownedService] an ally revived %s"):format(player.Name))
+	return true
 end
 
 local function goDown(player, char, hum)
@@ -127,6 +152,7 @@ local function goDown(player, char, hum)
 		prompt.Triggered:Connect(function(reviver) revive(player, char, reviver) end)
 	end
 	print(("[DownedService] %s is down (bleeds out in %ds)"):format(player.Name, BLEED_OUT))
+	if _G.TLN_AllyRescue then task.defer(function() pcall(_G.TLN_AllyRescue, player) end) end
 
 	task.spawn(function()
 		while char.Parent and char:GetAttribute("Downed") == true do
@@ -151,7 +177,7 @@ local function onCharacterAdded(player, char)
 			hum.Health = 1 -- already down: stay down until revive or bleed-out
 			return
 		end
-		if player:GetAttribute("InGame") == true and (anyoneStanding(player, char) or soloDebug()) then
+		if player:GetAttribute("InGame") == true and (anyoneStanding(player, char) or allyCanRescue(char) or soloDebug()) then
 			goDown(player, char, hum)
 		else
 			allowDeath(player, char)
