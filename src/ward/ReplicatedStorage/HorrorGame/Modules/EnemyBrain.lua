@@ -640,7 +640,7 @@ function EnemyBrain:startGrab(player)
 			if self.isGrabbing and not self.isDead then
 				local ph = char and char:FindFirstChildOfClass("Humanoid")
 				if ph and ph.Health > 0 then
-					ph:TakeDamage(dmgPerSec)
+					ph:TakeDamage(dmgPerSec * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
 				else
 					self:releaseGrab(false)
 					break
@@ -1199,7 +1199,7 @@ function EnemyBrain:tryAttack()
 			and self.targetRoot.Parent:FindFirstChildOfClass("Humanoid")
 		if targetHum and targetHum.Health > 0 and targetHum.Parent:GetAttribute("HeatInvuln") ~= true
 			and (self.targetRoot.Position - self.root.Position).Magnitude <= cfg.AttackRange + 1 then
-			targetHum:TakeDamage(cfg.AttackDamage)
+			targetHum:TakeDamage(cfg.AttackDamage * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
 		end
 	end)
 	task.delay(cfg.AttackWindup + cfg.AttackRecovery, function()

@@ -34,6 +34,18 @@
 --   _G.TLN_DirectorCSV() returns this server's 5-second samples as CSV (for charts), and
 --   _G.TLN_DirectorRaids() the finished raid records. The same is reachable from the command
 --   bar / QA tools through ServerStorage.GameHooks.DirectorReport:Invoke() -> { state, csv, raids }.
+--
+-- ALLY SUPPORT (Adaptive only)  the Director can send one of the ward's allies (AllyService) to a
+--   survivor in trouble, at most once every SUPPORT_COOLDOWN seconds per survivor:
+--     "medic"  health under 35% (more for low-rated players): the nearest Medic / Doctor comes over
+--     "cover"  downed, or worn down (condition under 50%) while the fight peaks: the nearest free
+--              soldier or firefighter moves in and fights beside them for 90 s
+--   A medic who can't be found becomes a cover request.
+--
+-- DIFFICULTY  AdaptiveDifficulty (DDA) adds a learned skill rating per player on top of the pacing:
+--   it scales roamers and pressure hordes by the squad's rating, anomaly hits by each survivor's
+--   own rating, and quietly adds supplies for struggling survivors. Its rating is updated here at
+--   the end of every raid, and logged with the raid as "DDA Rating" and "DDA Performance".
 
 local Players          = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -44,6 +56,7 @@ local Modules = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modul
 local ServerInventory = require(Modules:WaitForChild("ServerInventory"))
 local ItemRegistry    = require(Modules:WaitForChild("ItemRegistry"))
 local SellPrices      = require(Modules:WaitForChild("SellPrices"))
+local DDA             = require(script.Parent:WaitForChild("AdaptiveDifficulty"))
 
 local D = {}
 
@@ -65,6 +78,8 @@ local CALM_LEVEL     = 20
 local STAKES_FULL    = 2500  -- yen carried that counts as "everything to lose"
 local SAMPLE_EVERY   = 5
 local MAX_SAMPLES    = 4000
+local SUPPORT_COOLDOWN = 120 -- seconds between ally dispatches to the same survivor
+local SUPPORT_RETRY  = 10    -- nobody free to send: look again this much later
 
 local function lerp(a, b, t) return a + (b - a) * math.clamp(t, 0, 1) end
 
@@ -97,6 +112,8 @@ local function newRaid(p, now)
 		intensity = 0, lastStress = -math.huge, prevHealth = nil,
 		condition = 1, stakes = 0, lastInventory = 0,
 		start = now, sum = 0, n = 0, peaks = 0, peakTime = 0, damage = 0,
+		mSum = 0, ctx = DDA.raidStarted(p),
+		support = 0, nextSupport = now + 20,
 	}
 end
 
@@ -157,10 +174,14 @@ local function sendRaid(p, s, outcome)
 	local avg = s.n > 0 and s.sum / s.n or 0
 	local peakShare = s.n > 0 and s.peakTime / (s.n * TICK) or 0
 	local rec = { player = p.Name, mode = mode, outcome = outcome, minutes = minutes, avgIntensity = avg,
-		peaks = s.peaks, peakShare = peakShare, damage = s.damage }
+		peaks = s.peaks, peakShare = peakShare, damage = s.damage, mAvg = s.n > 0 and s.mSum / s.n or 1,
+		support = s.support }
+	local okD, dda = pcall(DDA.raidEnded, p, rec, s.ctx)
+	if not okD then warn("[AIDirector] DDA update failed: " .. tostring(dda)); dda = nil end
+	rec.dda = dda
 	table.insert(raids, rec)
-	print(("[AIDirector] raid: %s  %s  %s  %.1f min  avg intensity %.0f  peaks %d  at-peak %.0f%%"):format(
-		p.Name, mode, outcome, minutes, avg, s.peaks, peakShare * 100))
+	print(("[AIDirector] raid: %s  %s  %s  %.1f min  avg intensity %.0f  peaks %d  at-peak %.0f%%  ally support %d"):format(
+		p.Name, mode, outcome, minutes, avg, s.peaks, peakShare * 100, s.support))
 	local fields = {
 		[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = mode,
 		[Enum.AnalyticsCustomFieldKeys.CustomField02.Name] = outcome,
@@ -170,6 +191,11 @@ local function sendRaid(p, s, outcome)
 		AnalyticsService:LogCustomEvent(p, "Director Avg Intensity", math.floor(avg + 0.5), fields)
 		AnalyticsService:LogCustomEvent(p, "Director Peaks", s.peaks, fields)
 		AnalyticsService:LogCustomEvent(p, "Director Peak Share", math.floor(peakShare * 100 + 0.5), fields)
+		AnalyticsService:LogCustomEvent(p, "Director Ally Support", s.support, fields)
+		if dda then
+			AnalyticsService:LogCustomEvent(p, "DDA Rating", math.floor(dda.after + 0.5), fields)
+			AnalyticsService:LogCustomEvent(p, "DDA Performance", math.floor(dda.performance * 100 + 0.5), fields)
+		end
 	end)
 end
 
@@ -219,6 +245,33 @@ local function tick()
 				s.condition = 0.6 * (hum.Health / math.max(1, hum.MaxHealth)) + 0.4 * (s.ammo or 0.5)
 				-- the raid record
 				s.sum += s.intensity; s.n += 1
+				s.mSum += DDA.playerScale(p)
+				-- ally support: send help to a survivor in trouble
+				if mode == "Adaptive" and now >= s.nextSupport and _G.TLN_AllySupport then
+					local ease = 1 - DDA.playerScale(p) -- positive for low-rated players
+					local hp = hum.Health / math.max(1, hum.MaxHealth)
+					local kind = nil
+					if hp < 0.35 + 0.2 * ease then
+						kind = "medic"
+					elseif p:GetAttribute("Downed") == true
+						or ((phase == "Peak" or s.intensity >= PEAK_AT) and s.condition < 0.5 + 0.2 * ease) then
+						kind = "cover"
+					end
+					if kind then
+						local ok, who = pcall(_G.TLN_AllySupport, p, kind)
+						if ok and not who and kind == "medic" then
+							kind = "cover" -- no medic in reach: send someone to cover them instead
+							ok, who = pcall(_G.TLN_AllySupport, p, kind)
+						end
+						if ok and who then
+							s.support += 1
+							s.nextSupport = now + SUPPORT_COOLDOWN
+							if RunService:IsStudio() then print(("[AIDirector] sent %s to %s (%s)"):format(tostring(who), p.Name, kind)) end
+						else
+							s.nextSupport = now + SUPPORT_RETRY
+						end
+					end
+				end
 				if phase == "Peak" or s.intensity >= PEAK_AT then s.peakTime += TICK end
 				count += 1
 				maxI = math.max(maxI, s.intensity)
@@ -271,7 +324,7 @@ local function adaptive() return mode == "Adaptive" and squad.count > 0 end
 -- how many roamers to keep around the survivors
 function D.ambientTarget(base, cap)
 	if not adaptive() then return base end
-	local scale = lerp(0.75, 1.2, squad.condition) + 0.15 * squad.stakes
+	local scale = (lerp(0.75, 1.2, squad.condition) + 0.15 * squad.stakes) * DDA.squadScale()
 	if phase == "Relax" then scale *= 0.5 end
 	return math.clamp(math.floor(base * scale + 0.5), 4, math.floor(cap * 1.2))
 end
@@ -295,7 +348,7 @@ end
 -- size multiplier for pressure hordes
 function D.hordeScale()
 	if not adaptive() then return 1 end
-	return lerp(0.75, 1.15, squad.condition)
+	return lerp(0.75, 1.15, squad.condition) * DDA.squadScale()
 end
 
 function D.onHorde(reason, size)
@@ -306,7 +359,8 @@ end
 
 function D.state()
 	return { mode = mode, phase = phase, intensity = squad.intensity, condition = squad.condition,
-		stakes = squad.stakes, survivors = squad.count, phaseFor = os.clock() - phaseSince }
+		stakes = squad.stakes, survivors = squad.count, phaseFor = os.clock() - phaseSince,
+		difficulty = DDA.squadScale() }
 end
 
 function D.start(enemiesFolder)
@@ -321,10 +375,11 @@ function D.start(enemiesFolder)
 	end
 	workspace:SetAttribute("DirectorMode", mode)
 	workspace:SetAttribute("DirectorPhase", phase)
+	DDA.start(function() return mode == "Adaptive" end)
 	if RunService:IsStudio() then
 		workspace:GetAttributeChangedSignal("QA_DirectorMode"):Connect(function()
 			local m = workspace:GetAttribute("QA_DirectorMode")
-			if m == "Adaptive" or m == "Fixed" then mode = m; workspace:SetAttribute("DirectorMode", m) end
+			if m == "Adaptive" or m == "Fixed" then mode = m; workspace:SetAttribute("DirectorMode", m); DDA.refreshAll() end
 		end)
 	end
 
@@ -369,7 +424,10 @@ function D.start(enemiesFolder)
 	if hooks then
 		local report = hooks:FindFirstChild("DirectorReport") or Instance.new("BindableFunction")
 		report.Name = "DirectorReport"
-		report.OnInvoke = function()
+		report.OnInvoke = function(cmd, player)
+			-- QA: ("dda", player) -> that player's rating state; ("supply", player) -> a supply roll
+			if cmd == "dda" and typeof(player) == "Instance" then return DDA.state(player) end
+			if cmd == "supply" and typeof(player) == "Instance" then return DDA.supplyFor(player) end
 			return { state = D.state(), csv = _G.TLN_DirectorCSV(), raids = raids }
 		end
 		report.Parent = hooks

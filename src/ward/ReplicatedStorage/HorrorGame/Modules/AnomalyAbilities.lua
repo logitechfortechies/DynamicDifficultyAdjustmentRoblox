@@ -227,7 +227,7 @@ local function makePuddle(pos, cfg, scale)
 				if root and hum and hum.Health > 0 and plr:GetAttribute("InGame") == true then
 					local d = root.Position - p.Position
 					if Vector3.new(d.X, 0, d.Z).Magnitude <= r and d.Y > -1 and d.Y < 5 then
-						hum:TakeDamage(dps * 0.5)
+						hum:TakeDamage(dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
 						fx:FireClient(plr, "burn")
 					end
 				end
@@ -327,7 +327,7 @@ function Spit:launch(origin, targetRoot)
 			local char = hit and charOf(hit.Instance)
 			if char then
 				local hum = char:FindFirstChildOfClass("Humanoid")
-				if hum and hum.Health > 0 then hum:TakeDamage(cfg.SpitDamage or 14) end
+				if hum and hum.Health > 0 then hum:TakeDamage((cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) end -- AdaptiveDifficulty
 				local plr = Players:GetPlayerFromCharacter(char)
 				if plr then fx:FireClient(plr, "spithit") end
 			end

@@ -1335,7 +1335,7 @@ local function run(post, tpl)
 	while m.Parent and post.Parent do
 		local now = os.clock()
 		-- perception (every 0.3 s)
-		if sight > 0 and combat and now >= nextPerceive then
+		if sight > 0 and combat and now >= nextPerceive and not entry.rush then -- (a Director run ignores contacts)
 			nextPerceive = now + 0.3
 			local seen, pos, heard = perceive()
 			if seen then
@@ -1387,6 +1387,13 @@ local function run(post, tpl)
 		end
 		if acting then
 			engaged = entry.busyUntil < now or engaged
+		elseif entry.rush and entry.rush.Parent then
+			-- AI Director run (TLN_AllySupport): straight to the survivor, no stopping to fight
+			engaged, target = true, nil
+			setState("rush")
+			if aim and aim.IsPlaying then aim:Stop(0.2) end
+			setCrouch(false)
+			if flatDist(root.Position, entry.rush.Position) > 5 then moveTo(entry.rush.Position, 16, 400) elseif goal then stop() end
 		elseif target and not armedGun and not armedMelee then
 			-- unarmed: run for an armed ally (or away), within the leash
 			engaged = true
@@ -1739,6 +1746,78 @@ Players.PlayerRemoving:Connect(function(p)
 	for _, e in pairs(cast) do
 		e.cooldowns[p] = nil
 		if e.talkWith == p then e.talkWith = nil end
+	end
+end)
+
+---------------------------------------------------------------------------
+-- AI Director support (Nov 28 2026): AIDirector sends an ally to a survivor who needs help.
+--   _G.TLN_AllySupport(player, kind) -> the ally's callsign, or nil if nobody can go
+--     "cover"  the nearest free armed ally that can follow (Soldier / Firefighter) moves to the
+--              survivor and fights beside them for SUPPORT_TIME seconds, then goes back to the post
+--     "medic"  the nearest free Medic / Doctor comes over and, once in reach, patches the survivor
+--              up (+MEDIC_HEAL of max health), then goes back
+--   Only allies within SUPPORT_RANGE studs are sent, never one a player is talking to or that a
+--   survivor already asked to follow. The survivor hears it over the radio (GameHint).
+---------------------------------------------------------------------------
+local SUPPORT_RANGE, SUPPORT_TIME, MEDIC_HEAL = 200, 90, 0.45
+local supportFor = {} -- entry -> { player, kind, untilT }
+
+_G.TLN_AllySupport = function(player, kind)
+	if IS_LOBBY or (kind ~= "cover" and kind ~= "medic") then return nil end
+	if followers[player] then return nil end -- someone is already with them
+	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not r then return nil end
+	local best, bestD
+	for _, e in pairs(cast) do
+		local fits = e.m.Parent ~= nil and not e.following and not e.talkWith and not supportFor[e]
+			and (kind == "medic" and e.role.medic == true or kind == "cover" and e.role.service == "follow")
+		if fits then
+			local d = flatDist(e.root.Position, r.Position)
+			if d < SUPPORT_RANGE and (not best or d < bestD) then best, bestD = e, d end
+		end
+	end
+	if not best then return nil end
+	best.following = player
+	followers[player] = best
+	supportFor[best] = { player = player, kind = kind, untilT = os.clock() + SUPPORT_TIME }
+	best.say(kind == "medic" and "Medic moving - hang on!" or "Moving up - covering you!", true)
+	if gameHint then
+		gameHint:FireClient(player, ("%s (radio): \"%s\""):format(string.upper(best.callsign),
+			kind == "medic" and "You're hurt - stay put, I'm coming to patch you up." or "I see you're in trouble. On my way."), "info")
+	end
+	return best.callsign
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local now = os.clock()
+		for e, s in pairs(supportFor) do
+			local p = s.player
+			local char = p.Parent and p.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local r = char and char:FindFirstChild("HumanoidRootPart")
+			local done = not e.m.Parent or not hum or not r or hum.Health <= 0 or e.following ~= p
+				or now > s.untilT or p:GetAttribute("InGame") ~= true
+			-- run to them first (a medic all the way, cover until within 18 studs), then normal follow
+			if not done then
+				local far = flatDist(e.root.Position, r.Position)
+				e.rush = (s.kind == "medic" or far > 18) and r or nil
+			end
+			if not done and s.kind == "medic" and flatDist(e.root.Position, r.Position) < 8 then
+				e.gesture("heal", 2.4)
+				hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * MEDIC_HEAL)
+				e.say("There - that'll hold. Keep moving.", true)
+				done = true
+			end
+			if done then
+				supportFor[e] = nil
+				e.rush = nil
+				if e.following == p then e.following = nil end
+				if followers[p] == e then followers[p] = nil end
+				if e.m.Parent and s.kind == "cover" then e.say("Heading back to my post.", true) end
+			end
+		end
 	end
 end)
 

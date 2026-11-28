@@ -3,7 +3,7 @@
  "counts": {
   "Script": 80,
   "LocalScript": 100,
-  "ModuleScript": 85
+  "ModuleScript": 86
  },
  "scripts": [
   {
@@ -194,7 +194,12 @@
   {
    "path": "ServerScriptService/AIDirector.lua",
    "class": "ModuleScript",
-   "bytes": 15876
+   "bytes": 19194
+  },
+  {
+   "path": "ServerScriptService/AdaptiveDifficulty.lua",
+   "class": "ModuleScript",
+   "bytes": 10144
   },
   {
    "path": "ServerScriptService/AllyService.server.lua",

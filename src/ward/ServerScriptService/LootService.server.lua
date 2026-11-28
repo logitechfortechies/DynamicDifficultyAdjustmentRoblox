@@ -274,6 +274,12 @@ local function setupContainer(model)
 				table.insert(list, { id = AMMO_FOR[id][1], q = AMMO_FOR[id][2] })
 			end
 		end
+		-- AdaptiveDifficulty (Hamlet-style supply): a struggling survivor may find a little more
+		local dda = _G.TLN_DDA
+		if dda then
+			local ok, extra = pcall(dda.supplyFor, player)
+			if ok then for _, e in ipairs(extra) do table.insert(list, e) end end
+		end
 		local ground = body.Position - Vector3.new(0, body.Size.Y / 2, 0)
 		spill(list, ground)
 	end)
