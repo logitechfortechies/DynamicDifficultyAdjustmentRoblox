@@ -578,6 +578,32 @@ end
 local cast = {}        -- model -> entry
 local followers = {}   -- player -> entry following them
 
+-- what each ally remembers about the survivors they've met on this server
+local memory = {}      -- entry -> { [userId] = { seen, helped, saved } }
+local function remember(e, p, field)
+	memory[e] = memory[e] or {}
+	local r = memory[e][p.UserId] or { helped = 0, saved = 0 }
+	memory[e][p.UserId] = r
+	if field then r[field] += 1 end
+	r.seen = os.clock()
+	return r
+end
+local RETURN_LINES = { "Back again, %s?", "%s. Still breathing.", "Good to see you, %s.", "%s - you made it back." }
+local SAVED_LINES = { "%s! Try not to make me drag you again.", "There's the one I picked up off the street. Careful, %s.", "%s. You owe me one." }
+local function greetLine(e, p, kit)
+	local mem = memory[e] and memory[e][p.UserId]
+	local line
+	if mem and mem.saved > 0 and math.random() < 0.5 then
+		line = pick(SAVED_LINES):format(p.DisplayName)
+	elseif mem then
+		line = pick(RETURN_LINES):format(p.DisplayName)
+	else
+		line = pick(GREET[kit] or GREET.Soldier)
+	end
+	remember(e, p)
+	return line
+end
+
 local function liveEnemy(e)
 	if e:GetAttribute("Spar") or e:GetAttribute("Sparring") then return nil end
 	local h = e:FindFirstChildOfClass("Humanoid")
@@ -969,6 +995,10 @@ local function run(post, tpl)
 		entry.li = entry.li % #lines + 1
 		return lines[entry.li]
 	end
+	-- go and check a spot (a survivor's POINT shout): the same as answering a radio contact
+	function entry.alert(pos, secs)
+		alertPos, alertUntil, alertKind = pos, os.clock() + (secs or 8), "radio"
+	end
 
 	local function setState(st)
 		entry.mode = st
@@ -1068,7 +1098,7 @@ local function run(post, tpl)
 				greeted[p] = now
 				local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
 				entry.hold(2.5, r)
-				callout(pick(GREET[kit] or GREET.Soldier), true)
+				callout(greetLine(entry, p, kit), true)
 				return
 			end
 		end
@@ -1335,7 +1365,7 @@ local function run(post, tpl)
 	while m.Parent and post.Parent do
 		local now = os.clock()
 		-- perception (every 0.3 s)
-		if sight > 0 and combat and now >= nextPerceive then
+		if sight > 0 and combat and now >= nextPerceive and not entry.rush then -- (a Director run ignores contacts)
 			nextPerceive = now + 0.3
 			local seen, pos, heard = perceive()
 			if seen then
@@ -1387,6 +1417,13 @@ local function run(post, tpl)
 		end
 		if acting then
 			engaged = entry.busyUntil < now or engaged
+		elseif entry.rush and entry.rush.Parent then
+			-- AI Director run (TLN_AllySupport): straight to the survivor, no stopping to fight
+			engaged, target = true, nil
+			setState("rush")
+			if aim and aim.IsPlaying then aim:Stop(0.2) end
+			setCrouch(false)
+			if flatDist(root.Position, entry.rush.Position) > 5 then moveTo(entry.rush.Position, 16, 400) elseif goal then stop() end
 		elseif target and not armedGun and not armedMelee then
 			-- unarmed: run for an armed ally (or away), within the leash
 			engaged = true
@@ -1590,10 +1627,56 @@ local function serviceOption(entry, player)
 	return o
 end
 
+-- "What's around here?": the nearest untouched supplies, the nearest way out and the threat
+local EXIT_NAMES = { EvacLZ = "the EVAC LZ on the clinic roof", Convoy = "the convoy at the JGSDF base camp" }
+local function intelLine(entry, player)
+	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not r then return "..." end
+	local bits = {}
+	local lc = workspace:FindFirstChild("LootContainers")
+	local best, bestD
+	for _, c in ipairs(lc and lc:GetChildren() or {}) do
+		if c:IsA("Model") and not c:GetAttribute("Searched") then
+			local d = flatDist(c:GetPivot().Position, r.Position)
+			if d > 8 and (not best or d < bestD) then best, bestD = c, d end
+		end
+	end
+	if best then
+		table.insert(bits, ("Nobody's touched the supplies about %d metres %s of here."):format(
+			math.max(5, math.floor(bestD * 0.28 / 5 + 0.5) * 5), compass(r.Position, best:GetPivot().Position)))
+	else
+		table.insert(bits, "This block's been picked clean.")
+	end
+	local ep = workspace:FindFirstChild("ExtractionPoints")
+	local out, outD, outPos
+	for _, pt in ipairs(ep and ep:GetChildren() or {}) do
+		local part = pt:IsA("BasePart") and pt or (pt:IsA("Model") and (pt.PrimaryPart or pt:FindFirstChildWhichIsA("BasePart")))
+		if part then
+			local d = flatDist(part.Position, r.Position)
+			if not out or d < outD then out, outD, outPos = pt, d, part.Position end
+		end
+	end
+	if out then
+		local need = out:GetAttribute("RequiresItem")
+		local reg = need and Registry[need]
+		table.insert(bits, ("Closest way out is %s, %s.%s"):format(EXIT_NAMES[out.Name] or out.Name, compass(r.Position, outPos),
+			reg and (" Bring a " .. (reg.name or need) .. ".") or ""))
+	end
+	if workspace:GetAttribute("HordeActive") == true then
+		table.insert(bits, "And there's a horde on the move. Don't stop.")
+	elseif (tonumber(workspace:GetAttribute("Threat")) or 0) >= 60 then
+		table.insert(bits, "It's getting loud out there. Something's coming.")
+	else
+		table.insert(bits, "Quiet, for now.")
+	end
+	return table.concat(bits, " ")
+end
+
 local function payload(entry, player, line)
 	local opts = { { id = "talk", label = "Talk", hint = "Ask what's on their mind" } }
 	local so = serviceOption(entry, player)
 	if so then table.insert(opts, so) end
+	if not IS_LOBBY then table.insert(opts, { id = "intel", label = "What's around here?", hint = "Supplies, the way out, the threat" }) end
 	table.insert(opts, { id = "bye", label = "Leave" })
 	return { ally = entry.m, name = entry.callsign, unit = entry.unit, line = line, options = opts }
 end
@@ -1701,6 +1784,9 @@ talkRemote.OnServerEvent:Connect(function(player, ally, optionId)
 	if optionId == "talk" then
 		entry.gesture("talk", 2.8)
 		talkRemote:FireClient(player, "say", payload(entry, player, entry.nextLine()))
+	elseif optionId == "intel" and not IS_LOBBY then
+		entry.gesture("talk", 2.8)
+		talkRemote:FireClient(player, "say", payload(entry, player, intelLine(entry, player)))
 	elseif optionId == "service" then
 		local line, action = doService(entry, player)
 		local p = payload(entry, player, line)
@@ -1741,6 +1827,478 @@ Players.PlayerRemoving:Connect(function(p)
 		if e.talkWith == p then e.talkWith = nil end
 	end
 end)
+
+---------------------------------------------------------------------------
+-- Errands (Nov 28 2026): an ally goes to a survivor and does something for them.
+--   cover   AI Director     runs in, then follows and fights beside them for SUPPORT_TIME s
+--   medic   AI Director     a Medic / Doctor runs in and patches them up (+45% health)
+--   treat   own initiative  a free Medic / Doctor sees a hurt survivor nearby (+35% health)
+--   rounds  own initiative  a free Police officer sees a survivor short of ammo: a magazine
+--   rescue  DownedService   a downed survivor with no player near: run in, kneel, revive
+--   _G.TLN_AllySupport(player, kind)        "cover" / "medic" (AIDirector)
+--   _G.TLN_AllyCanRescue(char)              is an ally able to get to this downed survivor?
+--   _G.TLN_AllyRescue(player)               send one (DownedService, when they go down)
+-- An ally on an errand runs straight there (the rush state) and remembers who they helped.
+---------------------------------------------------------------------------
+local SUPPORT_RANGE, SUPPORT_TIME = 200, 90
+local RESCUE_RANGE, RESCUE_TIME = 140, 32
+local ERRAND_TIME = 25
+local HEAL = { medic = 0.45, treat = 0.35 }
+local errands = {} -- entry -> { player, kind, untilT, kneelAt }
+
+local function radioTo(p, e, text)
+	if gameHint and p.Parent then
+		gameHint:FireClient(p, ("%s (radio): \"%s\""):format(string.upper(e.callsign), text), "info")
+	end
+end
+
+local function canErrand(e, kind)
+	if not e.m.Parent or e.following or e.talkWith or errands[e] then return false end
+	if kind == "medic" or kind == "treat" then return e.role.medic == true end
+	if kind == "cover" then return e.role.service == "follow" end
+	if kind == "rounds" then return e.role.service == "rounds" end
+	if kind == "rescue" then return e.role.medic == true or e.role.weapon ~= nil or e.role.melee ~= nil end
+	return false
+end
+
+-- the nearest ally within range that can run this errand
+local function nearestFor(kind, pos, range)
+	local best, bestD
+	for _, e in pairs(cast) do
+		if canErrand(e, kind) then
+			local d = flatDist(e.root.Position, pos)
+			if d < range and (not best or d < bestD) then best, bestD = e, d end
+		end
+	end
+	return best
+end
+
+local function startErrand(e, p, kind, timeout)
+	e.following = p
+	if kind == "cover" then followers[p] = e end
+	errands[e] = { player = p, kind = kind, untilT = os.clock() + timeout }
+end
+
+local function finishErrand(e, s)
+	errands[e] = nil
+	e.rush = nil
+	local p = s.player
+	if e.following == p then e.following = nil end
+	if followers[p] == e then followers[p] = nil end
+	if e.m.Parent and s.kind == "cover" then e.say(pick(BACK_LINES), true) end
+end
+
+-- in reach: do the job. true = done
+local function arrive(e, s, char, hum)
+	local p = s.player
+	if s.kind == "medic" or s.kind == "treat" then
+		e.gesture("heal", 2.4)
+		hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * HEAL[s.kind])
+		e.say(pick({ "There - that'll hold. Keep moving.", "Hold still... done.", "Patched. Don't waste it." }), true)
+		if s.kind == "treat" then e.cooldowns[p] = os.clock() + (e.role.cooldown or 120) * 0.5 end
+		remember(e, p, "helped")
+		return true
+	elseif s.kind == "rounds" then
+		local sp = carriedAmmoChoice(p)
+		if sp then
+			local qty = math.clamp(tonumber(sp.magazineSize) or 12, 6, 30)
+			if giveItem(p, sp.ammoId, qty) then
+				local reg = Registry[sp.ammoId]
+				e.say(("Catch - %d %s."):format(qty, reg and reg.name or "rounds"), true)
+				e.cooldowns[p] = os.clock() + (e.role.cooldown or 180)
+				remember(e, p, "helped")
+			end
+		end
+		return true
+	elseif s.kind == "rescue" then
+		if not s.kneelAt then
+			s.kneelAt = os.clock()
+			e.hold(4, char:FindFirstChild("HumanoidRootPart"))
+			e.gesture("heal", 3.4)
+			e.say(pick({ "Stay with me!", "I've got you - hold on!", "Don't you dare die on me." }), true)
+			return false
+		end
+		if os.clock() - s.kneelAt >= 3 then
+			local ok, revived = pcall(function()
+				return _G.TLN_ReviveByAlly and _G.TLN_ReviveByAlly(p, e.role.medic and 0.6 or 0.35)
+			end)
+			if ok and revived then
+				e.say(pick({ "Up! You're up!", "On your feet, survivor.", "Back in it - move!" }), true)
+				remember(e, p, "saved")
+			end
+			return true
+		end
+		return false
+	end
+	return false
+end
+
+_G.TLN_AllySupport = function(player, kind)
+	if IS_LOBBY or (kind ~= "cover" and kind ~= "medic") then return nil end
+	if followers[player] then return nil end -- someone is already with them
+	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not r then return nil end
+	local e = nearestFor(kind, r.Position, SUPPORT_RANGE)
+	if not e then return nil end
+	startErrand(e, player, kind, SUPPORT_TIME)
+	e.say(kind == "medic" and "Medic moving - hang on!" or "Moving up - covering you!", true)
+	radioTo(player, e, kind == "medic" and "You're hurt - stay put, I'm coming to patch you up." or "I see you're in trouble. On my way.")
+	return e.callsign
+end
+
+-- who would come for this downed survivor: whoever is already with them, else a medic, else anyone armed
+local function rescuer(player, pos)
+	for e, s in pairs(errands) do
+		if s.player == player and e.m.Parent then return e end
+	end
+	local f = followers[player]
+	if f and f.m.Parent and not errands[f] and (f.role.weapon or f.role.melee or f.role.medic) then return f end
+	return nearestFor("treat", pos, RESCUE_RANGE * 0.6) or nearestFor("rescue", pos, RESCUE_RANGE)
+end
+
+_G.TLN_AllyCanRescue = function(char)
+	if IS_LOBBY then return false end
+	local p = Players:GetPlayerFromCharacter(char)
+	local r = char and char:FindFirstChild("HumanoidRootPart")
+	return p ~= nil and r ~= nil and rescuer(p, r.Position) ~= nil
+end
+
+_G.TLN_AllyRescue = function(player)
+	if IS_LOBBY then return nil end
+	local char = player.Character
+	local r = char and char:FindFirstChild("HumanoidRootPart")
+	if not r then return nil end
+	local e = rescuer(player, r.Position)
+	if not e then return nil end
+	local s = errands[e]
+	if s and s.player == player then
+		s.kind, s.untilT, s.kneelAt = "rescue", os.clock() + RESCUE_TIME, nil
+	else
+		startErrand(e, player, "rescue", RESCUE_TIME)
+	end
+	e.say(pick({ "Man down! I'm coming!", "Survivor down - moving!", "Hold on, I'm coming to you!" }), true)
+	radioTo(player, e, "You're down - stay put, I'm coming to get you up.")
+	return e.callsign
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local now = os.clock()
+		for e, s in pairs(errands) do
+			local ok, err = pcall(function()
+				local p = s.player
+				local char = p.Parent and p.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				local r = char and char:FindFirstChild("HumanoidRootPart")
+				local valid = e.m.Parent ~= nil and hum ~= nil and r ~= nil and hum.Health > 0 and e.following == p
+					and now <= s.untilT and p:GetAttribute("InGame") == true
+					and (s.kind ~= "rescue" or char:GetAttribute("Downed") == true)
+				if not valid then finishErrand(e, s) return end
+				local reach = s.kind == "cover" and 18 or 6
+				local far = flatDist(e.root.Position, r.Position)
+				e.rush = far > reach and r or nil
+				if far <= reach and s.kind ~= "cover" and arrive(e, s, char, hum) then finishErrand(e, s) end
+			end)
+			if not ok then
+				warn("[AllyService] errand failed: " .. tostring(err))
+				errands[e] = nil
+				e.rush = nil
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Living cast (Nov 28 2026): allies notice what survivors do, and say so.
+--   * "Behind you!" when an anomaly closes on a survivor's back (and on their screen)
+--   * a word for a kill made near them; a warning when someone is badly hurt
+--   * a free Medic / Doctor walks over to a hurt survivor; a Police officer brings a
+--     magazine to one who is short of ammo (errands above)
+--   * horde and extraction calls, and a glance at survivors walking past
+---------------------------------------------------------------------------
+local NICE_LINES = { "Nice shot!", "Good kill.", "Yoshi - got it!", "That's one.", "Clean." }
+local BEHIND_LINES = { "Behind you!", "Six o'clock!", "On your back!", "Turn around!" }
+local HURT_LINES = { "You're bleeding bad.", "You need a medic.", "You look rough. Get patched up." }
+local HORDE_LINES = { "Horde! Fall back on me!", "Here they come - weapons up!", "Big group inbound!" }
+local EXTRACT_LINES = { "Go! We'll hold them off!", "Get to the ride - we've got you!", "Move! Don't look back!" }
+
+local barkAt = {}    -- entry -> next time it may bark
+local warnedAt = {}  -- player -> { behind, hurt, ammo, extract } (next allowed times)
+local lastKills = {}
+local lastHorde = false
+
+local function survivorRoot(p)
+	local c = p.Character
+	local h = c and c:FindFirstChildOfClass("Humanoid")
+	local r = c and c:FindFirstChild("HumanoidRootPart")
+	if p:GetAttribute("InGame") ~= true or not h or not r or h.Health <= 0 or c:GetAttribute("Downed") == true then return nil end
+	return r, h
+end
+
+local function nearestAlly(pos, range, needArmed)
+	local best, bestD
+	for _, e in pairs(cast) do
+		if e.m.Parent and not e.talkWith and (not needArmed or e.role.weapon or e.role.melee) then
+			local d = flatDist(e.root.Position, pos)
+			if d < range and (not best or d < bestD) then best, bestD = e, d end
+		end
+	end
+	return best
+end
+
+local function bark(e, text, now, gap)
+	if (barkAt[e] or 0) > now then return false end
+	barkAt[e] = now + (gap or 6)
+	e.say(text, true)
+	return true
+end
+
+if not IS_LOBBY then
+	task.spawn(function()
+		local enemiesF = workspace:WaitForChild("Enemies", 60)
+		while true do
+			task.wait(0.5)
+			local now = os.clock()
+			local ok, err = pcall(function()
+				local horde = workspace:GetAttribute("HordeActive") == true
+				for _, p in ipairs(Players:GetPlayers()) do
+					local r, h = survivorRoot(p)
+					if r then
+						local w = warnedAt[p] or {}
+						warnedAt[p] = w
+						-- the horde arrives
+						if horde and not lastHorde then
+							local e = nearestAlly(r.Position, 120, true)
+							if e then bark(e, pick(HORDE_LINES), now, 4); radioTo(p, e, "Horde inbound - stay close to us!") end
+						end
+						-- a kill made near an ally
+						local k = tonumber(p:GetAttribute("Kills")) or 0
+						if lastKills[p] and k > lastKills[p] and math.random() < 0.6 then
+							local e = nearestAlly(r.Position, 40)
+							if e then bark(e, pick(NICE_LINES), now, 20) end
+						end
+						lastKills[p] = k
+						-- something closing on their back
+						if enemiesF and now > (w.behind or 0) then
+							local look = r.CFrame.LookVector * Vector3.new(1, 0, 1)
+							for _, m in ipairs(enemiesF:GetChildren()) do
+								local er = m:IsA("Model") and m.PrimaryPart
+								if er and look.Magnitude > 0.1 and m:GetAttribute("AIState") ~= "Dead" then
+									local d = (er.Position - r.Position) * Vector3.new(1, 0, 1)
+									local dist = d.Magnitude
+									if dist < 13 and dist > 2 and d.Unit:Dot(look.Unit) < -0.35 then
+										local e = nearestAlly(r.Position, 45)
+										if e then
+											w.behind = now + 12
+											local line = pick(BEHIND_LINES)
+											bark(e, line, now, 3)
+											if gameHint then gameHint:FireClient(p, ("%s: \"%s\""):format(e.callsign, line), "info") end
+										end
+										break
+									end
+								end
+							end
+						end
+						-- badly hurt: a medic close by walks over, anyone else says so
+						local hp = h.Health / math.max(1, h.MaxHealth)
+						if hp < 0.55 and now > (w.hurt or 0) then
+							local med = nearestFor("treat", r.Position, 45)
+							if med and (med.cooldowns[p] or 0) <= now and med.free(now) then
+								startErrand(med, p, "treat", ERRAND_TIME)
+								med.say(pick({ "You're hurt - come here.", "Hold still, I'm coming.", "Medic! Stay there." }), true)
+								w.hurt = now + 45
+							elseif hp < 0.35 then
+								local e = nearestAlly(r.Position, 25)
+								if e then bark(e, pick(HURT_LINES), now, 15); w.hurt = now + 45 end
+							end
+						end
+						-- short of ammo near a police officer: they bring a magazine
+						if now > (w.ammo or 0) then
+							w.ammo = now + 6
+							local cop = nearestFor("rounds", r.Position, 35)
+							if cop and (cop.cooldowns[p] or 0) <= now and cop.free(now) then
+								local sp = carriedAmmoChoice(p)
+								local held = sp and ServerInventory and ServerInventory.GetTotalQuantity(p, sp.ammoId) or math.huge
+								if sp and held < (tonumber(sp.magazineSize) or 10) then
+									startErrand(cop, p, "rounds", ERRAND_TIME)
+									cop.say(pick({ "Running dry? Here.", "Hold on - I've got rounds.", "You're out. Take these." }), true)
+									w.ammo = now + 60
+								end
+							end
+						end
+						-- calling extraction
+						if p:GetAttribute("Extracting") and now > (w.extract or 0) then
+							w.extract = now + 60
+							local e = nearestAlly(r.Position, 90, true)
+							if e then bark(e, pick(EXTRACT_LINES), now, 5) end
+						end
+						-- a glance at a survivor walking past
+						if math.random() < 0.08 then
+							local e = nearestAlly(r.Position, 12)
+							if e and e.free(now) then e.hold(1.6, r) end
+						end
+					end
+				end
+				lastHorde = horde
+			end)
+			if not ok then warn("[AllyService] living cast: " .. tostring(err)) end
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(p) warnedAt[p] = nil; lastKills[p] = nil end)
+end
+
+---------------------------------------------------------------------------
+-- The shout wheel (Nov 28 2026): allies answer survivors' shouts (hold V; RosterService calls
+-- _G.TLN_AllyHearShout(player, shoutId, aimPoint)).
+--   FOLLOW ME  the nearest free soldier / firefighter within FOLLOW_R falls in behind you
+--   HOLD UP    whoever is with you goes back to their post
+--   HELP!      hurt: the nearest medic comes to you; otherwise a soldier runs in to cover you
+--   POINT      your follower, or the nearest armed ally, goes to check the spot you point at
+--   SALUTE / WAVE / CHEER / THANKS   allies close by answer in kind (by name, once they know you)
+---------------------------------------------------------------------------
+local FOLLOW_R, HELP_R, POINT_R, SOCIAL_R = 45, 150, 80, 30
+local CHEER_BACK = { "Banzai!", "Hah! Yes!", "That's the spirit!", "Ganbare!" }
+local THANKS_BACK = { "Anytime.", "Don't mention it.", "That's what we're here for.", "Just get home alive." }
+local SALUTE_BACK = { "Survivor.", "Hai!", "Carry on." }
+
+local function alliesNear(pos, range, filter)
+	local list = {}
+	for _, e in pairs(cast) do
+		if e.m.Parent and not e.talkWith and (not filter or filter(e)) then
+			local d = flatDist(e.root.Position, pos)
+			if d < range then table.insert(list, { e = e, d = d }) end
+		end
+	end
+	table.sort(list, function(a, b) return a.d < b.d end)
+	return list
+end
+-- free enough to answer a social shout: not fighting, talking or on an errand (roaming / guarding is fine)
+local function easy(e)
+	return not e.engaged and not errands[e]
+end
+
+_G.TLN_AllyHearShout = function(player, id, aim)
+	local char = player.Character
+	local r = char and char:FindFirstChild("HumanoidRootPart")
+	local h = char and char:FindFirstChildOfClass("Humanoid")
+	if not r or not h or h.Health <= 0 then return end
+	local now = os.clock()
+	local inWard = not IS_LOBBY and player:GetAttribute("InGame") == true
+	if id == "FollowMe" and inWard then
+		local f = followers[player]
+		if f and f.m.Parent then f.say(pick({ "Right behind you.", "Still on you.", "Lead on." }), true) return end
+		local near = alliesNear(r.Position, FOLLOW_R, function(e) return canErrand(e, "cover") end)[1]
+		if near then
+			local e = near.e
+			e.following = player
+			followers[player] = e
+			e.say(pick({ "On you. Lead the way.", "Moving with you.", "Right behind you." }), true)
+			remember(e, player)
+		else
+			local any = alliesNear(r.Position, FOLLOW_R)[1]
+			if any then bark(any.e, pick({ "Can't leave my post.", "Not me - find a soldier.", "I hold here. Sorry." }), now, 4) end
+		end
+	elseif id == "Hold" and inWard then
+		local f = followers[player]
+		if f then
+			if errands[f] then errands[f] = nil; f.rush = nil end
+			f.following = nil
+			followers[player] = nil
+			f.say(pick({ "Holding. Shout if you need me.", "Copy - back to my post.", "Holding here." }), true)
+		end
+	elseif id == "Help" and inWard then
+		if char:GetAttribute("Downed") == true then return end -- DownedService already sent someone
+		local f = followers[player]
+		local hurt = h.Health < h.MaxHealth * 0.6
+		-- the nearest medic who can treat this survivor now; else the nearest one who patched them recently
+		local med, medD, spent, spentD
+		if hurt then
+			for _, e in pairs(cast) do
+				if canErrand(e, "treat") then
+					local d = flatDist(e.root.Position, r.Position)
+					if d < HELP_R then
+						if (e.cooldowns[player] or 0) <= now then
+							if not med or d < medD then med, medD = e, d end
+						elseif not spent or d < spentD then
+							spent, spentD = e, d
+						end
+					end
+				end
+			end
+		end
+		if not med and spent then
+			local secs = math.max(1, math.ceil(spent.cooldowns[player] - now))
+			bark(spent, pick({ "I'm out of dressings - give me a minute!", "Restocking - hang on!" }), now, 4)
+			radioTo(player, spent, ("I patched you already - I need %ds to restock. Get to cover!"):format(secs))
+		end
+		if med then
+			startErrand(med, player, "treat", ERRAND_TIME * 2)
+			med.say(pick({ "Medic coming - stay put!", "Hold on, I'm coming!", "Keep your head down - on my way!" }), true)
+			radioTo(player, med, "Heard you. Stay where you are, I'm coming to patch you up.")
+		elseif f and f.m.Parent then
+			f.say(pick({ "I'm here! I've got you!", "Right here - shoot!", "Covering you!" }), true)
+		else
+			local e = nearestFor("cover", r.Position, HELP_R)
+			if e then
+				startErrand(e, player, "cover", 60)
+				e.say(pick({ "Moving to you!", "Coming - hold on!", "On my way!" }), true)
+				radioTo(player, e, "Heard you. On my way - keep moving towards me.")
+			end
+		end
+	elseif id == "Point" and inWard and typeof(aim) == "Vector3" then
+		local f = followers[player]
+		local e = (f and f.m.Parent and not errands[f]) and f or nil
+		if not e then
+			local near = alliesNear(r.Position, POINT_R, function(a) return (a.role.weapon or a.role.melee) and not errands[a] end)[1]
+			e = near and near.e
+		end
+		if e then
+			e.alert(aim, 10)
+			e.say(pick({ "Checking it.", "Moving to look.", "On it.", "Eyes on." }), true)
+		end
+	elseif id == "Salute" then
+		local n = 0
+		for _, a in ipairs(alliesNear(r.Position, SOCIAL_R, easy)) do
+			local e = a.e
+			if e.role.officer then
+				e.hold(2.5, r); e.say("At ease.", true)
+				n += 1
+			elseif SALUTES_OFFICER[e.kit] then
+				e.hold(2.8, r)
+				task.delay(0.3, function() e.gesture("salute") end)
+				bark(e, pick(SALUTE_BACK), now, 4)
+				n += 1
+			end
+			if n >= 2 then break end
+		end
+	elseif id == "Wave" then
+		local a = alliesNear(r.Position, SOCIAL_R, easy)[1]
+		if a then
+			a.e.hold(2.5, r)
+			a.e.gesture("talk", 2)
+			bark(a.e, greetLine(a.e, player, a.e.kit), now, 4)
+		end
+	elseif id == "Cheer" then
+		local n = 0
+		for _, a in ipairs(alliesNear(r.Position, SOCIAL_R)) do
+			if bark(a.e, pick(CHEER_BACK), now, 4) then n += 1 end
+			if n >= 2 then break end
+		end
+	elseif id == "Thanks" then
+		-- whoever helped them last answers; otherwise whoever is closest
+		local best, bestSeen
+		for _, a in ipairs(alliesNear(r.Position, 60)) do
+			local mem = memory[a.e] and memory[a.e][player.UserId]
+			if mem and (mem.helped > 0 or mem.saved > 0) and (not bestSeen or mem.seen > bestSeen) then best, bestSeen = a.e, mem.seen end
+		end
+		best = best or (alliesNear(r.Position, SOCIAL_R)[1] or {}).e
+		if best then
+			best.hold(2, r)
+			bark(best, pick(THANKS_BACK), now, 4)
+		end
+	end
+end
 
 ---------------------------------------------------------------------------
 -- Boot

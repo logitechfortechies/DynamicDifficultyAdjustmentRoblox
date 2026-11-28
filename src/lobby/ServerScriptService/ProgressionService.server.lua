@@ -165,6 +165,26 @@ addXPHook.Event:Connect(function(p, amount, reason)
 end)
 _G.TLN_AddXP = addXP
 
+_G.TLN_AdminSetRank = function(p, targetLv)
+	if typeof(p) ~= "Instance" or not p:IsA("Player") then return false, "No player" end
+	targetLv = math.clamp(math.floor(tonumber(targetLv) or 1), 1, P.MAX_LEVEL)
+	local total = 0
+	for lv = 1, targetLv - 1 do
+		total += P.need(lv)
+	end
+	local prof = profile(p)
+	if prof then
+		prof.prog.xp = total
+		dirty(p)
+		publish(p)
+	else
+		p:SetAttribute("Rank", targetLv)
+		p:SetAttribute("XP", total)
+		p:SetAttribute("RankTitle", P.title(targetLv))
+	end
+	return true, ("Set %s to Rank %d (%s)"):format(p.Name, targetLv, P.title(targetLv))
+end
+
 ---------------------------------------------------------------------------- contracts
 local function bump(p, stat, n)
 	local prof = profile(p)

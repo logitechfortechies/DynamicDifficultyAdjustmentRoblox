@@ -411,6 +411,21 @@ function D.start(enemiesFolder)
 	end)
 
 	_G.TLN_Director = D
+	_G.TLN_AdminDirector = function(sub)
+		local q = tostring(sub or ""):lower()
+		if q == "adaptive" or q == "fixed" then
+			mode = (q == "adaptive" and "Adaptive" or "Fixed")
+			workspace:SetAttribute("DirectorMode", mode)
+			DDA.refreshAll()
+			return true, "Director mode -> " .. mode
+		elseif q == "buildup" or q == "peak" or q == "relax" then
+			local targetPhase = (q == "buildup" and "BuildUp") or (q == "peak" and "Peak") or "Relax"
+			setPhase(targetPhase, os.clock())
+			return true, "Director phase -> " .. targetPhase
+		end
+		return true, ("Director [%s] phase=%s intensity=%d condition=%.2f stakes=%.2f dda=x%.2f survivors=%d"):format(
+			mode, phase, math.floor(squad.intensity + 0.5), squad.condition, squad.stakes, DDA.squadScale(), squad.count)
+	end
 	_G.TLN_DirectorCSV = function()
 		local lines = { "time_s,mode,phase,intensity,condition,stakes,survivors" }
 		for _, r in ipairs(samples) do

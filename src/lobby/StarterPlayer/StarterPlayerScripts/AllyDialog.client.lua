@@ -70,19 +70,21 @@ end
 local function buildOptions(opts)
 	for _, r in ipairs(rows) do r.frame:Destroy() end
 	rows = {}
+	local compact = #(opts or {}) > 3 -- four options still fit the panel
+	local rowH = compact and 46 or 56
 	for i, o in ipairs(opts or {}) do
 		local b = new("TextButton", { Name = "Opt" .. i, Text = "", AutoButtonColor = false, BorderSizePixel = 0, LayoutOrder = i,
-			Size = UDim2.fromOffset(450, 56), BackgroundColor3 = Color3.fromRGB(44, 46, 50), BackgroundTransparency = 0.55,
+			Size = UDim2.fromOffset(450, rowH), BackgroundColor3 = Color3.fromRGB(44, 46, 50), BackgroundTransparency = 0.55,
 			ZIndex = 4, Parent = optBox })
 		local stroke = MenuKit.stroke(b, C.BONE, 0.85)
 		local cap = KeyCapUI.make(b, tostring(i), 30)
-		cap.Position = UDim2.fromOffset(14, 13)
+		cap.Position = UDim2.fromOffset(14, (rowH - 30) / 2)
 		cap.ZIndex = 5
 		for _, d in ipairs(cap:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex = 6 end end
 		local lab = text(b, o.label or "", { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 19,
-			color = o.disabled and C.DIM or C.BONE, sz = UDim2.fromOffset(370, 24), pos = UDim2.fromOffset(62, 7), z = 5 })
+			color = o.disabled and C.DIM or C.BONE, sz = UDim2.fromOffset(370, 24), pos = UDim2.fromOffset(62, compact and 3 or 7), z = 5 })
 		local sub = text(b, o.hint or "", { size = 14, color = o.disabled and C.FAINT or C.DIM, sz = UDim2.fromOffset(370, 18),
-			pos = UDim2.fromOffset(62, 31), z = 5 })
+			pos = UDim2.fromOffset(62, compact and 25 or 31), z = 5 })
 		local row = { frame = b, opt = o, stroke = stroke, label = lab, sub = sub }
 		b.MouseEnter:Connect(function()
 			if o.disabled then return end
@@ -181,7 +183,7 @@ talkRemote.OnClientEvent:Connect(function(kind, p)
 end)
 
 local KEYS = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4,
-	[Enum.KeyCode.KeypadOne] = 1, [Enum.KeyCode.KeypadTwo] = 2, [Enum.KeyCode.KeypadThree] = 3 }
+	[Enum.KeyCode.KeypadOne] = 1, [Enum.KeyCode.KeypadTwo] = 2, [Enum.KeyCode.KeypadThree] = 3, [Enum.KeyCode.KeypadFour] = 4 }
 UIS.InputBegan:Connect(function(input)
 	if not isOpen then return end
 	local k = input.KeyCode

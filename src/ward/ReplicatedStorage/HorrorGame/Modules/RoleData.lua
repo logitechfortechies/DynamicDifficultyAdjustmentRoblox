@@ -143,7 +143,12 @@ function R.get(id) return R.ROLES[R.resolve(id) or R.DEFAULT] end
 function R.classOf(id) local r = R.ROLES[id or ""] return r and R.CLASSES[r.class] end
 -- the base role of a role's class (where a player lands if a specialisation is still locked)
 function R.baseOf(id) local c = R.classOf(id) return (c and c.base) or R.DEFAULT end
-function R.unlocked(id, rank) local r = R.ROLES[id or ""] return r ~= nil and (tonumber(rank) or 1) >= (r.rank or 1) end
+function R.unlocked(id, rank, forceUnlocked)
+	local r = R.ROLES[id or ""]
+	if not r then return false end
+	if forceUnlocked == true then return true end
+	return (tonumber(rank) or 1) >= (r.rank or 1)
+end
 -- class x role multiplier
 function R.mult(id, kind)
 	local r = R.ROLES[id or ""]

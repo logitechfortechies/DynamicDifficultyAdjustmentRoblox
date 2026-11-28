@@ -136,4 +136,22 @@ Players.PlayerRemoving:Connect(function(player)
 	airSupportUsed[player] = nil
 end)
 
+_G.TLN_AdminSetPasses = function(p, enabled)
+	if typeof(p) ~= "Instance" or not p:IsA("Player") then return false, "No player" end
+	local on = (enabled ~= false)
+	for _, pass in ipairs(Config.PASSES) do
+		p:SetAttribute(pass.attr, on)
+	end
+	if on then
+		airSupportUsed[p] = nil
+		kitGrantedThisRaid[p] = nil
+	else
+		p:SetAttribute("AirSupportReady", false)
+	end
+	applyPerks(p)
+	local invChanged = hooks:FindFirstChild("InventoryChanged")
+	if invChanged then invChanged:Fire(p) end
+	return true, (on and ("All 5 Game Passes enabled for testing on " .. p.Name .. " (23 slots, VIP, Onmyodo, TacticalKit, Raijin)") or ("Game Pass test overrides cleared for " .. p.Name))
+end
+
 print("[GamepassService] Active - 5 passes wired (VIP, ExtraSlots, TacticalKit, Onmyodo, Gunship)")

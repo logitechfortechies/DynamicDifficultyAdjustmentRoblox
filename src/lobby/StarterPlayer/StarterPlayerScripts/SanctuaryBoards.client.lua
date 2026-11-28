@@ -268,7 +268,7 @@ local function refreshRoster()
 	end
 	for i, c in ipairs(cards) do
 		if c.def then
-			local locked = not R.unlocked(c.id, rank())
+			local locked = not R.unlocked(c.id, rank(), player:GetAttribute("ClassesUnlocked") == true)
 			local isMine = c.id == mine
 			c.stroke.Color = (i == cardSel) and C.AMBER or (isMine and c.def.color or C.BONE)
 			c.stroke.Transparency = (i == cardSel) and 0 or (isMine and 0.2 or 0.85)

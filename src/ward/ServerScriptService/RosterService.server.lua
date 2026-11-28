@@ -179,8 +179,10 @@ local function publish(p)
 	local prof = profile(p)
 	if not prof then return end
 	local e = ext(prof)
+	local forceClasses = e.classesUnlocked == true or p:GetAttribute("ClassesUnlocked") == true
+	p:SetAttribute("ClassesUnlocked", forceClasses)
 	local role = R.resolve(e.role) or R.DEFAULT
-	if not R.unlocked(role, levelOf(prof)) then role = R.baseOf(role) end -- a locked specialisation: back to its class
+	if not R.unlocked(role, levelOf(prof), forceClasses) then role = R.baseOf(role) end -- a locked specialisation: back to its class
 	local cls = R.classOf(role)
 	p:SetAttribute("RoleClass", cls and cls.name or nil)
 	p:SetAttribute("Role", role)
@@ -200,6 +202,72 @@ _G.TLN_RoleMult = function(p, kind)
 		if type(ru) == "number" and ru > now() then m *= R.RALLY.mult end
 	end
 	return m
+end
+
+_G.TLN_AdminUnlockClasses = function(p, enabled)
+	if typeof(p) ~= "Instance" or not p:IsA("Player") then return false, "No player" end
+	local on = (enabled ~= false)
+	p:SetAttribute("ClassesUnlocked", on)
+	local prof = profile(p)
+	if prof then
+		ext(prof).classesUnlocked = on
+		dirty(p)
+		publish(p)
+	end
+	return true, (on and ("Unlocked all 3 classes & 9 specialisations for " .. p.Name) or ("Restored rank locks on classes for " .. p.Name))
+end
+
+_G.TLN_AdminSetRole = function(p, rawId)
+	if typeof(p) ~= "Instance" or not p:IsA("Player") then return false, "No player" end
+	local q = tostring(rawId or ""):lower():gsub("[%s_%-]", "")
+	local matchedId = nil
+	if q ~= "" then
+		for id, def in pairs(R.ROLES) do
+			if id:lower() == q or def.name:lower():gsub("[%s_%-]", "") == q then
+				matchedId = id
+				break
+			end
+		end
+		if not matchedId then
+			for al, id in pairs(R.ALIASES) do
+				if al:lower() == q and R.ROLES[id] then
+					matchedId = id
+					break
+				end
+			end
+		end
+		if not matchedId then
+			for id, def in pairs(R.ROLES) do
+				if id:lower():sub(1, #q) == q or def.name:lower():gsub("[%s_%-]", ""):sub(1, #q) == q then
+					matchedId = id
+					break
+				end
+			end
+		end
+	end
+	if not matchedId then
+		return false, "Roles: Soldier, Officer, Medic, Command, DevilCleanser, ShrineMaiden, TalismanUser, Exorcist, Civilian, MartialArtist, Doctor, Engineer"
+	end
+	p:SetAttribute("ClassesUnlocked", true)
+	cds[p] = {}
+	for actId in pairs(R.ACTIONS) do
+		p:SetAttribute("RoleCD_" .. actId, nil)
+	end
+	local prof = profile(p)
+	if prof then
+		local e = ext(prof)
+		e.classesUnlocked = true
+		e.role = matchedId
+		dirty(p)
+		publish(p)
+	else
+		local cls = R.classOf(matchedId)
+		p:SetAttribute("RoleClass", cls and cls.name or nil)
+		p:SetAttribute("Role", matchedId)
+		tag(p)
+	end
+	local cls = R.classOf(matchedId)
+	return true, ("Assigned %s -> %s (%s)"):format(p.Name, R.ROLES[matchedId].name, cls and cls.name or "")
 end
 
 ---------------------------------------------------------------------------- the ration
@@ -480,6 +548,8 @@ shoutRemote.OnServerEvent:Connect(function(p, kind, id, aim)
 		if not s then return end
 		local pos = (s.mark == "aim" and aim) or r0.Position
 		broadcast(p, { uid = p.UserId, kind = "shout", id = id, pos = pos })
+		-- allies within earshot answer (AllyService, Nov 28 2026)
+		if _G.TLN_AllyHearShout then pcall(_G.TLN_AllyHearShout, p, id, s.mark == "aim" and aim or nil) end
 	elseif kind == "action" then
 		doAction(p, id, aim)
 	end
@@ -495,8 +565,11 @@ request.OnServerInvoke = function(p, what, arg)
 		local prof = profile(p)
 		if not prof then return false, "Your record isn't loaded yet." end
 		local def = R.ROLES[arg]
-		if levelOf(prof) < (def.rank or 1) then return false, ("Reach Survivor Rank %d to serve as %s."):format(def.rank, def.name) end
-		ext(prof).role = arg
+		local e = ext(prof)
+		if not (e.classesUnlocked == true or p:GetAttribute("ClassesUnlocked") == true) and levelOf(prof) < (def.rank or 1) then
+			return false, ("Reach Survivor Rank %d to serve as %s."):format(def.rank, def.name)
+		end
+		e.role = arg
 		dirty(p)
 		publish(p)
 		return true, def.name

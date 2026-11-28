@@ -72,6 +72,7 @@ local function allowDeath(player, char)
 	char:SetAttribute("AllowDeath", true)
 	char:SetAttribute("Downed", false)
 	char:SetAttribute("BleedOutAt", nil)
+	char:SetAttribute("AdminDowned", nil)
 	player:SetAttribute("Downed", false)
 	removePrompt(char)
 	local hum = char:FindFirstChildOfClass("Humanoid")
@@ -92,7 +93,7 @@ local function checkWipe()
 	if soloDebug() then return end
 	for _, p in ipairs(Players:GetPlayers()) do
 		local c = p.Character
-		if c and c:GetAttribute("Downed") == true and not anyoneStanding(p, c) and not allyCanRescue(c) then
+		if c and c:GetAttribute("Downed") == true and c:GetAttribute("AdminDowned") ~= true and not anyoneStanding(p, c) and not allyCanRescue(c) then
 			print(("[DownedService] Nobody standing in range - %s bleeds out"):format(p.Name))
 			allowDeath(p, c)
 		end
@@ -108,6 +109,7 @@ local function revive(player, char, reviver)
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	char:SetAttribute("Downed", false)
 	char:SetAttribute("BleedOutAt", nil)
+	char:SetAttribute("AdminDowned", nil)
 	player:SetAttribute("Downed", false)
 	removePrompt(char)
 	-- a Doctor brings them back at 70% (RosterService, "revive" = x2)
@@ -123,6 +125,7 @@ _G.TLN_ReviveByAlly = function(player, frac)
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	char:SetAttribute("Downed", false)
 	char:SetAttribute("BleedOutAt", nil)
+	char:SetAttribute("AdminDowned", nil)
 	player:SetAttribute("Downed", false)
 	removePrompt(char)
 	if hum then hum.Health = math.max(1, math.floor(hum.MaxHealth * math.clamp(tonumber(frac) or REVIVE_HEALTH_FRACTION, 0.1, 0.9))) end
@@ -202,5 +205,29 @@ task.spawn(function()
 		checkWipe()
 	end
 end)
+
+_G.TLN_AdminDown = function(p)
+	local char = p and p.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not char or not hum or hum.Health <= 0 then return false, (p and p.Name or "Player") .. " has no living character" end
+	if char:GetAttribute("Downed") == true then return false, p.Name .. " is already downed" end
+	char:SetAttribute("AdminDowned", true)
+	goDown(p, char, hum)
+	return true, p.Name .. " knocked into downed state"
+end
+
+_G.TLN_AdminRevive = function(p)
+	local char = p and p.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not char or not hum then return false, (p and p.Name or "Player") .. " has no character" end
+	local wasDown = char:GetAttribute("Downed") == true
+	char:SetAttribute("Downed", false)
+	char:SetAttribute("BleedOutAt", nil)
+	char:SetAttribute("AdminDowned", nil)
+	p:SetAttribute("Downed", false)
+	removePrompt(char)
+	hum.Health = hum.MaxHealth
+	return true, p.Name .. (wasDown and " revived & healed to full" or " healed to full")
+end
 
 print("[DownedService] Active.")
