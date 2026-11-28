@@ -1,0 +1,1 @@
+{"name": "LK_HMV_Wheel", "groups": {"Tyre": 1952, "Rim": 400, "Chassis": 408}, "colliders": [{"p": [0.0, 0.0, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [1.7, 4.5, 4.5]}], "anchors": [], "fbx": "/home/claude/kit/out/LK_HMV_Wheel.fbx"}

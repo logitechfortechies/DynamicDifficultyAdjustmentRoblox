@@ -1,0 +1,50 @@
+{
+ "name": "Rock_Step",
+ "tris": 5120,
+ "size": [
+  3.115,
+  0.534,
+  2.827
+ ],
+ "center": [
+  0.054,
+  0.232,
+  0.045
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Rock_Step_baked": {
+   "mat": "baked:Rock_Step",
+   "tris": 5120,
+   "center": [
+    0.0535,
+    0.232,
+    0.0451
+   ],
+   "size": [
+    3.1153,
+    0.5343,
+    2.8273
+   ]
+  }
+ },
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Rock_Step_color.png",
+   "normal": "Rock_Step_normal.png",
+   "rough": "Rock_Step_rough.png",
+   "metal": "Rock_Step_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -3.0041,
+  0.1648,
+  -2.8686
+ ]
+}

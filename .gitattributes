@@ -1,0 +1,17 @@
+# Code and docs: normalise to LF
+*.lua   text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+
+# Large binaries live in Git LFS
+*.rbxl  filter=lfs diff=lfs merge=lfs -text
+*.rbxlx filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.jpg   filter=lfs diff=lfs merge=lfs -text
+*.webp  filter=lfs diff=lfs merge=lfs -text
+
+# Small Roblox model files stay in Git, but never diff them as text
+*.rbxm  binary

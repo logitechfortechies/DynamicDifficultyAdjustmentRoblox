@@ -1,0 +1,1 @@
+{"name": "AK_Cone", "groups": {"AK_Cone_Black": 44, "AK_Cone_Orange": 92, "AK_Cone_White": 184, "AK_Cone_MarkO": 12, "AK_Cone_MarkUp": 12, "AK_Cone_MarkFwd": 12}, "colliders": [{"p": [0.0, 1.15, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [1.0, 2.3, 1.0]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Ward\\AK_Cone.fbx"}

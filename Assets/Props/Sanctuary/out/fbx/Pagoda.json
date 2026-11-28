@@ -1,0 +1,192 @@
+{
+ "name": "Pagoda",
+ "tris": 95048,
+ "size": [
+  23.6,
+  65.1,
+  26.01
+ ],
+ "center": [
+  -0.0,
+  32.55,
+  -1.205
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Pagoda_stone": {
+   "mat": "stone",
+   "tris": 270,
+   "center": [
+    -0.0,
+    1.2,
+    -1.205
+   ],
+   "size": [
+    23.6,
+    2.4,
+    26.01
+   ]
+  },
+  "Pagoda_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 74,
+   "center": [
+    -0.0,
+    1.57,
+    -1.2109
+   ],
+   "size": [
+    23.5414,
+    1.66,
+    25.9631
+   ]
+  },
+  "Pagoda_stone_blocks": {
+   "mat": "stone_blocks",
+   "tris": 88,
+   "center": [
+    -0.0,
+    1.025,
+    0.0
+   ],
+   "size": [
+    23.0,
+    2.05,
+    23.0
+   ]
+  },
+  "Pagoda_wood_1": {
+   "mat": "wood",
+   "tris": 12978,
+   "center": [
+    -0.0,
+    15.3983,
+    0.0
+   ],
+   "size": [
+    21.52,
+    11.7967,
+    21.52
+   ]
+  },
+  "Pagoda_wood_2": {
+   "mat": "wood",
+   "tris": 13162,
+   "center": [
+    -0.0,
+    30.319,
+    0.0
+   ],
+   "size": [
+    18.92,
+    19.144,
+    18.92
+   ]
+  },
+  "Pagoda_wood_3": {
+   "mat": "wood",
+   "tris": 12970,
+   "center": [
+    -0.0,
+    46.0064,
+    0.0
+   ],
+   "size": [
+    13.72,
+    12.2873,
+    13.72
+   ]
+  },
+  "Pagoda_lacquer_red": {
+   "mat": "lacquer_red",
+   "tris": 12000,
+   "center": [
+    -0.0,
+    26.22,
+    0.0
+   ],
+   "size": [
+    16.728,
+    47.64,
+    16.728
+   ]
+  },
+  "Pagoda_plaster": {
+   "mat": "plaster",
+   "tris": 240,
+   "center": [
+    -0.0,
+    25.15,
+    0.0
+   ],
+   "size": [
+    14.3,
+    45.5,
+    14.3
+   ]
+  },
+  "Pagoda_roof_tile_1": {
+   "mat": "roof_tile",
+   "tris": 17990,
+   "center": [
+    -0.0,
+    17.3612,
+    0.0
+   ],
+   "size": [
+    21.614,
+    11.0936,
+    21.5885
+   ]
+  },
+  "Pagoda_roof_tile_2": {
+   "mat": "roof_tile",
+   "tris": 17636,
+   "center": [
+    -0.0,
+    38.1713,
+    0.0
+   ],
+   "size": [
+    19.027,
+    31.2573,
+    19.0015
+   ]
+  },
+  "Pagoda_bronze": {
+   "mat": "bronze",
+   "tris": 7640,
+   "center": [
+    -0.0,
+    34.4267,
+    0.0
+   ],
+   "size": [
+    14.84,
+    61.3466,
+    14.84
+   ]
+  }
+ },
+ "lights": [
+  {
+   "pos_studs_roblox": [
+    0,
+    7.4,
+    0
+   ],
+   "range": 18,
+   "brightness": 1.2,
+   "color": [
+    255,
+    186,
+    120
+   ]
+  }
+ ],
+ "marker": [
+  -13.3,
+  0.2,
+  -15.71
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "name": "Komainu_A",
+ "tris": 17262,
+ "size": [
+  3.6,
+  6.208,
+  4.6
+ ],
+ "center": [
+  -0.0,
+  3.104,
+  0.1
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Komainu_A_baked": {
+   "mat": "baked:Komainu_A",
+   "tris": 17262,
+   "center": [
+    -0.0,
+    3.1038,
+    0.1
+   ],
+   "size": [
+    3.6,
+    6.2076,
+    4.6
+   ]
+  }
+ },
+ "note": "pair with Komainu_Un (mouth closed) on the other side of the stair, facing each other slightly",
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Komainu_A_color.png",
+   "normal": "Komainu_A_normal.png",
+   "rough": "Komainu_A_rough.png",
+   "metal": "Komainu_A_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -3.3,
+  0.2,
+  -3.7
+ ]
+}

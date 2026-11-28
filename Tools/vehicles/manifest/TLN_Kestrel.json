@@ -1,0 +1,258 @@
+{
+ "name": "TLN_Kestrel",
+ "studsPerMetre": 4.0,
+ "parts": {
+  "Body": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "fixed"
+  },
+  "RotorMain": {
+   "pivot": [
+    -0.0,
+    14.48,
+    -7.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "spin",
+   "radius": 32.72
+  },
+  "RotorTail": {
+   "pivot": [
+    1.6,
+    14.64,
+    31.92
+   ],
+   "axis": [
+    0.93969,
+    0.34202,
+    0.0
+   ],
+   "kind": "spin",
+   "radius": 6.72
+  },
+  "DoorL": {
+   "pivot": [
+    -4.84,
+    6.0,
+    -12.72
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "slide",
+   "travel": [
+    0.0,
+    0.0,
+    7.8
+   ]
+  },
+  "DoorR": {
+   "pivot": [
+    4.84,
+    6.0,
+    -12.72
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "slide",
+   "travel": [
+    0.0,
+    0.0,
+    7.8
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_Kestrel_Hull_color.png",
+   "rough": "TLN_Kestrel_Hull_rough.png",
+   "metal": "TLN_Kestrel_Hull_metal.png",
+   "normal": "TLN_Kestrel_Hull_normal.png"
+  },
+  "Gear": {
+   "color": "TLN_Kestrel_Gear_color.png",
+   "rough": "TLN_Kestrel_Gear_rough.png",
+   "metal": "TLN_Kestrel_Gear_metal.png",
+   "normal": "TLN_Kestrel_Gear_normal.png"
+  },
+  "Cabin": {
+   "color": "TLN_Kestrel_Cabin_color.png",
+   "rough": "TLN_Kestrel_Cabin_rough.png",
+   "metal": "TLN_Kestrel_Cabin_metal.png",
+   "normal": "TLN_Kestrel_Cabin_normal.png"
+  },
+  "Rotor": {
+   "color": "TLN_Kestrel_Rotor_color.png",
+   "rough": "TLN_Kestrel_Rotor_rough.png",
+   "metal": "TLN_Kestrel_Rotor_metal.png",
+   "normal": "TLN_Kestrel_Rotor_normal.png"
+  }
+ },
+ "objects": {
+  "TLN_Kestrel_Body_Hull1": 18000,
+  "TLN_Kestrel_Body_Hull2": 18000,
+  "TLN_Kestrel_Body_Hull3": 3010,
+  "TLN_Kestrel_Body_Glass": 3580,
+  "TLN_Kestrel_DoorL_Hull": 1968,
+  "TLN_Kestrel_DoorL_Glass": 280,
+  "TLN_Kestrel_DoorR_Hull": 1966,
+  "TLN_Kestrel_DoorR_Glass": 280,
+  "TLN_Kestrel_Body_Gear": 3616,
+  "TLN_Kestrel_Body_Neon": 950,
+  "TLN_Kestrel_Body_Cabin1": 18000,
+  "TLN_Kestrel_Body_Cabin2": 5646,
+  "TLN_Kestrel_RotorMain_Rotor": 14974,
+  "TLN_Kestrel_RotorTail_Rotor": 2398
+ },
+ "tris": 92668,
+ "anchors": {
+  "Seat1": {
+   "pos": [
+    3.36,
+    4.8,
+    2.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "Seat2": {
+   "pos": [
+    1.16,
+    4.8,
+    2.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "Seat3": {
+   "pos": [
+    -1.16,
+    4.8,
+    2.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "Seat4": {
+   "pos": [
+    -3.36,
+    4.8,
+    2.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "Gunner1": {
+   "pos": [
+    -2.2,
+    4.8,
+    -17.4
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "seat"
+  },
+  "Gunner2": {
+   "pos": [
+    2.2,
+    4.8,
+    -17.4
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ],
+   "kind": "seat"
+  },
+  "Pilot": {
+   "pos": [
+    2.0,
+    4.8,
+    -21.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "crew"
+  },
+  "CoPilot": {
+   "pos": [
+    -2.0,
+    4.8,
+    -21.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "crew"
+  },
+  "BoardL": {
+   "pos": [
+    -7.6,
+    0.0,
+    -12.8
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ],
+   "kind": "board"
+  },
+  "BoardR": {
+   "pos": [
+    7.6,
+    0.0,
+    -12.8
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "board"
+  }
+ }
+}

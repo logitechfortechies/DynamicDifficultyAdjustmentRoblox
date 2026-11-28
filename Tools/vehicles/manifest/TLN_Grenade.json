@@ -1,0 +1,32 @@
+{
+ "name": "TLN_Grenade",
+ "studsPerMetre": 4.0,
+ "parts": {
+  "Body": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "fixed"
+  }
+ },
+ "sets": {
+  "Arms": {
+   "color": "TLN_Grenade_Arms_color.png",
+   "rough": "TLN_Grenade_Arms_rough.png",
+   "metal": "TLN_Grenade_Arms_metal.png",
+   "normal": "TLN_Grenade_Arms_normal.png"
+  }
+ },
+ "objects": {
+  "TLN_Grenade_Body_Arms": 3444
+ },
+ "tris": 3444,
+ "anchors": {}
+}

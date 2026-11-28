@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "info": {
+  "sets": {
+   "Loot": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Loot_Loot_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Loot_Loot_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Loot_Loot_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Loot_Loot_normal.png"
+   }
+  },
+  "tris": 16406,
+  "objects": {
+   "TLN_Loot_ReliefBody_Loot": 1740,
+   "TLN_Loot_FirstAidBody_Loot": 2128,
+   "TLN_Loot_FirstAidDoor_Loot": 444,
+   "TLN_Loot_RifleCaseBody_Loot": 1388,
+   "TLN_Loot_RifleCaseLid_Loot": 1280,
+   "TLN_Loot_AmmoCanBody_Loot": 552,
+   "TLN_Loot_AmmoCanLid_Loot": 324,
+   "TLN_Loot_LockerBody_Loot": 760,
+   "TLN_Loot_LockerDoor_Loot": 2056,
+   "TLN_Loot_SafeBody_Loot": 1088,
+   "TLN_Loot_SafeDoor_Loot": 2742,
+   "TLN_Loot_ClipboardBody_Loot": 568,
+   "TLN_Loot_DuffelBody_Loot": 1336
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_Loot.fbx",
+  "elapsed": 86.2
+ },
+ "previews": [
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_all.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Relief.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_FirstAid.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_RifleCase.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_AmmoCan.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Locker.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Safe.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Clipboard.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Duffel.jpg"
+ ],
+ "elapsed": 105.5
+}

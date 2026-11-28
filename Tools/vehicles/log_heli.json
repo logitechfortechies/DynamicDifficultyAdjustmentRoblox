@@ -1,0 +1,59 @@
+{
+ "ok": true,
+ "what": "heli",
+ "info": {
+  "sets": {
+   "Hull": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Hull_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Hull_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Hull_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Hull_normal.png"
+   },
+   "Gear": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Gear_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Gear_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Gear_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Gear_normal.png"
+   },
+   "Cabin": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Cabin_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Cabin_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Cabin_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Cabin_normal.png"
+   },
+   "Rotor": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Rotor_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Rotor_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Rotor_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Kestrel_Rotor_normal.png"
+   }
+  },
+  "tris": 92668,
+  "objects": {
+   "TLN_Kestrel_Body_Hull1": 18000,
+   "TLN_Kestrel_Body_Hull2": 18000,
+   "TLN_Kestrel_Body_Hull3": 3010,
+   "TLN_Kestrel_Body_Glass": 3580,
+   "TLN_Kestrel_DoorL_Hull": 1968,
+   "TLN_Kestrel_DoorL_Glass": 280,
+   "TLN_Kestrel_DoorR_Hull": 1966,
+   "TLN_Kestrel_DoorR_Glass": 280,
+   "TLN_Kestrel_Body_Gear": 3616,
+   "TLN_Kestrel_Body_Neon": 950,
+   "TLN_Kestrel_Body_Cabin1": 18000,
+   "TLN_Kestrel_Body_Cabin2": 5646,
+   "TLN_Kestrel_RotorMain_Rotor": 14974,
+   "TLN_Kestrel_RotorTail_Rotor": 2398
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_Kestrel.fbx",
+  "elapsed": 82.9
+ },
+ "previews": [
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_front.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_rear.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_side.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_cabin.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_nose.jpg"
+ ],
+ "elapsed": 107.4
+}

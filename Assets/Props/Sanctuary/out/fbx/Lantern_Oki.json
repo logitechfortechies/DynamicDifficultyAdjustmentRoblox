@@ -1,0 +1,67 @@
+{
+ "name": "Lantern_Oki",
+ "tris": 2492,
+ "size": [
+  1.4,
+  3.022,
+  1.4
+ ],
+ "center": [
+  -0.0,
+  1.511,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Lantern_Oki_baked": {
+   "mat": "baked:Lantern_Oki",
+   "tris": 2492,
+   "center": [
+    -0.0,
+    1.511,
+    0.0
+   ],
+   "size": [
+    1.4001,
+    3.022,
+    1.4001
+   ]
+  }
+ },
+ "lights": [
+  {
+   "pos_studs_roblox": [
+    0,
+    1.47,
+    0
+   ],
+   "range": 14,
+   "brightness": 1.4,
+   "color": [
+    255,
+    196,
+    130
+   ]
+  }
+ ],
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Lantern_Oki_color.png",
+   "normal": "Lantern_Oki_normal.png",
+   "rough": "Lantern_Oki_rough.png",
+   "metal": "Lantern_Oki_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss",
+   "paper"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -2.2,
+  0.2,
+  -2.2
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "Reeds_Clump",
+ "tris": 80,
+ "size": [
+  2.619,
+  6.416,
+  2.76
+ ],
+ "center": [
+  -0.088,
+  3.208,
+  0.007
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Reeds_Clump_foliage": {
+   "mat": "foliage",
+   "tris": 80,
+   "center": [
+    -0.0882,
+    3.2076,
+    0.0069
+   ],
+   "size": [
+    2.6191,
+    6.4156,
+    2.76
+   ]
+  }
+ },
+ "surface": {
+  "AlphaMode": "Transparency",
+  "DoubleSidedModelled": true
+ },
+ "marker": [
+  -2.8978,
+  0.1998,
+  -2.8731
+ ]
+}

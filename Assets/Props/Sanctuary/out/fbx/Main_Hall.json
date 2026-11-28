@@ -1,0 +1,364 @@
+{
+ "name": "Main_Hall",
+ "tris": 110522,
+ "size": [
+  35.6,
+  39.449,
+  36.331
+ ],
+ "center": [
+  -0.0,
+  19.725,
+  -3.366
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Main_Hall_stone": {
+   "mat": "stone",
+   "tris": 1374,
+   "center": [
+    -0.0,
+    2.454,
+    -3.3657
+   ],
+   "size": [
+    35.6,
+    4.9081,
+    36.3315
+   ]
+  },
+  "Main_Hall_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 466,
+   "center": [
+    -0.0,
+    2.7407,
+    -3.3804
+   ],
+   "size": [
+    35.5414,
+    4.3347,
+    36.3022
+   ]
+  },
+  "Main_Hall_stone_blocks": {
+   "mat": "stone_blocks",
+   "tris": 92,
+   "center": [
+    -0.0,
+    1.725,
+    0.0
+   ],
+   "size": [
+    35.0,
+    3.45,
+    29.0
+   ]
+  },
+  "Main_Hall_wood_1": {
+   "mat": "wood",
+   "tris": 12516,
+   "center": [
+    -0.0,
+    9.9017,
+    0.0
+   ],
+   "size": [
+    33.52,
+    13.0033,
+    28.72
+   ]
+  },
+  "Main_Hall_wood_2": {
+   "mat": "wood",
+   "tris": 12652,
+   "center": [
+    -0.0,
+    22.6396,
+    0.0
+   ],
+   "size": [
+    33.52,
+    13.1709,
+    28.72
+   ]
+  },
+  "Main_Hall_wood_3": {
+   "mat": "wood",
+   "tris": 12572,
+   "center": [
+    -0.0,
+    33.4577,
+    0.0
+   ],
+   "size": [
+    28.32,
+    8.522,
+    22.32
+   ]
+  },
+  "Main_Hall_lacquer_red": {
+   "mat": "lacquer_red",
+   "tris": 17028,
+   "center": [
+    -0.0,
+    16.825,
+    0.0
+   ],
+   "size": [
+    27.52,
+    26.05,
+    23.52
+   ]
+  },
+  "Main_Hall_lacquer_blue": {
+   "mat": "lacquer_blue",
+   "tris": 7728,
+   "center": [
+    -0.0,
+    16.475,
+    0.0
+   ],
+   "size": [
+    25.722,
+    23.95,
+    21.722
+   ]
+  },
+  "Main_Hall_plaster": {
+   "mat": "plaster",
+   "tris": 450,
+   "center": [
+    -0.0,
+    21.11,
+    0.0
+   ],
+   "size": [
+    18.8,
+    33.62,
+    12.4
+   ]
+  },
+  "Main_Hall_roof_tile_1": {
+   "mat": "roof_tile",
+   "tris": 13286,
+   "center": [
+    11.3765,
+    28.092,
+    0.0
+   ],
+   "size": [
+    10.801,
+    22.7147,
+    28.7525
+   ]
+  },
+  "Main_Hall_roof_tile_2": {
+   "mat": "roof_tile",
+   "tris": 12950,
+   "center": [
+    -0.0,
+    27.6023,
+    0.0
+   ],
+   "size": [
+    19.04,
+    21.7354,
+    28.4
+   ]
+  },
+  "Main_Hall_roof_tile_3": {
+   "mat": "roof_tile",
+   "tris": 13284,
+   "center": [
+    -11.3765,
+    28.092,
+    0.0
+   ],
+   "size": [
+    10.801,
+    22.7147,
+    28.7525
+   ]
+  },
+  "Main_Hall_paper": {
+   "mat": "paper",
+   "tris": 204,
+   "center": [
+    -0.0,
+    16.005,
+    -0.025
+   ],
+   "size": [
+    15.08,
+    22.89,
+    12.99
+   ]
+  },
+  "Main_Hall_bronze": {
+   "mat": "bronze",
+   "tris": 5920,
+   "center": [
+    -0.0,
+    14.765,
+    0.0
+   ],
+   "size": [
+    33.68,
+    16.93,
+    27.6565
+   ]
+  }
+ },
+ "glow": [
+  {
+   "wall": [
+    -7.2,
+    -6.0,
+    7.2,
+    -6.0
+   ],
+   "u": [
+    0.68,
+    4.12
+   ],
+   "z": [
+    5.4,
+    11.4
+   ]
+  },
+  {
+   "wall": [
+    -7.2,
+    -6.0,
+    7.2,
+    -6.0
+   ],
+   "u": [
+    10.28,
+    13.72
+   ],
+   "z": [
+    5.4,
+    11.4
+   ]
+  },
+  {
+   "wall": [
+    7.2,
+    -6.0,
+    7.2,
+    6.0
+   ],
+   "u": [
+    1.48,
+    5.32
+   ],
+   "z": [
+    5.4,
+    11.4
+   ]
+  },
+  {
+   "wall": [
+    7.2,
+    -6.0,
+    7.2,
+    6.0
+   ],
+   "u": [
+    6.68,
+    10.53
+   ],
+   "z": [
+    5.4,
+    11.4
+   ]
+  },
+  {
+   "wall": [
+    -7.2,
+    6.0,
+    -7.2,
+    -6.0
+   ],
+   "u": [
+    1.48,
+    5.32
+   ],
+   "z": [
+    5.4,
+    11.4
+   ]
+  },
+  {
+   "wall": [
+    -7.2,
+    6.0,
+    -7.2,
+    -6.0
+   ],
+   "u": [
+    6.68,
+    10.53
+   ],
+   "z": [
+    5.4,
+    11.4
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "pos_studs_roblox": [
+    -4,
+    8.8,
+    0
+   ],
+   "range": 24,
+   "brightness": 1.5,
+   "color": [
+    255,
+    186,
+    120
+   ]
+  },
+  {
+   "pos_studs_roblox": [
+    4,
+    8.8,
+    0
+   ],
+   "range": 24,
+   "brightness": 1.5,
+   "color": [
+    255,
+    186,
+    120
+   ]
+  },
+  {
+   "pos_studs_roblox": [
+    0,
+    24.45,
+    0
+   ],
+   "range": 24,
+   "brightness": 1.3,
+   "color": [
+    255,
+    186,
+    120
+   ]
+  }
+ ],
+ "interior": {
+  "floor_y": 4.3,
+  "use": "shrine altar (purify) inside the sanctum; komainu pair at the stair foot"
+ },
+ "marker": [
+  -19.3,
+  0.2,
+  -23.0315
+ ]
+}

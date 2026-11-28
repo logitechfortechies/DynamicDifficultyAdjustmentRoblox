@@ -1,0 +1,40 @@
+{
+ "name": "Fern",
+ "tris": 216,
+ "size": [
+  3.415,
+  1.23,
+  3.45
+ ],
+ "center": [
+  0.006,
+  0.61,
+  -0.067
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Fern_foliage": {
+   "mat": "foliage",
+   "tris": 216,
+   "center": [
+    0.0062,
+    0.6097,
+    -0.0674
+   ],
+   "size": [
+    3.4149,
+    1.2302,
+    3.4496
+   ]
+  }
+ },
+ "surface": {
+  "AlphaMode": "Transparency",
+  "DoubleSidedModelled": true
+ },
+ "marker": [
+  -3.2013,
+  0.1946,
+  -3.2921
+ ]
+}

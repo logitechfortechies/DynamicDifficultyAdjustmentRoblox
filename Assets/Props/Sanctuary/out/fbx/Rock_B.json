@@ -1,0 +1,50 @@
+{
+ "name": "Rock_B",
+ "tris": 5120,
+ "size": [
+  2.471,
+  1.274,
+  2.439
+ ],
+ "center": [
+  0.013,
+  0.552,
+  -0.056
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Rock_B_baked": {
+   "mat": "baked:Rock_B",
+   "tris": 5120,
+   "center": [
+    0.0132,
+    0.5516,
+    -0.0556
+   ],
+   "size": [
+    2.471,
+    1.274,
+    2.4388
+   ]
+  }
+ },
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Rock_B_color.png",
+   "normal": "Rock_B_normal.png",
+   "rough": "Rock_B_rough.png",
+   "metal": "Rock_B_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -2.7223,
+  0.1146,
+  -2.7749
+ ]
+}

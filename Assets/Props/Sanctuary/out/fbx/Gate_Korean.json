@@ -1,0 +1,106 @@
+{
+ "name": "Gate_Korean",
+ "tris": 20088,
+ "size": [
+  18.629,
+  19.279,
+  9.251
+ ],
+ "center": [
+  -0.0,
+  9.64,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Gate_Korean_stone": {
+   "mat": "stone",
+   "tris": 502,
+   "center": [
+    -0.0,
+    0.47,
+    0.0
+   ],
+   "size": [
+    11.4945,
+    0.94,
+    7.1087
+   ]
+  },
+  "Gate_Korean_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 498,
+   "center": [
+    -0.0,
+    0.675,
+    0.0
+   ],
+   "size": [
+    11.4786,
+    0.55,
+    7.1087
+   ]
+  },
+  "Gate_Korean_wood": {
+   "mat": "wood",
+   "tris": 5764,
+   "center": [
+    -0.0,
+    8.5435,
+    -0.0315
+   ],
+   "size": [
+    18.52,
+    16.013,
+    9.183
+   ]
+  },
+  "Gate_Korean_lacquer_red": {
+   "mat": "lacquer_red",
+   "tris": 1952,
+   "center": [
+    -0.0,
+    6.935,
+    0.0
+   ],
+   "size": [
+    12.4,
+    11.97,
+    5.0
+   ]
+  },
+  "Gate_Korean_plaster": {
+   "mat": "plaster",
+   "tris": 24,
+   "center": [
+    -0.0,
+    17.525,
+    0.0
+   ],
+   "size": [
+    9.8,
+    0.45,
+    0.78
+   ]
+  },
+  "Gate_Korean_roof_tile": {
+   "mat": "roof_tile",
+   "tris": 11348,
+   "center": [
+    -0.0,
+    16.0466,
+    0.0
+   ],
+   "size": [
+    18.629,
+    6.4655,
+    9.2505
+   ]
+  }
+ },
+ "marker": [
+  -10.8145,
+  0.2,
+  -6.1253
+ ]
+}

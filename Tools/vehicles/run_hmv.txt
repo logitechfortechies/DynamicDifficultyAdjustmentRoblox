@@ -1,0 +1,96 @@
+00:32.172  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\veh_kit.py:298: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world = sc.world or bpy.data.worlds.new("W"); sc.world.use_nodes = True
+02:13.016  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_HMV_front.jpg'
+02:15.625  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_HMV_rear.jpg'
+02:18.172  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_HMV_side.jpg'
+02:20.875  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_HMV_top.jpg'
+02:23.453  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_HMV_low.jpg'
+02:23.469  reports          | WARNING Path 'D:\SteamLibrary\steamapps\common\Blender\5.3\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Dots Stroke'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+02:23.469  reports          | WARNING Path 'D:\SteamLibrary\steamapps\common\Blender\5.3\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Material'
+Info: No active image found in material slot (5) for object "TLN_HMV_Body_Body"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (5) for object "TLN_HMV_Body_Body"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (5) for object "TLN_HMV_Body_Body"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (5) for object "TLN_HMV_Body_Body"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (5) for object "TLN_HMV_Body_Body"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Body done 64.0
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Cabin done 98.1
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Wheel done 128.5
+
+FBX export starting... 'C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_HMV.fbx'
+export finished in 0.1136 sec.
+Info: Saved as "hmv.blend"
+VEH_RESULT {"ok": true, "what": "hmv", "previews": ["C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_front.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_rear.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_side.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_top.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_low.jpg"], "elapsed": 143.0}
+
+Blender quit

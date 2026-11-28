@@ -1,0 +1,150 @@
+{
+ "name": "Shrine_Gable",
+ "tris": 20290,
+ "size": [
+  17.12,
+  16.259,
+  16.0
+ ],
+ "center": [
+  -0.0,
+  8.13,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Shrine_Gable_stone": {
+   "mat": "stone",
+   "tris": 278,
+   "center": [
+    -0.0,
+    0.6,
+    -1.005
+   ],
+   "size": [
+    14.6,
+    1.2,
+    12.61
+   ]
+  },
+  "Shrine_Gable_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 62,
+   "center": [
+    0.0117,
+    0.77,
+    -1.0079
+   ],
+   "size": [
+    14.5766,
+    0.86,
+    12.569
+   ]
+  },
+  "Shrine_Gable_stone_blocks": {
+   "mat": "stone_blocks",
+   "tris": 92,
+   "center": [
+    -0.0,
+    0.45,
+    0.0
+   ],
+   "size": [
+    14.0,
+    0.9,
+    10.0
+   ]
+  },
+  "Shrine_Gable_wood": {
+   "mat": "wood",
+   "tris": 5070,
+   "center": [
+    -0.0,
+    7.8883,
+    0.0
+   ],
+   "size": [
+    17.12,
+    13.3767,
+    14.32
+   ]
+  },
+  "Shrine_Gable_lacquer_black": {
+   "mat": "lacquer_black",
+   "tris": 1200,
+   "center": [
+    -0.0,
+    5.5,
+    0.0
+   ],
+   "size": [
+    12.8,
+    8.6,
+    8.4
+   ]
+  },
+  "Shrine_Gable_plaster": {
+   "mat": "plaster",
+   "tris": 152,
+   "center": [
+    -0.0,
+    11.965,
+    0.0
+   ],
+   "size": [
+    11.2,
+    5.53,
+    14.4
+   ]
+  },
+  "Shrine_Gable_roof_tile": {
+   "mat": "roof_tile",
+   "tris": 13020,
+   "center": [
+    -0.0,
+    13.1771,
+    0.0
+   ],
+   "size": [
+    16.909,
+    6.1644,
+    16.0005
+   ]
+  },
+  "Shrine_Gable_paper": {
+   "mat": "paper",
+   "tris": 416,
+   "center": [
+    -0.0,
+    5.021,
+    -3.72
+   ],
+   "size": [
+    9.8308,
+    4.442,
+    0.04
+   ]
+  }
+ },
+ "lights": [
+  {
+   "pos_studs_roblox": [
+    0,
+    5.2,
+    0
+   ],
+   "range": 16,
+   "brightness": 1.3,
+   "color": [
+    255,
+    190,
+    120
+   ]
+  }
+ ],
+ "marker": [
+  -10.06,
+  0.2,
+  -9.5002
+ ]
+}

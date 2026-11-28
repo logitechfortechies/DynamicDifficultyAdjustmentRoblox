@@ -1,0 +1,64 @@
+{
+ "name": "Terrace_Wall",
+ "tris": 216,
+ "size": [
+  16.2,
+  4.0,
+  2.0
+ ],
+ "center": [
+  -0.0,
+  2.0,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Terrace_Wall_stone": {
+   "mat": "stone",
+   "tris": 82,
+   "center": [
+    -0.0,
+    3.7854,
+    0.0
+   ],
+   "size": [
+    16.2,
+    0.3707,
+    2.0
+   ]
+  },
+  "Terrace_Wall_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 50,
+   "center": [
+    -0.0,
+    3.77,
+    0.0
+   ],
+   "size": [
+    16.2,
+    0.46,
+    2.0
+   ]
+  },
+  "Terrace_Wall_stone_blocks": {
+   "mat": "stone_blocks",
+   "tris": 84,
+   "center": [
+    -0.0,
+    1.7912,
+    0.0
+   ],
+   "size": [
+    16.0,
+    3.5824,
+    1.6
+   ]
+  }
+ },
+ "marker": [
+  -9.6,
+  0.2,
+  -2.5
+ ]
+}

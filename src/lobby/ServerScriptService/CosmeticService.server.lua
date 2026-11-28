@@ -1,0 +1,264 @@
+-- CosmeticService
+-- DataStore-backed Endgame Yen Sinks: Weapon Skins, Flashlight Lenses, Survivor Titles.
+-- Spends Yen via ServerStorage.GameHooks.AddYen and replicates equipped cosmetics via Player Attributes.
+
+local Players           = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage     = game:GetService("ServerStorage")
+local DataStoreService  = game:GetService("DataStoreService")
+local RunService        = game:GetService("RunService")
+
+local HG      = ReplicatedStorage:WaitForChild("HorrorGame")
+local Modules = HG:WaitForChild("Modules")
+local Remotes = HG:WaitForChild("Remotes")
+local Catalog = require(Modules:WaitForChild("CosmeticCatalog"))
+
+local remote = Remotes:FindFirstChild("CosmeticRemote")
+if not remote then
+	remote = Instance.new("RemoteFunction")
+	remote.Name = "CosmeticRemote"
+	remote.Parent = Remotes
+end
+
+local store = nil
+pcall(function() store = DataStoreService:GetDataStore("TLN_Cosmetics_v1") end)
+
+local profiles = {}
+
+local function defaultProfile()
+	local owned = {}
+	local equipped = {}
+	for _, cat in ipairs(Catalog.CATEGORIES) do
+		local defId = Catalog.DEFAULTS[cat]
+		owned[cat] = { [defId] = true }
+		equipped[cat] = defId
+	end
+	return { owned = owned, equipped = equipped, dirty = false }
+end
+
+local function normalize(raw)
+	local p = defaultProfile()
+	if type(raw) ~= "table" then return p end
+	if type(raw.owned) == "table" then
+		for _, cat in ipairs(Catalog.CATEGORIES) do
+			if type(raw.owned[cat]) == "table" then
+				for id, v in pairs(raw.owned[cat]) do
+					if v == true and Catalog.get(cat, id) then
+						p.owned[cat][id] = true
+					end
+				end
+			end
+		end
+	end
+	if type(raw.equipped) == "table" then
+		for _, cat in ipairs(Catalog.CATEGORIES) do
+			local eq = raw.equipped[cat]
+			if type(eq) == "string" and p.owned[cat][eq] and Catalog.get(cat, eq) then
+				p.equipped[cat] = eq
+			end
+		end
+	end
+	return p
+end
+
+local function applyFlashlightTint(player)
+	local char = player.Character
+	local torso = char and char:FindFirstChild("Torso")
+	local att = torso and torso:FindFirstChild("FlashlightAttachment")
+	local light = att and att:FindFirstChild("Flashlight")
+	if light and light:IsA("SpotLight") then
+		light.Color = Catalog.flashlightColor(player:GetAttribute("Cosmetic_Flashlight"))
+	end
+end
+
+local function publish(player)
+	local prof = profiles[player]
+	if not prof then return end
+	local skinId  = prof.equipped.WeaponSkins or "Standard"
+	local flId    = prof.equipped.FlashlightLenses or "White"
+	local titleId = prof.equipped.SurvivorTitles or "Default"
+	local titleDef = Catalog.get("SurvivorTitles", titleId)
+	player:SetAttribute("Cosmetic_WeaponSkin", skinId)
+	player:SetAttribute("Cosmetic_Flashlight", flId)
+	player:SetAttribute("Cosmetic_Title", titleId)
+	player:SetAttribute("Cosmetic_TitleLabel", titleDef and (titleDef.label or "") or "")
+	applyFlashlightTint(player)
+end
+
+local function grantFreeAttrUnlocks(player)
+	local prof = profiles[player]
+	if not prof then return end
+	local changed = false
+	for _, cat in ipairs(Catalog.CATEGORIES) do
+		for _, item in ipairs(Catalog.ITEMS[cat]) do
+			if item.freeAttr and player:GetAttribute(item.freeAttr) == true and not prof.owned[cat][item.id] then
+				prof.owned[cat][item.id] = true
+				prof.dirty = true
+				changed = true
+			end
+		end
+	end
+	if changed then publish(player) end
+end
+
+local function loadProfile(player)
+	local prof = defaultProfile()
+	if store and player.UserId > 0 then
+		local ok, data = pcall(function() return store:GetAsync("u_" .. player.UserId) end)
+		if ok and data then prof = normalize(data) end
+	end
+	profiles[player] = prof
+	grantFreeAttrUnlocks(player)
+	publish(player)
+end
+
+local function saveProfile(player)
+	local prof = profiles[player]
+	if not prof or not prof.dirty or not store or player.UserId <= 0 then return end
+	prof.dirty = false
+	local payload = { owned = prof.owned, equipped = prof.equipped }
+	pcall(function() store:SetAsync("u_" .. player.UserId, payload) end)
+end
+
+local function onPlayerAdded(player)
+	loadProfile(player)
+	player.CharacterAdded:Connect(function()
+		task.delay(0.35, function()
+			if player.Parent then applyFlashlightTint(player) end
+		end)
+	end)
+	player:GetAttributeChangedSignal("UnlockedTitle_ShogunSlayer"):Connect(function()
+		grantFreeAttrUnlocks(player)
+		saveProfile(player)
+	end)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerAdded, p) end
+
+Players.PlayerRemoving:Connect(function(player)
+	saveProfile(player)
+	profiles[player] = nil
+end)
+
+game:BindToClose(function()
+	local pending = 0
+	for _, p in ipairs(Players:GetPlayers()) do
+		pending += 1
+		task.spawn(function()
+			saveProfile(p)
+			pending -= 1
+		end)
+	end
+	local t0 = os.clock()
+	local limit = RunService:IsStudio() and 2 or 12
+	while pending > 0 and os.clock() - t0 < limit do task.wait(0.1) end
+end)
+
+local function deductYen(player, cost)
+	if cost <= 0 then return true end
+	local yen = tonumber(player:GetAttribute("Yen")) or 0
+	if yen < cost then return false end
+	local hooks = ServerStorage:FindFirstChild("GameHooks")
+	local addYen = hooks and hooks:FindFirstChild("AddYen")
+	if not addYen then return false end
+	addYen:Fire(player, -cost)
+	return true
+end
+
+local function serialize(prof)
+	return { owned = prof.owned, equipped = prof.equipped }
+end
+
+remote.OnServerInvoke = function(player, action, category, itemId)
+	local prof = profiles[player]
+	if not prof then
+		loadProfile(player)
+		prof = profiles[player]
+	end
+	grantFreeAttrUnlocks(player)
+
+	if action == "get" then
+		return { ok = true, data = serialize(prof) }
+	end
+
+	local item = Catalog.get(category, itemId)
+	if not item then
+		return { ok = false, msg = "Unknown cosmetic item.", data = serialize(prof) }
+	end
+
+	if action == "equip" then
+		if not prof.owned[category][item.id] then
+			return { ok = false, msg = "Not unlocked yet.", data = serialize(prof) }
+		end
+		prof.equipped[category] = item.id
+		prof.dirty = true
+		publish(player)
+		return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
+	elseif action == "buy" then
+		if prof.owned[category][item.id] then
+			prof.equipped[category] = item.id
+			prof.dirty = true
+			publish(player)
+			return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
+		end
+		local price = tonumber(item.price) or 0
+		if item.freeAttr and player:GetAttribute(item.freeAttr) == true then price = 0 end
+		if not deductYen(player, price) then
+			return { ok = false, msg = ("Need \u{00A5}%d to unlock %s."):format(price, item.name), data = serialize(prof) }
+		end
+		prof.owned[category][item.id] = true
+		prof.equipped[category] = item.id
+		prof.dirty = true
+		publish(player)
+		task.spawn(saveProfile, player)
+		return { ok = true, msg = "Unlocked & equipped " .. item.name .. "!", data = serialize(prof) }
+	end
+
+	return { ok = false, msg = "Invalid action.", data = serialize(prof) }
+end
+
+-- Admin helper for AdminCommands / ChatCommands
+_G.TLN_AdminCosmetic = function(player, action, category, itemId)
+	local prof = profiles[player]
+	if not prof then loadProfile(player); prof = profiles[player] end
+	if action == "unlockall" then
+		local count = 0
+		for _, cat in ipairs(Catalog.CATEGORIES) do
+			for _, item in ipairs(Catalog.ITEMS[cat]) do
+				prof.owned[cat][item.id] = true
+				count += 1
+			end
+		end
+		player:SetAttribute("UnlockedTitle_ShogunSlayer", true)
+		prof.dirty = true
+		publish(player)
+		task.spawn(saveProfile, player)
+		return true, ("Unlocked all %d Armory cosmetics (Skins, Lenses, Titles)!"):format(count)
+	elseif action == "set" then
+		local list = Catalog.ITEMS[category]
+		if not list then return false, "Unknown category." end
+		local want = tostring(itemId or ""):lower()
+		local found = nil
+		for _, item in ipairs(list) do
+			if item.id:lower() == want or item.name:lower():find(want, 1, true) then
+				found = item
+				break
+			end
+		end
+		if not found then
+			local ids = {}
+			for _, item in ipairs(list) do table.insert(ids, item.id) end
+			return false, "Options: " .. table.concat(ids, ", ")
+		end
+		prof.owned[category][found.id] = true
+		prof.equipped[category] = found.id
+		prof.dirty = true
+		publish(player)
+		task.spawn(saveProfile, player)
+		return true, ("Equipped %s (%s)"):format(found.name, found.id)
+	end
+	return false, "Unknown admin cosmetic action."
+end
+
+print("[CosmeticService] Active.")

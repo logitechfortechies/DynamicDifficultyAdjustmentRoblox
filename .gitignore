@@ -1,0 +1,21 @@
+# Third-party reference material and downloads (inspiration only, not ours to publish)
+RE/
+
+# Blender and Studio backups / locks
+*.blend1
+*.blend2
+*.rbxl.lock
+*.rbxlx.lock
+
+# Tool run logs
+Tools/*log*.txt
+Tools/hq_log*.json
+
+# Python
+__pycache__/
+*.pyc
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

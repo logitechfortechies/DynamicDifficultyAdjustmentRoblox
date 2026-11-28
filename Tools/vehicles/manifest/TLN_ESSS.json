@@ -1,0 +1,152 @@
+{
+ "name": "TLN_ESSS",
+ "studsPerMetre": 4.0,
+ "parts": {
+  "Body": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "fixed"
+  },
+  "Missile1": {
+   "pivot": [
+    -9.4,
+    8.1,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile2": {
+   "pivot": [
+    -9.4,
+    6.7,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile3": {
+   "pivot": [
+    -13.4,
+    8.1,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile4": {
+   "pivot": [
+    -13.4,
+    6.7,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile5": {
+   "pivot": [
+    9.4,
+    8.1,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile6": {
+   "pivot": [
+    9.4,
+    6.7,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile7": {
+   "pivot": [
+    13.4,
+    8.1,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile8": {
+   "pivot": [
+    13.4,
+    6.7,
+    -12.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  }
+ },
+ "sets": {
+  "Arms": {
+   "color": "TLN_ESSS_Arms_color.png",
+   "rough": "TLN_ESSS_Arms_rough.png",
+   "metal": "TLN_ESSS_Arms_metal.png",
+   "normal": "TLN_ESSS_Arms_normal.png"
+  }
+ },
+ "objects": {
+  "TLN_ESSS_Body_Arms": 4752,
+  "TLN_ESSS_Missile1_Arms": 648,
+  "TLN_ESSS_Missile1_Glass": 142,
+  "TLN_ESSS_Missile2_Arms": 648,
+  "TLN_ESSS_Missile2_Glass": 142,
+  "TLN_ESSS_Missile3_Arms": 648,
+  "TLN_ESSS_Missile3_Glass": 142,
+  "TLN_ESSS_Missile4_Arms": 648,
+  "TLN_ESSS_Missile4_Glass": 142,
+  "TLN_ESSS_Missile5_Arms": 648,
+  "TLN_ESSS_Missile5_Glass": 142,
+  "TLN_ESSS_Missile6_Arms": 648,
+  "TLN_ESSS_Missile6_Glass": 142,
+  "TLN_ESSS_Missile7_Arms": 648,
+  "TLN_ESSS_Missile7_Glass": 142,
+  "TLN_ESSS_Missile8_Arms": 648,
+  "TLN_ESSS_Missile8_Glass": 142
+ },
+ "tris": 11072,
+ "anchors": {}
+}

@@ -1,0 +1,65 @@
+{
+ "name": "Fountain",
+ "tris": 1740,
+ "size": [
+  12.7,
+  8.0,
+  12.7
+ ],
+ "center": [
+  -0.0,
+  4.0,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Fountain_baked": {
+   "mat": "baked:Fountain",
+   "tris": 1740,
+   "center": [
+    -0.0,
+    4.0,
+    0.0
+   ],
+   "size": [
+    12.7,
+    8.0,
+    12.7
+   ]
+  }
+ },
+ "water": [
+  {
+   "radius": 5.6,
+   "y": 1.2
+  },
+  {
+   "radius": 2.8,
+   "y": 4.0
+  },
+  {
+   "radius": 1.7,
+   "y": 6.2
+  }
+ ],
+ "note": "placer adds water discs (Glass, transparent) + a falling-water ParticleEmitter at each tier lip",
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Fountain_color.png",
+   "normal": "Fountain_normal.png",
+   "rough": "Fountain_rough.png",
+   "metal": "Fountain_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -7.85,
+  0.2,
+  -7.85
+ ]
+}

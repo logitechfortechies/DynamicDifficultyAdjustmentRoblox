@@ -1,0 +1,64 @@
+{
+ "name": "Torii_Stone",
+ "tris": 2040,
+ "size": [
+  22.845,
+  20.939,
+  3.45
+ ],
+ "center": [
+  -0.0,
+  10.436,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Torii_Stone_stone": {
+   "mat": "stone",
+   "tris": 1538,
+   "center": [
+    -0.0,
+    10.4333,
+    0.0
+   ],
+   "size": [
+    22.8454,
+    20.934,
+    3.45
+   ]
+  },
+  "Torii_Stone_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 490,
+   "center": [
+    -0.0,
+    10.7028,
+    0.0
+   ],
+   "size": [
+    22.3546,
+    20.4057,
+    3.45
+   ]
+  },
+  "Torii_Stone_wood": {
+   "mat": "wood",
+   "tris": 12,
+   "center": [
+    -0.0,
+    16.085,
+    -0.66
+   ],
+   "size": [
+    1.6,
+    2.03,
+    0.1
+   ]
+  }
+ },
+ "marker": [
+  -12.9227,
+  0.1663,
+  -3.225
+ ]
+}

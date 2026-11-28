@@ -1,0 +1,40 @@
+{
+ "name": "Grass_Clump",
+ "tris": 96,
+ "size": [
+  3.184,
+  3.515,
+  4.252
+ ],
+ "center": [
+  0.11,
+  1.757,
+  -0.05
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Grass_Clump_foliage": {
+   "mat": "foliage",
+   "tris": 96,
+   "center": [
+    0.1097,
+    1.7569,
+    -0.0497
+   ],
+   "size": [
+    3.1844,
+    3.5154,
+    4.2515
+   ]
+  }
+ },
+ "surface": {
+  "AlphaMode": "Transparency",
+  "DoubleSidedModelled": true
+ },
+ "marker": [
+  -2.9825,
+  0.1992,
+  -3.6755
+ ]
+}

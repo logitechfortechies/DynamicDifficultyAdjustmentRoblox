@@ -1,0 +1,60 @@
+{
+ "ok": true,
+ "what": "hmv",
+ "info": {
+  "sets": {
+   "Body": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Body_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Body_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Body_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Body_normal.png"
+   },
+   "Cabin": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Cabin_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Cabin_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Cabin_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Cabin_normal.png"
+   },
+   "Wheel": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Wheel_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Wheel_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Wheel_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_HMV_Wheel_normal.png"
+   }
+  },
+  "tris": 111328,
+  "objects": {
+   "TLN_HMV_Body_Body1": 18000,
+   "TLN_HMV_Body_Body2": 7340,
+   "TLN_HMV_Body_Neon": 1180,
+   "TLN_HMV_Body_Glass": 60,
+   "TLN_HMV_DoorFL_Body": 2408,
+   "TLN_HMV_DoorFL_Glass": 12,
+   "TLN_HMV_DoorFL_Cabin": 108,
+   "TLN_HMV_DoorFR_Body": 2408,
+   "TLN_HMV_DoorFR_Glass": 12,
+   "TLN_HMV_DoorFR_Cabin": 108,
+   "TLN_HMV_DoorRL_Body": 2408,
+   "TLN_HMV_DoorRL_Glass": 12,
+   "TLN_HMV_DoorRL_Cabin": 108,
+   "TLN_HMV_DoorRR_Body": 2408,
+   "TLN_HMV_DoorRR_Glass": 12,
+   "TLN_HMV_DoorRR_Cabin": 108,
+   "TLN_HMV_WheelFL_Wheel": 16700,
+   "TLN_HMV_WheelFR_Wheel": 16700,
+   "TLN_HMV_WheelRL_Wheel": 16700,
+   "TLN_HMV_WheelRR_Wheel": 16700,
+   "TLN_HMV_Body_Cabin": 7836
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_HMV.fbx",
+  "elapsed": 128.7
+ },
+ "previews": [
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_front.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_rear.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_side.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_top.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_HMV_low.jpg"
+ ],
+ "elapsed": 143.0
+}

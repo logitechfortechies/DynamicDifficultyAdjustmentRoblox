@@ -1,0 +1,92 @@
+{
+ "name": "Torii_Red",
+ "tris": 2344,
+ "size": [
+  23.836,
+  22.959,
+  2.755
+ ],
+ "center": [
+  -0.0,
+  11.429,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Torii_Red_stone": {
+   "mat": "stone",
+   "tris": 36,
+   "center": [
+    -0.0,
+    0.175,
+    0.0
+   ],
+   "size": [
+    17.3859,
+    0.45,
+    2.755
+   ]
+  },
+  "Torii_Red_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 28,
+   "center": [
+    -0.0,
+    0.325,
+    0.0
+   ],
+   "size": [
+    17.3859,
+    0.15,
+    2.755
+   ]
+  },
+  "Torii_Red_wood": {
+   "mat": "wood",
+   "tris": 12,
+   "center": [
+    -0.0,
+    17.825,
+    -0.66
+   ],
+   "size": [
+    1.6,
+    2.55,
+    0.1
+   ]
+  },
+  "Torii_Red_lacquer_red": {
+   "mat": "lacquer_red",
+   "tris": 980,
+   "center": [
+    -0.0,
+    10.3361,
+    0.0
+   ],
+   "size": [
+    21.0,
+    20.7279,
+    2.052
+   ]
+  },
+  "Torii_Red_lacquer_black": {
+   "mat": "lacquer_black",
+   "tris": 1288,
+   "center": [
+    -0.0,
+    11.4544,
+    0.0
+   ],
+   "size": [
+    23.836,
+    22.9089,
+    2.242
+   ]
+  }
+ },
+ "marker": [
+  -13.418,
+  0.15,
+  -2.8775
+ ]
+}

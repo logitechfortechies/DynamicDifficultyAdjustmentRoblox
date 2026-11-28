@@ -1,0 +1,62 @@
+00:22.187  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\veh_kit.py:298: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world = sc.world or bpy.data.worlds.new("W"); sc.world.use_nodes = True
+01:37.437  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Kestrel_front.jpg'
+01:40.187  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Kestrel_rear.jpg'
+01:42.812  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Kestrel_side.jpg'
+01:45.453  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Kestrel_cabin.jpg'
+01:48.140  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Kestrel_nose.jpg'
+01:48.140  reports          | WARNING Path 'D:\SteamLibrary\steamapps\common\Blender\5.3\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Dots Stroke'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+01:48.140  reports          | WARNING Path 'D:\SteamLibrary\steamapps\common\Blender\5.3\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Material'
+Info: No active image found in material slot (3) for object "TLN_Kestrel_Body_Hull"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (3) for object "TLN_Kestrel_Body_Hull"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (3) for object "TLN_Kestrel_Body_Hull"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (3) for object "TLN_Kestrel_Body_Hull"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (3) for object "TLN_Kestrel_Body_Hull"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Hull done 34.6
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Gear done 48.5
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Cabin done 63.0
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Rotor done 82.5
+
+FBX export starting... 'C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_Kestrel.fbx'
+export finished in 0.0811 sec.
+Info: Saved as "heli.blend"
+VEH_RESULT {"ok": true, "what": "heli", "previews": ["C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_front.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_rear.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_side.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_cabin.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Kestrel_nose.jpg"], "elapsed": 107.4}
+
+Blender quit

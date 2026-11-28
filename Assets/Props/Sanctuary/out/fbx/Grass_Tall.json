@@ -1,0 +1,40 @@
+{
+ "name": "Grass_Tall",
+ "tris": 128,
+ "size": [
+  4.167,
+  5.258,
+  4.306
+ ],
+ "center": [
+  0.117,
+  2.628,
+  0.099
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Grass_Tall_foliage": {
+   "mat": "foliage",
+   "tris": 128,
+   "center": [
+    0.1168,
+    2.6284,
+    0.0991
+   ],
+   "size": [
+    4.1674,
+    5.2579,
+    4.3059
+   ]
+  }
+ },
+ "surface": {
+  "AlphaMode": "Transparency",
+  "DoubleSidedModelled": true
+ },
+ "marker": [
+  -3.4669,
+  0.1994,
+  -3.5539
+ ]
+}

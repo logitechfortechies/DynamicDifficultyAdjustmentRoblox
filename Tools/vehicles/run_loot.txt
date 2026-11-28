@@ -1,0 +1,108 @@
+00:05.531  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+veh_kit.py:298: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world = sc.world or bpy.data.worlds.new("W"); sc.world.use_nodes = True
+01:29.844  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_all.jpg'
+01:31.938  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_Relief.jpg'
+01:34.063  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_FirstAid.jpg'
+01:36.078  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_RifleCase.jpg'
+01:38.172  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_AmmoCan.jpg'
+01:40.203  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_Locker.jpg'
+01:42.266  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_Safe.jpg'
+01:44.281  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_Clipboard.jpg'
+01:46.313  render           | Saved: 'C:\Users\ACER\Documents\TheLastNoobian\Tools\vehicles\preview\TLN_Loot_Duffel.jpg'
+01:46.313  reports          | WARNING Path 'D:\SteamLibrary\steamapps\common\Blender\5.3\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Dots Stroke'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+01:46.313  reports          | WARNING Path 'D:\SteamLibrary\steamapps\common\Blender\5.3\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Material'
+Info: No active image found in material slot (1) for object "TLN_Loot_FirstAidBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerDoor_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_SafeBody_Loot"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (1) for object "TLN_Loot_FirstAidBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerDoor_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_SafeBody_Loot"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (1) for object "TLN_Loot_FirstAidBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerDoor_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_SafeBody_Loot"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (1) for object "TLN_Loot_FirstAidBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerDoor_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_SafeBody_Loot"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: No active image found in material slot (1) for object "TLN_Loot_FirstAidBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerBody_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_LockerDoor_Loot"
+Info: No active image found in material slot (1) for object "TLN_Loot_SafeBody_Loot"
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+SET Loot done 86.1
+
+FBX export starting... 'C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_Loot.fbx'
+export finished in 0.0377 sec.
+Info: Saved as "loot.blend"
+LOOT_RESULT {"ok": true, "previews": ["C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_all.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Relief.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_FirstAid.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_RifleCase.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_AmmoCan.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Locker.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Safe.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Clipboard.jpg", "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Loot_Duffel.jpg"], "elapsed": 105.5}
+
+Blender quit

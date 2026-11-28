@@ -1,0 +1,54 @@
+{
+ "name": "Fir_Medium",
+ "tris": 2540,
+ "size": [
+  23.554,
+  40.607,
+  23.34
+ ],
+ "center": [
+  -0.313,
+  19.703,
+  0.551
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Fir_Medium_wood": {
+   "mat": "wood",
+   "tris": 360,
+   "center": [
+    -0.1719,
+    18.7,
+    0.0403
+   ],
+   "size": [
+    4.2837,
+    38.6,
+    4.2378
+   ]
+  },
+  "Fir_Medium_conifer": {
+   "mat": "conifer",
+   "tris": 2180,
+   "center": [
+    -0.3127,
+    22.0772,
+    0.551
+   ],
+   "size": [
+    23.5542,
+    35.8586,
+    23.3395
+   ]
+  }
+ },
+ "surface": {
+  "AlphaMode": "Transparency",
+  "DoubleSidedModelled": true
+ },
+ "marker": [
+  -13.5898,
+  -0.4,
+  -12.6188
+ ]
+}

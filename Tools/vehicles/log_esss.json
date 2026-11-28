@@ -1,0 +1,41 @@
+{
+ "ok": true,
+ "what": "esss",
+ "info": {
+  "sets": {
+   "Arms": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_ESSS_Arms_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_ESSS_Arms_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_ESSS_Arms_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_ESSS_Arms_normal.png"
+   }
+  },
+  "tris": 11072,
+  "objects": {
+   "TLN_ESSS_Body_Arms": 4752,
+   "TLN_ESSS_Missile1_Arms": 648,
+   "TLN_ESSS_Missile1_Glass": 142,
+   "TLN_ESSS_Missile2_Arms": 648,
+   "TLN_ESSS_Missile2_Glass": 142,
+   "TLN_ESSS_Missile3_Arms": 648,
+   "TLN_ESSS_Missile3_Glass": 142,
+   "TLN_ESSS_Missile4_Arms": 648,
+   "TLN_ESSS_Missile4_Glass": 142,
+   "TLN_ESSS_Missile5_Arms": 648,
+   "TLN_ESSS_Missile5_Glass": 142,
+   "TLN_ESSS_Missile6_Arms": 648,
+   "TLN_ESSS_Missile6_Glass": 142,
+   "TLN_ESSS_Missile7_Arms": 648,
+   "TLN_ESSS_Missile7_Glass": 142,
+   "TLN_ESSS_Missile8_Arms": 648,
+   "TLN_ESSS_Missile8_Glass": 142
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_ESSS.fbx",
+  "elapsed": 37.9
+ },
+ "previews": [
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_ESSS_front.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_ESSS_side.jpg"
+ ],
+ "elapsed": 45.3
+}

@@ -1,0 +1,307 @@
+-- GunKit (edit-time tool, not used at runtime)
+--
+-- Turns the gun models made in Blender (tln_tools / gun_* texts in
+-- Assets\Props\Untitled.blend) into weapon models WeaponController can mount:
+--   * one MeshPart per material group, named by group (Slide, Mag, Bolt, Pump...)
+--     so they can be animated later
+--   * "Handle" = the grip (origin of the Blender model), "End" = the muzzle
+--   * everything welded to Handle, unanchored, massless, no collisions
+--   * scaled so the gun is `length` studs long
+-- Results go to ReplicatedStorage.HorrorGame.WeaponModel as TLN_<key>. The
+-- old store models are left untouched next to them.
+--
+-- Imported axes: Blender (x, y, z) -> Roblox (-x, z, y). In the model the
+-- barrel points along Handle -Z and the top of the gun is Handle +Y, same as
+-- the old Marakov. Grips tuned on GripRig with the real hold poses:
+--   pistols   gripPos (0, -0.94, 0.15)  gripRot (-90, 0, 0)
+--   long guns gripPos (0, -1.0, 0.1)    gripRot (-81, -4, 0)  (levels them in Rifle Aim)
+--
+--   require(game.ServerStorage.GunKit).build("M4")   -- one
+--   require(game.ServerStorage.GunKit).buildAll()
+
+local InsertService = game:GetService("InsertService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local GunKit = {}
+
+local M = Enum.Material
+local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+
+-- shared looks (per gun overrides below)
+local DARK   = { rgb(14, 14, 16), M.SmoothPlastic }
+local RUBBER = { rgb(24, 24, 26), M.SmoothPlastic }
+
+GunKit.GUNS = {
+	-- v2 remodels (Blender text gun_v2): M1934-style Marakov, tactical M4 / pump,
+	-- railed stainless Magnum, Uzi-style SMG, engraved .410 revolver
+	Marakov = {
+		-- high-quality remake (Blender text hq_guns, Nov 11 2026); the low-poly one was 131969258442350
+		asset = 98651778250149, length = 1.36,
+		-- baked PBR maps shared by every part (one atlas): a SurfaceAppearance per part
+		tex = { color = 111634374350091, normal = 98501674166707, rough = 117066013359359, metal = 113148597072036 },
+		looks = {
+			Steel = { rgb(44, 46, 52), M.Metal }, Slide = { rgb(50, 52, 58), M.Metal }, Barrel = { rgb(70, 72, 78), M.Metal },
+			Grip = { rgb(92, 58, 38), M.SmoothPlastic }, Logo = { rgb(176, 146, 84), M.Metal },
+			Dark = DARK, Hammer = { rgb(58, 60, 66), M.Metal }, Mag = { rgb(40, 42, 48), M.Metal },
+		},
+	},
+	-- Nov 17 2026: high-quality remakes from Blender text hq_guns2 (build_usp / build_magnum / build_judge /
+	-- build_smg / build_rifle / build_m4v2) and hq_guns build_shotgun, each with one baked 2K PBR atlas.
+	-- Asset ids also in Tools\weapon_asset_ids.json. The previous ids are in the comments.
+	USP = { -- was 140573889721746 (low-poly)
+		asset = 95460462392107, length = 1.50,
+		tex = { color = 118120670538526, normal = 117820762143554, rough = 130595050431534, metal = 88173742909069 },
+		looks = {},
+	},
+	M4 = {
+		-- high-quality remake (Blender text hq_guns build_m4, Nov 12 2026): M4A1 with free-float
+		-- M-LOK handguard, holo sight, weapon light, AFG, FDE furniture. The v2 one was 85542109096795.
+		-- v2 (Nov 17 2026, build_m4v2): lighter finishes with edge wear, tube red-dot, tan mag.
+		-- The Nov 12 HQ one was 85856743883469 (tex color 84290751922965).
+		asset = 119218495222072, length = 4.40,
+		tex = { color = 98831736321672, normal = 99025291053019, rough = 110154325285788, metal = 78665268455710 },
+		-- glass and the glowing reticle keep their own look instead of the baked atlas
+		notex = { Lens = true, LightLens = true, Reticle = true },
+		looks = {
+			Lens = { rgb(110, 140, 150), M.Glass, transparency = 0.6, reflectance = 0.15 },
+			LightLens = { rgb(236, 236, 226), M.Glass, transparency = 0.15 },
+			Reticle = { rgb(255, 46, 32), M.Neon },
+		},
+	},
+	Shotgun = { -- 870-style police pump with side saddle; was 75800717473148
+		asset = 120820584054805, length = 4.6,
+		tex = { color = 74699984542444, normal = 112391052040099, rough = 101473539609583, metal = 102463549599719 },
+		looks = {},
+	},
+	Magnum = { -- satin .44, 6" shroud, top rail; was 119731499169623
+		asset = 79057216401046, length = 2.35,
+		tex = { color = 78624392124228, normal = 75202104024087, rough = 129769621461119, metal = 99083327989785 },
+		-- the red front-sight insert glows (fibre optic)
+		notex = { Vents = true },
+		looks = { Vents = { rgb(255, 60, 30), M.Neon } },
+	},
+	SMG = { -- tube-receiver 9mm, strut stock, foregrip; was 100813749546189
+		asset = 115288364372932, length = 2.0,
+		tex = { color = 97300901844692, normal = 83372952995514, rough = 82748090337481, metal = 116828840467254 },
+		looks = {},
+	},
+	Judge = { -- satin 5-shot .410, ribbed grip; was 93422364091638
+		asset = 85588837992508, length = 1.75,
+		tex = { color = 78457500716510, normal = 140027722327018, rough = 92688463093898, metal = 80538151553035 },
+		notex = { Fiber = true },
+		looks = { Fiber = { rgb(255, 60, 30), M.Neon } },
+	},
+	HuntingRifle = { -- walnut Monte Carlo bolt-action with 3-9x scope; was 136918118504248
+		asset = 125100685155630, length = 5.10,
+		tex = { color = 85414292668743, normal = 107249228762312, rough = 137752382023924, metal = 127944008692039 },
+		notex = { Lens = true },
+		looks = { Lens = { rgb(70, 100, 130), M.Glass, transparency = 0.25, reflectance = 0.3 } },
+	},
+}
+
+-- Melee weapons (MeleeServer shows ServerStorage.ItemTemplates[<itemId>] in the
+-- right hand): same axes as the guns - grip at Handle, blade along -Z, edge -Y.
+GunKit.MELEE = {
+	-- high-quality remakes (Blender text hq_guns build_tacaxe / build_knife / build_crowbar, Nov 12 2026),
+	-- one baked 1K PBR atlas each. Old low-poly: axe 100400040825887, knife 89748744819115.
+	FireAxe = { -- the tactical axe (item id kept so saves and the shop still work)
+		asset = 118808312316655, length = 2.6,
+		tex = { color = 93403364781252, normal = 137921723807376, rough = 102517413908282, metal = 130463227362221 },
+		looks = {},
+	},
+	CombatKnife = { -- the Bowie knife
+		asset = 92563131986291, length = 1.78,
+		tex = { color = 88933769238147, normal = 125089855247190, rough = 91243603948377, metal = 104957928398361 },
+		looks = {},
+	},
+	Crowbar = { -- hex wrecking bar, worn red paint; replaces the part-built one (kept in WeaponBackup)
+		asset = 72596022223384, length = 3.6,
+		tex = { color = 95655988151316, normal = 91816205341507, rough = 136194971688901, metal = 139636832115516 },
+		looks = {},
+	},
+}
+
+local function folder()
+	return ReplicatedStorage.HorrorGame:WaitForChild("WeaponModel")
+end
+
+-- spec / parent / name default to GunKit.GUNS[key], HorrorGame.WeaponModel, "TLN_" .. key
+function GunKit.build(key, spec, parent, name)
+	spec = spec or GunKit.GUNS[key]
+	assert(spec, "no gun " .. tostring(key))
+	local loaded = InsertService:LoadAsset(spec.asset)
+	local model = Instance.new("Model")
+	model.Name = name or ("TLN_" .. key)
+	local handle, parts = nil, {}
+	for _, d in ipairs(loaded:GetDescendants()) do
+		if d:IsA("MeshPart") then
+			local base = d.Name:gsub("%.%d+$", "")
+			local group = base:match("_(%w+)$") or base
+			d.Name = group
+			d.PivotOffset = CFrame.new()
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			d.Massless = true
+			if group == "Handle" or group == "End" then
+				d.Transparency = 1
+				d.CastShadow = false
+			else
+				local look = spec.looks[group] or { rgb(60, 62, 66), M.Metal }
+				d.Color = look[1]
+				d.Material = look[2]
+				d.Transparency = look.transparency or 0
+				d.Reflectance = look.reflectance or 0
+				if spec.tex and not (spec.notex and spec.notex[group]) then
+					-- textured model: the maps carry the colour, so the part is neutral
+					-- (groups in spec.notex - glass, lenses, glowing reticles - keep their look)
+					d.Color = rgb(255, 255, 255)
+					d.Material = M.SmoothPlastic
+					d.Reflectance = 0
+					local sa = Instance.new("SurfaceAppearance")
+					sa.ColorMap = "rbxassetid://" .. spec.tex.color
+					sa.NormalMap = "rbxassetid://" .. spec.tex.normal
+					sa.RoughnessMap = "rbxassetid://" .. spec.tex.rough
+					sa.MetalnessMap = "rbxassetid://" .. spec.tex.metal
+					sa.Parent = d
+				end
+			end
+			d.Parent = model
+			if group == "Handle" then handle = d else table.insert(parts, d) end
+		end
+	end
+	loaded:Destroy()
+	assert(handle, key .. ": no Handle part in the asset")
+	assert(model:FindFirstChild("End"), key .. ": no End part in the asset")
+	model.PrimaryPart = handle
+
+	-- scale to length (along the barrel, Z)
+	local zmin, zmax = math.huge, -math.huge
+	for _, p in ipairs(parts) do
+		if p.Transparency < 1 then
+			local rel = handle.CFrame:PointToObjectSpace(p.Position)
+			zmin = math.min(zmin, rel.Z - p.Size.Z / 2)
+			zmax = math.max(zmax, rel.Z + p.Size.Z / 2)
+		end
+	end
+	local scale = spec.length / (zmax - zmin)
+	model:ScaleTo(scale)
+
+	for _, p in ipairs(parts) do
+		local w = Instance.new("WeldConstraint")
+		w.Name = p.Name
+		w.Part0 = handle
+		w.Part1 = p
+		w.Parent = handle
+	end
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") then p.Anchored = false end
+	end
+	model:SetAttribute("GunKit", key)
+	model:SetAttribute("Scale", scale)
+
+	local f = parent or folder()
+	local old = f:FindFirstChild(model.Name)
+	if old then old:Destroy() end
+	model.Parent = f
+	return model, scale
+end
+
+-- A melee weapon as its pickup template (ServerStorage.ItemTemplates) and its
+-- inspect model, placed where the old ones were (old ones kept in
+-- ServerStorage.WeaponBackup the first time).
+function GunKit.buildMelee(itemId)
+	local spec = GunKit.MELEE[itemId]
+	assert(spec, "no melee weapon " .. tostring(itemId))
+	local SS = game:GetService("ServerStorage")
+	local backup = SS:FindFirstChild("WeaponBackup")
+	if not backup then
+		backup = Instance.new("Folder")
+		backup.Name = "WeaponBackup"
+		backup.Parent = SS
+	end
+	local out = {}
+	local targets = { { SS:WaitForChild("ItemTemplates"), "Template_" }, { ReplicatedStorage.HorrorGame:FindFirstChild("InspectModels"), "Inspect_" } }
+	for _, t in ipairs(targets) do
+		local dest, tag = t[1], t[2]
+		if dest then
+			local old = dest:FindFirstChild(itemId)
+			local pivot = old and old:GetPivot() or CFrame.new(0, 10, 0)
+			local qty = old and old:FindFirstChild("Quantity")
+			if old and not old:GetAttribute("GunKit") and not backup:FindFirstChild(tag .. itemId) then
+				local b = old:Clone()
+				b.Name = tag .. itemId
+				b.Parent = backup
+			end
+			local model = GunKit.build(itemId, spec, dest, itemId)
+			model:PivotTo(CFrame.new(pivot.Position) * pivot.Rotation)
+			if qty or tag == "Template_" then
+				local q = Instance.new("IntValue")
+				q.Name = "Quantity"
+				q.Value = qty and qty.Value or 1
+				q.Parent = model
+			end
+			table.insert(out, dest.Name .. "." .. itemId)
+		end
+	end
+	return out
+end
+
+-- Pickup template (ServerStorage.ItemTemplates[itemId]) and inspect model
+-- (HorrorGame.InspectModels[itemId]) as copies of the current weapon model
+-- HorrorGame.WeaponModel[modelName]: same pivot and the same longest size as
+-- the copy they replace, extra children (Quantity...) and attributes carried
+-- over. Run after rebuilding a gun, e.g. GunKit.refreshProps("M4", "TLN_M4").
+function GunKit.refreshProps(itemId, modelName)
+	local SS = game:GetService("ServerStorage")
+	local src = folder():FindFirstChild(modelName)
+	assert(src, "no weapon model " .. tostring(modelName))
+	local function longest(m)
+		local _, s = m:GetBoundingBox()
+		return math.max(s.X, s.Y, s.Z)
+	end
+	local done = {}
+	for _, dest in ipairs({ SS:FindFirstChild("ItemTemplates"), ReplicatedStorage.HorrorGame:FindFirstChild("InspectModels") }) do
+		local old = dest and dest:FindFirstChild(itemId)
+		if old then
+			local m = src:Clone()
+			m.Name = itemId
+			for _, p in ipairs(m:GetDescendants()) do
+				if p:IsA("BasePart") then p.Anchored = true end
+			end
+			local k = longest(old) / longest(m)
+			if math.abs(k - 1) > 1e-3 then m:ScaleTo(m:GetScale() * k) end
+			m:PivotTo(old:GetPivot())
+			for name, v in pairs(old:GetAttributes()) do
+				if name ~= "Scale" and name ~= "GunKit" then m:SetAttribute(name, v) end
+			end
+			m:SetAttribute("GunKit", modelName)
+			for _, ch in ipairs(old:GetChildren()) do
+				if not ch:IsA("BasePart") then ch.Parent = m end
+			end
+			-- pickups lie in the world: keep them anchored like the old ones were
+			local anchored = old.PrimaryPart and old.PrimaryPart.Anchored
+			for _, p in ipairs(m:GetDescendants()) do
+				if p:IsA("BasePart") then p.Anchored = anchored == true end
+			end
+			old:Destroy()
+			m.Parent = dest
+			table.insert(done, dest.Name)
+		end
+	end
+	return done
+end
+
+function GunKit.buildAll()
+	local out = {}
+	for key in pairs(GunKit.GUNS) do
+		local ok, m, s = pcall(GunKit.build, key)
+		table.insert(out, key .. (ok and string.format(" ok (scale %.2f, %d parts)", s, #m:GetChildren()) or (" FAILED " .. tostring(m))))
+		task.wait()
+	end
+	table.sort(out)
+	return out
+end
+
+return GunKit

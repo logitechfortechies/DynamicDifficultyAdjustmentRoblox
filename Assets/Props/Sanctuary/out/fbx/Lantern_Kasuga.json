@@ -1,0 +1,67 @@
+{
+ "name": "Lantern_Kasuga",
+ "tris": 6300,
+ "size": [
+  2.979,
+  7.403,
+  3.44
+ ],
+ "center": [
+  -0.0,
+  3.701,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Lantern_Kasuga_baked": {
+   "mat": "baked:Lantern_Kasuga",
+   "tris": 6300,
+   "center": [
+    -0.0,
+    3.7015,
+    0.0
+   ],
+   "size": [
+    2.9791,
+    7.403,
+    3.44
+   ]
+  }
+ },
+ "lights": [
+  {
+   "pos_studs_roblox": [
+    0,
+    4.83,
+    0
+   ],
+   "range": 14,
+   "brightness": 1.4,
+   "color": [
+    255,
+    196,
+    130
+   ]
+  }
+ ],
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Lantern_Kasuga_color.png",
+   "normal": "Lantern_Kasuga_normal.png",
+   "rough": "Lantern_Kasuga_rough.png",
+   "metal": "Lantern_Kasuga_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss",
+   "paper"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -2.9896,
+  0.2,
+  -3.22
+ ]
+}

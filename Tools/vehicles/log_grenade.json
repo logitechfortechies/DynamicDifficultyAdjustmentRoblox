@@ -1,0 +1,24 @@
+{
+ "ok": true,
+ "what": "grenade",
+ "info": {
+  "sets": {
+   "Arms": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Grenade_Arms_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Grenade_Arms_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Grenade_Arms_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Grenade_Arms_normal.png"
+   }
+  },
+  "tris": 3444,
+  "objects": {
+   "TLN_Grenade_Body_Arms": 3444
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_Grenade.fbx",
+  "elapsed": 12.5
+ },
+ "previews": [
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Grenade_hero.jpg"
+ ],
+ "elapsed": 18.4
+}

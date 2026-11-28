@@ -1,0 +1,51 @@
+{
+ "name": "Stone_Urn",
+ "tris": 1676,
+ "size": [
+  4.76,
+  4.62,
+  4.76
+ ],
+ "center": [
+  -0.0,
+  2.31,
+  0.0
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Stone_Urn_baked": {
+   "mat": "baked:Stone_Urn",
+   "tris": 1676,
+   "center": [
+    -0.0,
+    2.31,
+    0.0
+   ],
+   "size": [
+    4.76,
+    4.62,
+    4.76
+   ]
+  }
+ },
+ "water_y": 4.25,
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Stone_Urn_color.png",
+   "normal": "Stone_Urn_normal.png",
+   "rough": "Stone_Urn_rough.png",
+   "metal": "Stone_Urn_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss"
+  ],
+  "reused": true
+ },
+ "marker": [
+  -3.88,
+  0.2,
+  -3.88
+ ]
+}

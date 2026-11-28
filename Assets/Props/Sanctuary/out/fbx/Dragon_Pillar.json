@@ -1,0 +1,50 @@
+{
+ "name": "Dragon_Pillar",
+ "tris": 8392,
+ "size": [
+  5.559,
+  11.0,
+  4.222
+ ],
+ "center": [
+  0.628,
+  5.5,
+  -0.013
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Dragon_Pillar_baked": {
+   "mat": "baked:Dragon_Pillar",
+   "tris": 8392,
+   "center": [
+    0.6283,
+    5.5,
+    -0.0131
+   ],
+   "size": [
+    5.5589,
+    11.0,
+    4.2224
+   ]
+  }
+ },
+ "note": "carved column; the dragon's head faces outward at the top of the coil",
+ "baked": {
+  "size": 1024,
+  "maps": {
+   "color": "Dragon_Pillar_color.png",
+   "normal": "Dragon_Pillar_normal.png",
+   "rough": "Dragon_Pillar_rough.png",
+   "metal": "Dragon_Pillar_metal.png"
+  },
+  "source_materials": [
+   "stone",
+   "stone_moss"
+  ]
+ },
+ "marker": [
+  -3.6511,
+  0.2,
+  -3.6243
+ ]
+}

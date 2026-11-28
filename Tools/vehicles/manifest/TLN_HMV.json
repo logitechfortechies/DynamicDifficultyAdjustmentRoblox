@@ -1,0 +1,333 @@
+{
+ "name": "TLN_HMV",
+ "studsPerMetre": 4.0,
+ "parts": {
+  "Body": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "fixed"
+  },
+  "WheelFL": {
+   "pivot": [
+    -3.52,
+    1.86,
+    -6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "WheelFR": {
+   "pivot": [
+    3.52,
+    1.86,
+    -6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "WheelRL": {
+   "pivot": [
+    -3.52,
+    1.86,
+    6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "WheelRR": {
+   "pivot": [
+    3.52,
+    1.86,
+    6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "DoorFL": {
+   "pivot": [
+    -4.26,
+    4.8,
+    -2.76
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": 70
+  },
+  "DoorFR": {
+   "pivot": [
+    4.26,
+    4.8,
+    -2.76
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": -70
+  },
+  "DoorRL": {
+   "pivot": [
+    -4.26,
+    4.8,
+    1.08
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": 70
+  },
+  "DoorRR": {
+   "pivot": [
+    4.26,
+    4.8,
+    1.08
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": -70
+  }
+ },
+ "sets": {
+  "Body": {
+   "color": "TLN_HMV_Body_color.png",
+   "rough": "TLN_HMV_Body_rough.png",
+   "metal": "TLN_HMV_Body_metal.png",
+   "normal": "TLN_HMV_Body_normal.png"
+  },
+  "Cabin": {
+   "color": "TLN_HMV_Cabin_color.png",
+   "rough": "TLN_HMV_Cabin_rough.png",
+   "metal": "TLN_HMV_Cabin_metal.png",
+   "normal": "TLN_HMV_Cabin_normal.png"
+  },
+  "Wheel": {
+   "color": "TLN_HMV_Wheel_color.png",
+   "rough": "TLN_HMV_Wheel_rough.png",
+   "metal": "TLN_HMV_Wheel_metal.png",
+   "normal": "TLN_HMV_Wheel_normal.png"
+  }
+ },
+ "objects": {
+  "TLN_HMV_Body_Body1": 18000,
+  "TLN_HMV_Body_Body2": 7340,
+  "TLN_HMV_Body_Neon": 1180,
+  "TLN_HMV_Body_Glass": 60,
+  "TLN_HMV_DoorFL_Body": 2408,
+  "TLN_HMV_DoorFL_Glass": 12,
+  "TLN_HMV_DoorFL_Cabin": 108,
+  "TLN_HMV_DoorFR_Body": 2408,
+  "TLN_HMV_DoorFR_Glass": 12,
+  "TLN_HMV_DoorFR_Cabin": 108,
+  "TLN_HMV_DoorRL_Body": 2408,
+  "TLN_HMV_DoorRL_Glass": 12,
+  "TLN_HMV_DoorRL_Cabin": 108,
+  "TLN_HMV_DoorRR_Body": 2408,
+  "TLN_HMV_DoorRR_Glass": 12,
+  "TLN_HMV_DoorRR_Cabin": 108,
+  "TLN_HMV_WheelFL_Wheel": 16700,
+  "TLN_HMV_WheelFR_Wheel": 16700,
+  "TLN_HMV_WheelRL_Wheel": 16700,
+  "TLN_HMV_WheelRR_Wheel": 16700,
+  "TLN_HMV_Body_Cabin": 7836
+ },
+ "tris": 111328,
+ "anchors": {
+  "Driver": {
+   "pos": [
+    1.92,
+    3.92,
+    -0.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "driver"
+  },
+  "Passenger": {
+   "pos": [
+    -1.92,
+    3.92,
+    -0.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "RearR": {
+   "pos": [
+    1.92,
+    3.92,
+    2.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "RearL": {
+   "pos": [
+    -1.92,
+    3.92,
+    2.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "seat"
+  },
+  "Gunner": {
+   "pos": [
+    0.0,
+    4.6,
+    2.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "gunner"
+  },
+  "BenchL1": {
+   "pos": [
+    -2.96,
+    4.0,
+    6.0
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ],
+   "kind": "seat"
+  },
+  "BenchL2": {
+   "pos": [
+    -2.96,
+    4.0,
+    8.48
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ],
+   "kind": "seat"
+  },
+  "BenchR1": {
+   "pos": [
+    2.96,
+    4.0,
+    6.0
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "seat"
+  },
+  "BenchR2": {
+   "pos": [
+    2.96,
+    4.0,
+    8.48
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "seat"
+  },
+  "ExitL": {
+   "pos": [
+    -7.0,
+    0.0,
+    0.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "exit"
+  },
+  "ExitR": {
+   "pos": [
+    7.0,
+    0.0,
+    0.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "exit"
+  },
+  "ExitRear": {
+   "pos": [
+    0.0,
+    0.0,
+    12.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "exit"
+  }
+ }
+}

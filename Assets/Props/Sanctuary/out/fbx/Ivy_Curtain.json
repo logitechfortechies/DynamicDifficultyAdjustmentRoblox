@@ -1,0 +1,40 @@
+{
+ "name": "Ivy_Curtain",
+ "tris": 120,
+ "size": [
+  5.049,
+  5.648,
+  0.376
+ ],
+ "center": [
+  -0.039,
+  -2.78,
+  -0.012
+ ],
+ "pivot": "top edge centre (hang from a beam)",
+ "parts": {
+  "Ivy_Curtain_foliage": {
+   "mat": "foliage",
+   "tris": 120,
+   "center": [
+    -0.0395,
+    -2.7803,
+    -0.012
+   ],
+   "size": [
+    5.0495,
+    5.648,
+    0.376
+   ]
+  }
+ },
+ "surface": {
+  "AlphaMode": "Transparency",
+  "DoubleSidedModelled": true
+ },
+ "marker": [
+  -4.0642,
+  -5.4043,
+  -1.7
+ ]
+}

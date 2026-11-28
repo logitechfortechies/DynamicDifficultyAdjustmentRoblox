@@ -1,0 +1,51 @@
+{
+ "name": "Stone_Steps",
+ "tris": 864,
+ "size": [
+  10.2,
+  5.548,
+  8.34
+ ],
+ "center": [
+  -0.0,
+  2.574,
+  0.03
+ ],
+ "pivot": "Blender origin = asset ground centre; front faces Roblox -Z",
+ "parts": {
+  "Stone_Steps_stone": {
+   "mat": "stone",
+   "tris": 674,
+   "center": [
+    -0.0,
+    2.5655,
+    0.0302
+   ],
+   "size": [
+    10.2,
+    5.531,
+    8.3396
+   ]
+  },
+  "Stone_Steps_stone_moss": {
+   "mat": "stone_moss",
+   "tris": 190,
+   "center": [
+    -0.0,
+    2.9841,
+    0.0302
+   ],
+   "size": [
+    10.2,
+    4.7283,
+    8.3396
+   ]
+  }
+ },
+ "note": "bottom step at y=-3.9 (front), top at +3.9, height 4.2",
+ "marker": [
+  -6.6,
+  -0.0,
+  -5.6396
+ ]
+}
