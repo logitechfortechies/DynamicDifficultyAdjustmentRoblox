@@ -1892,6 +1892,7 @@ end
 local function arrive(e, s, char, hum)
 	local p = s.player
 	if s.kind == "medic" or s.kind == "treat" then
+		if char:GetAttribute("Downed") == true then return true end
 		e.gesture("heal", 2.4)
 		hum.Health = math.min(hum.MaxHealth, hum.Health + hum.MaxHealth * HEAL[s.kind])
 		e.say(pick({ "There - that'll hold. Keep moving.", "Hold still... done.", "Patched. Don't waste it." }), true)

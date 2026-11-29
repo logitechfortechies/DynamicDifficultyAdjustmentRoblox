@@ -60,6 +60,7 @@ local function update()
 end
 
 updateWalkspeedRemote.OnServerEvent:Connect(function(plr, walkspeed)
+	if plr ~= player then return end
 	local char = plr.Character
 	if char then
 		local hum = char:FindFirstChildOfClass("Humanoid")

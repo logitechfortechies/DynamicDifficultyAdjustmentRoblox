@@ -26,6 +26,7 @@
 local Players          = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService       = game:GetService("RunService")
 
 local Modules = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules")
 local ServerInventory = require(Modules:WaitForChild("ServerInventory"))
@@ -60,7 +61,7 @@ local function key(p) return "u_" .. p.UserId end
 local function profile(p)
 	local pr = profiles[p]
 	if not pr then
-		pr = { rating = START_RATING, raids = 0, loaded = false, canSave = false, supplies = 0 }
+		pr = { rating = START_RATING, raids = 0, loaded = false, loading = false, canSave = false, supplies = 0 }
 		profiles[p] = pr
 	end
 	return pr
@@ -97,8 +98,8 @@ end
 
 local function load(p)
 	local pr = profile(p)
-	if pr.loaded then return end
-	pr.loaded = true
+	if pr.loaded or pr.loading then return end
+	pr.loading = true
 	if store then
 		local ok, data = pcall(function() return store:GetAsync(key(p)) end)
 		if ok then
@@ -110,6 +111,8 @@ local function load(p)
 			warn(("[AdaptiveDifficulty] couldn't load %s's rating (%s) - using %d, not saving"):format(p.Name, tostring(data), pr.rating))
 		end
 	end
+	pr.loading = false
+	pr.loaded = true
 	if p.Parent then
 		p:SetAttribute("DDA_Rating", math.floor(pr.rating + 0.5))
 		applyDamageScale(p)
@@ -117,7 +120,7 @@ local function load(p)
 end
 
 local function save(p, delta)
-	if not store then return end
+	if not store or (RunService:IsStudio() and workspace:GetAttribute("QA_NoSave") == true) then return end
 	pendingSaves += 1
 	local ok, err = pcall(function()
 		store:UpdateAsync(key(p), function(old)
@@ -146,6 +149,8 @@ function A.raidEnded(p, rec, ctx)
 	local pr = profile(p)
 	if not pr.loaded or rec.minutes < MIN_MINUTES then return nil end
 	local kills = math.max(0, (tonumber(p:GetAttribute("Kills")) or 0) - (ctx and ctx.kills0 or 0))
+	-- ignore quick non-combat leaves/disconnects so they don't drag Elo down or burn calibration raids
+	if rec.outcome == "Left" and rec.minutes < 3 and kills == 0 and (rec.damage or 0) < 10 then return nil end
 	local outcome = rec.outcome == "Extracted" and 1 or (rec.outcome == "Left" and 0.3 or 0)
 	local survival = math.clamp(rec.minutes / 12, 0, 1)
 	local hurt = math.clamp((rec.damage / rec.minutes) / 60, 0, 1)
@@ -176,20 +181,25 @@ function A.supplyFor(p)
 	local c = p.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then return {} end
+	local m = A.multiplierFor(profile(p).rating)
+	if m > 1.05 then return {} end -- supply rubber-banding is for baseline and struggling survivors
 	local healthNeed = 1 - hum.Health / math.max(1, hum.MaxHealth)
-	-- the carried gun that is shortest of ammo, against three magazines
-	local gun, ammoNeed = nil, 0
+	-- check whether the player's best-supplied gun is still short of ammo (aligned with AIDirector)
+	local gun, bestAmmo, lowestNeed, hasGun = nil, 0, -1, false
 	for _, slot in pairs(ServerInventory.GetInventory(p)) do
 		local reg = type(slot) == "table" and type(slot.id) == "string" and ItemRegistry.get(slot.id)
 		if reg and reg.isWeapon and type(reg.ammoId) == "string" then
+			hasGun = true
 			local have = ServerInventory.GetTotalQuantity(p, reg.ammoId) or 0
-			local need = 1 - math.clamp(have / math.max(1, (reg.magazineSize or 10) * 3), 0, 1)
-			if not gun or need > ammoNeed then gun, ammoNeed = reg, need end
+			local ratio = math.clamp(have / math.max(1, (reg.magazineSize or 10) * 3), 0, 1)
+			bestAmmo = math.max(bestAmmo, ratio)
+			local need = 1 - ratio
+			if need > lowestNeed then gun, lowestNeed = reg, need end
 		end
 	end
+	local ammoNeed = hasGun and (1 - bestAmmo) or 0
 	local need = math.max(healthNeed, ammoNeed)
 	if need < SUPPLY_NEED then return {} end
-	local m = A.multiplierFor(profile(p).rating)
 	local chance = math.clamp(need * 0.8 + (1 - m) * 1.2, 0, 0.75)
 	if rng:NextNumber() >= chance then return {} end
 	lastSupply[p] = now

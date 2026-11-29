@@ -24,7 +24,7 @@ local C = {
 	paper = rgb(246, 228, 196), stone = rgb(150, 146, 136),
 }
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local JP = "rbxasset://fonts/families/NotoSansJP.json"
+local JP = "rbxasset://fonts/families/GothamSSm.json"
 
 local function part(parent, name, props)
 	local p = Instance.new("Part")

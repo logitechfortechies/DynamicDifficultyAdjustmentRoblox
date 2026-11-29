@@ -41,6 +41,36 @@ local hitStreaks = {}
 -- Per weapon fire rate (token bucket): a gun can't shoot faster than its own
 -- (upgraded) fire rate, whatever the client sends.
 local fireBuckets = {}
+local ammoTrack = {}
+local function isFiniteVec(v)
+	return typeof(v) == "Vector3"
+		and v.X == v.X and v.Y == v.Y and v.Z == v.Z
+		and math.abs(v.X) < 1e6 and math.abs(v.Y) < 1e6 and math.abs(v.Z) < 1e6
+end
+local function allowAmmo(player, weaponId, ammoId, magSize)
+	if type(ammoId) ~= "string" then return true end
+	local pt = ammoTrack[player]
+	if not pt then pt = {}; ammoTrack[player] = pt end
+	local cur = ServerInventory.GetTotalQuantity(player, ammoId) or 0
+	local t = pt[weaponId]
+	if not t then
+		t = { shots = 0, last = cur }
+		pt[weaponId] = t
+	elseif cur < t.last then
+		t.shots = 0
+		t.last = cur
+	elseif cur > t.last then
+		t.last = cur
+	end
+	t.shots += 1
+	local limit = math.max(1, tonumber(magSize) or 12) + 4
+	if t.shots > limit then
+		if cur <= 0 then return false end
+		ServerInventory.RemoveById(player, ammoId, 1)
+		t.last = math.max(0, cur - 1)
+	end
+	return true
+end
 local function allowShot(player, weaponId, rate)
 	local now = os.clock()
 	local pb = fireBuckets[player]
@@ -145,8 +175,9 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	local origin    = payload.origin
 	local direction = payload.direction
 	local aimPoint  = payload.aimPoint
-	if typeof(origin) ~= "Vector3" or typeof(direction) ~= "Vector3" then return end
+	if not isFiniteVec(origin) or not isFiniteVec(direction) then return end
 	if direction.Magnitude < 0.001 then return end
+	if aimPoint ~= nil and not isFiniteVec(aimPoint) then aimPoint = nil end
 
 	-- Weapon stats come from ItemRegistry on the server. The client only says
 	-- which weapon it fired, and it must actually own that weapon.
@@ -177,6 +208,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	local last = lastShotByPlayer[player] or 0
 	if now - last < MIN_FIRE_INTERVAL then return end
 	if not allowShot(player, payload.weaponId, math.clamp(tonumber(tuned.fireRate) or 3, 0.2, 20)) then return end
+	if not rangeOnly and not allowAmmo(player, payload.weaponId, stats.ammoId, tuned.magazineSize or stats.magazineSize) then return end
 	lastShotByPlayer[player] = now
 
 	-- Only shots that actually go off make noise (feeds the horde meter).
@@ -184,8 +216,18 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		_G.ReportEnemyNoise(origin, math.clamp(range * 0.45, 55, 160))
 	end
 
-	if (origin - root.Position).Magnitude > 12 then
-		origin = root.Position + Vector3.new(0, 1.5, 0)
+	local eyePos = root.Position + Vector3.new(0, 1.5, 0)
+	local originBlocked = false
+	if (origin - eyePos).Magnitude > 0.25 then
+		local checkParams = RaycastParams.new()
+		checkParams.FilterType = Enum.RaycastFilterType.Exclude
+		checkParams.FilterDescendantsInstances = { char }
+		checkParams.RespectCanCollide = true
+		local wall = workspace:Raycast(eyePos, origin - eyePos, checkParams)
+		if wall then originBlocked = true end
+	end
+	if originBlocked or (origin - root.Position).Magnitude > 6 then
+		origin = eyePos
 		if typeof(aimPoint) == "Vector3" then
 			local corrected = aimPoint - origin
 			if corrected.Magnitude > 0.01 then direction = corrected.Unit end
@@ -225,15 +267,30 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		local hitNormal = result.Normal
 		local hitPart  = result.Instance
 
-		hitEffectEvent:FireAllClients({
-			position   = hitPos,
-			normal     = hitNormal,
-			isHumanoid = getCharacterHumanoid(hitPart) ~= nil,
-			hitPart    = hitPart,
-		})
-
+		-- spell objects you can shoot (SpellService sets SpellShootable, e.g. the Onibi wisp): secret combos
+		if hitPart:GetAttribute("SpellShootable") then
+			hitEffectEvent:FireAllClients({
+				position   = hitPos,
+				normal     = hitNormal,
+				isHumanoid = false,
+				hitPart    = hitPart,
+			})
+			local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
+			local ev = gh and gh:FindFirstChild("SpellShot")
+			if ev then ev:Fire(player, hitPart, hitPos) end
+			continue
+		end
 		local targetHumanoid, enemyModel = getCharacterHumanoid(hitPart)
-		if not targetHumanoid or not enemyModel then continue end
+		if not targetHumanoid or not enemyModel then
+			hitEffectEvent:FireAllClients({
+				position   = hitPos,
+				normal     = hitNormal,
+				isHumanoid = false,
+				hitPart    = hitPart,
+			})
+			continue
+		end
+		if enemyModel:GetAttribute("Ally") == true then continue end
 		if rangeOnly and not onRangeTarget(enemyModel) then continue end
 		if char and targetHumanoid.Parent == char then continue end
 		-- more pellets of one blast on the same target: extra damage, no extra crit rolls
@@ -243,6 +300,13 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		if targetPlayer and targetPlayer:GetAttribute("InGame") ~= true then continue end
 		if targetPlayer and not FRIENDLY_FIRE then continue end
 		if targetPlayer and enemyModel:GetAttribute("Downed") == true then continue end -- downed: revive, don't finish
+
+		hitEffectEvent:FireAllClients({
+			position   = hitPos,
+			normal     = hitNormal,
+			isHumanoid = true,
+			hitPart    = hitPart,
+		})
 
 		-- Team system removed: all players can damage each other (hostile).
 		-- Zombies aren't Players, so GetPlayerFromCharacter returns nil for them.
@@ -318,4 +382,5 @@ end)
 Players.PlayerRemoving:Connect(function(player)
 	lastShotByPlayer[player] = nil
 	fireBuckets[player] = nil
+	ammoTrack[player] = nil
 end)

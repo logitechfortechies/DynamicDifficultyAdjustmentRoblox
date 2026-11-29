@@ -24,6 +24,7 @@ local store = nil
 pcall(function() store = DataStoreService:GetDataStore("TLN_Cosmetics_v1") end)
 
 local profiles = {}
+local buying = {}
 
 local function defaultProfile()
 	local owned = {}
@@ -116,8 +117,20 @@ local function saveProfile(player)
 	local prof = profiles[player]
 	if not prof or not prof.dirty or not store or player.UserId <= 0 then return end
 	prof.dirty = false
-	local payload = { owned = prof.owned, equipped = prof.equipped }
-	pcall(function() store:SetAsync("u_" .. player.UserId, payload) end)
+	local ownedSnap, eqSnap = prof.owned, prof.equipped
+	pcall(function()
+		store:UpdateAsync("u_" .. player.UserId, function(old)
+			local merged = normalize(old)
+			for _, cat in ipairs(Catalog.CATEGORIES) do
+				for id, v in pairs(ownedSnap[cat] or {}) do
+					if v == true and Catalog.get(cat, id) then merged.owned[cat][id] = true end
+				end
+				local eq = eqSnap[cat]
+				if type(eq) == "string" and merged.owned[cat][eq] then merged.equipped[cat] = eq end
+			end
+			return { owned = merged.owned, equipped = merged.equipped }
+		end)
+	end)
 end
 
 local function onPlayerAdded(player)
@@ -139,6 +152,7 @@ for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerAdded, p) end
 Players.PlayerRemoving:Connect(function(player)
 	saveProfile(player)
 	profiles[player] = nil
+	buying[player] = nil
 end)
 
 game:BindToClose(function()
@@ -196,15 +210,21 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 		publish(player)
 		return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
 	elseif action == "buy" then
+		if buying[player] then
+			return { ok = false, msg = "Purchase already in progress.", data = serialize(prof) }
+		end
+		buying[player] = true
 		if prof.owned[category][item.id] then
 			prof.equipped[category] = item.id
 			prof.dirty = true
 			publish(player)
+			buying[player] = nil
 			return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
 		end
 		local price = tonumber(item.price) or 0
 		if item.freeAttr and player:GetAttribute(item.freeAttr) == true then price = 0 end
 		if not deductYen(player, price) then
+			buying[player] = nil
 			return { ok = false, msg = ("Need \u{00A5}%d to unlock %s."):format(price, item.name), data = serialize(prof) }
 		end
 		prof.owned[category][item.id] = true
@@ -212,6 +232,7 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 		prof.dirty = true
 		publish(player)
 		task.spawn(saveProfile, player)
+		task.delay(0.35, function() buying[player] = nil end)
 		return { ok = true, msg = "Unlocked & equipped " .. item.name .. "!", data = serialize(prof) }
 	end
 

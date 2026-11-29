@@ -67,7 +67,7 @@ remote.OnServerInvoke = function(player, action, data)
 		lastSave[player] = now
 		local c = clean(data)
 		if not c then return false end
-		local ok = pcall(function() store:SetAsync(key, c) end)
+		local ok = pcall(function() store:UpdateAsync(key, function() return c end) end)
 		return ok
 	end
 	return nil

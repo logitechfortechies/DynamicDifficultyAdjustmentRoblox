@@ -101,7 +101,7 @@ function EVENTS.BLACKOUT()
 	end
 	workspace:SetAttribute("WardScreenMode", "off")
 	TweenService:Create(Lighting, TweenInfo.new(2.5), { Brightness = saved.Brightness * 0.35, ExposureCompensation = saved.ExposureCompensation - 0.8, FogEnd = saved.FogEnd * 0.7 }):Play()
-	hintAll("BLACKOUT - the ward's power just died. Flashlights on [V].", "locked")
+	hintAll("BLACKOUT - the ward's power just died. Stay tight and watch your flashlight beam.", "locked")
 	task.wait(60)
 	TweenService:Create(Lighting, TweenInfo.new(4), saved):Play()
 	for _, l in ipairs(lights) do if l.Parent then l.Enabled = true end end
@@ -301,9 +301,15 @@ task.spawn(function()
 		if #deployedRoots() == 0 then
 			nextAt = os.clock() + 150
 		elseif os.clock() >= nextAt and not busy then
-			idx = idx % #ORDER + 1
-			task.spawn(runEvent, ORDER[idx])
-			nextAt = os.clock() + math.random(210, 360)
+			local candidate = ORDER[idx % #ORDER + 1]
+			-- Respect AIDirector's Relax phase so harsh world events don't cancel a breather
+			if workspace:GetAttribute("DirectorPhase") == "Relax" and (candidate == "BLACKOUT" or candidate == "FOG" or candidate == "BOUNTY") then
+				nextAt = os.clock() + 20
+			else
+				idx = idx % #ORDER + 1
+				task.spawn(runEvent, ORDER[idx])
+				nextAt = os.clock() + math.random(210, 360)
+			end
 		end
 	end
 end)

@@ -54,7 +54,7 @@ local function rescale()
 	scale.Scale = math.min(v.X / 1920, v.Y / 1080)
 end
 rescale()
-if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) end
+local vpConn = workspace.CurrentCamera and workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) or nil
 
 local rain = {}
 for i = 1, 46 do
@@ -156,4 +156,5 @@ tw(bg, 0.85, { BackgroundTransparency = 1 })
 for _, r in ipairs(rain) do tw(r.f, 0.85, { BackgroundTransparency = 1 }) end
 task.wait(0.95)
 rainConn:Disconnect()
+if vpConn then vpConn:Disconnect() end
 gui:Destroy()

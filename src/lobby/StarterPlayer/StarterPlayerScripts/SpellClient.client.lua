@@ -352,7 +352,7 @@ RunService.RenderStepped:Connect(function(dt)
 			end
 		else
 			c.sub.Text = left > 0.05 and ("HOLD  -%d 穢"):format(S.HASTE_COST) or ("LV %d"):format(lv)
-			c.sub.TextColor3 = k >= S.HASTE_COST and C.DIM or C.RED
+			c.sub.TextColor3 = left > 0.05 and (k >= S.HASTE_COST and C.AMBER or C.RED) or C.SOFT
 			local h = held[id]
 			local p = 0
 			if h and not h.hasted and left > 0.5 then

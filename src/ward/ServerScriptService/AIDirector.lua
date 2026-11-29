@@ -214,15 +214,16 @@ local function tick()
 
 	for _, p in ipairs(Players:GetPlayers()) do
 		local deployed = p:GetAttribute("InGame") == true
+		local isDead = p:GetAttribute("IsDead") == true
 		local s = survivors[p]
-		if deployed and not s then
+		if deployed and not isDead and not s then
 			s = newRaid(p, now)
 			survivors[p] = s
 			local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			s.prevHealth = hum and hum.Health or nil
-		elseif not deployed and s then
+		elseif s and (isDead or not deployed) then
 			local m = p:GetAttribute("Mode")
-			endRaid(p, m == "Extracted" and "Extracted" or (p:GetAttribute("IsDead") == true and "Died" or "Left"))
+			endRaid(p, m == "Extracted" and "Extracted" or (isDead and "Died" or "Left"))
 			s = nil
 		end
 		if s then
@@ -245,16 +246,17 @@ local function tick()
 				s.condition = 0.6 * (hum.Health / math.max(1, hum.MaxHealth)) + 0.4 * (s.ammo or 0.5)
 				-- the raid record
 				s.sum += s.intensity; s.n += 1
-				s.mSum += DDA.playerScale(p)
+				s.mSum += (DDA.playerScale(p) + DDA.squadScale()) * 0.5
 				-- ally support: send help to a survivor in trouble
 				if mode == "Adaptive" and now >= s.nextSupport and _G.TLN_AllySupport then
 					local ease = 1 - DDA.playerScale(p) -- positive for low-rated players
 					local hp = hum.Health / math.max(1, hum.MaxHealth)
 					local kind = nil
-					if hp < 0.35 + 0.2 * ease then
+					if p:GetAttribute("Downed") == true then
+						kind = "cover"
+					elseif hp < 0.35 + 0.2 * ease then
 						kind = "medic"
-					elseif p:GetAttribute("Downed") == true
-						or ((phase == "Peak" or s.intensity >= PEAK_AT) and s.condition < 0.5 + 0.2 * ease) then
+					elseif (phase == "Peak" or s.intensity >= PEAK_AT) and s.condition < 0.5 + 0.2 * ease then
 						kind = "cover"
 					end
 					if kind then
@@ -352,6 +354,7 @@ function D.hordeScale()
 end
 
 function D.onHorde(reason, size)
+	calmSince = os.clock()
 	if RunService:IsStudio() then
 		print(("[AIDirector] horde (%s, %d) during %s"):format(tostring(reason), tonumber(size) or 0, phase))
 	end
@@ -393,10 +396,17 @@ function D.start(enemiesFolder)
 				s.lastStress = os.clock()
 			end
 		end)
+		p:GetAttributeChangedSignal("IsDead"):Connect(function()
+			if p:GetAttribute("IsDead") == true then endRaid(p, "Died") end
+		end)
 	end
 	for _, p in ipairs(Players:GetPlayers()) do hookPlayer(p) end
 	Players.PlayerAdded:Connect(hookPlayer)
-	Players.PlayerRemoving:Connect(function(p) endRaid(p, "Left") end)
+	Players.PlayerRemoving:Connect(function(p)
+		local out = (p:GetAttribute("IsDead") == true or p:GetAttribute("LastExit") == "death") and "Died"
+			or (p:GetAttribute("Mode") == "Extracted" and "Extracted" or "Left")
+		endRaid(p, out)
+	end)
 	game:BindToClose(function()
 		for _, p in ipairs(Players:GetPlayers()) do endRaid(p, "Left") end
 	end)

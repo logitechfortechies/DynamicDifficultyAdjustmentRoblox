@@ -33,6 +33,14 @@ local function applyRagdoll(character)
     root.AssemblyLinearVelocity  = Vector3.zero
     root.AssemblyAngularVelocity = Vector3.zero
 
+    -- The Humanoid only keeps the root collidable while alive; once it dies the
+    -- limbs are all non-collidable, so the corpse would sink through the map.
+    -- Give the limbs real collision so the ragdoll rests on the ground.
+    for _, p in ipairs(character:GetDescendants()) do
+        if p:IsA("BasePart") and p ~= root then
+            p.CanCollide = true
+        end
+    end
     for _, motor in ipairs(character:GetDescendants()) do
         if motor:IsA("Motor6D") and motor.Part0 and motor.Part1 then
             local a0 = Instance.new("Attachment")
@@ -51,6 +59,10 @@ local function applyRagdoll(character)
             motor.Enabled = false
         end
     end
+
+    -- Small upward settle so the now-collidable limbs don't clip into the
+    -- floor they died on.
+    root.AssemblyLinearVelocity = Vector3.new(0, 2, 0)
 
     task.delay(3, function()
         if not character or not character.Parent then return end

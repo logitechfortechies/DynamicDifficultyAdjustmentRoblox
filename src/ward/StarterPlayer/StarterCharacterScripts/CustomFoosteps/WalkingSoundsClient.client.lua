@@ -56,7 +56,7 @@ local function update()
 end
 
 local function update_volume()
-	if not character or not character.Parent then
+	if not currentSound.IsPlaying or not volume or not character or not character.Parent then
 		return
 	end
 

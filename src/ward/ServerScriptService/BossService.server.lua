@@ -128,8 +128,13 @@ local function spawnBoss(spawnPos, triggerName)
 	boss.Name = "Boss_KuroganeNoOni"
 	boss.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
-	local playerCount = math.max(1, #Players:GetPlayers())
-	local maxHP = 2600 + (playerCount - 1) * 750
+	local deployed = 0
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p:GetAttribute("InGame") == true then deployed += 1 end
+	end
+	local playerCount = math.max(1, deployed)
+	local ddaScale = (_G.TLN_DDA and _G.TLN_DDA.squadScale and _G.TLN_DDA.squadScale()) or 1
+	local maxHP = math.floor((2600 + (playerCount - 1) * 750) * math.clamp(ddaScale, 0.75, 1.35) + 0.5)
 	local hum = boss:FindFirstChildOfClass("Humanoid")
 	local hrp = boss:FindFirstChild("HumanoidRootPart")
 
@@ -236,16 +241,20 @@ local function spawnBoss(spawnPos, triggerName)
 			if gameHint then
 				gameHint:FireAllClients(BOSS_NAME .. " ENTERS PHASE II — KEGARE UNLEASHED!", "danger")
 			end
-			-- Summon 2 corrupted retainers if Zombie templates exist
-			local zf = RS:FindFirstChild("ZombieWaveSystemV1") and RS.ZombieWaveSystemV1:FindFirstChild("Zombies")
-			if zf then
-				for i, zname in ipairs({ "Anom_Soldier", "Anom_Brute" }) do
-					local zt = zf:FindFirstChild(zname)
-					if zt and hrp and hrp.Parent then
-						local m = zt:Clone()
-						local off = Vector3.new((i == 1 and -10 or 10), 4, 6)
-						m:PivotTo(CFrame.new(hrp.Position + off))
-						m.Parent = enemiesFolder
+			-- Summon 2 corrupted retainers with active EnemyBrain AI via ZombieRoundDirector
+			for i, zname in ipairs({ "Anom_Soldier", "Anom_Brute" }) do
+				if hrp and hrp.Parent then
+					local off = Vector3.new((i == 1 and -10 or 10), 4, 6)
+					if _G.TLN_SpawnAnomaly then
+						_G.TLN_SpawnAnomaly(zname, hrp.Position + off)
+					else
+						local zf = RS:FindFirstChild("ZombieWaveSystemV1") and RS.ZombieWaveSystemV1:FindFirstChild("Zombies")
+						local zt = zf and zf:FindFirstChild(zname)
+						if zt then
+							local m = zt:Clone()
+							m:PivotTo(CFrame.new(hrp.Position + off))
+							m.Parent = enemiesFolder
+						end
 					end
 				end
 			end
@@ -325,7 +334,7 @@ local function spawnBoss(spawnPos, triggerName)
 								local d2 = (Vector2.new(ph.Position.X, ph.Position.Z) - Vector2.new(slamCenter.X, slamCenter.Z)).Magnitude
 								local dy = ph.Position.Y - slamCenter.Y
 								if d2 <= 17.5 and dy < 5.5 then
-									phum:TakeDamage(phase == 2 and 34 or 26)
+									phum:TakeDamage((phase == 2 and 34 or 26) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1))
 								end
 							end
 						end
@@ -382,7 +391,7 @@ local function spawnBoss(spawnPos, triggerName)
 							local ph = ch and ch:FindFirstChild("HumanoidRootPart")
 							local phum = ch and ch:FindFirstChildOfClass("Humanoid")
 							if ph and phum and phum.Health > 0 and (ph.Position - hrp.Position).Magnitude <= 14.5 then
-								phum:TakeDamage(phase == 2 and 42 or 34)
+								phum:TakeDamage((phase == 2 and 42 or 34) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1))
 								broadcast("Impact", { kind = "cleave", pos = ph.Position })
 							end
 						end
