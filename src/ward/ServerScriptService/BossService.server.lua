@@ -27,6 +27,8 @@ local ws      = workspace
 local HG      = RS:WaitForChild("HorrorGame")
 local Modules = HG:WaitForChild("Modules")
 local LocalAnimations = require(Modules:WaitForChild("LocalAnimations"))
+local okNav, NavHelper = pcall(require, Modules:WaitForChild("NavHelper", 10))
+if not okNav then NavHelper = nil end
 local Remotes = HG:WaitForChild("Remotes")
 local bossRem = Remotes:FindFirstChild("BossEvent") or Instance.new("RemoteEvent")
 bossRem.Name = "BossEvent"; bossRem.Parent = Remotes
@@ -48,9 +50,14 @@ local function broadcast(action, payload)
 	bossRem:FireAllClients(action, payload)
 end
 
--- Verified 3D spatial combat SFX (uses existing game-verified & ProSoundEffects IDs)
+-- Verified 3D spatial combat SFX (ProSoundEffects IDs; replaced old RE4 baseplate grunt)
+local BOSS_ROARS = {
+	"rbxassetid://9113987603", -- ProSoundEffects Giant Monster Roars 1
+	"rbxassetid://9113980319", -- ProSoundEffects Giant Monster Roar Growl 1
+	"rbxassetid://9113980644", -- ProSoundEffects Giant Monster Roar Growl 4
+}
 local BOSS_SFX = {
-	roar  = { id = "rbxassetid://107248587053922", speed = 0.44, vol = 1.6, maxDist = 220 },
+	roar  = { ids = BOSS_ROARS,                    speed = 0.78, vol = 1.85, maxDist = 240 },
 	slash = { id = "rbxassetid://9120972444",      speed = 0.68, vol = 1.25, maxDist = 110 },
 	slam  = { id = "rbxassetid://9114589313",      speed = 0.58, vol = 1.65, maxDist = 180 },
 	parry = { id = "rbxassetid://9120972321",      speed = 1.45, vol = 1.4, maxDist = 110 },
@@ -59,7 +66,7 @@ local function playBossSfx(parentPart, kind)
 	local def = BOSS_SFX[kind]
 	if not def or not parentPart or not parentPart.Parent then return end
 	local s = Instance.new("Sound")
-	s.SoundId = def.id
+	s.SoundId = def.ids and def.ids[math.random(#def.ids)] or def.id
 	s.PlaybackSpeed = def.speed + (math.random() - 0.5) * 0.06
 	s.Volume = def.vol
 	s.RollOffMode = Enum.RollOffMode.InverseTapered
@@ -67,7 +74,7 @@ local function playBossSfx(parentPart, kind)
 	s.RollOffMaxDistance = def.maxDist
 	s.Parent = parentPart
 	s:Play()
-	task.delay(4.5, function() if s.Parent then s:Destroy() end end)
+	task.delay(6.5, function() if s.Parent then s:Destroy() end end)
 end
 
 local function spawnRewardDrops(pos)
@@ -158,10 +165,11 @@ local function spawnBoss(spawnPos, triggerName)
 	hum.MaxHealth = maxHP
 	hum.Health = maxHP
 	hum.WalkSpeed = 14.5
-	hum.JumpPower = 50
+	hum.JumpPower = 62
 	boss:PivotTo(CFrame.new(spawnPos + Vector3.new(0, 6, 0)))
 	boss.Parent = enemiesFolder
 	activeBoss = boss
+	if NavHelper then NavHelper.setGroup(boss, NavHelper.GROUPS.ENEMY) end
 
 	-- Set network ownership to server for smooth authoritative boss combat
 	pcall(function() hrp:SetNetworkOwner(nil) end)
@@ -297,12 +305,17 @@ local function spawnBoss(spawnPos, triggerName)
 		end)
 	end)
 
-	-- Boss AI Combat Loop
+	-- Boss AI Combat Loop (with smart async PathfindingService routing + Oni car/obstacle leap-vault)
 	task.spawn(function()
+		local bossWps, bossWi, bossRepathAt, bossPathPending, bossLastDest = nil, 2, 0, false, nil
+		local bossStuckPos, bossStuckAt, bossStuckCount = hrp.Position, os.clock(), 0
+		local bossSidestepPos, bossSidestepUntil, bossLeapCd = nil, 0, 0
+
 		while not dead and boss.Parent and hum.Health > 0 do
 			local now = os.clock()
 			if now < staggeredUntil then
 				hum.WalkSpeed = 0
+				bossWps = nil
 				task.wait(0.15)
 				continue
 			else
@@ -312,10 +325,116 @@ local function spawnBoss(spawnPos, triggerName)
 			local target, dist = nearestSurvivor(hrp.Position, 350)
 			if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
 				local tPos = target.Character.HumanoidRootPart.Position
+				local bPos = hrp.Position
+
 				if dist > 10 then
-					hum:MoveTo(tPos)
+					-- Active sidestep around a parked car / barrier
+					if now < bossSidestepUntil and bossSidestepPos then
+						local sd = Vector3.new(bossSidestepPos.X - bPos.X, 0, bossSidestepPos.Z - bPos.Z).Magnitude
+						if sd > 3.0 then
+							hum:MoveTo(bossSidestepPos)
+						else
+							bossSidestepUntil = 0
+							bossSidestepPos = nil
+						end
+					else
+						-- Stuck check (0.85s): sidestep or Oni Vault Leap over parked vehicles!
+						if now - bossStuckAt >= 0.85 then
+							local moved = Vector3.new(bPos.X - bossStuckPos.X, 0, bPos.Z - bossStuckPos.Z).Magnitude
+							bossStuckPos, bossStuckAt = bPos, now
+							if moved < 1.3 then
+								bossStuckCount += 1
+								if bossStuckCount >= 2 and now >= bossLeapCd and dist <= 70 then
+									-- Oni Vault Leap over parked cars / street barriers
+									bossLeapCd = now + 3.2
+									bossStuckCount = 0
+									bossWps = nil
+									bossRepathAt = 0
+									local flatDir = Vector3.new(tPos.X - bPos.X, 0, tPos.Z - bPos.Z)
+									flatDir = flatDir.Magnitude > 0.1 and flatDir.Unit or hrp.CFrame.LookVector
+									hum.Jump = true
+									hrp.AssemblyLinearVelocity = flatDir * 28 + Vector3.new(0, 44, 0)
+									playBossSfx(hrp, "slam")
+								elseif NavHelper then
+									hum.Jump = true
+									bossSidestepPos = NavHelper.pickSidestep(bPos, tPos, 7.5, boss)
+									bossSidestepUntil = now + 0.65
+									bossWps = nil
+									bossRepathAt = 0
+									hum:MoveTo(bossSidestepPos)
+								else
+									hum.Jump = true
+								end
+							else
+								bossStuckCount = 0
+							end
+						end
+
+						-- Direct charge ONLY if unobstructed by parked cars / walls
+						local clearDirect = dist <= 22 and (not NavHelper or NavHelper.hasDirectClearance(bPos, tPos, 3.0, 3.2, boss))
+						if clearDirect then
+							bossWps = nil
+							hum:MoveTo(tPos)
+						else
+							local repathGap = dist < 40 and 0.9 or 1.6
+							local wantPath = (not bossWps or bossWi > #bossWps) or (now >= bossRepathAt and (not bossLastDest or (bossLastDest - tPos).Magnitude > 6))
+							if wantPath and now >= bossRepathAt and not bossPathPending and NavHelper then
+								bossPathPending = true
+								bossRepathAt = now + repathGap
+								bossLastDest = tPos
+								local okReq = NavHelper.computeAsync(bPos, tPos, {
+									agentRadius = 3.2,
+									agentHeight = 11.0,
+									canJump = true,
+									exclude = boss,
+									allowPartial = true,
+									perimeterRadius = 7.5,
+									waypointSpacing = 5,
+								}, function(newWps, usedDest)
+									bossPathPending = false
+									if dead or not boss.Parent then return end
+									if newWps and #newWps >= 2 then
+										bossWps = newWps
+										bossLastDest = usedDest or tPos
+										local _, idx = NavHelper.pickForwardWaypoint(newWps, hrp.Position, 3.2)
+										bossWi = idx
+									else
+										bossRepathAt = os.clock() + 0.7
+									end
+								end)
+								if not okReq then
+									bossPathPending = false
+									bossRepathAt = now + 0.25
+								end
+							end
+
+							if bossWps then
+								while bossWi <= #bossWps do
+									local wp = bossWps[bossWi]
+									local wd = Vector3.new(wp.Position.X - bPos.X, 0, wp.Position.Z - bPos.Z).Magnitude
+									if wd <= 4.2 and math.abs(wp.Position.Y - bPos.Y) < 6 then
+										bossWi += 1
+									else
+										break
+									end
+								end
+								local curWp = bossWps[bossWi]
+								if curWp then
+									if curWp.Action == Enum.PathWaypointAction.Jump then hum.Jump = true end
+									hum:MoveTo(curWp.Position)
+								else
+									bossWps = nil
+									hum:MoveTo(tPos)
+								end
+							else
+								hum:MoveTo(tPos)
+							end
+						end
+					end
 				else
-					hum:MoveTo(hrp.Position)
+					bossWps = nil
+					bossStuckCount = 0
+					hum:MoveTo(bPos)
 				end
 
 				if now >= nextAttackAt and dist <= 18 then
@@ -346,7 +465,7 @@ local function spawnBoss(spawnPos, triggerName)
 								local d2 = (Vector2.new(ph.Position.X, ph.Position.Z) - Vector2.new(slamCenter.X, slamCenter.Z)).Magnitude
 								local dy = ph.Position.Y - slamCenter.Y
 								if d2 <= 17.5 and dy < 5.5 then
-									local _bd1 = (phase == 2 and 34 or 26) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1); phum:TakeDamage(_bd1); _fireBossHitDir(phum.Parent, hrp.Position, _bd1)
+									local _bd1 = math.max(1, math.floor((phase == 2 and 34 or 26) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1) + 0.5)); phum:TakeDamage(_bd1); _fireBossHitDir(phum.Parent, hrp.Position, _bd1)
 								end
 							end
 						end
@@ -403,7 +522,7 @@ local function spawnBoss(spawnPos, triggerName)
 							local ph = ch and ch:FindFirstChild("HumanoidRootPart")
 							local phum = ch and ch:FindFirstChildOfClass("Humanoid")
 							if ph and phum and phum.Health > 0 and (ph.Position - hrp.Position).Magnitude <= 14.5 then
-								local _bd2 = (phase == 2 and 42 or 34) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1); phum:TakeDamage(_bd2); _fireBossHitDir(phum.Parent, hrp.Position, _bd2)
+								local _bd2 = math.max(1, math.floor((phase == 2 and 42 or 34) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1) + 0.5)); phum:TakeDamage(_bd2); _fireBossHitDir(phum.Parent, hrp.Position, _bd2)
 								broadcast("Impact", { kind = "cleave", pos = ph.Position })
 							end
 						end
@@ -411,7 +530,7 @@ local function spawnBoss(spawnPos, triggerName)
 					end
 				end
 			end
-			task.wait(0.22)
+			task.wait(0.14)
 		end
 	end)
 	return true

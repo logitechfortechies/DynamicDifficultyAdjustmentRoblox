@@ -142,7 +142,8 @@ local function hurt(e, h, amount, player, from, force)
 	e:SetAttribute("LastHitDirZ", d.Z)
 	e:SetAttribute("LastShotRagdollForce", force or 18)
 	e:SetAttribute("LastHitZone", "Torso")
-	h:TakeDamage(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "spell") or 1)) -- Devil Cleanser (RosterService)
+	local finalDmg = math.max(1, math.floor(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "spell") or 1) + 0.5))
+	h:TakeDamage(finalDmg) -- Devil Cleanser (RosterService)
 end
 
 local burning = {} -- model -> { untilT, dps, player, fx = {...} }
@@ -886,6 +887,9 @@ task.spawn(function()
 						local goal = w.pos + dir * (w.radius + 1.6)
 						e[1]:PivotTo(e[1]:GetPivot() + Vector3.new(goal.X - rpos.X, 0, goal.Z - rpos.Z))
 						e[3].AssemblyLinearVelocity = dir * 16 + Vector3.new(0, 3, 0)
+						if w.flame and w.player and w.player.Parent then
+							ignite(e[1], w.player, S.SPELLS.Kitsunebi.burnDps, 3, Color3.fromRGB(255, 190, 90))
+						end
 						if not w.touched[e[1]] then
 							w.touched[e[1]] = true
 							if w.player.Parent then hurt(e[1], e[2], 6, w.player, w.pos, 10) end
@@ -895,7 +899,67 @@ task.spawn(function()
 				end
 			end
 		end
-		-- Ishigaki walls crumble back into the street when their time is up (or when shattered)
+		-- Onibi wisps: hunt anomalies, leap to the next target on hit, trigger fire combos, and despawn on expiry/burst
+		for i = #wisps, 1, -1 do
+			local w = wisps[i]
+			local maxHits = (w.sp and w.sp.hits) or 4
+			if t >= w.untilT or w.popped or not w.m.Parent or not w.root.Parent or w.hits >= maxHits or not w.player.Parent then
+				if w.m and w.m.Parent then
+					for _, pe in ipairs(w.m:GetDescendants()) do
+						if pe:IsA("ParticleEmitter") then pe.Enabled = false end
+					end
+					w.m:Destroy()
+				end
+				table.remove(wisps, i)
+			else
+				local wpos = w.root.Position
+				fireTouch(w.player, "Onibi", wpos, 3.2)
+				local seek = (w.sp and w.sp.seek) or 45
+				local tgt, thum, tpos
+				if w.target and w.target.Parent then
+					local h = w.target:FindFirstChildOfClass("Humanoid")
+					local p = bodyPos(w.target)
+					if h and h.Health > 0 and p and (p - wpos).Magnitude <= seek * 1.25 then
+						tgt, thum, tpos = w.target, h, p
+					else
+						w.target = nil
+					end
+				end
+				if not tgt then
+					local bestD, fbT, fbH, fbP, fbD = seek, nil, nil, nil, seek
+					for _, e in ipairs(list) do
+						local p = bodyPos(e[1]) or e[3].Position
+						local d = (p - wpos).Magnitude
+						if d < fbD then fbT, fbH, fbP, fbD = e[1], e[2], p, d end
+						if e[1] ~= w.lastHit and d < bestD then
+							tgt, thum, tpos, bestD = e[1], e[2], p, d
+						end
+					end
+					if not tgt and fbT then tgt, thum, tpos = fbT, fbH, fbP end
+					w.target = tgt
+				end
+				if tgt and tpos then
+					w.ap.Position = tpos + Vector3.new(0, 1.2, 0)
+					if (tpos - wpos).Magnitude <= 4.2 and t >= (w.nextHit or 0) then
+						w.hits += 1
+						w.nextHit = t + 0.45
+						w.lastHit = tgt
+						w.target = nil
+						local sp = w.sp or S.stats("Onibi", 1)
+						hurt(tgt, thum, sp.damage or 18, w.player, wpos, 18)
+						if thum.Health > 0 then
+							ignite(tgt, w.player, sp.burnDps or 8, sp.burnTime or 3, sp.color)
+						end
+						fx:FireAllClients("wisp", { pos = wpos, color = sp.color })
+						if w.hits >= maxHits then w.untilT = 0 end
+					end
+				else
+					local home = w.home or wpos
+					w.ap.Position = home + Vector3.new(math.cos(t * 1.8 + i) * 2.2, 3.0 + math.sin(t * 2.6 + i) * 0.7, math.sin(t * 1.8 + i) * 2.2)
+				end
+			end
+		end
+		-- Ishigaki walls crumble back into the street when their time is up (or when shattered); molten walls burn nearby anomalies
 		for i = #walls, 1, -1 do
 			local w = walls[i]
 			if t >= w.untilT or w.shattered then
@@ -913,10 +977,16 @@ task.spawn(function()
 					end)
 				end
 				table.remove(walls, i)
+			elseif w.molten and w.player and w.player.Parent then
+				for _, e in ipairs(list) do
+					if distToWall(w, e[3].Position) <= 4.5 then
+						ignite(e[1], w.player, S.SPELLS.Kitsunebi.burnDps, 2.5, Color3.fromRGB(255, 90, 30))
+					end
+				end
 			end
 		end
 		-- Kodama: anomalies nearby forget you and claw at the spirit (EnemyBrain LurePos/LureUntil),
-		-- survivors standing close mend; the tree sinks away when its time is up
+		-- survivors standing close mend (doubled in Sanctuary); Spirit Lantern ignites whatever claws at it
 		for i = #lures, 1, -1 do
 			local l = lures[i]
 			if t >= l.untilT or not l.model.Parent then
@@ -942,12 +1012,16 @@ task.spawn(function()
 			else
 				local lsp = l.sp or S.stats("Kodama", 1)
 				for _, e in ipairs(list) do
-					if flat(e[3].Position, l.pos) <= (lsp.lure or 30) and math.abs(e[3].Position.Y - l.pos.Y) < 12 then
+					local d = flat(e[3].Position, l.pos)
+					if d <= (lsp.lure or 30) and math.abs(e[3].Position.Y - l.pos.Y) < 12 then
 						e[1]:SetAttribute("LurePos", l.pos)
 						e[1]:SetAttribute("LureUntil", l.untilT)
 					end
+					if l.lantern and l.player and l.player.Parent and d <= 7.5 and math.abs(e[3].Position.Y - l.pos.Y) < 8 then
+						ignite(e[1], l.player, S.SPELLS.Kitsunebi.burnDps, 2.5, S.SPELLS.Onibi.color)
+					end
 				end
-				local heal = (lsp.heal or 4) * dt
+				local heal = (lsp.heal or 4) * (l.sanct and 2 or 1) * dt
 				for _, pl in ipairs(Players:GetPlayers()) do
 					local ch = pl.Character
 					local hm = ch and ch:FindFirstChildOfClass("Humanoid")

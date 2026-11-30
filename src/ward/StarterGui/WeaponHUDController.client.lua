@@ -17,6 +17,19 @@ local function getItemRegistry()
     return _ItemRegistry
 end
 
+local _WeaponThumb = nil
+local function getWeaponThumb()
+    if _WeaponThumb ~= nil then return _WeaponThumb end
+    local hg = ReplicatedStorage:FindFirstChild("HorrorGame")
+    local mods = hg and hg:FindFirstChild("Modules")
+    local mod = mods and mods:FindFirstChild("WeaponThumb")
+    if mod then
+        local ok, wt = pcall(require, mod)
+        if ok then _WeaponThumb = wt; return wt end
+    end
+    return nil
+end
+
 local player    = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui", 10)
 local gui       = playerGui:WaitForChild("WeaponHUD", 10)
@@ -28,12 +41,18 @@ local ammoText    = nil
 local arcSegments = {}
 
 local slotWidgets = {}
-for hk = 1, (_G.INVENTORY_SLOTS or 8) do
+for hk = 1, 8 do
     local frame = crossCanvas:FindFirstChild("HK_" .. hk)
     if frame then
+        local ic = frame:FindFirstChild("Icon")
+        if ic then
+            ic.Size = UDim2.fromOffset(72, 42)
+            ic.Position = UDim2.new(0.5, 0, 0.45, 0)
+            ic.AnchorPoint = Vector2.new(0.5, 0.5)
+        end
         slotWidgets[hk] = {
             frame  = frame,
-            icon   = frame:FindFirstChild("Icon"),
+            icon   = ic,
             ammo   = frame:FindFirstChild("Ammo"),
             num    = frame:FindFirstChild("Num"),
             stroke = frame:FindFirstChildOfClass("UIStroke"),
@@ -77,9 +96,8 @@ end
 local function getReserveAmmo(inv, ammoId)
     if not ammoId or ammoId == "" then return 0 end
     local total = 0
-    for i = 1, (_G.INVENTORY_SLOTS or 8) do
-        local slot = inv[i]
-        if slot and slot.id == ammoId then
+    for _, slot in pairs(inv) do
+        if type(slot) == "table" and slot.id == ammoId then
             total += math.max(0, tonumber(slot.quantity) or 0)
         end
     end
@@ -158,13 +176,27 @@ local function refreshCross()
         end
 
         if item then
-            w.icon.Image             = normalizeIcon(getHudIcon(item))
-            w.icon.ImageTransparency = isSel and 0 or 0.20
+            local wt = getWeaponThumb()
+            local shown3d = wt and w.icon and wt.apply(w.icon, item, {
+                aspect = 72 / 42,
+                flat = true,
+                transparency = isSel and 0 or 0.22,
+            })
+            if not shown3d and w.icon then
+                w.icon.Image             = normalizeIcon(getHudIcon(item))
+                w.icon.ImageTransparency = isSel and 0 or 0.20
+                w.icon.Visible           = w.icon.Image ~= ""
+            end
             local cur = math.max(0, tonumber(item.currentAmmo) or 0)
             local res = getReserveAmmo(inv, item.ammoId)
             w.ammo.Text = cur .. "/" .. res
         else
-            w.icon.Image = ""
+            local wt = getWeaponThumb()
+            if wt and w.icon then wt.clear(w.icon) end
+            if w.icon then
+                w.icon.Image = ""
+                w.icon.Visible = false
+            end
             w.ammo.Text  = ""
         end
     end
@@ -185,6 +217,11 @@ local C_ARC_OFF = Color3.fromRGB(30,   35,  40)
 local function buildCircularHUD()
 
     weaponIcon = ammoHolder:FindFirstChild("WeaponIcon")
+    if weaponIcon then
+        weaponIcon.Size = UDim2.fromOffset(74, 42)
+        weaponIcon.Position = UDim2.new(0.5, 0, 0.43, 0)
+        weaponIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+    end
     ammoText   = ammoHolder:FindFirstChild("AmmoText")
     arcSegments = {}
     for i = 0, ARC_SEGMENTS - 1 do
@@ -221,11 +258,15 @@ local function refreshAmmoHUD()
 
     local cur = math.max(0, tonumber(item.currentAmmo) or 0)
     local res = getReserveAmmo(inv, item.ammoId)
-    local img = normalizeIcon(item.hudIcon or item.icon or "")
 
     if weaponIcon then
-        weaponIcon.Image   = img
-        weaponIcon.Visible = img ~= ""
+        local wt = getWeaponThumb()
+        local shown3d = wt and wt.apply(weaponIcon, item, { aspect = 74 / 42, flat = true })
+        if not shown3d then
+            local img = normalizeIcon(getHudIcon(item))
+            weaponIcon.Image   = img
+            weaponIcon.Visible = img ~= ""
+        end
     end
     if ammoText then
         ammoText.Text = '<b>' .. cur .. '</b><font size="12" color="rgb(180,185,195)">/' .. res .. '</font>'
@@ -285,13 +326,12 @@ RunService.Heartbeat:Connect(function()
         local r = getReserveAmmo(inv, item.ammoId)
         reserveHash = "|res=" .. r
     end
-    local hash = tostring(eqSlot) .. "|" .. tostring(item and item.currentAmmo or -1) .. "|hp=" .. hp__ .. reserveHash
-    for hk = 1, (_G.INVENTORY_SLOTS or 8) do
+    local hash = tostring(eqSlot) .. "|" .. tostring(item and (item.id or item.weaponId) or "") .. "|" .. tostring(item and item.currentAmmo or -1) .. "|hp=" .. hp__ .. reserveHash
+    for hk = 1, 8 do
         local si = hotkeys[hk]
         local it = si and inv[si]
         if it and it.isWeapon then
-            hash ..= "|" .. hk .. "=" .. tostring(it.currentAmmo or 0)
-                  .. tostring(it.hudIcon or it.icon or "")
+            hash ..= "|" .. hk .. "=" .. tostring(it.id or it.weaponId or "") .. ":" .. tostring(it.currentAmmo or 0)
         end
     end
 

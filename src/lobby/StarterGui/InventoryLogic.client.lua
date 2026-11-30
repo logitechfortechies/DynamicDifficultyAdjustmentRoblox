@@ -142,6 +142,10 @@ end
 
 local ok, ItemRegistry = pcall(require, ReplicatedStorage.HorrorGame.Modules.ItemRegistry)
 if not ok then warn("[InventoryLogic] Falha ao carregar ItemRegistry: "..tostring(ItemRegistry)); ItemRegistry=nil end
+local okWT, WeaponThumb = pcall(require, ReplicatedStorage.HorrorGame.Modules:WaitForChild("WeaponThumb", 5))
+if not okWT then WeaponThumb = nil end
+local _syncHotkeysAfterSwap = nil
+local _syncHotkeysAfterDiscard = nil
 
 local UI_HOVER_SOUND_ID = "rbxassetid://119354387183704"
 local UI_CLICK_SOUND_ID = "rbxassetid://135724757332905"
@@ -230,6 +234,15 @@ local function setIconImage(imageLabel, rawIcon)
 	end)
 end
 
+local function setSlotVisual(imageLabel, itemOrId, rawFallbackIcon, opts)
+	if not imageLabel then return end
+	if WeaponThumb and itemOrId and WeaponThumb.apply(imageLabel, itemOrId, opts) then
+		return
+	end
+	if WeaponThumb then WeaponThumb.clear(imageLabel) end
+	setIconImage(imageLabel, rawFallbackIcon or "")
+end
+
 local function refreshGrid()
 	if not grid then return end
 	for i=1,GRID_SLOTS do
@@ -237,18 +250,21 @@ local function refreshGrid()
 		local item=_G.INVENTORY[i]
 		local icon=slot:FindFirstChild("Icon"); local qty=slot:FindFirstChild("Qty"); local dots=slot:FindFirstChild("Dots")
 		if item then
-			if icon then setIconImage(icon, item.icon) end
+			if icon then setSlotVisual(icon, item, item.icon, { aspect = 1 }) end
 			if qty  then qty.Text=item.quantity>1 and tostring(item.quantity) or "" end
 			if dots then dots.Visible=false end
 		else
-			if icon then icon.Image=""; icon.ImageTransparency=0; icon.Visible=false end
+			if icon then
+				if WeaponThumb then WeaponThumb.clear(icon) end
+				icon.Image=""; icon.ImageTransparency=0; icon.Visible=false
+			end
 			if qty  then qty.Text="" end
 			if dots then dots.Visible=true end
 		end
 	end
 	if selectedSlot and detail then
 		local item=_G.INVENTORY[selectedSlot]
-		setIconImage(detail.Preview.Icon, item and item.icon or "")
+		setSlotVisual(detail.Preview.Icon, item, item and item.icon or "", { aspect = 1 })
 		detail.ItemName.Text=item and item.name or ""
 		detail.ItemDesc.Text=item and item.description or ""
 	end
@@ -278,7 +294,7 @@ local function selectSlot(idx)
 	selectedSlot=idx; _G.SelectedInventorySlot=idx; setHL(idx,true)
 	local item=_G.INVENTORY[idx]
 	if detail then
-		setIconImage(detail.Preview.Icon, item and item.icon or "")
+		setSlotVisual(detail.Preview.Icon, item, item and item.icon or "", { aspect = 1 })
 		detail.ItemName.Text=item and item.name or ""
 		detail.ItemDesc.Text=item and item.description or ""
 	end
@@ -420,7 +436,7 @@ if grid then
 			if inp.UserInputType~=Enum.UserInputType.MouseButton1 then return end
 			local item=_G.INVENTORY[idx]; if not item then return end
 			dragState.active=true; dragState.fromSlot=idx
-			setIconImage(floatingIcon, item.icon)
+			setSlotVisual(floatingIcon, item, item.icon, { aspect = 1 })
 			floatingIcon.Position=UDim2.fromOffset(inp.Position.X,inp.Position.Y)
 			floatingIcon.Visible=true
 			local ic=slot:FindFirstChild("Icon"); if ic then ic.ImageTransparency=0.6 end
@@ -452,18 +468,24 @@ UIS.InputEnded:Connect(function(inp)
 	if toIdx and toIdx~=fromIdx then
 		local inv=_G.INVENTORY
 		inv[fromIdx],inv[toIdx]=inv[toIdx],inv[fromIdx]
+		if _syncHotkeysAfterSwap then _syncHotkeysAfterSwap(fromIdx, toIdx) end
+		if _G.RemapEquippedSlot then pcall(_G.RemapEquippedSlot, fromIdx, toIdx) end
 		refreshGrid(); selectSlot(toIdx)
 	elseif not toIdx and fromIdx and _G.INVENTORY[fromIdx] then
 		local draggedItem=_G.INVENTORY[fromIdx]
 		showDiscardPrompt(draggedItem.name, function(accepted)
 			if not accepted then return end
 			if not _G.INVENTORY[fromIdx] then return end
+			if _G.EQUIPPED_WEAPON_SLOT == fromIdx and _G.UnequipWeapon then
+				pcall(_G.UnequipWeapon)
+			end
 			_G.INVENTORY[fromIdx]=nil
+			if _syncHotkeysAfterDiscard then _syncHotkeysAfterDiscard(fromIdx) end
 			refreshGrid()
 			if inventoryOccupiedCount()<=0 then
 				selectedSlot=nil
 				if detail then
-					setIconImage(detail.Preview.Icon, "")
+					setSlotVisual(detail.Preview.Icon, nil, "")
 					detail.ItemName.Text=""
 					detail.ItemDesc.Text=""
 				end
@@ -840,6 +862,28 @@ local function assignHotkey(numKey, slotIdx)
 end
 _G.AssignWeaponHotkey = assignHotkey
 
+_syncHotkeysAfterSwap = function(fromIdx, toIdx)
+	local kFrom = slotHotkeyMap[fromIdx]
+	local kTo = slotHotkeyMap[toIdx]
+	slotHotkeyMap[fromIdx] = kTo
+	slotHotkeyMap[toIdx] = kFrom
+	if kFrom then _G.WEAPON_HOTKEYS[kFrom] = toIdx end
+	if kTo then _G.WEAPON_HOTKEYS[kTo] = fromIdx end
+	updateHotkeyBadge(fromIdx)
+	updateHotkeyBadge(toIdx)
+end
+
+_syncHotkeysAfterDiscard = function(slotIdx)
+	local k = slotHotkeyMap[slotIdx]
+	if k then
+		slotHotkeyMap[slotIdx] = nil
+		if _G.WEAPON_HOTKEYS[k] == slotIdx then
+			_G.WEAPON_HOTKEYS[k] = nil
+		end
+		updateHotkeyBadge(slotIdx)
+	end
+end
+
 -- Clears every weapon hotkey (used when the server replaces the inventory).
 _G.ResetWeaponHotkeys = function()
 	for si in pairs(slotHotkeyMap) do
@@ -916,7 +960,7 @@ local function wireExtraSlot(i)
 		selectSlot(idx)
 		local item = _G.INVENTORY[idx]; if not item then return end
 		dragState.active = true; dragState.fromSlot = idx
-		setIconImage(floatingIcon, item.icon)
+		setSlotVisual(floatingIcon, item, item.icon, { aspect = 1 })
 		floatingIcon.Position = UDim2.fromOffset(inp.Position.X, inp.Position.Y)
 		floatingIcon.Visible = true
 		local ic = slot:FindFirstChild("Icon"); if ic then ic.ImageTransparency = 0.6 end
@@ -949,8 +993,8 @@ end
 player:GetAttributeChangedSignal("InventorySlots"):Connect(syncDynamicSlots)
 task.defer(syncDynamicSlots)
 
--- Health strip removed from Tab inventory per design (no visible health when pressing Tab)
-if pageItems then
-	local oldEcg = pageItems:FindFirstChild("ECG_HealthStrip")
+-- Health strip intentionally removed so pressing Tab (inventory) shows no health bar
+do
+	local oldEcg = pageItems and pageItems:FindFirstChild("ECG_HealthStrip")
 	if oldEcg then oldEcg:Destroy() end
 end

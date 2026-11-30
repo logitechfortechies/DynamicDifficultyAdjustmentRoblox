@@ -347,7 +347,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		if not extraPellet then enemyModel:SetAttribute("LastHitIsCritical", isCritical) end
 		enemyModel:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
 		hitHumanoids[targetHumanoid] = true
-		if not targetPlayer and _G.TLN_RoleMult then finalDamage *= _G.TLN_RoleMult(player, "gun") end -- squad role perks (RosterService)
+		if not targetPlayer and _G.TLN_RoleMult then finalDamage = math.max(1, math.floor(finalDamage * _G.TLN_RoleMult(player, "gun") + 0.5)) end -- squad role perks (RosterService)
 
 		local capturedHumanoid = targetHumanoid
 		local capturedModel    = enemyModel

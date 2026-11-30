@@ -26,3 +26,7 @@ desktop.ini
 *.docx
 report_figures/
 *.zip
+
+# Local API keys / secrets
+.env
+Tools/.env

@@ -297,17 +297,22 @@ local function showHit(attackerRoot, t)
 	hitEffect:FireAllClients({ position = part.Position + n * 0.6 + Vector3.new(0, 0.4, 0), normal = n, isHumanoid = true, hitPart = part })
 end
 
+local function meleeDamageValue(player, amount)
+	local mult = (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "melee")) or 1
+	return math.max(1, math.floor(amount * mult + 0.5))
+end
+
 local function damage(player, t, amount)
 	t.model:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
 	-- squad role perks (RosterService): Martial Artist, Rally
-	t.hum:TakeDamage(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "melee") or 1))
+	t.hum:TakeDamage(meleeDamageValue(player, amount))
 end
 
 -- tell the attacker what landed: damage number, marker, hit flash, combo count
 local function confirm(player, t, amount, finisher, kind)
 	local part = t.model:FindFirstChild("Head") or t.root
 	hitConfirm:FireClient(player, {
-		damage = math.floor(amount + 0.5), position = part.Position + Vector3.new(0, 0.8, 0),
+		damage = meleeDamageValue(player, amount), position = part.Position + Vector3.new(0, 0.8, 0),
 		crit = finisher == true, kill = t.hum.Health <= 0, melee = true, model = t.model,
 		finisher = finisher == true, kind = kind,
 	})

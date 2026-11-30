@@ -33,6 +33,36 @@ local queryRem = Remotes:FindFirstChild("OverseerQuery") or Instance.new("Remote
 queryRem.Name = "OverseerQuery"
 queryRem.Parent = Remotes
 
+-- Streaming-proof 3D Ally portrait cache (clones lightweight AK_* visual busts to ReplicatedStorage
+-- so even streamed-out allies like Lt. Hara or Lt. Aoki show their real 3D front-facing model on radio!)
+task.spawn(function()
+	local at = ServerStorage:WaitForChild("AllyTemplates", 10)
+	if not at then return end
+	local cache = HG:FindFirstChild("OverseerAllyPortraits") or Instance.new("Folder")
+	cache.Name = "OverseerAllyPortraits"
+	cache.Parent = HG
+	for _, tpl in ipairs(at:GetChildren()) do
+		if tpl:IsA("Model") and tpl.Name:sub(1, 3) == "AK_" and not cache:FindFirstChild(tpl.Name) then
+			local vis = tpl:FindFirstChild("Visual")
+			if vis then
+				local bust = Instance.new("Model")
+				bust.Name = tpl.Name
+				for _, p in ipairs(vis:GetChildren()) do
+					if p:IsA("BasePart") then
+						local cl = p:Clone()
+						cl.Anchored = true
+						cl.CanCollide = false
+						cl.CanQuery = false
+						cl.CanTouch = false
+						cl.Parent = bust
+					end
+				end
+				bust.Parent = cache
+			end
+		end
+	end
+end)
+
 -- Tuning ---------------------------------------------------------------------
 local ENABLE_ACTIVE_POWERS = true
 local GLOBAL_COOLDOWN      = 22
@@ -429,9 +459,9 @@ local LINES = {
 		"Convoy inbound for %s! Hold the perimeter; the dead hate missing a farewell party.",
 	},
 	extracted = {
-		"Made it out with %d yen, %s? Enjoy the Sanctuary — I'll leave the streetlights on for you.",
+		"Made it out, %s — %d yen richer. Enjoy the Sanctuary; I'll leave the streetlights on for you.",
 		"Clean extraction, %s. Spend that %d yen wisely — you'll need it next time you come down the hill.",
-		"Escaped the broadcast, %s. Fine. Ring your little shrine bell; we'll be listening.",
+		"Escaped the broadcast, %s, with %d yen in your pockets. Ring your little shrine bell; we'll be listening.",
 	},
 	died = {
 		"And cut! Better luck next broadcast, %s. We'll keep your gear warm.",
@@ -682,14 +712,15 @@ local function triggerAntiCampPack(p, root)
 	local startHorde = _G.TLN_StartHorde
 	local okSpawn = false
 	if type(spawnOne) == "function" then
-		local types = { "Spitter", "Screamer", "GanadoSprint" }
+		local types = { "Anom_Gaki", "Anom_Screamer", "Anom_Runner" }
 		for i = 1, 3 do
 			local ang = rng:NextNumber(0, math.pi * 2)
 			local pos = root.Position + Vector3.new(math.cos(ang) * 44, 2, math.sin(ang) * 44)
-			local ok = pcall(spawnOne, types[((i - 1) % #types) + 1], pos)
-			if ok then okSpawn = true end
+			local ok, spawned = pcall(spawnOne, types[((i - 1) % #types) + 1], pos)
+			if ok and spawned then okSpawn = true end
 		end
-	elseif type(startHorde) == "function" then
+	end
+	if not okSpawn and type(startHorde) == "function" then
 		okSpawn = pcall(startHorde, root.Position, 5, "overseer")
 	end
 	if not okSpawn then return false end
@@ -874,7 +905,7 @@ local function hookPlayer(p)
 		if p:GetAttribute("Mode") == "Extracted" then
 			speak({
 				targetPlayer = p,
-				text = (pick("extracted", LINES.extracted)):format(carriedValue(p), p.DisplayName),
+				text = (pick("extracted", LINES.extracted)):format(p.DisplayName, carriedValue(p)),
 				banner = "121.5 · EXTRACTED",
 				mood = "amused",
 				urgent = true,
@@ -964,17 +995,25 @@ task.spawn(function()
 		if not m:IsA("Model") then return end
 		task.delay(0.35, function()
 			if not m.Parent then return end
-			local tAttr = tostring(m:GetAttribute("EnemyType") or m:GetAttribute("Type") or m.Name)
+			local isYomi = m:GetAttribute("Yomigaeri") == true
+			local typeVal = m:FindFirstChild("EnemyType") or m:FindFirstChild("Type")
+			local tvStr = (typeVal and typeVal:IsA("StringValue")) and typeVal.Value or ""
+			local tAttr = table.concat({
+				tostring(m:GetAttribute("EnemyType") or ""),
+				tostring(m:GetAttribute("Type") or ""),
+				tvStr,
+				m.Name,
+			}, " ")
 			local low = tAttr:lower()
 			local key, bank, banner = nil, nil, nil
-			if low:find("tank") or low:find("brute") then
+			if isYomi or low:find("yomigaeri") then
+				key, bank, banner = "Yomigaeri", LINES.enemyYomigaeri, "121.5 · YOMIGAERI RISING"
+			elseif low:find("tank") or low:find("brute") then
 				key, bank, banner = "Tank", LINES.enemyTank, "121.5 · BRUTE INBOUND"
 			elseif low:find("screamer") then
 				key, bank, banner = "Screamer", LINES.enemyScreamer, "121.5 · SCREAMER SPOTTED"
 			elseif low:find("spitter") or low:find("gaki") then
 				key, bank, banner = "Spitter", LINES.enemySpitter, "121.5 · SPITTER SPOTTED"
-			elseif low:find("yomigaeri") then
-				key, bank, banner = "Yomigaeri", LINES.enemyYomigaeri, "121.5 · YOMIGAERI RISING"
 			elseif low:find("crawler") then
 				key, bank, banner = "Crawler", LINES.enemyCrawler, "121.5 · WATCH YOUR FEET"
 			end
@@ -1250,14 +1289,24 @@ local function runQaAction(cmd, p)
 	elseif q == "screamer" then
 		speak({ targetPlayer = target, text = (pick("e_Screamer", LINES.enemyScreamer)):format(name), banner = "121.5 · SCREAMER SPOTTED", mood = "alert", urgent = true, showDrone = false })
 		return true, "Screamer intro fired"
+	elseif q == "spitter" or q == "gaki" then
+		speak({ targetPlayer = target, text = (pick("e_Spitter", LINES.enemySpitter)):format(name), banner = "121.5 · SPITTER SPOTTED", mood = "alert", urgent = true, showDrone = false })
+		return true, "Spitter intro fired"
+	elseif q == "yomigaeri" then
+		speak({ targetPlayer = target, text = (pick("e_Yomigaeri", LINES.enemyYomigaeri)):format(name), banner = "121.5 · YOMIGAERI RISING", mood = "alert", urgent = true, showDrone = true })
+		return true, "Yomigaeri intro fired"
 	elseif q == "rally" then
 		speak({ text = (pick("alliesR", LINES.alliesRallied)):format(name), banner = "121.5 · SQUAD REINFORCEMENTS", mood = "amused", urgent = true, showDrone = false })
 		return true, "Allied squad reaction fired"
 	end
-	return false, "Unknown cmd (status | weather | hostiles | ally | drone | shoot | killstreak | horde | idle | arrival | brute | screamer | rally)"
+	return false, "Unknown cmd (status | weather | hostiles | ally | drone | shoot | killstreak | horde | idle | arrival | brute | screamer | spitter | yomigaeri | rally)"
 end
 
-_G.TLN_Overseer = { speak = speak, test = runQaAction }
+_G.TLN_Overseer = { speak = speak, test = runQaAction, lineCount = function()
+	local n = 0
+	for _, list in pairs(LINES) do n += #list end
+	return n
+end }
 
 task.spawn(function()
 	local gh = ServerStorage:FindFirstChild("GameHooks")

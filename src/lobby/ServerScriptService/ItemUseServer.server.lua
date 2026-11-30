@@ -41,6 +41,7 @@ useEvent.OnServerEvent:Connect(function(player, itemData)
     humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + amount)
     local healed = humanoid.Health - before
 
+    hooks.InventoryChanged:Fire(player)
     healEvent:FireClient(player, healed)
 end)
 

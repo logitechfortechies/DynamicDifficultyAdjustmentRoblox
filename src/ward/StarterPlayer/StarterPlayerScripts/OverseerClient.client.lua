@@ -168,9 +168,9 @@ local vpStroke = MenuKit.stroke(vpWrap, CRIMSON, 0.45, 1)
 local vp = Instance.new("ViewportFrame")
 vp.Size = UDim2.fromScale(1, 1)
 vp.BackgroundTransparency = 1
-vp.Ambient = Color3.fromRGB(110, 98, 100)
-vp.LightColor = Color3.fromRGB(255, 224, 212)
-vp.LightDirection = Vector3.new(-0.4, -0.3, -1)
+vp.Ambient = Color3.fromRGB(130, 122, 124)
+vp.LightColor = Color3.fromRGB(255, 236, 224)
+vp.LightDirection = Vector3.new(-0.35, -0.35, 0.85)
 vp.Parent = vpWrap
 
 local worldModel = Instance.new("WorldModel")
@@ -191,121 +191,252 @@ local portraitRig = OverseerModel.build({
 })
 portraitRig.model.Parent = worldModel
 
--- Air-support 3D miniature Kestrel helicopter icon for Raijin 1-1 / Kestrel 2
-local airModel = Instance.new("Model")
-airModel.Name = "AirSupportPortrait"
-do
-	local function ap(name, sz, col, cf, mat, shape)
-		local p = Instance.new("Part")
-		p.Name = name; p.Anchored = true; p.CanCollide = false; p.Size = sz; p.Color = col
-		p.Material = mat or Enum.Material.Metal; p.CFrame = cf
-		if shape then p.Shape = shape end
-		p.Parent = airModel
-		return p
+-- Real Raijin 1-1 gunship portrait (cloned from ReplicatedStorage.HorrorGame.Vehicles: TLN_Kestrel + TLN_ESSS)
+-- Used for Capt. Arai (Command Net), Raijin 1-1, Kestrel 2, and any off-map command radio fallback.
+local raijinRig = nil -- { model, spin = { { parts, rel, pivot, axis, rate } } }
+local raijinSpinPhase = 0
+
+local function ensureRaijinPortrait()
+	if raijinRig then return raijinRig end
+	local vehicles = HG:FindFirstChild("Vehicles")
+	local kSrc = vehicles and vehicles:FindFirstChild("TLN_Kestrel")
+	local eSrc = vehicles and vehicles:FindFirstChild("TLN_ESSS")
+	if not kSrc then return nil end
+
+	local m = Instance.new("Model")
+	m.Name = "Raijin11Portrait"
+	local spinList = {}
+
+	local function addVehiclePart(src)
+		local c = src:Clone()
+		local base = (c.PrimaryPart and c.PrimaryPart.CFrame) or CFrame.identity
+		local invBase = base:Inverse()
+		for _, n in ipairs({ "Chassis", "Colliders", "Seats", "Anchors" }) do
+			local x = c:FindFirstChild(n)
+			if x then x:Destroy() end
+		end
+		-- Strip non-visual instances first (keep parts & spin groups intact)
+		for _, d in ipairs(c:GetDescendants()) do
+			if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Light") or d:IsA("ParticleEmitter")
+				or d:IsA("Beam") or d:IsA("Trail") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then
+				d:Destroy()
+			end
+		end
+		for _, child in ipairs(c:GetChildren()) do
+			if child:IsA("Model") and child:GetAttribute("Kind") == "spin" then
+				local origPv = child:GetPivot()
+				local pv = base:ToObjectSpace(origPv)
+				local at = base * pv
+				local g = {
+					name = child.Name,
+					parts = {},
+					rel = {},
+					pivot = pv,
+					axis = child:GetAttribute("Axis") or Vector3.yAxis,
+					rate = (child.Name == "RotorTail") and 14 or 4.5,
+				}
+				for _, p in ipairs(child:GetDescendants()) do
+					if p:IsA("BasePart") then
+						p.Anchored = true
+						p.CanCollide = false
+						p.CanQuery = false
+						p.CanTouch = false
+						table.insert(g.parts, p)
+						table.insert(g.rel, at:ToObjectSpace(p.CFrame))
+						p.CFrame = pv * g.rel[#g.rel]
+					end
+				end
+				table.insert(spinList, g)
+			else
+				for _, p in ipairs(child:IsA("BasePart") and { child } or child:GetDescendants()) do
+					if p:IsA("BasePart") then
+						p.Anchored = true
+						p.CanCollide = false
+						p.CanQuery = false
+						p.CanTouch = false
+						p.CFrame = invBase * p.CFrame
+					end
+				end
+			end
+		end
+		c.Parent = m
 	end
-	local hull = ap("Hull", Vector3.new(1.5, 1.15, 2.8), Color3.fromRGB(48, 56, 46), CFrame.new(0, 1.4, 0))
-	ap("Canopy", Vector3.new(1.28, 0.62, 0.95), CYAN, CFrame.new(0, 1.55, -1.05), Enum.Material.Neon)
-	ap("Tail", Vector3.new(0.36, 0.42, 2.1), Color3.fromRGB(40, 48, 38), CFrame.new(0, 1.55, 2.2))
-	ap("RotorMast", Vector3.new(0.22, 0.45, 0.22), Color3.fromRGB(28, 30, 34), CFrame.new(0, 2.15, 0))
-	ap("Rotor1", Vector3.new(4.2, 0.08, 0.24), Color3.fromRGB(160, 175, 180), CFrame.new(0, 2.38, 0))
-	ap("Rotor2", Vector3.new(0.24, 0.08, 4.2), Color3.fromRGB(160, 175, 180), CFrame.new(0, 2.38, 0))
-	ap("WingL", Vector3.new(1.1, 0.14, 0.65), Color3.fromRGB(40, 48, 38), CFrame.new(-1.1, 1.32, 0.1))
-	ap("WingR", Vector3.new(1.1, 0.14, 0.65), Color3.fromRGB(40, 48, 38), CFrame.new(1.1, 1.32, 0.1))
-	airModel.PrimaryPart = hull
+
+	addVehiclePart(kSrc)
+	if eSrc then addVehiclePart(eSrc) end
+
+	raijinRig = { model = m, spin = spinList }
+	return raijinRig
 end
 
--- Dynamic cloned NPC bust cache (so each Ally NPC shows their REAL 3D head/helmet/uniform!)
-local npcPortraitCache = {} -- uppercase callsign -> { model, headOffset, baseCF }
+-- Dynamic cloned NPC bust cache (so each Ally NPC shows their REAL 3D head/helmet/uniform facing the camera!)
+local npcPortraitCache = {} -- uppercase callsign -> Model
 local activePortraitKind = "overseer" -- "overseer" | "npc" | "air"
 local activeNpcModel = nil
+
+local function buildKitBustPortrait(kitName)
+	local cache = HG:FindFirstChild("OverseerAllyPortraits")
+	if not cache then return nil end
+	local norm = (kitName and kitName ~= "") and (kitName:sub(1, 1):upper() .. kitName:sub(2):lower()) or "Soldier"
+	local tpl = cache:FindFirstChild("AK_" .. norm) or cache:FindFirstChild("AK_Soldier")
+	if not tpl then return nil end
+	local clone = tpl:Clone()
+	local headPart = clone:FindFirstChild("Head_Body")
+	for _, d in ipairs(clone:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = true; d.CanCollide = false; d.CanQuery = false; d.CanTouch = false
+		end
+	end
+	-- AK_* visuals are already authored facing -Z around Torso=(0,0,0), Head≈(0,1.65,0)
+	local headY = headPart and headPart.Position.Y or 1.65
+	local dy = 1.58 - headY
+	for _, d in ipairs(clone:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.CFrame = CFrame.new(0, dy, 0) * d.CFrame
+		end
+	end
+	clone.PrimaryPart = headPart or clone:FindFirstChildWhichIsA("BasePart")
+	return clone
+end
 
 local function buildNpcPortrait(callsign)
 	local key = string.upper(callsign)
 	if npcPortraitCache[key] ~= nil then return npcPortraitCache[key] end
 
 	local allies = workspace:FindFirstChild("Allies")
-	if not allies then return nil end
-
 	local src = nil
-	for _, m in ipairs(allies:GetChildren()) do
-		if m:IsA("Model") then
-			local cs = string.upper(tostring(m:GetAttribute("Callsign") or ""))
-			local nm = string.upper(m.Name)
-			if cs == key or nm == ("ALLY_" .. key) or nm:find(key, 1, true) then
-				src = m
-				break
+	local kitHint = nil
+	if allies then
+		for _, m in ipairs(allies:GetChildren()) do
+			if m:IsA("Model") then
+				local cs = string.upper(tostring(m:GetAttribute("Callsign") or ""))
+				local nm = string.upper(m.Name)
+				if cs == key or nm == ("ALLY_" .. key) or nm:find(key, 1, true) then
+					src = m
+					kitHint = tostring(m:GetAttribute("Kit") or "")
+					break
+				end
 			end
 		end
 	end
-	if not src then return nil end
 
-	local ok, clone = pcall(function()
-		local wasArch = src.Archivable
-		src.Archivable = true
-		local c = src:Clone()
-		src.Archivable = wasArch
-		return c
-	end)
-	if not ok or not clone then return nil end
+	-- Prefer live streamed-in model (preserves friend avatars / R15 models) when Head & visuals are present
+	if src and src:FindFirstChild("Head") then
+		local vis = src:FindFirstChild("AllyVisual")
+		local isR15 = src:GetAttribute("IsR15") == true or src:GetAttribute("FriendUserId") ~= nil
+		if isR15 or (vis and #vis:GetChildren() > 0) then
+			local ok, clone = pcall(function()
+				local wasArch = src.Archivable
+				src.Archivable = true
+				local c = src:Clone()
+				src.Archivable = wasArch
+				return c
+			end)
+			if ok and clone then
+				for _, wName in ipairs({ "Gun", "MeleeWeapon" }) do
+					local w = clone:FindFirstChild(wName)
+					if w then w:Destroy() end
+				end
+				for _, d in ipairs(clone:GetDescendants()) do
+					if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("BillboardGui") or d:IsA("ProximityPrompt")
+						or d:IsA("Tool") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("ParticleEmitter") or d:IsA("Light")
+						or d:IsA("JointInstance") or d:IsA("WeldConstraint") then
+						d:Destroy()
+					elseif d:IsA("BasePart") then
+						d.Anchored = true
+						d.CanCollide = false
+						d.CanQuery = false
+						d.CanTouch = false
+					end
+				end
 
-	-- Strip scripts, sounds, GUIs, prompts, and weapons so the portrait stays light and clean
-	for _, d in ipairs(clone:GetDescendants()) do
-		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("BillboardGui") or d:IsA("ProximityPrompt") or d:IsA("Tool") or d:IsA("Beam") or d:IsA("Trail") or d:IsA("ParticleEmitter") then
-			d:Destroy()
-		elseif d:IsA("BasePart") then
-			d.Anchored = true
-			d.CanCollide = false
-			d.CanQuery = false
+				local head = clone:FindFirstChild("Head")
+				local hrp = clone:FindFirstChild("HumanoidRootPart") or clone:FindFirstChild("UpperTorso") or clone:FindFirstChild("Torso") or head
+				if head and hrp then
+					local lv = head.CFrame.LookVector
+					local flat = Vector3.new(lv.X, 0, lv.Z)
+					if flat.Magnitude < 0.05 then
+						local hlv = hrp.CFrame.LookVector
+						flat = Vector3.new(hlv.X, 0, hlv.Z)
+					end
+					if flat.Magnitude < 0.05 then flat = Vector3.new(0, 0, -1) end
+					local headBasis = CFrame.lookAt(head.Position, head.Position + flat.Unit)
+					local desiredHead = CFrame.new(0, 1.55, 0) -- faces -Z toward camera
+					local delta = desiredHead * headBasis:Inverse()
+					for _, d in ipairs(clone:GetDescendants()) do
+						if d:IsA("BasePart") then
+							d.CFrame = delta * d.CFrame
+						end
+					end
+					clone.PrimaryPart = head
+					npcPortraitCache[key] = clone
+					return clone
+				else
+					clone:Destroy()
+				end
+			end
 		end
 	end
 
-	local head = clone:FindFirstChild("Head")
-	local hrp = clone:FindFirstChild("HumanoidRootPart") or clone:FindFirstChild("UpperTorso") or clone:FindFirstChild("Torso") or head
-	if not head or not hrp then
-		clone:Destroy()
-		return nil
+	-- StreamingEnabled fallback: ally is across the map, so build their exact AK_<Kit> 3D bust from ReplicatedStorage!
+	if src or kitHint then
+		local bust = buildKitBustPortrait(kitHint)
+		if bust then
+			npcPortraitCache[key] = bust
+			return bust
+		end
 	end
-
-	-- Normalize orientation so the cloned NPC faces -Z (toward vpCam at z = -5.4)
-	clone.PrimaryPart = hrp
-	local headLocalY = head.Position.Y - hrp.Position.Y
-	clone:PivotTo(CFrame.new(0, 1.55 - headLocalY, 0) * CFrame.Angles(0, math.rad(180), 0))
-	npcPortraitCache[key] = clone
-	return clone
+	return nil
 end
 
 local function showPortrait(kind, callsign, accentCol)
 	portraitRig.model.Parent = nil
-	airModel.Parent = nil
+	if raijinRig and raijinRig.model then raijinRig.model.Parent = nil end
 	if activeNpcModel then activeNpcModel.Parent = nil; activeNpcModel = nil end
 
 	vpStroke.Color = accentCol or CRIMSON
 	if kind == "overseer" then
 		activePortraitKind = "overseer"
 		portraitRig.model.Parent = worldModel
-		vp.Ambient = Color3.fromRGB(95, 72, 76)
-		vp.LightColor = Color3.fromRGB(255, 180, 170)
+		vp.Ambient = Color3.fromRGB(110, 82, 86)
+		vp.LightColor = Color3.fromRGB(255, 195, 185)
+		vp.LightDirection = Vector3.new(-0.35, -0.35, 0.85)
+		vpCam.FieldOfView = 34
 		vpCam.CFrame = CFrame.lookAt(Vector3.new(0.45, 1.85, -6.2), Vector3.new(0, 1.55, 0))
 	elseif kind == "air" then
 		activePortraitKind = "air"
-		airModel.Parent = worldModel
-		vp.Ambient = Color3.fromRGB(80, 115, 128)
-		vp.LightColor = Color3.fromRGB(200, 240, 255)
-		vpCam.CFrame = CFrame.lookAt(Vector3.new(2.8, 2.7, -4.6), Vector3.new(0, 1.5, 0.2))
+		local rig = ensureRaijinPortrait()
+		if rig and rig.model then
+			rig.model.Parent = worldModel
+			vp.Ambient = Color3.fromRGB(122, 134, 142)
+			vp.LightColor = Color3.fromRGB(255, 244, 226)
+			vp.LightDirection = Vector3.new(-0.45, -0.55, 0.7)
+			vpCam.FieldOfView = 34
+			vpCam.CFrame = CFrame.lookAt(Vector3.new(33, 18.5, -44), Vector3.new(0, 9.2, -5.5))
+		end
 	else
 		local npc = callsign and buildNpcPortrait(callsign) or nil
 		if npc then
 			activePortraitKind = "npc"
 			activeNpcModel = npc
 			npc.Parent = worldModel
-			vp.Ambient = Color3.fromRGB(130, 130, 134)
-			vp.LightColor = Color3.fromRGB(255, 244, 228)
-			vpCam.CFrame = CFrame.lookAt(Vector3.new(0.42, 1.72, -3.55), Vector3.new(0, 1.48, 0))
+			vp.Ambient = Color3.fromRGB(152, 150, 152)
+			vp.LightColor = Color3.fromRGB(255, 246, 232)
+			vp.LightDirection = Vector3.new(-0.35, -0.35, 0.85)
+			vpCam.FieldOfView = 34
+			vpCam.CFrame = CFrame.lookAt(Vector3.new(0.46, 1.72, -3.45), Vector3.new(0, 1.52, 0))
 		else
-			-- Fallback to air/comms icon if NPC left the map
+			-- Fallback to real Raijin 1-1 gunship if the radio speaker isn't physically spawned in the ward
 			activePortraitKind = "air"
-			airModel.Parent = worldModel
-			vpCam.CFrame = CFrame.lookAt(Vector3.new(2.8, 2.7, -4.6), Vector3.new(0, 1.5, 0.2))
+			local rig = ensureRaijinPortrait()
+			if rig and rig.model then
+				rig.model.Parent = worldModel
+				vp.Ambient = Color3.fromRGB(122, 134, 142)
+				vp.LightColor = Color3.fromRGB(255, 244, 226)
+				vp.LightDirection = Vector3.new(-0.45, -0.55, 0.7)
+				vpCam.FieldOfView = 34
+				vpCam.CFrame = CFrame.lookAt(Vector3.new(33, 18.5, -44), Vector3.new(0, 9.2, -5.5))
+			end
 		end
 	end
 end
@@ -541,6 +672,9 @@ if hintRem then
 		if up:find("RAIJIN") or up:find("KESTREL") then
 			return "air", "航空支援", CYAN, up .. " · AIR SUPPORT"
 		end
+		if up:find("ARAI") or up:find("CAPT") or up:find("COMMAND") then
+			return "air", "第2中隊", AMBER, up .. " · COMMAND NET"
+		end
 		local allies = workspace:FindFirstChild("Allies")
 		local kit = ""
 		if allies then
@@ -553,8 +687,12 @@ if hintRem then
 		end
 		if kit == "medic" or kit == "doctor" or up:find("DR.") or up:find("MEDIC") then
 			return "ally", "衛生班", GREEN, up .. " · MED NET"
-		elseif kit == "police" or kit == "firefighter" or up:find("OFFICER") then
+		elseif kit == "firefighter" then
+			return "ally", "下川消防", Color3.fromRGB(255, 138, 62), up .. " · FIRE BRIGADE"
+		elseif kit == "police" or up:find("OFFICER") then
 			return "ally", "交番無線", CYAN, up .. " · WARD NET"
+		elseif kit == "worker" then
+			return "ally", "星空建設", AMBER, up .. " · WORKS NET"
 		else
 			return "ally", "陸上自衛隊", AMBER, up .. " · JGSDF NET"
 		end
@@ -652,7 +790,7 @@ UserInputService.InputBegan:Connect(function(input, gp)
 end)
 
 -- ------------------------------------------------------------------ PORTRAIT & EQUALIZER ANIMATION
-RunService.RenderStepped:Connect(function()
+RunService.RenderStepped:Connect(function(dt)
 	local visible = card.Visible and not HudLayout.hidden()
 	gui.Enabled = not HudLayout.hidden()
 	if not visible then return end
@@ -666,19 +804,24 @@ RunService.RenderStepped:Connect(function()
 		local bob   = math.sin(t * 1.8) * 0.09
 		portraitRig:pivot(CFrame.new(0, bob, 0) * CFrame.Angles(pitch, yaw, 0))
 		portraitRig:setSpeaking(talking, t)
-	elseif activePortraitKind == "air" and airModel.PrimaryPart then
-		local r1 = airModel:FindFirstChild("Rotor1")
-		local r2 = airModel:FindFirstChild("Rotor2")
-		if r1 and r2 then
-			r1.CFrame = CFrame.new(0, 2.38, 0) * CFrame.Angles(0, t * 18, 0)
-			r2.CFrame = CFrame.new(0, 2.38, 0) * CFrame.Angles(0, t * 18 + math.pi / 2, 0)
+	elseif activePortraitKind == "air" and raijinRig then
+		raijinSpinPhase = (raijinSpinPhase + (dt or 0.016)) % 1000
+		for _, g in ipairs(raijinRig.spin) do
+			local ang = ((raijinSpinPhase * g.rate) % 1) * math.pi * 2
+			local rot = g.pivot * CFrame.fromAxisAngle(g.axis, ang)
+			for i, p in ipairs(g.parts) do
+				p.CFrame = rot * g.rel[i]
+			end
 		end
-		vpCam.CFrame = CFrame.lookAt(Vector3.new(2.7 + math.sin(t * 1.2) * 0.3, 2.6 + math.cos(t * 1.6) * 0.12, -4.6), Vector3.new(0, 1.5, 0.2))
-	elseif activePortraitKind == "npc" and activeNpcModel then
-		-- Subtle camera breathing & talk sway on the real cloned ally bust
 		vpCam.CFrame = CFrame.lookAt(
-			Vector3.new(0.42 + math.sin(t * 1.5) * 0.14, 1.72 + (talking and math.sin(t * 8) * 0.03 or 0), -3.55),
-			Vector3.new(0, 1.48, 0)
+			Vector3.new(33 + math.sin(t * 0.85) * 3.5, 18.5 + math.cos(t * 1.1) * 1.1, -44 + math.sin(t * 0.6) * 2.0),
+			Vector3.new(0, 9.2, -5.5)
+		)
+	elseif activePortraitKind == "npc" and activeNpcModel then
+		-- Subtle camera breathing & talk sway looking directly at the NPC's FRONT face
+		vpCam.CFrame = CFrame.lookAt(
+			Vector3.new(0.46 + math.sin(t * 1.5) * 0.14, 1.72 + (talking and math.sin(t * 8) * 0.03 or 0), -3.45),
+			Vector3.new(0, 1.52, 0)
 		)
 	end
 
@@ -689,4 +832,13 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
-print("[OverseerClient] SIGNAL 121.5 + Live 3D Allied NPC Comms ready (TTS=" .. tostring(ttsReady) .. ", press [I] for ward intel)")
+_G.TLN_OverseerClient = {
+	show = function(payload)
+		table.clear(queue)
+		table.insert(queue, payload)
+		if activeSpeaking then currentGen += 1 else pumpQueue() end
+	end,
+	portraitKind = function() return activePortraitKind end,
+}
+
+print("[OverseerClient] SIGNAL 121.5 + Live 3D Allied NPC & Raijin Gunship Comms ready (TTS=" .. tostring(ttsReady) .. ", press [I] for ward intel)")

@@ -17,7 +17,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local ItemRegistry = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("ItemRegistry"))
+local Modules = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules")
+local ItemRegistry = require(Modules:WaitForChild("ItemRegistry"))
+local okWT, WeaponThumb = pcall(require, Modules:WaitForChild("WeaponThumb", 5))
+if not okWT then WeaponThumb = nil end
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
 local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
@@ -130,7 +133,7 @@ local function bump(line)
 	end)
 end
 
-local function makeLine(kind, name, qty, iconRaw, opts)
+local function makeLine(kind, name, qty, iconRaw, opts, itemId)
 	order += 1
 	local hasHeader = kind ~= "pickup"
 	local h = hasHeader and 58 or 44
@@ -170,8 +173,14 @@ local function makeLine(kind, name, qty, iconRaw, opts)
 	iconBox.Position = UDim2.new(1, -12, 1, -4)
 	iconBox.ScaleType = Enum.ScaleType.Fit
 	iconBox.Parent = group
-	setIcon(iconBox, iconRaw)
-	if kind == "full" then iconBox.ImageTransparency = 0.5 end
+	local shown3d = WeaponThumb and itemId and WeaponThumb.apply(iconBox, itemId, {
+		aspect = 1,
+		transparency = kind == "full" and 0.5 or 0,
+	})
+	if not shown3d then
+		setIcon(iconBox, iconRaw)
+		if kind == "full" then iconBox.ImageTransparency = 0.5 end
+	end
 
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.BackgroundTransparency = 1
@@ -236,7 +245,7 @@ _G.PushPickupFeed = function(itemId, quantity, opts)
 		end
 	end
 
-	local line = makeLine(kind, name, quantity, opts.icon or (reg and reg.icon) or "", opts.header and opts or nil)
+	local line = makeLine(kind, name, quantity, opts.icon or (reg and reg.icon) or "", opts.header and opts or nil, itemId)
 	line.id = itemId
 	line.born = os.clock()
 	table.insert(lines, line)

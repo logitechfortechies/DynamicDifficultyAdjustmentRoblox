@@ -469,7 +469,8 @@ local function explode(pos, opts)
 					e:SetAttribute("LastShotRagdollForce", 90 * k)
 					e:SetAttribute("LastHitZone", "Torso")
 					e:SetAttribute("LastHitKind", "explosive") -- ProgressionService: blast kills
-					h:TakeDamage(opts.damage * k * (attacker and _G.TLN_RoleMult and _G.TLN_RoleMult(attacker, "explosive") or 1)) -- Engineer (RosterService)
+					local blastDmg = math.max(1, math.floor(opts.damage * k * (attacker and _G.TLN_RoleMult and _G.TLN_RoleMult(attacker, "explosive") or 1) + 0.5))
+					h:TakeDamage(blastDmg) -- Engineer (RosterService)
 					if h.Health > 0 and d < radius * 0.7 then
 						local b = EnemyBrain.getByModel(e)
 						if b and b.knockDown then pcall(b.knockDown, b, attacker, 0, 70 * k) end
@@ -487,7 +488,7 @@ local function explode(pos, opts)
 			local h = ch and ch:FindFirstChildOfClass("Humanoid")
 			if r and h and h.Health > 0 and p:GetAttribute("InGame") == true and not ch:GetAttribute("HeatInvuln") then
 				local d = (r.Position - pos).Magnitude
-				if d <= radius * 0.8 then h:TakeDamage(hurt * (1 - d / (radius * 0.8))) end
+				if d <= radius * 0.8 then h:TakeDamage(math.max(1, math.floor(hurt * (1 - d / (radius * 0.8)) + 0.5))) end
 			end
 		end
 	end

@@ -20,6 +20,8 @@ local MenuKit        = require(Modules:WaitForChild("MenuKit"))
 local WardInfo       = require(Modules:WaitForChild("WardInfo"))
 local ItemRegistry   = require(Modules:WaitForChild("ItemRegistry"))
 local WeaponUpgrades = require(Modules:WaitForChild("WeaponUpgrades"))
+local okWT, WeaponThumb = pcall(require, Modules:WaitForChild("WeaponThumb", 5))
+if not okWT then WeaponThumb = nil end
 local upgradeRequest = HG:WaitForChild("Remotes"):WaitForChild("UpgradeRequest")
 
 local C = MenuKit.C
@@ -71,7 +73,7 @@ new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.Layou
 local detail = frame(root, { Position = UDim2.fromOffset(790, 170), Size = UDim2.fromOffset(980, 780), BackgroundColor3 = C.INK,
 	BackgroundTransparency = 0.35, ZIndex = 2 })
 MenuKit.stroke(detail, C.LINE, 0.65)
-local dIcon = new("ImageLabel", { Size = UDim2.fromOffset(150, 110), Position = UDim2.fromOffset(40, 36), BackgroundTransparency = 1,
+local dIcon = new("ImageLabel", { Size = UDim2.fromOffset(172, 110), Position = UDim2.fromOffset(30, 36), BackgroundTransparency = 1,
 	ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = detail })
 local dName = text(detail, "", { font = MenuKit.oswald(), size = 38, sz = UDim2.fromOffset(700, 48), pos = UDim2.fromOffset(220, 40), z = 3 })
 local dNote = text(detail, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 14, color = C.DIM, sz = UDim2.fromOffset(700, 18),
@@ -127,9 +129,11 @@ for i, w in ipairs(WEAPONS) do
 	local btn = MenuKit.button(list, "", { bg = C.PANEL, bgT = 0.3, sz = UDim2.new(1, -8, 0, 84), z = 4 })
 	btn.LayoutOrder = i
 	local st = MenuKit.stroke(btn, C.BONE, 0.85)
-	local icon = new("ImageLabel", { Size = UDim2.fromOffset(96, 64), Position = UDim2.fromOffset(10, 10), BackgroundTransparency = 1,
+	local icon = new("ImageLabel", { Size = UDim2.fromOffset(102, 64), Position = UDim2.fromOffset(8, 10), BackgroundTransparency = 1,
 		ScaleType = Enum.ScaleType.Fit, ZIndex = 5, Parent = btn })
-	MenuKit.setIcon(icon, w.reg.hudIcon or w.reg.icon)
+	if not (WeaponThumb and WeaponThumb.apply(icon, w.id, { aspect = 102 / 64, flat = true })) then
+		MenuKit.setIcon(icon, w.reg.hudIcon or w.reg.icon)
+	end
 	text(btn, w.reg.name or w.id, { size = 22, sz = UDim2.fromOffset(300, 30), pos = UDim2.fromOffset(120, 12), z = 5 })
 	local note = text(btn, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 12, color = C.DIM, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(120, 50), z = 5 })
 	local lvl = text(btn, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 20, sz = UDim2.fromOffset(120, 30),
@@ -190,7 +194,10 @@ local function refresh()
 	local here = carried(w.id) > 0
 	if lastDetailWeaponId ~= w.id then
 		lastDetailWeaponId = w.id
-		MenuKit.setIcon(dIcon, w.reg.hudIcon or w.reg.icon)
+		if not (WeaponThumb and WeaponThumb.apply(dIcon, w.id, { aspect = 172 / 110, flat = true })) then
+			if WeaponThumb then WeaponThumb.clear(dIcon) end
+			MenuKit.setIcon(dIcon, w.reg.hudIcon or w.reg.icon)
+		end
 	end
 	dName.Text = w.reg.name or w.id
 	dNote.Text = here and "ON THE BENCH" or "NOT CARRIED - BRING IT TO THE BENCH"

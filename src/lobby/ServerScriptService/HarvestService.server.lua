@@ -49,7 +49,7 @@ local RISE_TYPES      = { Ganado = true, Soldier = true, GanadoSprint = true, Ho
 local RISE_WARN       = 14    -- seconds after death: the body starts stirring
 local RISE_AT         = 22    -- seconds after death: it gets up
 local RISE_MAX        = 3     -- Yomigaeri up at once
-local GROWL           = "rbxassetid://107248587053922"
+local GROWL           = "rbxassetid://9113985604" -- ProSoundEffects Creature Roar Mix (Yomigaeri rising)
 
 workspace:SetAttribute("CorpseTime", CORPSE_TIME)
 

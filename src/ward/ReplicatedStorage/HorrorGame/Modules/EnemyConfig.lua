@@ -43,8 +43,12 @@ EnemyConfig.Types = {
 		KickSounds = {
 			kickSwing   = "rbxassetid://110560270330687",
 			kickVoice   = "rbxassetid://140497435604422",
-			zombieGrunt = "rbxassetid://107248587053922",
-			kickImpact  = "rbxassetid://",
+			zombieGrunt = "rbxassetid://9113636490", -- ProSoundEffects Bull Monster Groan 1
+			kickImpact  = "rbxassetid://9117969584", -- ProSoundEffects Punch Kit Beefy Hit 1
+		},
+		AttackSounds = {
+			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463", "rbxassetid://9125466770" },
+			hit  = { "rbxassetid://9117969687", "rbxassetid://9117969717" },
 		},
 
 		GrabChance           = 0.2,
@@ -83,26 +87,27 @@ EnemyConfig.Types = {
 
 		VoiceLines = {
 			Idle = {
-				intervalMin = 12,   -- 
-				intervalMax = 25,   -- 
-				chance      = 0.35, -- 
+				intervalMin = 18,
+				intervalMax = 32,
+				chance      = 0.28,
 				lines = {
-					"rbxassetid://7132748063",
-					"rbxassetid://7173952925",
-					"rbxassetid://7173954266",
-					"rbxassetid://121905598120738",
+					"rbxassetid://9114628818", -- ProSoundEffects Goliath Deep Growling Voice 22
+					"rbxassetid://9114628321", -- ProSoundEffects Goliath Deep Growling Voice 17
+					"rbxassetid://9114628620", -- ProSoundEffects Goliath Deep Growling Voice 21
+					"rbxassetid://9114628113", -- ProSoundEffects Goliath Deep Growling Voice 15
+					"rbxassetid://9114629311", -- ProSoundEffects Goliath Deep Growling Voice 28
 				},
 			},
 			Combat = {
-				intervalMin = 6, 
-				intervalMax = 12,  
+				intervalMin = 11,
+				intervalMax = 20,
 				lines = {
-					"rbxassetid://6532401183",
-					"rbxassetid://6816584267",
-					"rbxassetid://140182609348565",
-					"rbxassetid://132809903103730",
-					"rbxassetid://128200360760755",
-					"rbxassetid://116207248543871",
+					"rbxassetid://9116966503", -- ProSoundEffects Monster Vocals 1
+					"rbxassetid://9116967303", -- ProSoundEffects Monster Vocals 2
+					"rbxassetid://9116966789", -- ProSoundEffects Monster Vocals 3
+					"rbxassetid://9114624345", -- ProSoundEffects Goblin Growl 1
+					"rbxassetid://9114624510", -- ProSoundEffects Goblin Growl 4
+					"rbxassetid://9114624768", -- ProSoundEffects Goblin Growl 7
 				},
 			},
 		},
@@ -156,8 +161,12 @@ EnemyConfig.Types = {
 		KickSounds = {
 			kickSwing   = "rbxassetid://110560270330687",
 			kickVoice   = "rbxassetid://140497435604422",
-			zombieGrunt = "rbxassetid://107248587053922",
-			kickImpact  = "rbxassetid://",
+			zombieGrunt = "rbxassetid://9113636490", -- ProSoundEffects Bull Monster Groan 1
+			kickImpact  = "rbxassetid://9117969584", -- ProSoundEffects Punch Kit Beefy Hit 1
+		},
+		AttackSounds = {
+			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463", "rbxassetid://9125466770" },
+			hit  = { "rbxassetid://9117969687", "rbxassetid://9117969717" },
 		},
 
 		GrabChance           = 0.2,
@@ -197,26 +206,26 @@ EnemyConfig.Types = {
 		
 		VoiceLines = {
 			Idle = {
-				intervalMin = 12,
-				intervalMax = 25,
-				chance      = 1,
+				intervalMin = 16,
+				intervalMax = 28,
+				chance      = 0.35,
 				lines = {
-					"rbxassetid://7132748063",
-					"rbxassetid://7173952925",
-					"rbxassetid://7173954266",
-					"rbxassetid://121905598120738",
+					"rbxassetid://9113984056", -- ProSoundEffects Weird Deep Monster Breathing 1
+					"rbxassetid://9113984054", -- ProSoundEffects Weird Deep Monster Breathing 2
+					"rbxassetid://9114628818", -- ProSoundEffects Goliath Deep Growling Voice 22
+					"rbxassetid://9114628620", -- ProSoundEffects Goliath Deep Growling Voice 21
 				},
 			},
 			Combat = {
-				intervalMin = 6,
-				intervalMax = 12,
+				intervalMin = 10,
+				intervalMax = 18,
 				lines = {
-					"rbxassetid://6532401183",
-					"rbxassetid://6816584267",
-					"rbxassetid://140182609348565",
-					"rbxassetid://132809903103730",
-					"rbxassetid://128200360760755",
-					"rbxassetid://116207248543871",
+					"rbxassetid://9116966808", -- ProSoundEffects Monster Vocals 5
+					"rbxassetid://9116967966", -- ProSoundEffects Monster Vocals 6
+					"rbxassetid://9116967076", -- ProSoundEffects Monster Vocals 7
+					"rbxassetid://9114624343", -- ProSoundEffects Goblin Growl 2
+					"rbxassetid://9114624507", -- ProSoundEffects Goblin Growl 5
+					"rbxassetid://9114624768", -- ProSoundEffects Goblin Growl 7
 				},
 			},
 		},
@@ -269,8 +278,12 @@ EnemyConfig.Types = {
 		KickSounds = {
 			kickSwing   = "rbxassetid://110560270330687",
 			kickVoice   = "rbxassetid://140497435604422",
-			zombieGrunt = "rbxassetid://107248587053922",
-			kickImpact  = "rbxassetid://",
+			zombieGrunt = "rbxassetid://9113980644", -- ProSoundEffects Giant Monster Roar Growl 4
+			kickImpact  = "rbxassetid://9117969687", -- ProSoundEffects Punch Kit Beefy Hit 2
+		},
+		AttackSounds = {
+			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463" },
+			hit  = { "rbxassetid://9117969878", "rbxassetid://9117969717" },
 		},
 
 		GrabChance = 0,
@@ -298,10 +311,10 @@ EnemyConfig.Types = {
 		},
 
 		VoiceLines = {
-			Idle = { intervalMin = 14, intervalMax = 28, chance = 0.3,
-				lines = { "rbxassetid://7132748063", "rbxassetid://7173952925" } },
-			Combat = { intervalMin = 7, intervalMax = 13,
-				lines = { "rbxassetid://6532401183", "rbxassetid://6816584267" } },
+			Idle = { intervalMin = 16, intervalMax = 28, chance = 0.35,
+				lines = { "rbxassetid://9114630030", "rbxassetid://9114629895", "rbxassetid://9113984056" } },
+			Combat = { intervalMin = 10, intervalMax = 18,
+				lines = { "rbxassetid://9113980319", "rbxassetid://9113980644", "rbxassetid://9113987603", "rbxassetid://9113985604" } },
 		},
 
 		LootTable = {
@@ -346,7 +359,13 @@ EnemyConfig.Types.Screamer = variant("Ganado", {
 	MaxHealth = 70, WalkSpeed = 7, RunSpeed = 10, CanRun = false,
 	AttackDamage = 8, GrabChance = 0, SightRange = 55,
 	Ability = "Shriek", ShriekRange = 50, ShriekRadius = 150, ShriekCooldown = 16,
-	ShriekDuration = 2.2, ShriekWindup = 0.45, ShriekSound = "rbxassetid://6820337405",
+	ShriekDuration = 2.2, ShriekWindup = 0.45, ShriekSound = "rbxassetid://9125478014", -- ProSoundEffects Spider Screech Attack
+	VoiceLines = {
+		Idle = { intervalMin = 16, intervalMax = 30, chance = 0.30,
+			lines = { "rbxassetid://9113984054", "rbxassetid://9113983944", "rbxassetid://9113436640" } },
+		Combat = { intervalMin = 10, intervalMax = 18,
+			lines = { "rbxassetid://9125474863", "rbxassetid://9125474505", "rbxassetid://9113987655" } },
+	},
 	LootTable = {
 		{ itemId = "GreenHerb", chance = 0.5, minQty = 1, maxQty = 1, beamColor = Color3.fromRGB(80, 220, 80) },
 		{ itemId = "Ammo9mm",   chance = 0.4, minQty = 6, maxQty = 12, beamColor = Color3.fromRGB(255, 220, 60) },
@@ -361,6 +380,12 @@ EnemyConfig.Types.Crawler = variant("Ganado", {
 	AttackRange = 4.6, AttackDamage = 10, KickRange = 4.6,
 	GrabChance = 0.45, GrabWindup = 0.45, GrabWeldOffset = CFrame.new(0, 0, -1.2),
 	Crawler = true,
+	VoiceLines = {
+		Idle = { intervalMin = 16, intervalMax = 28, chance = 0.30,
+			lines = { "rbxassetid://9113991846", "rbxassetid://9114625205", "rbxassetid://9113971531" } },
+		Combat = { intervalMin = 10, intervalMax = 18,
+			lines = { "rbxassetid://9114625189", "rbxassetid://9114625192", "rbxassetid://9113991080", "rbxassetid://9113983330" } },
+	},
 })
 
 -- Gaki (Anom_Gaki): spits arcing globs of Kegare that leave burning puddles,
@@ -370,7 +395,13 @@ EnemyConfig.Types.Spitter = variant("Ganado", {
 	AttackDamage = 12, GrabChance = 0.1,
 	Ability = "Spit", SpitMinRange = 9, SpitMaxRange = 46, SpitCooldown = 5, SpitDuration = 1.1, SpitRelease = 0.55,
 	SpitDamage = 14, PuddleDps = 8, PuddleTime = 7, PuddleRadius = 3.6,
-	SpitSound = "rbxassetid://124167895411967", SplatSound = "rbxassetid://96883255758820",
+	SpitSound = "rbxassetid://9113983449", SplatSound = "rbxassetid://9120590829", -- ProSoundEffects Whippy Spit + Hard Surface Splat
+	VoiceLines = {
+		Idle = { intervalMin = 16, intervalMax = 28, chance = 0.30,
+			lines = { "rbxassetid://9113991846", "rbxassetid://9113991963", "rbxassetid://9114624129" } },
+		Combat = { intervalMin = 10, intervalMax = 18,
+			lines = { "rbxassetid://9125475729", "rbxassetid://9125475724", "rbxassetid://9125475751", "rbxassetid://9113983544" } },
+	},
 })
 
 -- Yomigaeri: a body nobody drained of its Kegare, risen again (HarvestService).

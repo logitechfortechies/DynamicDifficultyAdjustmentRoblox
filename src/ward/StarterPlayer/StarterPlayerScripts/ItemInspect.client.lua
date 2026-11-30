@@ -76,10 +76,15 @@ local dragging, dragLast = false, nil
 local isOpen = false
 
 local function findModel(id)
+	local reg = ItemRegistry.get(id)
+	local wm = HG:FindFirstChild("WeaponModel")
+	if reg and reg.isWeapon and reg.modelName and wm then
+		local gun = wm:FindFirstChild(reg.modelName)
+		if gun then return gun end
+	end
 	local f = HG:FindFirstChild("InspectModels")
 	local m = f and f:FindFirstChild(id)
 	if m then return m end
-	local wm = HG:FindFirstChild("WeaponModel")
 	return wm and wm:FindFirstChild(id)
 end
 

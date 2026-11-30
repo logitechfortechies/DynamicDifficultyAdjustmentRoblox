@@ -289,7 +289,7 @@ return {
 		critChance    = 0.10,  
 		pellets       = 1,
 		spread        = 0.5,
-		fireSoundId   = "rbxassetid://115357684629977",
+		fireSoundId   = "rbxassetid://9113188670", -- ProSoundEffects M4A1 Carbine Single Shot
 		reloadSoundId = "rbxassetid://110001678289907",
 		emptySoundId  = "rbxassetid://138203202181955",
 		equipSoundId  = "rbxassetid://137232428178472",
@@ -454,7 +454,7 @@ return {
 	-- Uzi-style 9mm SMG (Blender remodel, GunKit TLN_SMG). Held like a pistol.
 	SMG = {
 		icon          = "rbxassetid://84279421527375",
-		hudIcon       = "rbxassetid://100813749546189",
+		hudIcon       = "rbxassetid://84279421527375", -- was old low-poly model id 100813749546189
 		name          = "Uzi",
 		description   = "A compact 9mm submachine gun. Sprays fast, eats ammo faster.",
 		stackable     = false,
@@ -472,7 +472,7 @@ return {
 		critZones     = {"head"},
 		pellets       = 1,
 		spread        = 2.2,
-		fireSoundId   = "rbxassetid://115357684629977",
+		fireSoundId   = "rbxassetid://9114729252", -- ProSoundEffects Mini Uzi Single Shot
 		reloadSoundId = "rbxassetid://110001678289907",
 		emptySoundId  = "rbxassetid://138203202181955",
 		equipSoundId  = "rbxassetid://137232428178472",
@@ -512,7 +512,7 @@ return {
 	-- is worked after every shot (pumpAction).
 	HuntingRifle = {
 		icon          = "rbxassetid://98121637030435",
-		hudIcon       = "rbxassetid://136918118504248",
+		hudIcon       = "rbxassetid://98121637030435", -- was old low-poly model id 136918118504248
 		name          = "Hunting Rifle",
 		description   = "A scoped bolt-action rifle. Five rounds, each one ends an argument.",
 		stackable     = false,
@@ -531,7 +531,7 @@ return {
 		critZones     = {"head", "torso"},
 		pellets       = 1,
 		spread        = 0,
-		fireSoundId   = "rbxassetid://115486270266848",
+		fireSoundId   = "rbxassetid://9118173988", -- ProSoundEffects Heavy Rifle Single Shot
 		reloadSoundId = "rbxassetid://110001678289907",
 		emptySoundId  = "rbxassetid://138203202181955",
 		equipSoundId  = "rbxassetid://123311128304623",
@@ -575,7 +575,7 @@ return {
 	-- at a time like the Magnum.
 	Judge = {
 		icon          = "rbxassetid://114004583768902",
-		hudIcon       = "rbxassetid://93422364091638",
+		hudIcon       = "rbxassetid://114004583768902", -- was old low-poly model id 93422364091638
 		name          = "Engraved .410",
 		description   = "A silver revolver with gold inlay, chambered for shotgun shells. Five shots of buckshot from one hand.",
 		stackable     = false,

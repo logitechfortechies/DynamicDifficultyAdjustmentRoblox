@@ -242,6 +242,10 @@ local function addToInventory(payload)
 end
 
 local function refreshInventoryUI()
+    if _G.RefreshInventoryUI then
+        pcall(_G.RefreshInventoryUI)
+        return
+    end
     local invGui = player.PlayerGui:FindFirstChild("InventoryGui"); if not invGui then return end
     local panel  = invGui:FindFirstChild("InvPanel"); if not panel then return end
     local page   = panel:FindFirstChild("PageItems"); if not page then return end
@@ -276,7 +280,8 @@ local function useItem(slotIdx)
 
     local char = player.Character
     local humanoid = char and char:FindFirstChildOfClass("Humanoid")
-    if not humanoid then return false end
+    if not humanoid or humanoid.Health <= 0 then return false end
+    if char:GetAttribute("Downed") == true or player:GetAttribute("Downed") == true then return false end
     if humanoid.Health >= humanoid.MaxHealth then
         return false
     end
@@ -359,7 +364,7 @@ pickupEvent.OnClientEvent:Connect(function(payload)
                 if boundSlot == idx then alreadyHasKey = true; break end
             end
             if not alreadyHasKey then
-                for numKey = 1, (_G.INVENTORY_SLOTS or 8) do
+                for numKey = 1, 8 do
                     if not _G.WEAPON_HOTKEYS[numKey] then
                         if _G.AssignWeaponHotkey then
                             _G.AssignWeaponHotkey(numKey, idx)

@@ -18,6 +18,11 @@ local modules       = ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForCh
 local EnemyConfig   = require(modules:WaitForChild("EnemyConfig", 10))
 local EnemyDirector = require(modules:WaitForChild("EnemyDirector", 10))
 local EnemyAnimator = require(modules:WaitForChild("EnemyAnimator", 10))
+local NavHelper do
+	local m = modules:FindFirstChild("NavHelper")
+	local ok, res = pcall(function() return m and require(m) end)
+	NavHelper = ok and res or nil
+end
 -- special anomaly behaviour (shriek, spit); optional so a missing module can't break the AI
 local AnomalyAbilities do
 	local m = modules:FindFirstChild("AnomalyAbilities")
@@ -32,12 +37,21 @@ local grabBreakRE      = remotes:WaitForChild("GrabBreakRequest", 10)
 local grabProgressRE   = remotes:WaitForChild("GrabEscapeProgress", 10)
 local _grabbedPlayers = {}
 _G.GrabbedPlayers = _grabbedPlayers
-local function playSound(parent, soundId, volume)
+local function playSound(parent, soundId, volume, pitchMin, pitchMax)
 	if not soundId or soundId == "" or soundId == "rbxassetid://" then return end
+	if type(soundId) == "table" then
+		if #soundId == 0 then return end
+		soundId = soundId[math.random(1, #soundId)]
+	end
 	local s = Instance.new("Sound")
 	s.SoundId = soundId
 	s.Volume  = volume or 1
-	s.RollOffMaxDistance = 60
+	if pitchMin then
+		s.PlaybackSpeed = pitchMin + math.random() * ((pitchMax or pitchMin) - pitchMin)
+	end
+	s.RollOffMode = Enum.RollOffMode.InverseTapered
+	s.RollOffMinDistance = 6
+	s.RollOffMaxDistance = 65
 	s.Parent  = parent
 	s:Play()
 	game:GetService("Debris"):AddItem(s, 4)
@@ -139,6 +153,10 @@ function EnemyBrain.new(model)
 	humanoid.AutoRotate  = true
 	humanoid.WalkSpeed   = config.WalkSpeed
 	humanoid.BreakJointsOnDeath = false
+	if NavHelper then
+		NavHelper.setGroup(model, model:GetAttribute("Horde") == true and NavHelper.GROUPS.HORDE or NavHelper.GROUPS.ENEMY)
+	end
+	local isHeavy = (enemyType == "Tank") or model.Name:lower():find("brute") ~= nil
 	local self = setmetatable({
 		model            = model,
 		humanoid         = humanoid,
@@ -157,7 +175,17 @@ function EnemyBrain.new(model)
 		currentPath      = nil,
 		waypoints        = nil,
 		_pathTask        = nil,
+		_pathPending     = false,
+		_pathToken       = 0,
 		_lastPathDest    = nil,
+		_agentRadius     = isHeavy and 2.8 or 2.0,
+		_agentHeight     = isHeavy and 6.5 or 5.5,
+		_canJump         = config.Crawler ~= true,
+		_stuckPos        = root.Position,
+		_stuckAt         = os.clock(),
+		_stuckCount      = 0,
+		_sidestepPos     = nil,
+		_sidestepUntil   = 0,
 		waypointIndex    = 1,
 		nextAttackAt     = 0,
 		isAttacking      = false,
@@ -511,11 +539,11 @@ function EnemyBrain:tryGrab()
 	local cfg = self.config
 	if not cfg.GrabChance or cfg.GrabChance <= 0 then return false end
 	if self.isGrabbing or self.isAttacking then return false end
-	if self.targetPlayer and self.targetPlayer:GetAttribute("IsDead") == true then return false end
+	if self.targetPlayer and (self.targetPlayer:GetAttribute("IsDead") == true or self.targetPlayer:GetAttribute("Downed") == true) then return false end
 	if self.state == "Stagger" or self.state == "Ragdoll" or self.state == "GettingUp" or self.state == "Dead" then return false end
 	if os.clock() < self.nextGrabAt then return false end
 	if not self.targetPlayer or not self.targetRoot then return false end
-	if self.targetRoot.Parent and self.targetRoot.Parent:GetAttribute("HeatInvuln") == true then return false end
+	if self.targetRoot.Parent and (self.targetRoot.Parent:GetAttribute("HeatInvuln") == true or self.targetRoot.Parent:GetAttribute("Downed") == true) then return false end
 	if self.targetRoot.Parent and self.targetRoot.Parent:GetAttribute("InVehicle") == true then return false end -- riders in an HMV (VehicleService)
 	if (self.targetRoot.Position - self.root.Position).Magnitude > cfg.AttackRange then return false end
 	if not EnemyDirector.requestAttack(self.model) then return false end
@@ -570,7 +598,7 @@ function EnemyBrain:tryGrab()
 		local char2 = windupPlayer and windupPlayer.Character
 		local root2 = char2 and char2:FindFirstChild("HumanoidRootPart")
 		local hum2  = char2 and char2:FindFirstChildOfClass("Humanoid")
-		if not root2 or not hum2 or hum2.Health <= 0 then
+		if not root2 or not hum2 or hum2.Health <= 0 or char2:GetAttribute("Downed") == true or windupPlayer:GetAttribute("Downed") == true then
 			EnemyDirector.releaseAttack(capturedSelfGrab.model)
 			capturedSelfGrab:setState(capturedSelfGrab.targetRoot and "Chase" or "Idle")
 			return
@@ -590,7 +618,7 @@ function EnemyBrain:startGrab(player)
 	local char = player and player.Character
 	local playerRoot = char and char:FindFirstChild("HumanoidRootPart")
 	local playerHum  = char and char:FindFirstChildOfClass("Humanoid")
-	if not playerRoot or not playerHum or playerHum.Health <= 0 then
+	if not playerRoot or not playerHum or playerHum.Health <= 0 or char:GetAttribute("Downed") == true or player:GetAttribute("Downed") == true then
 		EnemyDirector.releaseAttack(self.model)
 		self:setState(self.targetRoot and "Chase" or "Idle")
 		return
@@ -647,15 +675,25 @@ function EnemyBrain:startGrab(player)
 	self.animator:play("grabLoop", 0.15)
 	grabStartedRE:FireClient(player, self.model, grabAnims, cfg.GrabEscapeThreshold or 14)
 	local dmgPerSec = cfg.GrabDamagePerSecond or 4
+	local biteTick = 0
 	self._grabDamageTask = task.spawn(function()
 		while self.isGrabbing and not self.isDead do
 			task.wait(1)
 			if self.isGrabbing and not self.isDead then
 				local ph = char and char:FindFirstChildOfClass("Humanoid")
-				if ph and ph.Health > 0 then
-					local _gd = dmgPerSec * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+				local downed = (char and char:GetAttribute("Downed") == true) or (player and player:GetAttribute("Downed") == true)
+				if ph and ph.Health > 0 and not downed then
+					local _gd = math.max(1, math.floor(dmgPerSec * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1) + 0.5))
 					ph:TakeDamage(_gd) -- AdaptiveDifficulty
+					biteTick += 1
+					if biteTick % 2 == 1 and cfg.AttackSounds and cfg.AttackSounds.bite then
+						playSound(self.root, cfg.AttackSounds.bite, 0.85, 0.88, 1.12)
+					end
 					if self.root then _fireDmgDir(char, self.root.Position, _gd, "grab") end
+					if char:GetAttribute("Downed") == true or player:GetAttribute("Downed") == true or ph.Health <= 0 then
+						self:releaseGrab(false)
+						break
+					end
 				else
 					self:releaseGrab(false)
 					break
@@ -668,7 +706,8 @@ function EnemyBrain:startGrab(player)
 		if self.isGrabbing then
 			local timeoutChar = player and player.Character
 			local timeoutHum  = timeoutChar and timeoutChar:FindFirstChildOfClass("Humanoid")
-			if timeoutHum and timeoutHum.Health > 0 then
+			local downed = (timeoutChar and timeoutChar:GetAttribute("Downed") == true) or (player and player:GetAttribute("Downed") == true)
+			if timeoutHum and timeoutHum.Health > 0 and not downed then
 				timeoutHum.Health = 0
 			end
 			self:releaseGrab(false)
@@ -1009,86 +1048,180 @@ function EnemyBrain:updatePerception()
 end
 function EnemyBrain:makePath(dest)
 	local path = PathfindingService:CreatePath({
-		AgentRadius = 2, AgentHeight = 5, AgentCanJump = false,
+		AgentRadius = self._agentRadius or 2,
+		AgentHeight = self._agentHeight or 5.5,
+		AgentCanJump = self._canJump ~= false,
+		AgentCanClimb = false,
+		WaypointSpacing = 4,
 	})
 	local ok = pcall(function() path:ComputeAsync(self.root.Position, dest) end)
 	if not ok or path.Status ~= Enum.PathStatus.Success then return nil end
 	return path:GetWaypoints()
 end
 function EnemyBrain:_cancelPathTask()
+	self._pathToken = (self._pathToken or 0) + 1
+	self._pathPending = false
+	self._sidestepPos = nil
+	self._sidestepUntil = 0
 	if self._pathTask then
 		task.cancel(self._pathTask)
 		self._pathTask = nil
 	end
 end
-function EnemyBrain:_startPathTask(waypoints, finalDest)
-	self:_cancelPathTask()
-	self._pathTask = task.spawn(function()
-		local idx = 2
-		while idx <= #waypoints do
-			if self.isDead then return end
-			if self.waypoints ~= waypoints then return end
-			self.waypointIndex = idx
-			local wp = waypoints[idx].Position
-			self.humanoid:MoveTo(wp)
-			local reached = false
-			local conn
-			local done = false
-			conn = self.humanoid.MoveToFinished:Connect(function(r)
-				reached = r
-				done = true
-			end)
-			local distToWp = (wp - self.root.Position).Magnitude
-			local speed = math.max(self.humanoid.WalkSpeed, 1)
-			local timeout = math.max(4, (distToWp / speed) * 2.5)
-			local elapsed = 0
-			while not done and elapsed < timeout do
-				elapsed += task.wait(0.1)
-				if self.isDead or self.waypoints ~= waypoints then
-					conn:Disconnect()
-					return
-				end
-			end
-			conn:Disconnect()
-			if not reached then
-				self.waypoints = nil; self.nextRepathAt = 0; break
-			end
-			idx += 1
-		end
-		if not self.isDead and self.waypoints == waypoints then
-			self.waypoints = nil
-		end
-		self._pathTask = nil
-	end)
+function EnemyBrain:_startPathTask(waypoints, _finalDest)
+	self.waypoints = waypoints
+	if NavHelper then
+		local _, idx = NavHelper.pickForwardWaypoint(waypoints, self.root.Position, 2.2)
+		self.waypointIndex = idx
+	else
+		self.waypointIndex = math.min(2, #waypoints)
+	end
 end
 function EnemyBrain:moveToward(dest, running)
 	local cfg  = self.config
-	local dist = (dest - self.root.Position).Magnitude
+	local now  = os.clock()
+	local pos  = self.root.Position
+	local flatDiff = Vector3.new(dest.X - pos.X, 0, dest.Z - pos.Z)
+	local dist = flatDiff.Magnitude
 	self.humanoid.WalkSpeed = (running and cfg.CanRun ~= false) and cfg.RunSpeed or cfg.WalkSpeed
-	if dist <= cfg.DirectMoveDistance then
-		self:_cancelPathTask()
-		self.currentPath = nil; self.waypoints = nil
-		self._lastPathDest = nil
-		self.humanoid:MoveTo(dest); return
+
+	-- 1) Active lateral sidestep to clear a snagged car bumper, fence corner, or lamp post
+	if now < (self._sidestepUntil or 0) and self._sidestepPos then
+		local sd = Vector3.new(self._sidestepPos.X - pos.X, 0, self._sidestepPos.Z - pos.Z).Magnitude
+		if sd > 2.2 then
+			self.humanoid:MoveTo(self._sidestepPos)
+			return
+		end
+		self._sidestepUntil = 0
+		self._sidestepPos = nil
 	end
-	local now = os.clock()
-	local needsRepath = not self.waypoints or not self._pathTask
-	if not needsRepath and now >= self.nextRepathAt then
-		local last = self._lastPathDest
-		if not last or (last - dest).Magnitude > 6 then needsRepath = true end
-		self.nextRepathAt = now + cfg.RepathInterval
-	end
-	if needsRepath then
-		self.nextRepathAt  = now + cfg.RepathInterval
-		self._lastPathDest = dest
-		local newWps = self:makePath(dest)
-		if newWps and #newWps > 1 then
-			self.waypoints = newWps
-			self:_startPathTask(newWps, dest)
-		elseif not self._pathTask then
-			self.humanoid:MoveTo(dest)
+
+	-- 2) Fast stuck detection (0.85s): jump curbs & sidestep toward open clearance instead of waiting 4s
+	if now - (self._stuckAt or 0) >= 0.85 then
+		local moved = Vector3.new(pos.X - (self._stuckPos and self._stuckPos.X or pos.X), 0, pos.Z - (self._stuckPos and self._stuckPos.Z or pos.Z)).Magnitude
+		self._stuckPos = pos
+		self._stuckAt = now
+		if moved < 0.85 and dist > (cfg.AttackRange or 4.5) and self.humanoid.WalkSpeed > 1 then
+			self._stuckCount = (self._stuckCount or 0) + 1
+			if self._canJump and self._stuckCount <= 2 then
+				self.humanoid.Jump = true
+			end
+			if NavHelper then
+				local side = NavHelper.pickSidestep(pos, dest, 4.5 + math.min(self._stuckCount, 3) * 1.2, self.model)
+				self._sidestepPos = side
+				self._sidestepUntil = now + 0.55
+				self.waypoints = nil
+				self.nextRepathAt = 0
+				self.humanoid:MoveTo(side)
+				return
+			else
+				self.waypoints = nil
+				self.nextRepathAt = 0
+			end
+		else
+			self._stuckCount = 0
 		end
 	end
+
+	-- 3) Direct straight-line move ONLY when within DirectMoveDistance AND waist+shin sweep is clear of cars/walls
+	local directOk = dist <= (cfg.DirectMoveDistance or 18)
+	if directOk and NavHelper then
+		directOk = NavHelper.hasDirectClearance(pos, dest, self._agentRadius or 2.0, 2.5, self.model)
+	end
+	if directOk then
+		if self.waypoints then
+			self:_cancelPathTask()
+			self.currentPath = nil
+			self.waypoints = nil
+			self._lastPathDest = nil
+		end
+		self.humanoid:MoveTo(dest)
+		return
+	end
+
+	-- 4) Budgeted async repathing: keep walking on current waypoints while computing the fresh path
+	local repathInterval = dist < 28 and 0.95 or (dist < 65 and 1.55 or (cfg.RepathInterval or 2.2))
+	local needsRepath = (not self.waypoints or self.waypointIndex > #self.waypoints) and now >= (self.nextRepathAt or 0)
+	if not needsRepath and now >= (self.nextRepathAt or 0) then
+		local last = self._lastPathDest
+		if not last or (last - dest).Magnitude > 5.5 then
+			needsRepath = true
+		else
+			self.nextRepathAt = now + repathInterval
+		end
+	end
+
+	if needsRepath and not self._pathPending then
+		if NavHelper then
+			local token = (self._pathToken or 0) + 1
+			self._pathToken = token
+			self._pathPending = true
+			self._lastPathDest = dest
+			self.nextRepathAt = now + repathInterval
+			local accepted = NavHelper.computeAsync(pos, dest, {
+				agentRadius = self._agentRadius or 2.0,
+				agentHeight = self._agentHeight or 5.5,
+				canJump = self._canJump ~= false,
+				exclude = self.model,
+				allowPartial = true,
+				perimeterRadius = 5.5,
+			}, function(newWps, usedDest)
+				self._pathPending = false
+				if self.isDead or not self.model.Parent or self._pathToken ~= token then return end
+				if newWps and #newWps >= 2 then
+					self.waypoints = newWps
+					self._lastPathDest = usedDest or dest
+					local _, idx = NavHelper.pickForwardWaypoint(newWps, self.root.Position, 2.2)
+					self.waypointIndex = idx
+				else
+					-- Retry sooner on failure instead of sitting idle
+					self.nextRepathAt = os.clock() + 0.7
+				end
+			end)
+			if not accepted then
+				self._pathPending = false
+				self.nextRepathAt = now + 0.25
+			end
+		else
+			self.nextRepathAt = now + repathInterval
+			self._lastPathDest = dest
+			local newWps = self:makePath(dest)
+			if newWps and #newWps > 1 then
+				self:_startPathTask(newWps, dest)
+			end
+		end
+	end
+
+	-- 5) Advance & follow current waypoints smoothly (with Jump action support)
+	local wps = self.waypoints
+	if wps and #wps >= 2 then
+		local idx = self.waypointIndex or 2
+		while idx <= #wps do
+			local wp = wps[idx]
+			local wd = Vector3.new(wp.Position.X - pos.X, 0, wp.Position.Z - pos.Z).Magnitude
+			local wdy = math.abs(wp.Position.Y - pos.Y)
+			if wd <= 3.1 and wdy < 4.5 then
+				idx += 1
+			else
+				break
+			end
+		end
+		self.waypointIndex = idx
+		local curWp = wps[idx]
+		if curWp then
+			if curWp.Action == Enum.PathWaypointAction.Jump and self._canJump then
+				self.humanoid.Jump = true
+			end
+			self.humanoid:MoveTo(curWp.Position)
+			return
+		else
+			self.waypoints = nil
+			self.nextRepathAt = 0
+		end
+	end
+
+	-- Fallback while waiting for first async path result
+	self.humanoid:MoveTo(dest)
 end
 function EnemyBrain:getPatrolSettings()
 	local cfg = self.config
@@ -1214,9 +1347,12 @@ function EnemyBrain:tryAttack()
 			and self.targetRoot.Parent:FindFirstChildOfClass("Humanoid")
 		if targetHum and targetHum.Health > 0 and targetHum.Parent:GetAttribute("HeatInvuln") ~= true
 			and (self.targetRoot.Position - self.root.Position).Magnitude <= cfg.AttackRange + 1 then
-			local _ad = cfg.AttackDamage * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1)
-				targetHum:TakeDamage(_ad) -- AdaptiveDifficulty
-				if self.root then _fireDmgDir(targetHum.Parent, self.root.Position, _ad, "melee") end
+			local _ad = math.max(1, math.floor(cfg.AttackDamage * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1) + 0.5))
+			targetHum:TakeDamage(_ad) -- AdaptiveDifficulty
+			if cfg.AttackSounds then
+				playSound(self.root, cfg.AttackSounds.hit or cfg.AttackSounds.bite, 0.9, 0.90, 1.10)
+			end
+			if self.root then _fireDmgDir(targetHum.Parent, self.root.Position, _ad, "melee") end
 		end
 	end)
 	task.delay(cfg.AttackWindup + cfg.AttackRecovery, function()
@@ -1411,7 +1547,8 @@ function EnemyBrain:update(dt)
 	if self.state == "Grab" then
 		local char = self.grabTarget and self.grabTarget.Character
 		local playerHum = char and char:FindFirstChildOfClass("Humanoid")
-		if not playerHum or playerHum.Health <= 0 then
+		local downed = (char and char:GetAttribute("Downed") == true) or (self.grabTarget and self.grabTarget:GetAttribute("Downed") == true)
+		if not playerHum or playerHum.Health <= 0 or downed then
 			self:releaseGrab(false)
 		end
 		return
@@ -1514,9 +1651,6 @@ function EnemyBrain:update(dt)
 			tickVoice(self, "Combat")
 			self:tryAttack()
 		else
-			if self._lastPathDest and (self._lastPathDest - self.targetRoot.Position).Magnitude > 4 then
-				self.nextRepathAt = 0
-			end
 			tickVoice(self, "Combat")
 			self:moveToward(self.targetRoot.Position, true)
 		end

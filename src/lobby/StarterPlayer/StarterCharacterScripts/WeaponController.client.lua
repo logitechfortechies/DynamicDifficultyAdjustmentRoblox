@@ -233,6 +233,11 @@ local function destroyWeaponModel()
 			local motor = hand:FindFirstChild("WeaponGrip")
 			if motor then motor:Destroy() end
 		end
+		for _, child in ipairs(char:GetChildren()) do
+			if child:GetAttribute("_TLNWeaponModel") == true then
+				child:Destroy()
+			end
+		end
 	end
 	if equippedModel and equippedModel.Parent then
 		equippedModel:Destroy()
@@ -309,6 +314,7 @@ local function mountWeaponModel(item)
 	handle.Anchored = false
 	handle.CanCollide = false
 	handle.Massless = true
+	model:SetAttribute("_TLNWeaponModel", true)
 	model.Parent = character
 	local motor = Instance.new("Motor6D")
 	motor.Name  = "WeaponGrip"
@@ -500,6 +506,17 @@ end
 -- Lets inventory sync (PickupClient) put the gun away when the server removes
 -- the equipped weapon (death drop, stash move).
 _G.UnequipWeapon = function() unequip() end
+_G.RemapEquippedSlot = function(fromIdx, toIdx)
+	if equippedSlot == fromIdx then
+		equippedSlot = toIdx
+		_G.EQUIPPED_WEAPON_SLOT = toIdx
+		updateHudFromEquipped()
+	elseif equippedSlot == toIdx then
+		equippedSlot = fromIdx
+		_G.EQUIPPED_WEAPON_SLOT = fromIdx
+		updateHudFromEquipped()
+	end
+end
 
 local function toggleEquipBySlot(slot)
 	if isWeaponActionBlocked() then return end

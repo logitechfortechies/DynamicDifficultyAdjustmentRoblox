@@ -20,6 +20,8 @@ local Modules      = HG:WaitForChild("Modules")
 local MenuKit      = require(Modules:WaitForChild("MenuKit"))
 local WardInfo     = require(Modules:WaitForChild("WardInfo"))
 local ItemRegistry = require(Modules:WaitForChild("ItemRegistry"))
+local okWT, WeaponThumb = pcall(require, Modules:WaitForChild("WeaponThumb", 5))
+if not okWT then WeaponThumb = nil end
 local shopRequest  = HG:WaitForChild("Remotes"):WaitForChild("ShopRequest")
 local SellPrices   = require(Modules:WaitForChild("SellPrices"))
 -- SELL tab and offering box (Nov 17 2026): created by WardSecretsService, so looked up when used
@@ -242,7 +244,10 @@ local function refresh()
 	buyBtn.Visible = true
 	if iconFor ~= e.id then
 		iconFor = e.id
-		MenuKit.setIcon(dIcon, reg.icon)
+		if not (WeaponThumb and WeaponThumb.apply(dIcon, e.id, { aspect = 1 })) then
+			if WeaponThumb then WeaponThumb.clear(dIcon) end
+			MenuKit.setIcon(dIcon, reg.icon)
+		end
 	end
 	dTag.Text = tagOf(e.id, reg)
 	dName.Text = reg.name
@@ -294,7 +299,9 @@ local function addRow(e, label, priceText, order)
 	local ib = frame(btn, { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(10, 8), BackgroundColor3 = Color3.fromRGB(20, 21, 23), ZIndex = 4 })
 	local ic = new("ImageLabel", { Size = UDim2.fromScale(0.86, 0.86), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 5, Parent = ib })
-	MenuKit.setIcon(ic, reg.icon)
+	if not (WeaponThumb and WeaponThumb.apply(ic, e.id, { aspect = 1 })) then
+		MenuKit.setIcon(ic, reg.icon)
+	end
 	text(btn, label, { size = 20, rich = true, sz = UDim2.fromOffset(520, 30), pos = UDim2.fromOffset(74, 17), z = 4 })
 	local price = text(btn, priceText, { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 24,
 		sz = UDim2.fromOffset(200, 30), pos = UDim2.new(1, -20, 0.5, 0), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right, z = 4 })

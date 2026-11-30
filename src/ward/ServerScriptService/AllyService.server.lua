@@ -49,6 +49,8 @@ local LocalAnimations = require(Modules:WaitForChild("LocalAnimations"))
 local Registry = require(Modules:WaitForChild("ItemRegistryData"))
 local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
 local WeaponModels = HG:WaitForChild("WeaponModel")
+local okNav, NavHelper = pcall(require, Modules:WaitForChild("NavHelper", 10))
+if not okNav then NavHelper = nil end
 local okBrain, EnemyBrain = pcall(require, Modules:WaitForChild("EnemyBrain", 10))
 if not okBrain then EnemyBrain = nil end
 local okInv, ServerInventory = pcall(require, Modules:WaitForChild("ServerInventory", 10))
@@ -429,6 +431,7 @@ local function buildAlly(tpl, post, kit, role)
 	hum.BreakJointsOnDeath = false
 	hum.WalkSpeed = isR15 and 6.8 or 7
 	hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+	if NavHelper then NavHelper.setGroup(m, NavHelper.GROUPS.ALLY) end
 	m:SetAttribute("Ally", true)
 	m:SetAttribute("Kit", kit)
 	m:SetAttribute("Callsign", callsign)
@@ -842,56 +845,173 @@ local function run(post, tpl)
 		return nil
 	end
 
-	-- movement: PathfindingService waypoints, repath every 2.5 s, unstick
-	local path = PathfindingService:CreatePath({ AgentRadius = 1.8, AgentHeight = 5.5, AgentCanJump = false, WaypointSpacing = 4 })
-	local goal, wps, wi, repathAt, stuckAt, lastP, fails, maxLen = nil, nil, 0, 0, 0, root.Position, 0, nil
+	-- movement: budgeted async PathfindingService (AgentCanJump=true), obstacle-checked direct chase,
+	-- smooth repathing without dropping current waypoints, and lateral+jump unstick recovery
+	local path = PathfindingService:CreatePath({ AgentRadius = 1.8, AgentHeight = 5.5, AgentCanJump = true, AgentCanClimb = false, WaypointSpacing = 4 })
+	local goal, wps, wi, repathAt, stuckAt, lastP, fails, maxLen = nil, nil, 0, 0, os.clock(), root.Position, 0, nil
+	local pathPending, pathToken, lastPathGoal = false, 0, nil
+	local sidestepPos, sidestepUntil = nil, 0
 	local function stop()
-		goal, wps = nil, nil
+		goal, wps, lastPathGoal = nil, nil, nil
+		pathToken += 1
+		pathPending = false
+		sidestepPos, sidestepUntil = nil, 0
+		fails = 0
 		if mobile then hum:MoveTo(root.Position) end
 	end
 	local function moveTo(pos, speed, maxPath)
 		if not mobile or not pos then return end
 		hum.WalkSpeed = speed
-		if goal and flatDist(goal, pos) < 3 then return end
-		goal, wps, repathAt, fails, maxLen = pos, nil, 0, 0, maxPath
+		maxLen = maxPath
+		if goal and flatDist(goal, pos) < 2.2 then return end
+		-- Update goal without wiping current waypoints so following a moving player stays smooth!
+		local hadGoal = goal ~= nil
+		goal = pos
+		if not hadGoal or not wps or not lastPathGoal or flatDist(lastPathGoal, pos) > 5.0 then
+			repathAt = math.min(repathAt, os.clock() + (hadGoal and 0.35 or 0))
+		end
 	end
-	local function stepMove(now)
+	local function stepMove(now, followPlr, rushRoot)
 		if not goal then return false end
-		if flatDist(root.Position, goal) < 2.5 then stop() return false end
-		if now >= repathAt then
-			repathAt = now + 2.5
-			local ok = pcall(function() path:ComputeAsync(root.Position, goal) end)
-			if ok and path.Status == Enum.PathStatus.Success then
-				wps = path:GetWaypoints()
-				wi = math.min(2, #wps)
-				if maxLen then
-					local len = 0
-					for k = 2, #wps do len += (wps[k].Position - wps[k - 1].Position).Magnitude end
-					if len > maxLen then stop() return false end
+		local pos = root.Position
+		local gDist = flatDist(pos, goal)
+		if gDist < 2.6 and math.abs(pos.Y - goal.Y) < 4.5 then stop() return false end
+
+		local isUrgent = (followPlr ~= nil) or (rushRoot ~= nil and rushRoot.Parent ~= nil)
+
+		-- Active sidestep around a snagged bumper/pole/corner
+		if now < sidestepUntil and sidestepPos then
+			if flatDist(pos, sidestepPos) > 2.2 then
+				hum:MoveTo(sidestepPos)
+				return true
+			end
+			sidestepUntil = 0
+			sidestepPos = nil
+		end
+
+		-- Fast stuck detection (0.9s): hop curbs, sidestep toward open side, and repath cleanly
+		if now - stuckAt >= 0.9 then
+			local moved = flatDist(pos, lastP)
+			lastP, stuckAt = pos, now
+			if moved < 0.85 and hum.WalkSpeed > 1 then
+				fails += 1
+				if fails <= 2 then hum.Jump = true end
+				-- If genuinely stranded far behind a followed survivor, catch up cleanly behind them
+				if isUrgent and fails >= 4 and gDist > 75 and NavHelper then
+					local anchorPos = (rushRoot and rushRoot.Parent and rushRoot.Position)
+						or (followPlr and followPlr.Character and followPlr.Character:FindFirstChild("HumanoidRootPart") and followPlr.Character.HumanoidRootPart.Position)
+					if anchorPos then
+						local catchPos = NavHelper.snapToGround(anchorPos + Vector3.new(math.random(-6, 6), 2, math.random(-6, 6)), m, 6, 18)
+						if catchPos then
+							m:PivotTo(CFrame.new(catchPos + Vector3.new(0, hip, 0)) * root.CFrame.Rotation)
+							wps, fails, repathAt = nil, 0, 0
+							return true
+						end
+					end
+				end
+				if not isUrgent and fails >= 5 then
+					stop()
+					return false
+				end
+				if NavHelper then
+					sidestepPos = NavHelper.pickSidestep(pos, goal, 4.5 + math.min(fails, 3), m)
+					sidestepUntil = now + 0.55
+					wps = nil
+					repathAt = 0
+					hum:MoveTo(sidestepPos)
+					return true
+				else
+					wps = nil
+					repathAt = 0
 				end
 			else
-				wps = nil
-				fails += 1
-				if fails >= 2 then stop() return false end
-				hum:MoveTo(goal)
+				fails = 0
 			end
 		end
+
+		-- Direct move when close AND unobstructed by cars/fences/walls
+		if gDist <= 14 and NavHelper and NavHelper.hasDirectClearance(pos, goal, 1.8, 2.5, m) then
+			wps = nil
+			hum:MoveTo(goal)
+			return true
+		end
+
+		-- Non-blocking async path compute (keeps walking current waypoints until ready)
+		local interval = isUrgent and 0.95 or 2.0
+		if now >= repathAt and not pathPending then
+			if NavHelper then
+				local tok = pathToken + 1
+				pathToken = tok
+				pathPending = true
+				repathAt = now + interval
+				local targetSnap = goal
+				local capLen = (not isUrgent) and maxLen or nil
+				local accepted = NavHelper.computeAsync(pos, targetSnap, {
+					agentRadius = 1.8,
+					agentHeight = 5.5,
+					canJump = true,
+					exclude = m,
+					allowPartial = true,
+					perimeterRadius = 5.0,
+				}, function(newWps, usedDest)
+					pathPending = false
+					if not m.Parent or pathToken ~= tok or not goal then return end
+					if newWps and #newWps >= 2 then
+						if capLen then
+							local len = 0
+							for k = 2, #newWps do len += (newWps[k].Position - newWps[k - 1].Position).Magnitude end
+							if len > capLen then
+								stop()
+								return
+							end
+						end
+						wps = newWps
+						lastPathGoal = usedDest or targetSnap
+						local _, idx = NavHelper.pickForwardWaypoint(newWps, root.Position, 2.0)
+						wi = idx
+						fails = 0
+					else
+						fails += 1
+						if not isUrgent and fails >= 3 then
+							stop()
+						else
+							repathAt = os.clock() + 0.8
+						end
+					end
+				end)
+				if not accepted then
+					pathPending = false
+					repathAt = now + 0.25
+				end
+			else
+				repathAt = now + interval
+				local ok = pcall(function() path:ComputeAsync(pos, goal) end)
+				if ok and path.Status == Enum.PathStatus.Success then
+					wps = path:GetWaypoints()
+					wi = math.min(2, #wps)
+				else
+					wps = nil
+					fails += 1
+					if not isUrgent and fails >= 3 then stop() return false end
+					hum:MoveTo(goal)
+				end
+			end
+		end
+
+		-- Advance waypoints + handle jump steps
 		if wps then
 			local w = wps[wi]
-			while w and flatDist(root.Position, w.Position) < 2 and wi < #wps do
+			while w and flatDist(pos, w.Position) < 2.6 and math.abs(pos.Y - w.Position.Y) < 4.5 and wi < #wps do
 				wi += 1
 				w = wps[wi]
 			end
-			if w then hum:MoveTo(w.Position) end
-		end
-		if now - stuckAt > 2 then
-			if (root.Position - lastP).Magnitude < 1 then
-				repathAt = 0
-				fails += 1
-				if fails >= 4 then stop() return false end
+			if w then
+				if w.Action == Enum.PathWaypointAction.Jump then hum.Jump = true end
+				hum:MoveTo(w.Position)
+				return true
 			end
-			lastP, stuckAt = root.Position, now
 		end
+		hum:MoveTo(goal)
 		return true
 	end
 
@@ -1539,7 +1659,7 @@ local function run(post, tpl)
 				social(now)
 			end
 		end
-		stepMove(now)
+		stepMove(now, entry.following, entry.rush)
 		if stanceUntil > 0 and now > stanceUntil then
 			-- the guard drops: fists down, the axe back along the leg
 			stanceUntil = 0

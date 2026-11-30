@@ -1,0 +1,68 @@
+[
+  {
+    "id": "01",
+    "key": "sanctuary",
+    "filename": "01_kamiyama_sanctuary.mp3",
+    "title": "Kamiyama Sanctuary (Safe Room)",
+    "jp": "神山神社 · 避難所",
+    "usage": "Lobby / Sanctuary Hub — calm RE-style save room theme",
+    "bpm": 68,
+    "musical_key": "D Minor (Japanese In-Sen pentatonic)",
+    "prompt": "Retro 1998 PlayStation 1 Japanese survival horror save-room soundtrack in D minor using the Japanese In-Sen pentatonic scale (D, Eb, G, A, C), slow tempo at 68 BPM. Warm vintage Rhodes electric piano chords layered with delicate plucked Japanese koto arpeggios, subtle distant temple wind chimes (furin), soft warm analog tape saturation, and lush nostalgic hall reverb. Melancholic, comforting yet hauntingly lonely atmosphere of a lantern-lit mountain shrine overlooking a quarantined neon city in the rain. [0:00 - 0:20] Intro: Soft warm analog pad with sparse echoing koto notes and gentle wind-chime shimmer. [0:20 - 1:05] Main Theme: Tender Rhodes electric piano melody intertwined with delicate koto plucks and deep warm bass notes. [1:05 - 1:40] Bridge: Ethereal muted strings and distant soft shakuhachi breath swells, introspective and safe. [1:40 - 2:00] Outro: Returns gently to the opening Rhodes and koto motif for seamless looping. Retro 90s console soundtrack warmth, lo-fi tape patina, instrumental only, strictly no vocals, no singing, no lyrics."
+  },
+  {
+    "id": "02",
+    "key": "explore",
+    "filename": "02_shimokawa_night_patrol.mp3",
+    "title": "Shimokawa Night Patrol (Explore)",
+    "jp": "下川地区 · 夜間巡回",
+    "usage": "Ward Exploration / BuildUp — eerie neon alley dread",
+    "bpm": 76,
+    "musical_key": "E Minor (Japanese Hirajoshi scale)",
+    "prompt": "Retro 1999 PlayStation 1 and PS2 Japanese urban survival horror exploration soundtrack in E minor using the Japanese Hirajoshi scale, slow brooding tempo at 76 BPM. Deep ominous analog synth sub-drone, distant echoing bronze Japanese temple bell (bonsho), haunting breathy shakuhachi bamboo flute phrases emerging from silence, sparse detuned plucked shamisen harmonics, and subtle 90s VHS tape hiss with damp concrete alleyway reverb. [0:00 - 0:25] Intro: Low dark analog bass drone with a single distant bronze temple bell resonance. [0:25 - 1:05] Patrol Motif: Haunting sparse shakuhachi melody and eerie echoing koto/shamisen plucks over minimal heartbeat sub-pulse. [1:05 - 1:40] Creeping Dread: Dissonant bowed metallic textures and tense muted string tremolos rising subtly beneath the flute. [1:40 - 2:00] Outro: Strips back to the brooding sub-drone and temple bell for smooth looping. Atmospheric, creepy, minimalist retro Japanese horror, instrumental only, strictly no vocals, no singing, no lyrics."
+  },
+  {
+    "id": "03",
+    "key": "combat",
+    "filename": "03_alley_contact_horde.mp3",
+    "title": "Alley Contact & Horde (Combat / Peak)",
+    "jp": "接敵 · 群襲",
+    "usage": "Ward Combat / Peak / Horde — driving tactical horror urgency",
+    "bpm": 118,
+    "musical_key": "D Phrygian / In-Sen Minor",
+    "prompt": "Retro late-1990s PS1/PS2 Japanese survival horror combat and horde action soundtrack in D Phrygian minor with Japanese In-Sen inflection, driving urgent tempo at 118 BPM. Gritty 90s analog pulsing synth bassline, crisp tight Japanese shime-daiko snare drums and sharp hyoshigi wooden clappers, tense stabbing tremolo strings, dark distorted retro synth stabs, and aggressive rhythmic Tsugaru shamisen ostinato. [0:00 - 0:15] Intro: Sudden sharp hyoshigi wooden clacks and pulsing gritty bass locking into a tense 118 BPM groove. [0:15 - 0:55] Skirmish Groove: Driving shime-daiko percussion, dark synth bass, and sharp tremolo horror strings building urgency. [0:55 - 1:35] Horde Peak: Full layered taiko accents, aggressive shamisen riff, and frantic minor brass stabs. [1:35 - 2:00] Sustain Loop: Tight driving combat rhythm maintaining steady relentless tension for clean looping. Retro 90s Capcom/Konami survival horror battle energy, punchy mix with space for gameplay gunshots, instrumental only, strictly no vocals, no singing."
+  },
+  {
+    "id": "04",
+    "key": "boss",
+    "filename": "04_kurogane_no_oni_boss.mp3",
+    "title": "Kurogane no Oni (Cursed Shogun Boss)",
+    "jp": "黒鉄の鬼 · 決戦",
+    "usage": "Raid Boss Battle — Kurogane no Oni Phase 1 & Phase 2",
+    "bpm": 132,
+    "musical_key": "C Minor (Japanese In-Sen Minor)",
+    "prompt": "Epic retro 2000 PS2 Japanese dark-folklore survival horror boss battle theme in C minor using Japanese In-Sen scale, relentless intense tempo at 132 BPM. Thunderous booming o-daiko Japanese war drums, virtuosic fierce Tsugaru shamisen lead riffs, piercing shinobue bamboo flute war cries, heavy dissonant low orchestral brass stabs, slashing dark strings, and metallic bronze temple gong impacts. [0:00 - 0:18] Intro: Massive bronze gong strike and pounding o-daiko war drum call signaling a cursed samurai warlord awakening. [0:18 - 0:58] Phase 1 Duel: Relentless 132 BPM war drums, blazing shamisen ostinato, and menacing low brass and strings. [0:58 - 1:42] Phase 2 Kegare Unleashed: Maximum ferocity with faster shime-daiko fills, soaring piercing shinobue flute theme, and dramatic full orchestral horror climax. [1:42 - 2:00] Loop Bridge: Driving war drums and fierce shamisen riff holding peak intensity for seamless boss looping. Retro Japanese PlayStation 2 boss OST, dramatic and terrifying, instrumental only, strictly no vocals, no choir lyrics, no singing."
+  },
+  {
+    "id": "05",
+    "key": "extraction",
+    "filename": "05_final_evac_raijin.mp3",
+    "title": "Final Evac — Raijin Inbound (Extraction)",
+    "jp": "最終撤収 · 雷神進入",
+    "usage": "Extraction Countdown — high-adrenaline escape to truck/Kestrel 2",
+    "bpm": 138,
+    "musical_key": "F Minor",
+    "prompt": "Retro 1998 PlayStation 1 Japanese survival horror final escape countdown soundtrack in F minor, urgent breathless tempo at 138 BPM. Relentless ticking 90s analog synthesizer arpeggio, pounding military snare breakbeats fused with thunderous Japanese taiko drums, soaring retro 90s FM synth brass fanfare, desperate heroic minor-key lead synth melody, and pulsing emergency tension bass. [0:00 - 0:15] Intro: Urgent ticking analog synth sequence and military snare roll as the evacuation flare goes up. [0:15 - 0:55] Sprint to Evac: Full 138 BPM breakbeat and taiko drive with a soaring retro Japanese action-horror melody. [0:55 - 1:30] Final Stand Climax: Dramatic octave synth brass swells, relentless rhythmic koto/synth arpeggios, and pounding percussion. [1:30 - 1:50] Loop Tail: High-energy ticking bass and drum drive ready to loop until extraction completes. Classic late-90s Japanese survival horror self-destruct/escape sequence vibe, crisp retro synth mix, instrumental only, strictly no vocals, no singing."
+  },
+  {
+    "id": "06",
+    "key": "interior",
+    "filename": "06_ward_blackout_interior.mp3",
+    "title": "Blackout & Ward Interiors (Claustrophobic Drone)",
+    "jp": "停電 · 廃墟深部",
+    "usage": "Ward Interiors & BLACKOUT event — oppressive dark ambient",
+    "bpm": 56,
+    "musical_key": "A Minor / Atonal",
+    "prompt": "Retro 1999 Japanese psychological survival horror interior dark ambient soundscape in A minor, ultra-slow oppressive tempo at 56 BPM. Deep subterranean metallic resonance drone, subtle flickering fluorescent tube hum texture, sparse eerie detuned Japanese biwa plucks echoing in a dark corridor, faint distant suzu shrine bell shiver, and cold cavernous concrete reverb with subtle 90s tape flutter. [0:00 - 0:25] Intro: Cold subterranean low drone and faint metallic pipe creaks in empty darkness. [0:25 - 1:05] Corridor Tension: Sparse ghostly detuned biwa notes and eerie low bowed dissonances breathing in and out. [1:05 - 1:30] Outro: Returns to minimal dark hum and faint shrine bell shimmer for seamless looping. No drums, pure Silent Hill / Fatal Frame claustrophobic retro Japanese horror atmosphere, instrumental only, strictly no vocals."
+  }
+]
