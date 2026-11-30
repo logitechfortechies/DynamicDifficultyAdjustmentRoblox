@@ -21,8 +21,8 @@ desktop.ini
 .DS_Store
 
 # Write-ups and reports stay local, not on GitHub
-# (to add your own README later: git add -f README.md)
 *.md
+!/README.md
 *.docx
 report_figures/
 *.zip
