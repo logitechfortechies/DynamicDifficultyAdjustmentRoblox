@@ -51,6 +51,7 @@ local cardToken = 0
 local function showCard(title, subtitle)
 	cardToken += 1
 	local my = cardToken
+	_G.LOCATION_CARD_UNTIL = os.clock() + 5.3 -- ProgressHud banners wait for the card to clear
 	card.Title.Text = title
 	card.Subtitle.Text = subtitle or ""
 	card.Title.TextTransparency = 1

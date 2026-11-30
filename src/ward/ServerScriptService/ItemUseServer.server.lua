@@ -45,24 +45,36 @@ useEvent.OnServerEvent:Connect(function(player, itemData)
 end)
 
 -- Crafting: validate the recipe against the server inventory and apply it, so
--- crafted items exist server-side too.
-craftEvent.OnServerEvent:Connect(function(player, recipeIndex)
-    local now = os.clock()
-    if now - (lastCraft[player] or 0) < 0.25 then return end
-    lastCraft[player] = now
+-- crafted items exist server-side too. The client sends one request per batch
+-- (recipeIndex, times) and has already applied it locally; every outcome ends
+-- with a sync so the client always matches the server (and the Kegare count on
+-- the spell bar updates).
+local MAX_BATCH = 20
+craftEvent.OnServerEvent:Connect(function(player, recipeIndex, times)
     if type(recipeIndex) ~= "number" then return end
     local recipe = ItemRegistry.Recipes[recipeIndex]
     if not recipe then return end
-    if not ServerInventory.HasIngredients(player, recipe) then return end
-    for _, ing in ipairs(recipe.ingredients) do
-        ServerInventory.RemoveById(player, ing.id, ing.quantity)
+    times = math.floor(tonumber(times) or 1)
+    if times ~= times then times = 1 end -- NaN
+    times = math.clamp(times, 1, MAX_BATCH)
+    local now = os.clock()
+    if now - (lastCraft[player] or 0) < 0.25 then
+        hooks.InventoryChanged:Fire(player) -- dropped: undo the client's local craft
+        return
     end
-    if not ServerInventory.AddItem(player, recipe.result.id, recipe.result.quantity) then
-        -- no room for the result: give the ingredients back and correct the
-        -- client, which already applied the craft locally
+    lastCraft[player] = now
+    for _ = 1, times do
+        if not ServerInventory.HasIngredients(player, recipe) then break end
         for _, ing in ipairs(recipe.ingredients) do
-            ServerInventory.AddItem(player, ing.id, ing.quantity)
+            ServerInventory.RemoveById(player, ing.id, ing.quantity)
         end
-        hooks.InventoryChanged:Fire(player)
+        if not ServerInventory.AddItem(player, recipe.result.id, recipe.result.quantity) then
+            -- no room for the result: give the ingredients back
+            for _, ing in ipairs(recipe.ingredients) do
+                ServerInventory.AddItem(player, ing.id, ing.quantity)
+            end
+            break
+        end
     end
+    hooks.InventoryChanged:Fire(player)
 end)

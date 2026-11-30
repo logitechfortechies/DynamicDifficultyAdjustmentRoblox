@@ -1,4 +1,5 @@
 -- BossHud (client, Shimokawa Ward)
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- Stark Resident Evil monochrome/crimson boss HP bar, telegraph alerts & screen-shake feedback.
 local Players      = game:GetService("Players")
 local RS           = game:GetService("ReplicatedStorage")
@@ -121,7 +122,7 @@ bossRem.OnClientEvent:Connect(function(action, data)
 		teleLbl.Visible = true
 		task.delay(2.5, function() teleLbl.Visible = false end)
 	elseif action == "Telegraph" then
-		teleLbl.Text = data.text or "INCOMING ATTACK!"
+		teleLbl.Text = Keybinds.fmt(data.text or "INCOMING ATTACK!")
 		teleLbl.BorderColor3 = (data.kind == "parry") and Color3.fromRGB(240, 210, 120) or Color3.fromRGB(225, 42, 34)
 		teleLbl.TextColor3 = (data.kind == "parry") and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(255, 210, 204)
 		teleLbl.Visible = true

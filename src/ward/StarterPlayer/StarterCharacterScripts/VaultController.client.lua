@@ -1,4 +1,5 @@
 -- VaultController
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- [Space] while facing a low obstacle (sandbags, barricades, crates, low walls,
 -- 1.3 - 5.2 studs high) vaults over it instead of jumping: hands down, legs
@@ -227,7 +228,7 @@ end
 -- Space is bound to the default jump action (ContextActionService), so its
 -- InputBegan arrives as "game processed": only skip it while typing.
 UserInputService.InputBegan:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+	if Keybinds.is(input, "Vault") then
 		if UserInputService:GetFocusedTextBox() then return end
 		tryVault()
 	end

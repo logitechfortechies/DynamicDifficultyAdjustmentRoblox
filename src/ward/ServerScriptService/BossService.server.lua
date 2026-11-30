@@ -1,3 +1,15 @@
+local _bossDmgDir = nil
+local function _fireBossHitDir(victimChar, bossPos, dmg)
+	local plr = victimChar and game:GetService("Players"):GetPlayerFromCharacter(victimChar)
+	if not plr or typeof(bossPos) ~= "Vector3" then return end
+	if not _bossDmgDir then
+		local hg = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorGame")
+		local rem = hg and hg:FindFirstChild("Remotes")
+		_bossDmgDir = rem and rem:FindFirstChild("DamageDirection")
+	end
+	if _bossDmgDir then _bossDmgDir:FireClient(plr, bossPos, dmg or 30, "boss") end
+end
+
 -- BossService (server, Shimokawa Ward)
 -- Signature R6 Raid Boss: KUROGANE NO ONI (Corrupted Samurai Shogun of Shimokawa Castle).
 -- Awakening triggers:
@@ -334,7 +346,7 @@ local function spawnBoss(spawnPos, triggerName)
 								local d2 = (Vector2.new(ph.Position.X, ph.Position.Z) - Vector2.new(slamCenter.X, slamCenter.Z)).Magnitude
 								local dy = ph.Position.Y - slamCenter.Y
 								if d2 <= 17.5 and dy < 5.5 then
-									phum:TakeDamage((phase == 2 and 34 or 26) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1))
+									local _bd1 = (phase == 2 and 34 or 26) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1); phum:TakeDamage(_bd1); _fireBossHitDir(phum.Parent, hrp.Position, _bd1)
 								end
 							end
 						end
@@ -391,7 +403,7 @@ local function spawnBoss(spawnPos, triggerName)
 							local ph = ch and ch:FindFirstChild("HumanoidRootPart")
 							local phum = ch and ch:FindFirstChildOfClass("Humanoid")
 							if ph and phum and phum.Health > 0 and (ph.Position - hrp.Position).Magnitude <= 14.5 then
-								phum:TakeDamage((phase == 2 and 42 or 34) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1))
+								local _bd2 = (phase == 2 and 42 or 34) * (tonumber(ch:GetAttribute("DDA_DamageScale")) or 1); phum:TakeDamage(_bd2); _fireBossHitDir(phum.Parent, hrp.Position, _bd2)
 								broadcast("Impact", { kind = "cleave", pos = ph.Position })
 							end
 						end

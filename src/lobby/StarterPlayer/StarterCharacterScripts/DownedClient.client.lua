@@ -1,4 +1,5 @@
 -- DownedClient
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- Client half of the co-op downed state (see ServerScriptService.DownedService).
 --  * Disables the Dead humanoid state so 0 HP doesn't kill us outright; the
@@ -96,7 +97,7 @@ sub.BackgroundTransparency = 1
 sub.FontFace = Font.new(ELITE)
 sub.TextSize = 17
 sub.TextColor3 = Color3.fromRGB(232, 224, 210)
-sub.Text = "Hold on. A teammate can revive you - they hold [E] next to you."
+sub.Text = Keybinds.fmt("Hold on. A teammate can revive you - they hold [E] next to you.")
 sub.Parent = panel
 
 local track = Instance.new("Frame")

@@ -1,4 +1,5 @@
 -- FieldMenu
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- RE-style full-screen menu with three pages:
 --   FILES     notes, logs and letters found in the ward (WardFiles keeps the
@@ -266,20 +267,29 @@ local function buildMap()
 		frame(content, { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromScale(0, gz / MAP_H), BackgroundColor3 = BONE, BackgroundTransparency = 0.94, ZIndex = 5 })
 	end
 	for _, l in ipairs(MapData.labels) do
-		local t = text(content, l.text, { font = oswald(Enum.FontWeight.Regular), size = math.floor(18 * l.size + 0.5), color = SOFT, transp = 0.15,
-			sz = UDim2.fromOffset(340, 26), pos = UDim2.fromScale((l.x - ORIGIN.X) / MAP_W, (l.z - ORIGIN.Y) / MAP_H),
+		-- district labels sit on a dark plate with a hard outline so they read over buildings
+		local ts = math.floor(18 * l.size + 0.5)
+		local t = text(content, l.text, { font = oswald(Enum.FontWeight.Medium), size = ts, color = BONE, transp = 0.05,
+			sz = UDim2.fromOffset(0, ts + 8), pos = UDim2.fromScale((l.x - ORIGIN.X) / MAP_W, (l.z - ORIGIN.Y) / MAP_H),
 			anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, z = 6 })
-		t.TextStrokeTransparency = 0.55
+		t.AutomaticSize = Enum.AutomaticSize.X
+		t.BackgroundColor3 = INK
+		t.BackgroundTransparency = 0.3
+		t.TextStrokeColor3 = INK
+		t.TextStrokeTransparency = 0.2
+		new("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7), Parent = t })
 	end
 end
 task.delay(4, buildMap)
 
--- window furniture
+-- window furniture (on its own plate: the baked map runs under this corner)
+local titlePlate = frame(win, { Name = "TitlePlate", Position = UDim2.new(0, 12, 1, -78), Size = UDim2.fromOffset(300, 66), BackgroundColor3 = INK, ZIndex = 39 })
+stroke(titlePlate, LINE, 0.75)
 text(win, "SHIMOKAWA WARD", { font = oswald(), size = 30, transp = 0.1, sz = UDim2.fromOffset(500, 36), pos = UDim2.new(0, 22, 1, -66), z = 40 })
 text(win, "AREA MAP   \u{00B7}   GRID 50 STUDS", { font = gotham(Enum.FontWeight.Bold), size = 12, color = DIM, sz = UDim2.fromOffset(500, 18), pos = UDim2.new(0, 24, 1, -30), z = 40 })
 
 local statusBox = frame(win, { Name = "Status", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Size = UDim2.fromOffset(250, 92),
-	BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = 40 })
+	BackgroundColor3 = INK, BackgroundTransparency = 0, ZIndex = 40 })
 stroke(statusBox, LINE, 0.75)
 local function statusRow(i, name)
 	text(statusBox, name, { size = 12, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.fromOffset(14, 10 + (i - 1) * 26), sz = UDim2.fromOffset(110, 20), z = 41 })
@@ -287,7 +297,7 @@ local function statusRow(i, name)
 		sz = UDim2.fromOffset(150, 20), x = Enum.TextXAlignment.Right, z = 41 })
 end
 local stRound = statusRow(1, "ROUND")
-local stThreat = statusRow(2, "THREAT")
+local stThreat = statusRow(2, "NOISE")
 local stEvac = statusRow(3, "EVAC")
 
 -- marker glyphs (also used by the legend)
@@ -316,7 +326,7 @@ end
 local LEGEND = { { "you", "You" }, { "squad", "Squad" }, { "evac", "Extraction" }, { "supply", "Supply crate" },
 	{ "medical", "Medical cabinet" }, { "weapon", "Munitions case" }, { "searched", "Searched" }, { "bag", "Dropped bag" } }
 local legend = frame(win, { Name = "Legend", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), Size = UDim2.fromOffset(200, 16 + #LEGEND * 24),
-	BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = 40 })
+	BackgroundColor3 = INK, BackgroundTransparency = 0, ZIndex = 40 })
 stroke(legend, LINE, 0.75)
 for i, e in ipairs(LEGEND) do
 	local y = 8 + (i - 1) * 24
@@ -466,9 +476,11 @@ local function refreshMarkers()
 			stThreat.Text = "HORDE"
 			stThreat.TextColor3 = RED
 		else
+			-- same words and thresholds as the HUD's noise meter (ThreatHud)
 			local th = math.clamp(tonumber(workspace:GetAttribute("Threat")) or 0, 0, 100)
-			stThreat.Text = math.floor(th) .. "%"
-			stThreat.TextColor3 = th >= 70 and ORANGE or BONE
+			if th >= 75 then stThreat.Text, stThreat.TextColor3 = "AGITATED", RED
+			elseif th >= 40 then stThreat.Text, stThreat.TextColor3 = "RESTLESS", AMBER
+			else stThreat.Text, stThreat.TextColor3 = "QUIET", BONE end
 		end
 	else
 		stRound.Text = "SANCTUARY"
@@ -677,29 +689,53 @@ local dInfo = text(descBox, "", { size = 15, color = DIM, pos = UDim2.fromOffset
 
 -- right: crafting list
 local listPanel = frame(pageCraft, { Name = "List", Position = UDim2.fromOffset(1086, 150), Size = UDim2.fromOffset(620, 630), BackgroundTransparency = 1 })
-text(listPanel, "Crafting Items", { size = 18, color = SOFT, font = gotham(Enum.FontWeight.Medium), pos = UDim2.fromOffset(8, 0), sz = UDim2.fromOffset(300, 30) })
-text(listPanel, "On Hand", { size = 18, color = SOFT, font = gotham(Enum.FontWeight.Medium), pos = UDim2.new(1, -14, 0, 0), anchor = Vector2.new(1, 0), sz = UDim2.fromOffset(200, 30), x = Enum.TextXAlignment.Right })
+text(listPanel, "CRAFTING", { size = 13, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.fromOffset(8, 0), sz = UDim2.fromOffset(300, 30) })
+text(listPanel, "ON HAND", { size = 13, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.new(1, -14, 0, 0), anchor = Vector2.new(1, 0), sz = UDim2.fromOffset(200, 30), x = Enum.TextXAlignment.Right })
 frame(listPanel, { Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = LINE, BackgroundTransparency = 0.6 })
 local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 1, -46), BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 4, ScrollBarImageColor3 = LINE, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = listPanel })
 new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll })
+
+-- list order: recipes for the same item sit together (9mm from powder, then 9mm from Kegare),
+-- in the order each item first appears. `selected` stays a Recipes index (the server's key).
+local firstSeen = {}
+for i, r in ipairs(recipes) do if not firstSeen[r.result.id] then firstSeen[r.result.id] = i end end
+local order = {}
+for i in ipairs(recipes) do order[i] = i end
+table.sort(order, function(a, b)
+	local fa, fb = firstSeen[recipes[a].result.id], firstSeen[recipes[b].result.id]
+	if fa ~= fb then return fa < fb end
+	return a < b
+end)
+local orderPos = {}
+for p, i in ipairs(order) do orderPos[i] = p end
+local function ingredientLine(r)
+	local parts = {}
+	for _, ing in ipairs(r.ingredients) do
+		local ireg = ItemRegistry.get(ing.id)
+		table.insert(parts, (ireg and ireg.name or ing.id) .. " \u{00D7}" .. ing.quantity)
+	end
+	return table.concat(parts, "   +   ")
+end
 
 local rows = {}
 local selectRecipe -- forward
 for i, r in ipairs(recipes) do
 	local reg = ItemRegistry.get(r.result.id)
 	local row = new("TextButton", { Name = "Recipe" .. i, Size = UDim2.new(1, -10, 0, 66), BackgroundColor3 = Color3.fromRGB(18, 19, 22),
-		AutoButtonColor = false, Text = "", LayoutOrder = i, BorderSizePixel = 0, Parent = scroll })
+		AutoButtonColor = false, Text = "", LayoutOrder = orderPos[i], BorderSizePixel = 0, Parent = scroll })
 	local rs = stroke(row, FAINT)
+	local ready = frame(row, { Name = "Ready", Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = AMBER, Visible = false }) -- craftable now
 	local iconBg = frame(row, { Position = UDim2.fromOffset(8, 7), Size = UDim2.fromOffset(52, 52), BackgroundColor3 = INK })
 	local img = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Parent = iconBg })
 	setIcon(img, reg and reg.icon)
 	local label = (reg and reg.name or r.result.id) .. (r.result.quantity > 1 and ("  \u{00D7}" .. r.result.quantity) or "")
-	local nm = text(row, label, { size = 20, font = gotham(Enum.FontWeight.Medium), pos = UDim2.fromOffset(74, 0), sz = UDim2.new(1, -170, 1, 0) })
+	local nm = text(row, label, { size = 20, font = gotham(Enum.FontWeight.Medium), pos = UDim2.fromOffset(74, 9), sz = UDim2.new(1, -170, 0, 26) })
+	local sub = text(row, ingredientLine(r), { size = 14, color = DIM, pos = UDim2.fromOffset(74, 36), sz = UDim2.new(1, -170, 0, 20) })
 	local handBox = frame(row, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(78, 50), BackgroundColor3 = INK })
 	stroke(handBox, FAINT)
 	local hand = text(handBox, "0", { size = 22, font = gotham(Enum.FontWeight.Medium), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center })
-	rows[i] = { row = row, stroke = rs, img = img, name = nm, hand = hand }
+	rows[i] = { row = row, stroke = rs, img = img, name = nm, hand = hand, sub = sub, ready = ready }
 	row.MouseEnter:Connect(function() if selected ~= i then sound(SND_HOVER, 0.15) end end)
 	row.Activated:Connect(function() sound(SND_CLICK, 0.3); selectRecipe(i) end)
 end
@@ -721,6 +757,8 @@ local function refreshCraft()
 		row.hand.Text = tostring(have(r.result.id))
 		row.name.TextColor3 = can and BONE or Color3.fromRGB(104, 104, 108)
 		row.img.ImageTransparency = can and 0 or 0.55
+		row.ready.Visible = can
+		row.sub.TextColor3 = can and SOFT or Color3.fromRGB(84, 86, 90)
 		local sel = i == selected
 		row.row.BackgroundColor3 = sel and Color3.fromRGB(40, 42, 47) or Color3.fromRGB(18, 19, 22)
 		row.stroke.Color = sel and BONE or FAINT
@@ -752,7 +790,7 @@ local function refreshCraft()
 			nd.name.Text = ireg and ireg.name or ing.id
 			local h = have(ing.id)
 			local ok = h >= ing.quantity
-			nd.count.Text = ('<font color="%s">%d</font><font color="#74767A">  /  %d</font>'):format(ok and "#E8E0D2" or "#E24034", ing.quantity, h)
+			nd.count.Text = ('<font color="%s">%d</font><font color="#74767A">  /  %d</font>'):format(ok and "#E8E0D2" or "#E24034", h, ing.quantity) -- have / need, like RE
 			nd.stroke.Color = ok and LINE or RED
 			nd.drop.BackgroundColor3 = ok and BONE or RED
 		end
@@ -802,10 +840,12 @@ local function doCraft()
 	for _ = 1, math.max(1, amount) do
 		local plan, reason = planCraft(r)
 		if not plan then why = reason break end
-		craftRemote:FireServer(selected) -- server re-checks and applies the same recipe
 		applyPlan(plan)
 		made += 1
 	end
+	-- one request for the whole batch (server re-checks and applies it): the server
+	-- rate-limits crafts, so one request per item dropped all but the first
+	if made > 0 then craftRemote:FireServer(selected, made) end
 	local reg = ItemRegistry.get(r.result.id)
 	if made > 0 then
 		sound(SND_CRAFT, 0.45)
@@ -958,7 +998,7 @@ local function renderObjective()
 		local s = obj.steps[i]
 		l.Visible = s ~= nil
 		if s then
-			l.Text = "\u{2514}  " .. s.text
+			l.Text = "\u{2514}  " .. (s.text:gsub("%s*%-%s*see map %b[]", "")) -- you're already on the map
 			l.TextTransparency = s.optional and 0.35 or 0
 		end
 	end
@@ -974,7 +1014,7 @@ local function setPage(p)
 		b.TextColor3 = on and BONE or DIM
 		b.Under.Visible = on
 	end
-	footer.Text = p == "map" and MAP_HINT or (p == "files" and FILES_HINT or CRAFT_HINT)
+	footer.Text = p == "map" and MAP_HINT:gsub("%[M%]", "[" .. Keybinds.label("Map") .. "]") or (p == "files" and FILES_HINT or CRAFT_HINT)
 	if p == "craft" then refreshCraft() elseif p == "files" then refreshFiles() else buildMap(); refreshMarkers() end
 end
 
@@ -1088,13 +1128,13 @@ UIS.InputBegan:Connect(function(input, gp)
 	local k = input.KeyCode
 	-- an overlay (file reader, inspect, safe, shop) is up or just closed on this key
 	if _G.OVERLAY_OPEN or os.clock() - (_G.OVERLAY_CLOSED_AT or 0) < 0.2 then return end
-	if k == Enum.KeyCode.M then
+	if Keybinds.is(input, "Map") then
 		if gp then return end
 		if isOpen and page == "map" then close() else open("map") end
 		return
 	end
 	if not isOpen then return end
-	if k == Enum.KeyCode.Escape or k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB or k == Enum.KeyCode.Tab then
+	if k == Enum.KeyCode.Escape or k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB or Keybinds.is(input, "Inventory") then
 		close() -- Tab: InventoryLogic opens the inventory on the same key press
 	elseif k == Enum.KeyCode.Right or k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonR1 or k == Enum.KeyCode.ButtonL1 then
 		otherPage((k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonL1) and -1 or 1)
@@ -1119,9 +1159,9 @@ UIS.InputBegan:Connect(function(input, gp)
 		if k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA then
 			doCraft()
 		elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.DPadUp then
-			selectRecipe((selected - 2) % #recipes + 1); sound(SND_HOVER, 0.15)
+			selectRecipe(order[((orderPos[selected] or 1) - 2) % #order + 1]); sound(SND_HOVER, 0.15)
 		elseif k == Enum.KeyCode.Down or k == Enum.KeyCode.DPadDown then
-			selectRecipe(selected % #recipes + 1); sound(SND_HOVER, 0.15)
+			selectRecipe(order[(orderPos[selected] or 0) % #order + 1]); sound(SND_HOVER, 0.15)
 		end
 	end
 end)

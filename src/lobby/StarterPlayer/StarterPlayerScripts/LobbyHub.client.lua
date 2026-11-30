@@ -42,7 +42,13 @@ local stashRequest = Remotes:WaitForChild("StashRequest", 30)
 local stashSync = Remotes:WaitForChild("StashSync", 30)
 local cosmeticRemote = Remotes:WaitForChild("CosmeticRemote", 15)
 
-local C = MenuKit.C
+-- RE theme (Nov 30 2026): the title screen's blood red replaces the tactical amber that made the
+-- hub read like HUSH; primary buttons are crimson with bone text. Layout is unchanged. C is a
+-- local copy, so MenuKit's shared palette (FieldMenu markers etc.) keeps its amber.
+local C = table.clone(MenuKit.C)
+C.AMBER = Color3.fromRGB(192, 44, 40) -- a touch brighter than the title bar so small red text stays legible
+local ACCENT_HI = Color3.fromRGB(196, 46, 40)   -- primary hover
+local ACCENT_DEEP = Color3.fromRGB(128, 24, 24) -- primary face
 local frame, text, new, tween = MenuKit.frame, MenuKit.text, MenuKit.new, MenuKit.tween
 local fmtYen = WardInfo.formatYen
 local SYM = WardInfo.Currency.symbol
@@ -95,12 +101,12 @@ local function hoverable(b, stroke, base, hover)
 	end)
 end
 
--- primary = amber with dark text (DEPLOY / BUILD), otherwise the dark outlined button
+-- primary = crimson with bone text (DEPLOY / BUILD), otherwise the dark outlined button
 local function button(parent, label, o)
 	local primary = o.primary
 	local b = new("TextButton", { Name = o.name or label, Text = primary and track(label:upper()) or label:upper(), AutoButtonColor = false,
 		FontFace = OSW(primary and Enum.FontWeight.Bold or Enum.FontWeight.Medium), TextSize = o.size or (primary and 26 or 17),
-		TextColor3 = primary and C.INK or C.BONE, BackgroundColor3 = primary and C.AMBER or BTN_BG,
+		TextColor3 = C.BONE, BackgroundColor3 = primary and ACCENT_DEEP or BTN_BG,
 		BackgroundTransparency = primary and 0 or 0.35, BorderSizePixel = 0, Size = o.sz, Position = o.pos or UDim2.new(),
 		AnchorPoint = o.anchor or Vector2.zero, ZIndex = o.z or 4, Parent = parent })
 	local st = MenuKit.stroke(b, primary and C.AMBER or C.BONE, 0.75)
@@ -108,9 +114,9 @@ local function button(parent, label, o)
 		b.MouseEnter:Connect(function()
 			if b:GetAttribute("Disabled") then return end
 			MenuKit.sound(MenuKit.SND.hover, 0.12)
-			tween(b, 0.12, { BackgroundColor3 = Color3.fromRGB(255, 214, 120) })
+			tween(b, 0.12, { BackgroundColor3 = ACCENT_HI })
 		end)
-		b.MouseLeave:Connect(function() tween(b, 0.18, { BackgroundColor3 = b:GetAttribute("Disabled") and C.FAINT or C.AMBER }) end)
+		b.MouseLeave:Connect(function() tween(b, 0.18, { BackgroundColor3 = b:GetAttribute("Disabled") and C.FAINT or ACCENT_DEEP }) end)
 	else
 		hoverable(b, st, 0.35, 0.1)
 	end
@@ -121,8 +127,8 @@ local function setDisabled(b, off, primary)
 	b:SetAttribute("Disabled", off or nil)
 	b.AutoButtonColor = false
 	if primary then
-		b.BackgroundColor3 = off and C.FAINT or C.AMBER
-		b.TextColor3 = off and C.DIM or C.INK
+		b.BackgroundColor3 = off and C.FAINT or ACCENT_DEEP
+		b.TextColor3 = off and C.DIM or C.BONE
 	else
 		b.TextTransparency = off and 0.55 or 0
 	end
@@ -197,8 +203,9 @@ local veil = frame(gui, { Name = "Veil", Size = UDim2.fromScale(1, 1), Backgroun
 local topBar = frame(root, { Name = "TopBar", Size = UDim2.fromOffset(1920, 92), BackgroundColor3 = C.INK, BackgroundTransparency = 0.25, ZIndex = 2 })
 new("UIGradient", { Parent = topBar, Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.45) }) })
 frame(topBar, { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.8, ZIndex = 3 })
-text(topBar, track("THE LAST NOOBIAN"), { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, sz = UDim2.fromOffset(330, 30), pos = UDim2.fromOffset(40, 22), z = 3 })
-text(topBar, track("SANCTUARY · SHIMOKAWA WARD"), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(330, 16), pos = UDim2.fromOffset(41, 54), z = 3 })
+-- logo starts right of Roblox's top-left menu buttons
+text(topBar, track("THE LAST NOOBIAN"), { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, sz = UDim2.fromOffset(330, 30), pos = UDim2.fromOffset(78, 22), z = 3 })
+text(topBar, track("SANCTUARY · SHIMOKAWA WARD"), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(330, 16), pos = UDim2.fromOffset(79, 54), z = 3 })
 
 local TABS = { "PLAY", "CHARACTER", "ARMORY", "SHOP", "TRADERS", "TASKS", "SANCTUARY", "SETTINGS" }
 local tabButtons, tabFrames, current = {}, {}, nil
@@ -221,7 +228,7 @@ end
 -- yen + prominent Close button, top right
 text(topBar, "YEN", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(220, 14), pos = UDim2.fromOffset(1720, 20),
 	anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
-local yenL = text(topBar, "", { font = OSW(Enum.FontWeight.Medium), size = 32, color = C.AMBER, sz = UDim2.fromOffset(220, 38),
+local yenL = text(topBar, "", { font = OSW(Enum.FontWeight.Medium), size = 32, color = C.BONE, sz = UDim2.fromOffset(220, 38),
 	pos = UDim2.fromOffset(1720, 34), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 local closeTopBtn = button(topBar, "\u{2715}  CLOSE", { name = "CloseHubBtn", sz = UDim2.fromOffset(132, 42), pos = UDim2.fromOffset(1880, 25),
 	anchor = Vector2.new(1, 0), size = 16, z = 6 })
@@ -290,18 +297,23 @@ local squadNote = text(briefCol, "", { font = GOT(Enum.FontWeight.Bold), size = 
 	anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 local card = frame(briefCol, { Position = UDim2.fromOffset(0, 34), Size = UDim2.fromOffset(660, 250), BackgroundColor3 = CARD_BG, ZIndex = 3, ClipsDescendants = true })
 MenuKit.stroke(card, C.LINE, 0.7)
-new("UIGradient", { Parent = card, Rotation = 25, Color = ColorSequence.new(Color3.fromRGB(40, 44, 56), Color3.fromRGB(10, 11, 13)) })
--- a ridge line and the broadcast tower, drawn with frames (no image assets needed)
-for i = 0, 11 do
-	local h = 40 + math.abs(math.sin(i * 1.7)) * 46 + (i == 7 and 30 or 0)
-	frame(card, { Size = UDim2.fromOffset(58, h), Position = UDim2.fromOffset(i * 56, 250 - h), BackgroundColor3 = Color3.fromRGB(8, 9, 11),
-		BackgroundTransparency = 0.15, ZIndex = 3 })
-end
-frame(card, { Size = UDim2.fromOffset(4, 120), Position = UDim2.fromOffset(526, 50), BackgroundColor3 = Color3.fromRGB(8, 9, 11), ZIndex = 3 })
-local beacon = frame(card, { Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(524, 44), BackgroundColor3 = C.RED, ZIndex = 4 })
+-- a real shot of the Ward behind the brief (the same dynamic-light shots as the loading screen,
+-- Assets/Loading/ward_*.jpg), with a left-to-right shade so the title stays readable
+local BRIEF_SHOTS = {
+	Survival = "rbxassetid://138061105390326", -- Shimokawa General, the army convoy
+	Campaign = "rbxassetid://115262813170876", -- the castle (Chapter 1 ends at its well)
+}
+local briefShot = new("ImageLabel", { Name = "Shot", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop,
+	Image = BRIEF_SHOTS.Survival, ZIndex = 3, Parent = card })
+local briefShade = frame(card, { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(6, 6, 7), ZIndex = 4 })
+new("UIGradient", { Parent = briefShade, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3),
+	NumberSequenceKeypoint.new(0.55, 0.72), NumberSequenceKeypoint.new(1, 0.92) }) })
+local briefFloor = frame(card, { Name = "Floor", Size = UDim2.new(1, 0, 0, 90), Position = UDim2.new(0, 0, 1, -90), BackgroundColor3 = Color3.fromRGB(6, 6, 7), ZIndex = 4 })
+new("UIGradient", { Parent = briefFloor, Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.35) }) })
+local beacon = frame(card, { Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(632, 20), BackgroundColor3 = C.RED, ZIndex = 5 })
 MenuKit.corner(beacon)
 local kicker = text(card, "", { font = GOT(Enum.FontWeight.Bold), size = 13, color = C.AMBER, sz = UDim2.fromOffset(360, 26), pos = UDim2.fromOffset(30, 26), z = 5 })
-local kickerBox = frame(card, { Size = UDim2.fromOffset(10, 28), Position = UDim2.fromOffset(22, 25), BackgroundTransparency = 1, ZIndex = 4 })
+local kickerBox = frame(card, { Size = UDim2.fromOffset(10, 28), Position = UDim2.fromOffset(22, 25), BackgroundColor3 = C.INK, BackgroundTransparency = 0.25, ZIndex = 4 })
 MenuKit.stroke(kickerBox, C.AMBER, 0.2)
 kicker:GetPropertyChangedSignal("TextBounds"):Connect(function()
 	kickerBox.Size = UDim2.fromOffset(canvasX(kicker.TextBounds.X) + 18, 28)
@@ -326,7 +338,7 @@ local tTimeV, tTimeS = tile(briefCol, 338, 300, 322, 96, "TIME OF DAY")
 local tKitV, tKitS = tile(briefCol, 0, 408, 322, 96, "KIT")
 local tServV, tServS = tile(briefCol, 338, 408, 322, 96, "SERVER")
 local blurb = text(briefCol, "", { size = 17, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(660, 110), pos = UDim2.fromOffset(0, 524), z = 3 })
-local deployNote = text(briefCol, "", { font = GOT(Enum.FontWeight.Bold), size = 13, color = C.DIM, sz = UDim2.fromOffset(660, 18), pos = UDim2.fromOffset(0, 650), z = 3 })
+local deployNote = text(briefCol, "", { font = GOT(Enum.FontWeight.Bold), size = 13, color = C.SOFT, sz = UDim2.fromOffset(660, 18), pos = UDim2.fromOffset(0, 650), z = 3 })
 local deployBtn = button(briefCol, "Deploy", { primary = true, sz = UDim2.fromOffset(660, 84), pos = UDim2.fromOffset(0, 676), size = 32, z = 4 })
 
 -- left column: camp / radio / files cards
@@ -340,14 +352,14 @@ local function sideCard(y, title)
 	text(b, track(title), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(360, 28), pos = UDim2.fromOffset(26, 16), z = 4 })
 	local sub = text(b, "", { size = 15, color = C.SOFT, sz = UDim2.fromOffset(330, 40), pos = UDim2.fromOffset(26, 46), wrap = true, y = Enum.TextYAlignment.Top, z = 4 })
 	local badge = frame(b, { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(406, 31), BackgroundColor3 = C.AMBER, Visible = false, ZIndex = 4 })
-	local badgeT = text(badge, "!", { font = OSW(Enum.FontWeight.Bold), size = 20, color = C.INK, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 5 })
+	local badgeT = text(badge, "!", { font = OSW(Enum.FontWeight.Bold), size = 20, color = C.BONE, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 5 })
 	return b, sub, badge, badgeT
 end
 local campCard, campSub, campBadge = sideCard(18, "SANCTUARY")
 local quickCollectBtn = button(campCard, "Collect", { primary = true, sz = UDim2.fromOffset(96, 30), pos = UDim2.fromOffset(352, 54), size = 13, z = 6 })
 quickCollectBtn.Visible = false
 local shopCard, shopSub, shopBadge, shopBadgeT = sideCard(124, "REQUISITIONS")
-shopBadge.BackgroundColor3 = Color3.fromRGB(245, 190, 65)
+shopBadge.BackgroundColor3 = Color3.fromRGB(196, 160, 92) -- brass, not tactical yellow
 local filesCard, filesSub = sideCard(230, "WARD FILES")
 local talkCard, talkSub = sideCard(336, "PEOPLE")
 local radioCard, radioSub = sideCard(442, "RADIO")
@@ -356,7 +368,7 @@ radioCard.Visible = false
 local conPanel = panel(leftCol, { Position = UDim2.fromOffset(0, 444), Size = UDim2.fromOffset(460, 178), BackgroundTransparency = 0.24, ZIndex = 3 })
 frame(conPanel, { Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = C.AMBER, BackgroundTransparency = 0.2, ZIndex = 4 })
 text(conPanel, track("DAILY CONTRACTS"), { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.BONE, sz = UDim2.fromOffset(260, 22), pos = UDim2.fromOffset(18, 10), z = 4 })
-local conVipTag = text(conPanel, "VIP 2x", { font = GOT(Enum.FontWeight.Bold), size = 11, color = Color3.fromRGB(245, 195, 68), sz = UDim2.fromOffset(90, 18), pos = UDim2.fromOffset(442, 12), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
+local conVipTag = text(conPanel, "VIP 2x", { font = GOT(Enum.FontWeight.Bold), size = 11, color = Color3.fromRGB(196, 160, 92), sz = UDim2.fromOffset(90, 18), pos = UDim2.fromOffset(442, 12), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
 conVipTag.Visible = false
 local conList = frame(conPanel, { Position = UDim2.fromOffset(18, 38), Size = UDim2.fromOffset(424, 132), BackgroundTransparency = 1, ZIndex = 4 })
 -- Subtle drifting embers on PLAY
@@ -383,6 +395,7 @@ local function modeKey() return MODES[modeIndex] end
 local function refreshPlay()
 	local key = modeKey()
 	local def = PlaceConfig.MODES[key] or {}
+	briefShot.Image = BRIEF_SHOTS[key] or BRIEF_SHOTS.Survival
 	kicker.Text = track((def.kicker or key):gsub("%s+", " "))
 	kickerBox.Size = UDim2.fromOffset(canvasX(kicker.TextBounds.X) + 18, 28)
 	modeTitle.Text = track(def.title or key:upper())
@@ -441,9 +454,9 @@ local function refreshPlay()
 	statLine.Text = ("RAIDS %d     EXTRACTS %d     SURVIVAL %d%%     KILLS %d"):format(raids, ext, raids > 0 and math.floor(ext / raids * 100 + 0.5) or 0, stat("Kills"))
 	-- Mode pills highlight
 	modeSurvPill.BackgroundColor3 = key == "Survival" and C.AMBER or BTN_BG
-	modeSurvPill.TextColor3 = key == "Survival" and C.INK or C.BONE
+	modeSurvPill.TextColor3 = C.BONE
 	modeCampPill.BackgroundColor3 = key == "Campaign" and C.AMBER or BTN_BG
-	modeCampPill.TextColor3 = key == "Campaign" and C.INK or C.BONE
+	modeCampPill.TextColor3 = C.BONE
 	-- Quick-collect & Shop card
 	quickCollectBtn.Visible = ready > 0
 	campBadge.Visible = false
@@ -827,8 +840,8 @@ local function refreshShop()
 				local onSale = info and info.IsForSale == true
 				local price = (info and tonumber(info.PriceInRobux)) or gp.suggestedRobux
 				ui.buyBtn.Text = onSale and ("R$ " .. tostring(price) .. "  \u{00B7}  BUY") or ("PREVIEW  \u{00B7}  R$ " .. tostring(price))
-				ui.buyBtn.BackgroundColor3 = onSale and C.AMBER or Color3.fromRGB(52, 54, 60)
-				ui.buyBtn.TextColor3 = onSale and C.INK or C.BONE
+				ui.buyBtn.BackgroundColor3 = onSale and ACCENT_DEEP or Color3.fromRGB(52, 54, 60)
+				ui.buyBtn.TextColor3 = C.BONE
 				setDisabled(ui.buyBtn, false, onSale)
 			end
 		end
@@ -938,7 +951,7 @@ end
 local people = panel(TR, { Position = UDim2.fromOffset(1450, 0), Size = UDim2.fromOffset(430, 560), ZIndex = 2 })
 frame(people, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
 text(people, track("PEOPLE"), { font = OSW(Enum.FontWeight.Bold), size = 34, sz = UDim2.fromOffset(380, 40), pos = UDim2.fromOffset(28, 26), z = 3 })
-text(people, "FIND THEM IN THE SANCTUARY - [E] TO TALK", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(380, 16), pos = UDim2.fromOffset(29, 72), z = 3 })
+text(people, require(game:GetService("ReplicatedStorage").HorrorGame.Modules.Keybinds).fmt("FIND THEM IN THE SANCTUARY - [E] TO TALK"), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(380, 16), pos = UDim2.fromOffset(29, 72), z = 3 })
 local PEOPLE = {
 	{ "Capt. Arai", "2nd Company. Runs the convoy. Deployment." },
 	{ "Dr. Ishida", "Clinic doctor. Treats your wounds." },
@@ -1113,7 +1126,7 @@ local function refreshCamp()
 		local nextOne = i == lv + 1
 		local mark = frame(detail, { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(32, y), BackgroundColor3 = done and C.AMBER or C.PANEL, ZIndex = 3 })
 		MenuKit.stroke(mark, nextOne and C.AMBER or C.LINE, nextOne and 0.2 or 0.7)
-		text(mark, done and "\u{2713}" or tostring(i), { font = OSW(Enum.FontWeight.Medium), size = 15, color = done and C.INK or C.SOFT, sz = UDim2.fromScale(1, 1),
+		text(mark, done and "\u{2713}" or tostring(i), { font = OSW(Enum.FontWeight.Medium), size = 15, color = done and C.BONE or C.SOFT, sz = UDim2.fromScale(1, 1),
 			x = Enum.TextXAlignment.Center, z = 4 })
 		text(detail, ("LEVEL %d"):format(i), { font = GOT(Enum.FontWeight.Bold), size = 12, color = nextOne and C.AMBER or C.DIM, sz = UDim2.fromOffset(200, 16),
 			pos = UDim2.fromOffset(74, y + 2), z = 3 })
@@ -1383,6 +1396,8 @@ local function openHub(tab)
 	end
 	gui.Enabled = true
 	hideWorldTags()
+	-- the chat window sits over the hub's left column: hide it while the hub is up
+	pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) end)
 	MenuKit.pushFocus("LobbyHub")
 	dof = dof or new("DepthOfFieldEffect", { Name = "HubDOF", FarIntensity = 0.35, FocusDistance = 10, InFocusRadius = 8, NearIntensity = 0, Parent = camera })
 	dof.Enabled = true
@@ -1430,6 +1445,7 @@ function closeHub()
 	for g in pairs(hiddenGuis) do if g.Parent then g.Enabled = true end end
 	hiddenGuis = {}
 	showWorldTags()
+	pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true) end)
 	veil.BackgroundTransparency = 1
 	MenuKit.popFocus("LobbyHub")
 	if _G.CloseSettings then pcall(_G.CloseSettings) end
@@ -1494,7 +1510,8 @@ local miniStashBtn = linkBtn("STASH", 3)
 local miniHints = frame(miniBody, { Name = "Hints", Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, LayoutOrder = 5 })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), VerticalAlignment = Enum.VerticalAlignment.Center, Parent = miniHints })
 KeyCapUI.hint(miniHints, "P", "Ops Hub", 16)
-KeyCapUI.hint(miniHints, "Alt", "Cursor", 16)
+local okKB, Keybinds = pcall(require, Modules:WaitForChild("Keybinds", 5))
+KeyCapUI.hint(miniHints, okKB and Keybinds and Keybinds.keyName("FreeCursor") or "LeftControl", "Cursor", 16)
 
 -- collapsed: one header line in the same card
 local miniPill = HudLayout.card(HudLayout.column("Right"), 1, 38, "OpsPill")
@@ -1586,7 +1603,7 @@ local function overlayOnTop()
 	return _G.IsFileReaderOpen and _G.IsFileReaderOpen() or false
 end
 UIS.InputBegan:Connect(function(input, processed)
-	if input.KeyCode == Enum.KeyCode.P and not processed then
+	if require(game:GetService("ReplicatedStorage").HorrorGame.Modules.Keybinds).is(input, "OpsHub") and not processed then
 		if UIS:GetFocusedTextBox() then return end
 		if isOpen then
 			if not overlayOnTop() then closeHub() end

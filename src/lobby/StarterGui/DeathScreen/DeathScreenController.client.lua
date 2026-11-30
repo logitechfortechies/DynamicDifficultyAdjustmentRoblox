@@ -1,4 +1,5 @@
 local TweenService      = game:GetService("TweenService")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local gui     = script.Parent
@@ -32,7 +33,7 @@ returnHint.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.Fon
 returnHint.TextSize = 18
 returnHint.TextColor3 = Color3.fromRGB(232, 224, 210)
 returnHint.TextTransparency = 0.2
-returnHint.Text = "PRESS  [L]  TO RETURN TO THE SANCTUARY"
+returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
 returnHint.Visible = false
 returnHint.ZIndex = 10
 returnHint.Parent = content
@@ -40,17 +41,18 @@ returnHint.Parent = content
 -- the key as an RE-style cap like every other prompt (KeyCapUI); the label above keeps
 -- the "RETURNING..." message
 local KeyCapUI = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("KeyCapUI"))
-local keyRow = KeyCapUI.hint(content, "L", "Return to the Sanctuary", 28)
+local keyRow = KeyCapUI.hint(content, Keybinds.keyName("Return"), "Return to the Sanctuary", 28)
 keyRow.AnchorPoint = Vector2.new(0.5, 1); keyRow.Position = UDim2.new(0.5, 0, 1, -42); keyRow.Visible = false
 keyRow.ZIndex = 10
 for _, d in ipairs(keyRow:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex = 10 end end
 local function syncKey()
-    local asKey = returnHint.Visible and returnHint.Text:find("%[L%]") ~= nil
+    local asKey = returnHint.Visible and returnHint.Text:find("^PRESS") ~= nil
     keyRow.Visible = asKey
     returnHint.TextTransparency = asKey and 1 or 0.2
 end
 returnHint:GetPropertyChangedSignal("Text"):Connect(syncKey)
 returnHint:GetPropertyChangedSignal("Visible"):Connect(syncKey)
+Keybinds.Changed:Connect(function() KeyCapUI.relabel(keyRow:FindFirstChild("KeyCap"), Keybinds.keyName("Return")) end)
 
 player:GetAttributeChangedSignal("Mode"):Connect(function()
     if returnHint.Visible and player:GetAttribute("Mode") == "Lobby" then
@@ -62,7 +64,7 @@ end)
 -- then respawn at the LobbySpawn instead of in the city.
 local lobbyRequest = remotes:WaitForChild("LobbyRequest", 10)
 game:GetService("UserInputService").InputBegan:Connect(function(input)
-    if input.KeyCode ~= Enum.KeyCode.L then return end
+    if not Keybinds.is(input, "Return") then return end
     if not returnHint.Visible or player:GetAttribute("Mode") ~= "Survival" then return end
     if lobbyRequest then lobbyRequest:FireServer("return_lobby") end
     returnHint.Text = "RETURNING TO THE SANCTUARY..."
@@ -75,7 +77,7 @@ end
 local function showDeathScreen()
     overlay.BackgroundTransparency = 1
     content.GroupTransparency = 1
-    returnHint.Text = "PRESS  [L]  TO RETURN TO THE SANCTUARY"
+    returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
     returnHint.Visible = player:GetAttribute("Mode") == "Survival"
     root.Visible = true
 

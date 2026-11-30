@@ -4,7 +4,7 @@
 -- (KeyCapUI). It follows what you're doing - gun out, bare-handed / melee, or in the Sanctuary - and
 -- lists the general keys underneath. Rookies (first raids) see it open; everyone else gets a one-line
 -- "CONTROLS [K]" header until they open it. [K] toggles it.
--- Bindings (keep in step with the scripts that own them):
+-- Keys come from Keybinds (Settings > CONTROLS); mouse, 1-8 and F1 are fixed. Owners:
 --   WeaponController LMB shoot, RMB aim, R reload, 1-8 weapons
 --   MeleeController  LMB / X attack, hold heavy, RMB shove (hold: charge), G grab, T Heat Action
 --   ParryController F   KickPromptGui E   PickupClient Q heal, E use   InventoryLogic Tab
@@ -19,26 +19,32 @@ local player = Players.LocalPlayer
 
 local Modules = RS:WaitForChild("HorrorGame"):WaitForChild("Modules")
 local KeyCapUI = require(Modules:WaitForChild("KeyCapUI"))
+local Keybinds = require(Modules:WaitForChild("Keybinds"))
 local H = require(Modules:WaitForChild("HudLayout"))
 local IS_MATCH = require(Modules:WaitForChild("PlaceConfig")).isMatch()
 local C = H.C
 
+-- "#Action" = that action's current key (Keybinds); anything else is a fixed key
 local SETS = {
 	gun = { title = "GUN", rows = {
-		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "R", "Reload" }, { "1-8", "Switch weapon" },
-		{ "X", "Quick melee" }, { "F", "Parry" },
+		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "1-8", "Switch weapon" },
+		{ "#Melee", "Quick melee" }, { "#Parry", "Parry" },
 	} },
 	melee = { title = "MELEE", rows = {
-		{ "LMB", "Combo  \u{00B7}  hold: heavy" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "F", "Parry, then counter" },
-		{ "G", "Grab / throw" }, { "T", "Heat Action" }, { "E", "Kick a staggered anomaly" },
+		{ "LMB", "Combo  \u{00B7}  hold: heavy" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
+		{ "#Grab", "Grab / throw" }, { "#HeatAction", "Heat Action" }, { "#Interact", "Kick a staggered anomaly" },
 	} },
 	lobby = { title = "SANCTUARY", rows = {
-		{ "P", "Ops Hub  \u{00B7}  deploy, stash, shop" }, { "E", "Talk / interact" }, { "Alt", "Free the cursor" }, { "1-8", "Draw a weapon (range)" },
+		{ "#OpsHub", "Ops Hub  \u{00B7}  deploy, stash, shop" }, { "#Interact", "Talk / interact" }, { "#FreeCursor", "Free the cursor" }, { "1-8", "Draw a weapon (range)" },
 	} },
 }
-local GENERAL_WARD = { { "Shift", "Sprint" }, { "C", "Crouch (quiet)" }, { "Space", "Vault / climb" }, { "Q", "Heal" },
-	{ "Tab", "Inventory" }, { "M", "Map  \u{00B7}  extraction points" }, { "V", "Shouts (hold)" }, { "F1", "Settings" } }
-local GENERAL_LOBBY = { { "Shift", "Sprint" }, { "Tab", "Inventory" }, { "F1", "Settings" } }
+local GENERAL_WARD = { { "#Sprint", "Sprint" }, { "#Crouch", "Crouch (quiet)" }, { "#Vault", "Vault / climb" }, { "#Heal", "Heal" },
+	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  extraction points" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
+local GENERAL_LOBBY = { { "#Sprint", "Sprint" }, { "#Inventory", "Inventory" }, { "F1", "Settings" } }
+local function keyOf(k)
+	if k:sub(1, 1) == "#" then return Keybinds.keyName(k:sub(2)) or "?" end
+	return k
+end
 
 local card = H.card(H.column("BottomLeft"), 1, nil, "Controls")
 card.Size = UDim2.fromOffset(H.WIDTH, 0) -- same width as the rank bar under it
@@ -83,12 +89,12 @@ local function build(ctx)
 	head.Parent = body
 	local k = H.kicker(head, collapsed and "CONTROLS" or set.title, 0)
 	k.Size = UDim2.new(1, -70, 1, 0)
-	local hint = KeyCapUI.hint(head, "K", collapsed and "Show" or "Hide", 16)
+	local hint = KeyCapUI.hint(head, Keybinds.keyName("Controls"), collapsed and "Show" or "Hide", 16)
 	hint.AnchorPoint = Vector2.new(1, 0.5)
 	hint.Position = UDim2.new(1, 0, 0.5, 0)
 	if collapsed then return end
 	local o = 1
-	for _, r in ipairs(set.rows) do row(o, r[1], r[2]); o += 1 end
+	for _, r in ipairs(set.rows) do row(o, keyOf(r[1]), r[2]); o += 1 end
 	local rule = Instance.new("Frame")
 	rule.Name = "Rule"
 	rule.BackgroundColor3 = C.LINE
@@ -98,7 +104,7 @@ local function build(ctx)
 	rule.LayoutOrder = o
 	rule.Parent = body
 	o += 1
-	for _, r in ipairs(ctx == "lobby" and GENERAL_LOBBY or GENERAL_WARD) do row(o, r[1], r[2]); o += 1 end
+	for _, r in ipairs(ctx == "lobby" and GENERAL_LOBBY or GENERAL_WARD) do row(o, keyOf(r[1]), r[2]); o += 1 end
 end
 
 local function context()
@@ -109,12 +115,14 @@ end
 
 UIS.InputBegan:Connect(function(input, gp)
 	if gp then return end
-	if input.KeyCode == Enum.KeyCode.K then
+	if Keybinds.is(input, "Controls") then
 		collapsed = not collapsed
 		userSet = true
 		current = nil
 	end
 end)
+
+Keybinds.Changed:Connect(function() current = nil end) -- redraw with the new keys
 
 local acc = 0
 RunService.Heartbeat:Connect(function(dt)

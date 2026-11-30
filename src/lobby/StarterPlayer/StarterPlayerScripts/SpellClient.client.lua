@@ -1,4 +1,5 @@
 -- SpellClient: input, spell HUD and effects for the onmyodo magic prototype (Nov 17 2026).
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- Keys and numbers live in SpellData. Press a slot key to cast at the crosshair; hold it while
 -- the spell cools down to burn Kegare and halve the wait. Hold middle mouse (or Y) to call the
 -- ultimate (costs Kegare). Casting lowers the gun for a moment (both-hands rule) and plays the
@@ -113,11 +114,12 @@ local function buildCards()
 	for _, h in ipairs(cardHolders) do h:Destroy() end
 	table.clear(cardHolders)
 	table.clear(cards)
-	for i, id in ipairs(S.loadout(player)) do makeCard(i, id, S.SLOT_LABELS[i], false) end
+	for i, id in ipairs(S.loadout(player)) do makeCard(i, id, Keybinds.label("Spell" .. i), false) end
 	makeCard(10, S.ULTIMATE, S.ULT_LABEL, true)
 end
 buildCards()
 player:GetAttributeChangedSignal("SpellLoadout"):Connect(buildCards)
+Keybinds.Changed:Connect(buildCards)
 
 -- toast above the row (denied / haste)
 local toast = K.text(gui, "", { font = K.gotham(Enum.FontWeight.Medium), size = 15, color = C.BONE, x = Enum.TextXAlignment.Center,
@@ -260,8 +262,8 @@ end
 
 UIS.InputBegan:Connect(function(input, gp)
 	if gp then return end
-	for i, key in ipairs(S.SLOT_KEYS) do
-		if input.KeyCode == key then
+	for i = 1, 3 do
+		if Keybinds.is(input, "Spell" .. i) then
 			local id = S.loadout(player)[i]
 			if tryCast(id) == false then
 				held[id] = { t0 = os.clock(), hasted = false } -- cooling down: hold to burn Kegare
@@ -269,7 +271,7 @@ UIS.InputBegan:Connect(function(input, gp)
 			return
 		end
 	end
-	if input.UserInputType == S.ULT_INPUT or input.KeyCode == S.ULT_KEY then
+	if input.UserInputType == S.ULT_INPUT or Keybinds.is(input, "Ultimate") then
 		if readyIn(S.ULTIMATE) > 0.15 then
 			showToast(("%s recovers in %ds"):format(S.SPELLS[S.ULTIMATE].name, math.ceil(readyIn(S.ULTIMATE))), DIM)
 			return
@@ -278,10 +280,10 @@ UIS.InputBegan:Connect(function(input, gp)
 	end
 end)
 UIS.InputEnded:Connect(function(input)
-	for i, key in ipairs(S.SLOT_KEYS) do
-		if input.KeyCode == key then held[S.loadout(player)[i]] = nil end
+	for i = 1, 3 do
+		if Keybinds.is(input, "Spell" .. i) then held[S.loadout(player)[i]] = nil end
 	end
-	if input.UserInputType == S.ULT_INPUT or input.KeyCode == S.ULT_KEY then ultHold = nil end
+	if input.UserInputType == S.ULT_INPUT or Keybinds.is(input, "Ultimate") then ultHold = nil end
 end)
 
 if IN_LOBBY then

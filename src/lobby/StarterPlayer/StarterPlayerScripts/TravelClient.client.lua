@@ -1,4 +1,5 @@
 -- TravelClient
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- Client side of moving between places (LobbyService / QueueService):
 --   * the queue panel while you stand in a queue pad in the Sanctuary: the
@@ -46,11 +47,13 @@ local function now() return workspace:GetServerTimeNow() end
 ---------------------------------------------------------------------------
 local loading = nil
 
+-- Night shots of the current ward, dynamic lights on (29 Nov 2026; sources in Assets/Loading/ward_*.jpg)
 local WARD_SHOTS = {
-	{ img = "rbxassetid://122288357484115", spot = "SHIMOKAWA CASTLE  \u{00B7}  OLD TOWN" },
-	{ img = "rbxassetid://137619814866738", spot = "SAKURAGAOKA  \u{00B7}  SOUTH-EAST LANE" },
-	{ img = "rbxassetid://78564893456308",  spot = "SHIMOKAWA GENERAL  \u{00B7}  NORTH WARD" },
-	{ img = "rbxassetid://129078898045166", spot = "THE OLD BRIDGE  \u{00B7}  WEST CROSSING" },
+	{ img = "rbxassetid://115262813170876", spot = "SHIMOKAWA CASTLE  \u{00B7}  OLD TOWN" },
+	{ img = "rbxassetid://105749131091444", spot = "GINZA SHOTENGAI  \u{00B7}  KAMIYAMA STREET" },
+	{ img = "rbxassetid://138061105390326", spot = "SHIMOKAWA GENERAL  \u{00B7}  NORTH WARD" },
+	{ img = "rbxassetid://120461829482020", spot = "THE OLD BRIDGE  \u{00B7}  WEST CROSSING" },
+	{ img = "rbxassetid://97556657607384",  spot = "SAKURA PARK  \u{00B7}  EVACUATION ROUTE" },
 }
 local HINTS_WARD = {
 	"Gunfire echoes across the ward. Every shot draws nearby anomalies to your position.",
@@ -91,8 +94,14 @@ local function buildLoading(title, kicker, note)
 		local bgImg = new("ImageLabel", { Name = "WardPhoto", Size = UDim2.fromScale(1.06, 1.06), Position = UDim2.fromScale(0.5, 0.5),
 			AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Image = shot.img, ImageTransparency = 1,
 			ScaleType = Enum.ScaleType.Crop, ZIndex = 1, Parent = black })
-		bgImg:SetAttribute("To", 0.72)
+		bgImg:SetAttribute("To", 0.5)
 		tween(bgImg, 14, { Size = UDim2.fromScale(1.13, 1.13) }, Enum.EasingStyle.Sine)
+		-- dark veil: a band behind the title and a heavier floor under the tip and progress bar
+		local veil = frame(black, { Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(6, 7, 9), BackgroundTransparency = 1, ZIndex = 2 })
+		veil:SetAttribute("To", 0)
+		new("UIGradient", { Parent = veil, Rotation = 90, Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(0.33, 0.55), NumberSequenceKeypoint.new(0.62, 0.55),
+			NumberSequenceKeypoint.new(0.82, 0.7), NumberSequenceKeypoint.new(1, 0.2) }) })
 	end
 
 	-- Rain streaks matching ReplicatedFirst.LoadingScreen
@@ -132,7 +141,7 @@ local function buildLoading(title, kicker, note)
 		x = Enum.TextXAlignment.Center, z = 4 })
 
 	local hintPool = isCampaign and HINTS_CAMPAIGN or HINTS_WARD
-	local hintPick = hintPool[math.random(1, #hintPool)]
+	local hintPick = Keybinds.fmt(hintPool[math.random(1, #hintPool)])
 	text(rt, "TIP", { name = "TipTag", font = MenuKit.oswald(Enum.FontWeight.Medium), size = 18, color = C.AMBER,
 		sz = UDim2.fromOffset(60, 24), pos = UDim2.fromOffset(80, 948), x = Enum.TextXAlignment.Left, z = 4 })
 	text(rt, hintPick, { name = "Tip", font = MenuKit.gotham(), size = 19, color = Color3.fromRGB(180, 176, 168),

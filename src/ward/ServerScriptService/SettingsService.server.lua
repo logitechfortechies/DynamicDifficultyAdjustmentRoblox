@@ -39,6 +39,10 @@ local store
 pcall(function() store = DataStoreService:GetDataStore("TLN_Settings_v1") end)
 local lastSave = {}
 
+-- key bindings (Settings > CONTROLS) are checked against the shared action list
+local Keybinds = nil
+pcall(function() Keybinds = require(RS.HorrorGame:WaitForChild("Modules"):WaitForChild("Keybinds", 10)) end)
+
 local function clean(data)
 	if type(data) ~= "table" then return nil end
 	local out = {}
@@ -51,6 +55,10 @@ local function clean(data)
 				out[k] = v
 			end
 		end
+	end
+	if Keybinds and type(data.Keybinds) == "table" then
+		local kb = Keybinds.validate(data.Keybinds)
+		if next(kb) then out.Keybinds = kb end
 	end
 	return out
 end

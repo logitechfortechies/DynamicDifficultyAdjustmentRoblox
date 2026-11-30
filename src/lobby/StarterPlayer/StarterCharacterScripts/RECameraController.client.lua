@@ -1,4 +1,5 @@
 local Players              = game:GetService("Players")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local RunService           = game:GetService("RunService")
 local UserInputService     = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
@@ -68,36 +69,25 @@ local function toggleCursorLock()
     applyMouseMode()
 end
 
--- Alt is the camera lock. Roblox's own Shift Lock (StarterPlayer.EnableMouseLockOption) is on as well,
--- rebound from Shift (our sprint) to Alt and driving this same lock, so the "Shift Lock Switch" in
--- Roblox's settings does what players expect. With Shift Lock off in their settings, our own Alt
--- binding below (lower priority) does the job instead.
-local mouseLockCtl, mouseLockConn
-pcall(function()
-    local pm = player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)
-    if not pm then return end
-    local mlc = pm:FindFirstChild("MouseLockController", true)
-    if mlc then
-        local icon = mlc:FindFirstChild("CursorImage") or Instance.new("StringValue")
-        icon.Name = "CursorImage"
-        icon.Value = "" -- keep the normal cursor; the RE camera draws its own crosshair
-        icon.Parent = mlc
-        local keys = mlc:FindFirstChild("BoundKeys") or Instance.new("StringValue")
-        keys.Name = "BoundKeys"
-        keys.Parent = mlc
-        keys.Value = "LeftAlt,RightAlt"
-    end
-    local cams = require(pm):GetCameras()
-    mouseLockCtl = cams and cams.activeMouseLockController
-    if mouseLockCtl and mouseLockCtl.GetBindableToggleEvent then
-        mouseLockConn = mouseLockCtl:GetBindableToggleEvent():Connect(toggleCursorLock)
-    end
-end)
-ContextActionService:BindActionAtPriority("ToggleAlt", function(_, state)
+-- Ctrl (Keybinds "FreeCursor", Alt as a spare) frees / locks the cursor. Roblox's own Shift Lock is OFF
+-- since Nov 30 2026 (StarterPlayer.EnableMouseLockOption = false). It used to be rebound to Alt by
+-- writing the PlayerModule's BoundKeys, but that re-binds its "MouseLockSwitchAction" (priority 2000)
+-- even with Shift Lock off, and that action swallowed the key before ours ran: the cursor stayed
+-- locked. So the PlayerModule is left alone, its action is dropped, and ours binds above it.
+local mouseLockCtl, mouseLockConn -- unused while Shift Lock is off (kept for the Died cleanup)
+local function onToggleAlt(_, state)
     if state ~= Enum.UserInputState.Begin then return Enum.ContextActionResult.Pass end
     toggleCursorLock()
     return Enum.ContextActionResult.Sink
-end, false, Enum.ContextActionPriority.Low.Value, Enum.KeyCode.LeftAlt, Enum.KeyCode.RightAlt)
+end
+local function bindToggleAlt()
+    ContextActionService:UnbindAction("MouseLockSwitchAction")
+    ContextActionService:UnbindAction("ToggleAlt")
+    ContextActionService:BindActionAtPriority("ToggleAlt", onToggleAlt, false, Enum.ContextActionPriority.High.Value,
+        table.unpack(Keybinds.keys("FreeCursor")))
+end
+bindToggleAlt()
+Keybinds.Changed:Connect(bindToggleAlt)
 
 local function killUI()
     pcall(function() StarterGui:SetCore("TopbarEnabled", false) end)
@@ -239,13 +229,13 @@ UserInputService.InputBegan:Connect(function(inp, gp)
     end
 
     if gp then return end
-    if inp.KeyCode == Enum.KeyCode.C or inp.KeyCode == Enum.KeyCode.LeftControl or inp.KeyCode == Enum.KeyCode.RightControl then
+    if Keybinds.is(inp, "Crouch") then
         isCrouching = not isCrouching
         _G.IS_CROUCHING = isCrouching
         isSprinting = false
         applyCurrentMoveSpeed()
     end
-    if inp.KeyCode == Enum.KeyCode.LeftShift or inp.KeyCode == Enum.KeyCode.RightShift then
+    if Keybinds.is(inp, "Sprint") then
         if not isCrouching and not _G.SPRINT_BLOCKED then isSprinting = true; applyCurrentMoveSpeed() end
     end
 end)
@@ -256,7 +246,7 @@ UserInputService.InputEnded:Connect(function(inp)
         return
     end
 
-    if inp.KeyCode == Enum.KeyCode.LeftShift or inp.KeyCode == Enum.KeyCode.RightShift then
+    if Keybinds.is(inp, "Sprint") then
         isSprinting = false
         applyCurrentMoveSpeed()
     end

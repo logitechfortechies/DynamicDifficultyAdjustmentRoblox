@@ -1,4 +1,5 @@
 local TweenService      = game:GetService("TweenService")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local gui     = script.Parent
@@ -32,7 +33,7 @@ returnHint.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.Fon
 returnHint.TextSize = 18
 returnHint.TextColor3 = Color3.fromRGB(232, 224, 210)
 returnHint.TextTransparency = 0.2
-returnHint.Text = "PRESS  [L]  TO RETURN TO THE SANCTUARY"
+returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
 returnHint.Visible = false
 returnHint.ZIndex = 10
 returnHint.Parent = content
@@ -47,7 +48,7 @@ end)
 -- then respawn at the LobbySpawn instead of in the city.
 local lobbyRequest = remotes:WaitForChild("LobbyRequest", 10)
 game:GetService("UserInputService").InputBegan:Connect(function(input)
-    if input.KeyCode ~= Enum.KeyCode.L then return end
+    if not Keybinds.is(input, "Return") then return end
     if not returnHint.Visible or player:GetAttribute("Mode") ~= "Survival" then return end
     if lobbyRequest then lobbyRequest:FireServer("return_lobby") end
     returnHint.Text = "RETURNING TO THE SANCTUARY..."
@@ -60,7 +61,7 @@ end
 local function showDeathScreen()
     overlay.BackgroundTransparency = 1
     content.GroupTransparency = 1
-    returnHint.Text = "PRESS  [L]  TO RETURN TO THE SANCTUARY"
+    returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
     returnHint.Visible = player:GetAttribute("Mode") == "Survival"
     root.Visible = true
 

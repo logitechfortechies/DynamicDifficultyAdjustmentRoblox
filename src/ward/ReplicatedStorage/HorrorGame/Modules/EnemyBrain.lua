@@ -1,3 +1,16 @@
+local _dmgDirRemote = nil
+local function _fireDmgDir(victimChar, attackerPos, dmg, kind)
+	if not victimChar or typeof(attackerPos) ~= "Vector3" then return end
+	local plr = game:GetService("Players"):GetPlayerFromCharacter(victimChar)
+	if not plr then return end
+	if not _dmgDirRemote then
+		local hg = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorGame")
+		local rem = hg and hg:FindFirstChild("Remotes")
+		_dmgDirRemote = rem and rem:FindFirstChild("DamageDirection")
+	end
+	if _dmgDirRemote then _dmgDirRemote:FireClient(plr, attackerPos, dmg or 15, kind or "melee") end
+end
+
 local Players            = game:GetService("Players")
 local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage  = game:GetService("ReplicatedStorage")
@@ -640,7 +653,9 @@ function EnemyBrain:startGrab(player)
 			if self.isGrabbing and not self.isDead then
 				local ph = char and char:FindFirstChildOfClass("Humanoid")
 				if ph and ph.Health > 0 then
-					ph:TakeDamage(dmgPerSec * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
+					local _gd = dmgPerSec * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+					ph:TakeDamage(_gd) -- AdaptiveDifficulty
+					if self.root then _fireDmgDir(char, self.root.Position, _gd, "grab") end
 				else
 					self:releaseGrab(false)
 					break
@@ -1199,7 +1214,9 @@ function EnemyBrain:tryAttack()
 			and self.targetRoot.Parent:FindFirstChildOfClass("Humanoid")
 		if targetHum and targetHum.Health > 0 and targetHum.Parent:GetAttribute("HeatInvuln") ~= true
 			and (self.targetRoot.Position - self.root.Position).Magnitude <= cfg.AttackRange + 1 then
-			targetHum:TakeDamage(cfg.AttackDamage * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
+			local _ad = cfg.AttackDamage * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1)
+				targetHum:TakeDamage(_ad) -- AdaptiveDifficulty
+				if self.root then _fireDmgDir(targetHum.Parent, self.root.Position, _ad, "melee") end
 		end
 	end)
 	task.delay(cfg.AttackWindup + cfg.AttackRecovery, function()

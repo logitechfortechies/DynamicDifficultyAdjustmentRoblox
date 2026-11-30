@@ -500,6 +500,31 @@ local function saveProfile(player, release)
 	prof.dirty = true
 end
 
+-- At most one write per player every SAVE_GAP seconds. The first change saves
+-- at once; a burst (shrine equips, shop clicks) folds into one trailing save,
+-- so the DataStore queue for that key never fills up and drops a write. The
+-- autosave, PlayerRemoving and BindToClose still save exactly as before.
+local SAVE_GAP = 7
+local lastSave, saveQueued = {}, {}
+local function saveSoon(player)
+	if saveQueued[player] then return end
+	local waitFor = (lastSave[player] or -math.huge) + SAVE_GAP - os.clock()
+	if waitFor <= 0 then
+		lastSave[player] = os.clock()
+		task.spawn(saveProfile, player, false)
+		return
+	end
+	saveQueued[player] = true
+	task.delay(waitFor, function()
+		saveQueued[player] = nil
+		local prof = profiles[player]
+		if prof and not prof.leaving and player.Parent then
+			lastSave[player] = os.clock()
+			saveProfile(player, false)
+		end
+	end)
+end
+
 Players.PlayerAdded:Connect(loadProfile)
 for _, p in ipairs(Players:GetPlayers()) do task.spawn(loadProfile, p) end
 -- other server scripts (ProgressionService) read and change the loaded profile through these
@@ -522,6 +547,8 @@ Players.PlayerRemoving:Connect(function(player)
 	saveProfile(player, true)
 	profiles[player] = nil
 	buckets[player] = nil
+	lastSave[player] = nil
+	saveQueued[player] = nil
 end)
 
 task.spawn(function()
@@ -530,6 +557,7 @@ task.spawn(function()
 		for player, prof in pairs(profiles) do
 			if prof.canSave and not prof.leaving and player.Parent then
 				-- also refreshes the session lock so it never goes stale
+				lastSave[player] = os.clock()
 				task.spawn(saveProfile, player, false)
 			end
 		end
@@ -960,7 +988,7 @@ sellRequest.OnServerInvoke = function(player, id, qty)
 	local earned = unit * sold
 	addYen(player, earned)
 	hooks.InventoryChanged:Fire(player)
-	task.spawn(saveProfile, player, false)
+	saveSoon(player)
 	print(("[WardSecrets] %s sold %s x%d for %d"):format(player.Name, id, sold, earned))
 	return true, { id = id, qty = sold, earned = earned, yen = prof.yen }
 end
@@ -1023,7 +1051,7 @@ offeringRequest.OnServerInvoke = function(player)
 	local gotItem = ItemRegistry.get(r.id) ~= nil and ServerInventory.AddItem(player, r.id, r.qty)
 	if gotItem then hooks.InventoryChanged:Fire(player) end
 	publish(player)
-	task.spawn(saveProfile, player, false)
+	saveSoon(player)
 	print(("[WardSecrets] %s made offering day %d: +%d yen, %s x%d%s"):format(player.Name, streak, r.yen, r.id, r.qty, gotItem and "" or " (no room)"))
 	return true, { streak = streak, yen = r.yen, id = r.id, qty = r.qty, gotItem = gotItem and true or false, balance = prof.yen,
 		next = OFFERING_REWARDS[math.min(streak + 1, #OFFERING_REWARDS)] }
@@ -1070,7 +1098,7 @@ shrineRequest.OnServerInvoke = function(player, key)
 	prof.dirty = true
 	publish(player)
 	hooks.InventoryChanged:Fire(player)
-	task.spawn(saveProfile, player, false)
+	saveSoon(player)
 	print(("[WardSecrets] %s purified %s to level %d"):format(player.Name, o.name, prof.ofuda[key]))
 	return true, { key = key, level = prof.ofuda[key], yen = prof.yen }
 end
@@ -1103,7 +1131,7 @@ spellRequest.OnServerInvoke = function(player, id)
 	prof.dirty = true
 	publish(player)
 	hooks.InventoryChanged:Fire(player)
-	task.spawn(saveProfile, player, false)
+	saveSoon(player)
 	print(("[WardSecrets] %s raised %s to level %d"):format(player.Name, sp.name, prof.spells[id]))
 	return true, { id = id, level = prof.spells[id], yen = prof.yen }
 end
@@ -1129,7 +1157,7 @@ spellEquip.OnServerInvoke = function(player, id, slot)
 	prof.loadout = lo
 	prof.dirty = true
 	publish(player)
-	task.spawn(saveProfile, player, false)
+	saveSoon(player)
 	return true, table.concat(lo, ",")
 end
 
@@ -1150,7 +1178,7 @@ do
 		prof.combos[key] = true
 		prof.dirty = true
 		publish(player)
-		task.spawn(saveProfile, player, false)
+		saveSoon(player)
 	end)
 end
 
@@ -1216,7 +1244,7 @@ upgradeRequest.OnServerInvoke = function(player, weaponId, stat)
 	prof.dirty = true
 	publish(player)
 	hooks.InventoryChanged:Fire(player)
-	task.spawn(saveProfile, player, false)
+	saveSoon(player)
 	print(("[WardSecrets] %s tuned %s: %s -> %d"):format(player.Name, weaponId, stat, levels[stat]))
 	return true, { weaponId = weaponId, stat = stat, level = levels[stat], yen = prof.yen, scrap = scrap }
 end
@@ -1268,7 +1296,7 @@ campRequest.OnServerInvoke = function(player, action, key)
 		prof.dirty = true
 		publish(player)
 		hooks.InventoryChanged:Fire(player)
-		task.spawn(saveProfile, player, false)
+		saveSoon(player)
 		print(("[WardSecrets] %s built %s -> %d"):format(player.Name, key, level + 1))
 		return true, { key = key, level = level + 1, yen = prof.yen }
 	elseif action == "collect" then
@@ -1284,7 +1312,7 @@ campRequest.OnServerInvoke = function(player, action, key)
 		prof.claims[key] = prof.stats.Raids or 0
 		prof.dirty = true
 		publish(player)
-		task.spawn(saveProfile, player, false)
+		saveSoon(player)
 		return true, { key = key, got = got }
 	end
 	return false, "?"

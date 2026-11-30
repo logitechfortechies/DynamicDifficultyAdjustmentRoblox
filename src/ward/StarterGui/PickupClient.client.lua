@@ -1,4 +1,5 @@
 local Players           = game:GetService("Players")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService      = game:GetService("TweenService")
 local UserInputService  = game:GetService("UserInputService")
@@ -310,10 +311,10 @@ end
 
 UserInputService.InputBegan:Connect(function(inp, gp)
     if gp then return end
-    if inp.KeyCode == Enum.KeyCode.Q then
+    if Keybinds.is(inp, "Heal") then
         if _G.MENU_OPEN or _G.OVERLAY_OPEN or _G.FIELD_MENU_OPEN or (_G.IsLobbyHubOpen and _G.IsLobbyHubOpen()) then return end
         useFirstHealItem()
-    elseif inp.KeyCode == Enum.KeyCode.E then
+    elseif Keybinds.is(inp, "Interact") then
         if _G.INVENTORY_OPEN == true and not _G.OVERLAY_OPEN and not _G.FIELD_MENU_OPEN then
             useItem(_G.SelectedInventorySlot or 1)
         end

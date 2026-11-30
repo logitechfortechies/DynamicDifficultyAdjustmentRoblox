@@ -1,4 +1,5 @@
 --!nocheck
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- ProgressHud (client, both places) - Nov 23 2026; HUD layout Nov 28 2026. RE UI kit look (MenuKit
 -- palette, Oswald, square PANEL boxes with a LINE stroke, key caps).
 --   HUD (HudLayout): rank bar at the bottom-left under the controls; objective / field orders and
@@ -358,7 +359,8 @@ end
 
 local bannerBusy = 0
 local function banner(kicker, big, line, color)
-	local wait = math.max(0, bannerBusy - os.clock())
+	-- queue behind the previous banner and behind the location card (LobbyController)
+	local wait = math.max(0, bannerBusy - os.clock(), (_G.LOCATION_CARD_UNTIL or 0) - os.clock())
 	bannerBusy = os.clock() + wait + 3.4
 	task.delay(wait, function()
 		local f = panel(root, UDim2.fromOffset(560, 116), UDim2.new(0.5, 0, 0.24, 0), Vector2.new(0.5, 0))
@@ -402,7 +404,12 @@ if fx then
 			snd(MK.SND.click, 0.6)
 			banner("CONTRACT COMPLETE", d.text or "", ("+%d XP   ·   ¥%d"):format(d.xp or 0, d.yen or 0), C.GREEN)
 		elseif d.kind == "issue" then
-			banner("FIELD ISSUE", "JGSDF KIT", d.text or "", C.CYAN)
+			task.spawn(function()
+				-- the arrival card usually lands just after the kit: let it go first
+				local t0 = os.clock()
+				while os.clock() - t0 < 3 and (_G.LOCATION_CARD_UNTIL or 0) < t0 do task.wait(0.1) end
+				banner("FIELD ISSUE", "JGSDF KIT", d.text or "", C.CYAN)
+			end)
 		end
 	end)
 end
@@ -441,7 +448,7 @@ local function report(json)
 	label(f, up and ("RANK %d → %d  ·  %s"):format(r.lvl0 or 1, r.lvl1 or 1, r.title or "") or ("RANK %d  ·  %s"):format(r.lvl1 or 1, r.title or ""), UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 252), 17, up and C.AMBER or C.BONE, Enum.FontWeight.Bold)
 	local _, fill = bar(f, UDim2.new(1, -40, 0, 4), UDim2.fromOffset(20, 278))
 	tw(fill, 1.2, { Size = UDim2.fromScale(math.clamp((r.rankXP or 0) / math.max(1, r.rankNeed or 1), 0, 1), 1) }, Enum.EasingStyle.Quart)
-	local hint = KeyCapUI.hint(f, "E", "Continue", 20)
+	local hint = KeyCapUI.hint(f, Keybinds.keyName("Interact"), "Continue", 20)
 	hint.AnchorPoint = Vector2.new(1, 0)
 	hint.Position = UDim2.new(1, -20, 0, 302)
 	hint.ZIndex = 6
@@ -468,7 +475,7 @@ local function report(json)
 		end)
 	end
 	btn.Activated:Connect(close)
-	conn = UIS.InputBegan:Connect(function(i, gp) if i.KeyCode == Enum.KeyCode.E or i.KeyCode == Enum.KeyCode.Return or i.KeyCode == Enum.KeyCode.ButtonA then close() end end)
+	conn = UIS.InputBegan:Connect(function(i, gp) if Keybinds.is(i, "Interact") or i.KeyCode == Enum.KeyCode.Return or i.KeyCode == Enum.KeyCode.ButtonA then close() end end)
 	task.delay(20, close)
 end
 if not IS_MATCH then

@@ -81,12 +81,13 @@ local function ensureXConnected()
 	end)
 end
 
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local inputConn
 local function startInputListener()
 	if inputConn then inputConn:Disconnect() end
 	inputConn = UserInputService.InputBegan:Connect(function(input, gpe)
 		if gpe or not isGrabbed then return end
-		if input.KeyCode == Enum.KeyCode.E then
+		if Keybinds.is(input, "Interact") then
 			grabBreakRE:FireServer()
 		end
 	end)
@@ -307,4 +308,33 @@ local function onCharacterAdded(char)
 end
 
 if player.Character then onCharacterAdded(player.Character) end
+
+-- No interaction prompts while grabbed or downed: [E] is the Break Free key, and
+-- mashing it used to loot whatever lay nearby. The gate only re-enables prompts it
+-- turned off itself; its state lives on the player because this script restarts
+-- on respawn.
+do
+	local PPS = game:GetService("ProximityPromptService")
+	local function blocked()
+		local char = player.Character
+		return player:GetAttribute("IsGrabbed") == true or player:GetAttribute("Downed") == true
+			or (char ~= nil and char:GetAttribute("Downed") == true)
+	end
+	local function apply()
+		if blocked() then
+			if PPS.Enabled then
+				PPS.Enabled = false
+				player:SetAttribute("PromptGate", true)
+			end
+		elseif player:GetAttribute("PromptGate") == true then
+			player:SetAttribute("PromptGate", nil)
+			PPS.Enabled = true
+		end
+	end
+	player:GetAttributeChangedSignal("IsGrabbed"):Connect(apply)
+	player:GetAttributeChangedSignal("Downed"):Connect(apply)
+	local function watch(char) char:GetAttributeChangedSignal("Downed"):Connect(apply); apply() end
+	if player.Character then watch(player.Character) end
+	player.CharacterAdded:Connect(watch)
+end
 player.CharacterAdded:Connect(onCharacterAdded)

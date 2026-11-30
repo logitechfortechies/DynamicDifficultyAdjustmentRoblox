@@ -432,7 +432,7 @@ end
 -- WardPressure (1-8).
 
 local AMBIENT_BASE, AMBIENT_PER_PLAYER, AMBIENT_MAX = 14, 5, 30
-local AMBIENT_MIN_R, AMBIENT_MAX_R = 72, 165 -- keeps drop zone clear for newly deployed survivors
+local AMBIENT_MIN_R, AMBIENT_MAX_R = 85, 175 -- keeps drop zone clear for newly deployed survivors
 local AMBIENT_DRAWN   = 0.4    -- share of fresh roamers that drift toward the nearest survivor instead of patrolling
 local THREAT_MAX      = 100
 local THREAT_DECAY    = 2      -- per second, after 5s of quiet
@@ -456,7 +456,8 @@ local ROUND_BONUS_BASE, ROUND_BONUS_PRESSURE, ROUND_BONUS_KILL = 40, 12, 4
 local hordeSize = 0
 
 local threat, lastNoisePos, lastNoiseAt = 0, nil, 0
-local hordeActive, hordeStarted, lastHordeEnd, hordeNumber = false, 0, 0, 0
+local hordeActive, hordeStarted, lastHordeEnd, hordeNumber, wardLiveAt = false, 0, 0, 0, 0
+local INITIAL_GRACE = 55 -- minimum calm deploy window before any pressure horde can trigger
 
 local function ensureHordeType()
 	local base = EnemyConfig.Types.GanadoSprint
@@ -670,7 +671,8 @@ local function runThreatDirector()
 		if not active then
 			active = true
 			currentRound, threat = 1, 0
-			lastHordeEnd = now - (pressureHordeGap(1) - FIRST_HORDE_AT) -- the opening rush lands at FIRST_HORDE_AT
+			wardLiveAt = now
+			lastHordeEnd = now -- clean start so AIDirector CALM_LIMIT cannot fire a Frame-1 pressure horde
 			workspace:SetAttribute("SurvivalRound", 1)
 			print("[ZombieDirector] Survivors deployed - ward is live")
 		end
@@ -767,7 +769,7 @@ local function runThreatDirector()
 				end
 				hordeKills = {}
 			end
-		elseif now - lastHordeEnd > HORDE_COOLDOWN and (threat >= THREAT_MAX or (not campaign and Director.pressureHordeReady(now - lastHordeEnd, pressureHordeGap(pressure)))) then
+		elseif now - lastHordeEnd > HORDE_COOLDOWN and (threat >= THREAT_MAX or (not campaign and (now - wardLiveAt >= INITIAL_GRACE) and Director.pressureHordeReady(now - lastHordeEnd, pressureHordeGap(pressure)))) then
 			local loud = threat >= THREAT_MAX
 			local size = math.min(HORDE_CAP, HORDE_BASE + HORDE_PER_PLAYER * inGame + 2 * pressure)
 			if not loud then size = math.floor(size * 0.7 * Director.hordeScale()) end

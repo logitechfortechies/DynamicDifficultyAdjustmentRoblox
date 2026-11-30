@@ -1,3 +1,16 @@
+local _dmgDirRemote = nil
+local function _fireDmgDir(victimChar, attackerPos, dmg, kind)
+	if not victimChar or typeof(attackerPos) ~= "Vector3" then return end
+	local plr = game:GetService("Players"):GetPlayerFromCharacter(victimChar)
+	if not plr then return end
+	if not _dmgDirRemote then
+		local hg = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorGame")
+		local rem = hg and hg:FindFirstChild("Remotes")
+		_dmgDirRemote = rem and rem:FindFirstChild("DamageDirection")
+	end
+	if _dmgDirRemote then _dmgDirRemote:FireClient(plr, attackerPos, dmg or 15, kind or "melee") end
+end
+
 local Players            = game:GetService("Players")
 local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage  = game:GetService("ReplicatedStorage")
@@ -1199,6 +1212,7 @@ function EnemyBrain:tryAttack()
 		if targetHum and targetHum.Health > 0 and targetHum.Parent:GetAttribute("HeatInvuln") ~= true
 			and (self.targetRoot.Position - self.root.Position).Magnitude <= cfg.AttackRange + 1 then
 			targetHum:TakeDamage(cfg.AttackDamage)
+				if self.root then _fireDmgDir(targetHum.Parent, self.root.Position, cfg.AttackDamage, "melee") end
 		end
 	end)
 	task.delay(cfg.AttackWindup + cfg.AttackRecovery, function()

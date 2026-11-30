@@ -1,4 +1,5 @@
 -- ObjectiveTracker
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- RE-style objective: a title plus one or two steps, worked out from the game
 -- state (Sanctuary / in the ward / extraction inbound / downed). Nov 28 2026: it only
@@ -79,7 +80,7 @@ local function compute()
 	local steps = {}
 	local stepKey
 	if ready > 0 then
-		steps[1] = { text = ("Reach an extraction point and call evac  (%d ready - see map [M])"):format(ready) }
+		steps[1] = { text = Keybinds.fmt(("Reach an extraction point and call evac  (%d ready - see map [M])"):format(ready)) }
 		stepKey = "ready"
 	else
 		steps[1] = { text = "Extraction is recharging - stay alive" }

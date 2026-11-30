@@ -1,4 +1,5 @@
 local Players           = game:GetService("Players")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService  = game:GetService("UserInputService")
 
@@ -138,7 +139,7 @@ end)
 
 UserInputService.InputBegan:Connect(function(input, gpe)
     if gpe then return end
-    if input.KeyCode == Enum.KeyCode.F then doParry() end
+    if Keybinds.is(input, "Parry") then doParry() end
 end)
 
 humanoid.Died:Connect(function()

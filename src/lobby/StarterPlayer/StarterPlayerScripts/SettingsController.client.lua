@@ -14,6 +14,8 @@ local Lighting     = game:GetService("Lighting")
 local SoundService = game:GetService("SoundService")
 local Stats        = game:GetService("Stats")
 local RS           = game:GetService("ReplicatedStorage")
+local Keybinds     = require(RS:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds"))
+local KeyCapUI     = require(RS:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("KeyCapUI"))
 
 local player = Players.LocalPlayer
 local pg = player:WaitForChild("PlayerGui")
@@ -471,6 +473,7 @@ local function save()
 	saveQueued = true
 	task.delay(6.5, function()
 		saveQueued = false
+		S.Keybinds = Keybinds.overrides()
 		pcall(function() remote:InvokeServer("save", S) end)
 	end)
 end
@@ -488,6 +491,14 @@ local function refreshAllViews()
 end
 _G.__settingsRefresh = refreshAllViews
 
+-- Settings > CONTROLS: a changed key saves with the rest (SettingsService checks it)
+local bindsLoading = false
+Keybinds.Changed:Connect(function()
+	S.Keybinds = Keybinds.overrides()
+	refreshAllViews()
+	if not bindsLoading then save() end
+end)
+
 task.spawn(function()
 	if remote then
 		local ok, data = pcall(function() return remote:InvokeServer("load") end)
@@ -496,6 +507,11 @@ task.spawn(function()
 				if DEFAULTS[k] ~= nil and type(v) == type(DEFAULTS[k]) then
 					S[k] = v
 				end
+			end
+			if type(data.Keybinds) == "table" then
+				bindsLoading = true
+				Keybinds.load(data.Keybinds)
+				bindsLoading = false
 			end
 		end
 	end
@@ -520,6 +536,9 @@ UIS.InputEnded:Connect(function(inp)
 	end
 end)
 
+local captureId, captureNote = nil, {}
+local startCapture, stopCapture -- defined under the modal (they check whether a settings view is open)
+local showKeybinds -- the keybinds page (below populateRESettings)
 local function populateRESettings(scrollContainer, compact)
 	-- Clear any previous dynamic children (keep UIListLayout/UIPadding if present)
 	for _, c in ipairs(scrollContainer:GetChildren()) do
@@ -817,6 +836,19 @@ local function populateRESettings(scrollContainer, compact)
 		addToggle("LandmarkPins", "Landmark Pins", "Floating shop / shrine / armourer markers with distance")
 	end
 
+	-- Controls (Nov 28 2026): the key list has its own page (showKeybinds), so Settings stays short
+	addSection("CONTROLS")
+	local kbBtn = addAction("CHANGE KEYBINDS  \u{203A}", function()
+		if showKeybinds then showKeybinds(scrollContainer, compact) end
+	end)
+	local function kbRefresh()
+		local n = 0
+		for _ in pairs(Keybinds.overrides()) do n += 1 end
+		kbBtn.Text = n > 0 and ("CHANGE KEYBINDS  \u{00B7}  %d CHANGED  \u{203A}"):format(n) or "CHANGE KEYBINDS  \u{203A}"
+	end
+	table.insert(myRefreshers, kbRefresh)
+	kbRefresh()
+
 	addSection("UTILITIES")
 	addAction("RESET CAMERA DEFAULTS", function()
 		for k, v in pairs(CAM_DEFAULTS) do S[k] = v end
@@ -826,6 +858,7 @@ local function populateRESettings(scrollContainer, compact)
 	end)
 	addAction("RESET ALL DEFAULTS", function()
 		prePerfSnapshot = nil
+		Keybinds.resetAll()
 		for k, v in pairs(DEFAULTS) do S[k] = v end
 		apply()
 		refreshAllViews()
@@ -852,6 +885,193 @@ end
 
 _G.PopulateRESettings = populateRESettings
 
+-- Settings > CONTROLS > CHANGE KEYBINDS (Nov 28 2026): the key list, as its own page in the same
+-- panel (F1 window or the inventory's Settings tab). Click a key, then press the new one; ESC
+-- cancels. A key another action already uses swaps over.
+showKeybinds = function(scrollContainer, compact)
+	if captureId and stopCapture then stopCapture() end
+	for _, c in ipairs(scrollContainer:GetChildren()) do
+		if not c:IsA("UIListLayout") and not c:IsA("UIPadding") then c:Destroy() end
+	end
+	if scrollContainer:IsA("ScrollingFrame") then scrollContainer.CanvasPosition = Vector2.zero end
+	local myRefreshers = {}
+	viewRefreshers[scrollContainer] = myRefreshers
+	local order = 0
+	local function nextOrder() order += 1; return order end
+
+	-- the F1 window's subtitle says where you are
+	local sub = nil
+	local panel = scrollContainer:FindFirstAncestor("REPanel")
+	if panel then
+		for _, d in ipairs(panel:GetDescendants()) do
+			if d:IsA("TextLabel") and (d:GetAttribute("TLN_SubWas") or d.Text == "SYSTEM / CAMERA / PERFORMANCE") then sub = d break end
+		end
+	end
+	if sub then
+		if not sub:GetAttribute("TLN_SubWas") then sub:SetAttribute("TLN_SubWas", sub.Text) end
+		sub.Text = "SYSTEM / CONTROLS / KEYBINDS"
+	end
+
+	-- same look as the Settings sections and buttons
+	local function addSection(title)
+		local wrap = Instance.new("Frame")
+		wrap.Name = "Sec_" .. title
+		wrap.Size = UDim2.new(1, 0, 0, compact and 22 or 28)
+		wrap.BackgroundTransparency = 1
+		wrap.LayoutOrder = nextOrder()
+		wrap.Parent = scrollContainer
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, 0, 0, 14)
+		lbl.Position = UDim2.new(0, 2, 1, -18)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = compact and 9 or 11
+		lbl.TextColor3 = RE.SectionText
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Text = title
+		lbl.Parent = wrap
+		local line = Instance.new("Frame")
+		line.Size = UDim2.new(1, 0, 0, 1)
+		line.Position = UDim2.new(0, 0, 1, -1)
+		line.BackgroundColor3 = RE.Rule
+		line.BorderSizePixel = 0
+		line.Parent = wrap
+	end
+
+	local function addButton(text, onClick)
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, 0, 0, compact and 24 or 30)
+		btn.BackgroundColor3 = RE.BtnBg
+		btn.BorderColor3 = RE.BtnBorder
+		btn.BorderSizePixel = 1
+		btn.AutoButtonColor = false
+		btn.Font = Enum.Font.Code
+		btn.TextSize = compact and 10 or 11
+		btn.TextColor3 = RE.BtnText
+		btn.Text = text
+		btn.LayoutOrder = nextOrder()
+		btn.Parent = scrollContainer
+		btn.MouseEnter:Connect(function()
+			playUi(UI_HOVER_SOUND, 0.14)
+			btn.BackgroundColor3 = RE.BtnHoverBg
+			btn.BorderColor3 = RE.BtnHoverBdr
+			btn.TextColor3 = RE.BtnHoverTxt
+		end)
+		btn.MouseLeave:Connect(function()
+			btn.BackgroundColor3 = RE.BtnBg
+			btn.BorderColor3 = RE.BtnBorder
+			btn.TextColor3 = RE.BtnText
+		end)
+		btn.Activated:Connect(function()
+			playUi(UI_CLICK_SOUND, 0.30)
+			onClick(btn)
+		end)
+		return btn
+	end
+
+	local function addNote(text)
+		local card = Instance.new("Frame")
+		card.Name = "ControlsNote"
+		card.Size = UDim2.new(1, 0, 0, 0)
+		card.AutomaticSize = Enum.AutomaticSize.Y
+		card.BackgroundColor3 = RE.CardBg
+		card.BorderColor3 = RE.CardBorder
+		card.BorderSizePixel = 1
+		card.LayoutOrder = nextOrder()
+		card.Parent = scrollContainer
+		local p = Instance.new("UIPadding")
+		p.PaddingLeft, p.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
+		p.PaddingTop, p.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
+		p.Parent = card
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.new(1, 0, 0, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.Code
+		l.TextSize = compact and 9 or 10
+		l.TextColor3 = RE.HintText
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextWrapped = true
+		l.Text = text
+		l.Parent = card
+	end
+
+	local function addKeybind(a)
+		local card = Instance.new("Frame")
+		card.Name = "Key_" .. a.id
+		card.Size = UDim2.new(1, 0, 0, compact and 30 or 34)
+		card.BackgroundColor3 = RE.CardBg
+		card.BorderColor3 = RE.CardBorder
+		card.BorderSizePixel = 1
+		card.LayoutOrder = nextOrder()
+		card.Parent = scrollContainer
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -170, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.Code
+		lbl.TextSize = compact and 10 or 12
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.Text = a.label
+		lbl.Parent = card
+
+		-- the kit's key cap, as a button
+		local cap = KeyCapUI.make(card, Keybinds.keyName(a.id), compact and 20 or 24, { button = true })
+		cap.AnchorPoint = Vector2.new(1, 0.5)
+		cap.Position = UDim2.new(1, -8, 0.5, 0)
+		local outline = cap:FindFirstChild("Outline")
+
+		local note = Instance.new("TextLabel")
+		note.AnchorPoint = Vector2.new(1, 0.5)
+		note.Size = UDim2.fromOffset(170, 14)
+		note.BackgroundTransparency = 1
+		note.Font = Enum.Font.Code
+		note.TextSize = compact and 9 or 10
+		note.TextColor3 = RE.HintText
+		note.TextXAlignment = Enum.TextXAlignment.Right
+		note.Text = ""
+		note.Parent = card
+
+		local hover = false
+		local function refresh()
+			local waiting = captureId == a.id
+			KeyCapUI.relabel(cap, waiting and "PRESS A KEY" or Keybinds.keyName(a.id))
+			if outline then outline.Color = (waiting or hover) and RE.BtnHoverBdr or KeyCapUI.CAP_STROKE end
+			lbl.TextColor3 = Keybinds.isDefault(a.id) and RE.LabelText or RE.ValueText
+			note.Position = UDim2.new(1, -(cap.Size.X.Offset + 16), 0.5, 0)
+			local n = captureNote[a.id]
+			note.Text = (n and os.clock() < n.t) and n.text or ""
+		end
+		cap.MouseEnter:Connect(function() hover = true; playUi(UI_HOVER_SOUND, 0.14); refresh() end)
+		cap.MouseLeave:Connect(function() hover = false; refresh() end)
+		cap.Activated:Connect(function()
+			playUi(UI_CLICK_SOUND, 0.28)
+			if captureId == a.id then stopCapture() elseif startCapture then startCapture(a.id) end
+		end)
+		table.insert(myRefreshers, refresh)
+		refresh()
+	end
+
+	addButton("\u{2039}  BACK TO SETTINGS", function()
+		if captureId and stopCapture then stopCapture() end
+		if sub then sub.Text = sub:GetAttribute("TLN_SubWas") or sub.Text end
+		populateRESettings(scrollContainer, compact)
+	end)
+	for i, g in ipairs(Keybinds.GROUPS) do
+		addSection("CONTROLS  \u{00B7}  " .. g)
+		if i == 1 then
+			addNote("Click a key, then press the new one. ESC cancels. A key another action already uses swaps over.   Fixed: " .. Keybinds.FIXED)
+		end
+		for _, a in ipairs(Keybinds.ACTIONS) do
+			if a.group == g then addKeybind(a) end
+		end
+	end
+	addSection("RESET")
+	addButton("RESET CONTROLS", function() Keybinds.resetAll() end)
+end
+
 ---------------------------------------------------------------------------
 -- Hub / F1 Modal Window (Exact RE Inventory Visual Style!)
 ---------------------------------------------------------------------------
@@ -863,6 +1083,44 @@ gui.DisplayOrder = 60
 gui.Enabled = false
 gui:SetAttribute("ManagedByLobby", true)
 gui.Parent = pg
+
+
+-- key capture for Settings > CONTROLS: the next key press becomes the binding
+local captureConn = nil
+stopCapture = function()
+	captureId = nil
+	if captureConn then captureConn:Disconnect(); captureConn = nil end
+	-- actions stay muted until this key press has reached every other script
+	task.delay(0.15, function() if not captureId then Keybinds.capturing = false end end)
+	refreshAllViews()
+end
+startCapture = function(id)
+	if captureConn then captureConn:Disconnect(); captureConn = nil end
+	captureId = id
+	Keybinds.capturing = true
+	refreshAllViews()
+	captureConn = UIS.InputBegan:Connect(function(inp)
+		if inp.UserInputType ~= Enum.UserInputType.Keyboard then return end
+		if not (gui.Enabled or _G.INVENTORY_OPEN == true) then stopCapture() return end
+		local name = inp.KeyCode.Name
+		if name == "Escape" or name == "Backspace" then stopCapture() return end
+		if not Keybinds.allowed(name) then
+			captureNote[id] = { text = KeyCapUI.label(name) .. " IS RESERVED", t = os.clock() + 2.5 }
+			refreshAllViews()
+			task.delay(2.6, refreshAllViews)
+			return
+		end
+		local ok, other = Keybinds.set(id, name)
+		if ok and other then
+			local b = Keybinds.byId[other]
+			local short = string.upper(b.label:match("^[^·(]+") or b.label):gsub("%s+$", "")
+			captureNote[id] = { text = "SWAPPED WITH " .. short, t = os.clock() + 3 }
+			task.delay(3.1, refreshAllViews)
+		end
+		playUi(UI_CLICK_SOUND, 0.3)
+		stopCapture()
+	end)
+end
 
 local dim = Instance.new("Frame")
 dim.Size = UDim2.fromScale(1, 1)
@@ -1048,7 +1306,7 @@ RunService:BindToRenderStep("TLN_SettingsCursor", Enum.RenderPriority.Last.Value
 end)
 
 UIS.InputBegan:Connect(function(i, processed)
-	if gui.Enabled and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.Backspace or i.KeyCode == Enum.KeyCode.ButtonB) then
+	if gui.Enabled and not Keybinds.capturing and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.Backspace or i.KeyCode == Enum.KeyCode.ButtonB) then
 		close()
 	elseif not processed and i.KeyCode == Enum.KeyCode.F1 and not _G.MENU_OPEN then
 		if gui.Enabled then close() else _G.OpenSettings() end

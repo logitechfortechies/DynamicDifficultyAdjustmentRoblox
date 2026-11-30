@@ -1,4 +1,5 @@
 --!nocheck
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- ExtractionHud (client) - HUD card Nov 28 2026
 --
 -- In the ward: the EXTRACTION card at the top of the HUD's right column (HudLayout) - the nearest
@@ -117,7 +118,7 @@ RunService.Heartbeat:Connect(function(dt)
 					status.Text = ("%d STUDS"):format(far) -- the prompt only matters up close
 					status.TextColor3 = BONE
 				else
-					status.Text = "HOLD [E] TO CALL"
+					status.Text = Keybinds.fmt("HOLD [E] TO CALL")
 					status.TextColor3 = BONE
 				end
 				-- shrink the far-away label so it doesn't crowd the screen
@@ -152,7 +153,7 @@ RunService.Heartbeat:Connect(function(dt)
 		kicker.TextColor3 = AMBER
 		line1.Text = nearest:GetAttribute("Label") or "Extraction"
 		line1.TextColor3 = BONE
-		line2.Text = ("%d studs %s  \u{00B7}  hold [E] there to call evac"):format(nearestDist, direction(center(nearest)):lower())
+		line2.Text = Keybinds.fmt(("%d studs %s  \u{00B7}  hold [E] there to call evac"):format(nearestDist, direction(center(nearest)):lower()))
 	else
 		kicker.Text = H.track("EXTRACTION")
 		kicker.TextColor3 = C.DIM

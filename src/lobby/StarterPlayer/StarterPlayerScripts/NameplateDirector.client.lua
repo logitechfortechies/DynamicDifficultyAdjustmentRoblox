@@ -18,17 +18,34 @@ local ALLY = { range = IS_MATCH and 40 or 20, max = IS_MATCH and 4 or 2 }
 local PEER = { range = 45, max = 4 }
 local LOOK_DOT = 0.45 -- roughly within the middle of the view
 
-local tags = {} -- [BillboardGui] = "ally" | "peer"
+local tags = {} -- [BillboardGui] = "ally" | "peer" | "callout"
+
+-- ally lines (AllyCallout, toggled by the server) stay up over the Ops Hub on purpose,
+-- but not over the title menu, the field menu or a full-screen overlay
+local function calloutHidden()
+	return _G.MENU_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.OVERLAY_OPEN == true
+end
 
 local function classify(d)
 	if not d:IsA("BillboardGui") then return nil end
 	if d.Name == "AllyTag" then return "ally" end
 	if d.Name == "RankTag" then return "peer" end
+	if d.Name == "AllyCallout" then return "callout" end
 	return nil
 end
 local function track(d)
 	local k = classify(d)
-	if k then tags[d] = k end
+	if not k then return end
+	tags[d] = k
+	if k == "callout" then
+		-- sit above the name tag by a fixed pixel gap: both are pixel-sized, so the old
+		-- 1.3-stud gap shrank to nothing at range and the line covered the name
+		d.StudsOffset = Vector3.new(0, 2.6, 0)
+		d.SizeOffset = Vector2.new(0, 1.45)
+		d:GetPropertyChangedSignal("Enabled"):Connect(function()
+			if d.Enabled and calloutHidden() then d.Enabled = false end
+		end)
+	end
 end
 
 -- allies live in workspace.Allies; survivors' tags sit on their characters
@@ -66,6 +83,8 @@ RunService.Heartbeat:Connect(function(dt)
 	for bb, kind in pairs(tags) do
 		if not bb.Parent then
 			tags[bb] = nil
+		elseif kind == "callout" then
+			if bb.Enabled and calloutHidden() then bb.Enabled = false end
 		elseif hideAll or (myChar and bb:IsDescendantOf(myChar)) then
 			if bb.Enabled then bb.Enabled = false end
 		else

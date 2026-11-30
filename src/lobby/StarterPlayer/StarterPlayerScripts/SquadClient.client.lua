@@ -1,6 +1,7 @@
 --!nocheck
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- SquadClient (client, both places) - Nov 27 2026
--- The shout / emote wheel: hold [V] (or [O]), move the mouse onto a choice, let go. (Alt is the camera lock.)
+-- The shout / emote wheel: hold [V] (or [O]), move the mouse onto a choice, let go. (Ctrl frees the cursor.)
 --   Outer ring: the eight shouts and gestures (RoleData.SHOUTS) - salute, wave, point, cheer,
 --   FOLLOW ME, HELP!, THANKS, HOLD UP. Inner ring: your squad role's actions (RoleData.ACTIONS),
 --   with their cooldowns. The server (RosterService) checks everything and tells everyone near.
@@ -199,7 +200,7 @@ local function closeWheel(use)
 end
 
 local function isWheelKey(input)
-	return input.KeyCode == Enum.KeyCode.V or input.KeyCode == Enum.KeyCode.O or input.KeyCode == Enum.KeyCode.DPadDown
+	return Keybinds.is(input, "Shouts")
 end
 UIS.InputBegan:Connect(function(input, gp)
 	if isWheelKey(input) and not (gp and input.KeyCode ~= Enum.KeyCode.DPadDown) then openWheel() end

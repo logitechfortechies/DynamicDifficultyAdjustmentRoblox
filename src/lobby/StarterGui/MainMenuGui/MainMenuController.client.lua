@@ -376,10 +376,10 @@ fade.BackgroundTransparency = 0
 local function pulsePressAny()
 	task.spawn(function()
 		while state == "press" do
-			tween(pressAny, 1.1, { TextTransparency = 0.15 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			tween(pressAny, 1.1, { TextTransparency = 0.05 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 			task.wait(1.15)
 			if state ~= "press" then break end
-			tween(pressAny, 1.1, { TextTransparency = 0.75 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			tween(pressAny, 1.1, { TextTransparency = 0.45 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut) -- never fades out of sight
 			task.wait(1.15)
 		end
 	end)
@@ -708,6 +708,49 @@ local function quitGame()
 	if quitEvent then quitEvent:FireServer() end
 end
 
+-- The CONTROLS card follows the player's keybinds (Settings > Change keybinds).
+-- A cell keeps its hand-made text while that action is on its default key.
+local Keybinds
+do
+	local ok, mod = pcall(function()
+		return require(ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForChild("Modules", 10):WaitForChild("Keybinds", 10))
+	end)
+	Keybinds = ok and mod or nil
+end
+local CARD_KEYS = {
+	Key1_2 = { "Sprint" }, Key1_3 = { "Crouch" }, Key1_4 = { "FreeCursor" },
+	Key2_3 = { "Reload" }, Key2_5 = { "Parry" }, Key2_6 = { "Interact" },
+	Key3_1 = { "Inventory" }, Key3_2 = { "Heal" }, Key3_3 = { "Interact" },
+	Key3_4 = { "Melee", "%s  /  HOLD %s" }, Key3_5 = { "Shouts" }, Key3_6 = { "Shove" },
+	Key3_7 = { "Interact", "HOLD %s AT RADIO" },
+}
+local function relabelControls()
+	local inner = Keybinds and controlsPanel:FindFirstChild("Inner")
+	if not inner then return end
+	for cell, spec in pairs(CARD_KEYS) do
+		local lbl = inner:FindFirstChild(cell)
+		if lbl and lbl:IsA("TextLabel") then
+			local orig = lbl:GetAttribute("TLN_Orig")
+			if not orig then orig = lbl.Text; lbl:SetAttribute("TLN_Orig", orig) end
+			if Keybinds.isDefault(spec[1]) then
+				lbl.Text = orig
+			else
+				local k = Keybinds.label(spec[1])
+				lbl.Text = spec[2] and spec[2]:format(k, k) or k
+			end
+		end
+	end
+	-- action text that names another key ("Shove, then [E] kick")
+	for _, c in ipairs(inner:GetChildren()) do
+		if c:IsA("TextLabel") and c.Name:match("^Act%d+_%d+$") then
+			local orig = c:GetAttribute("TLN_Orig")
+			if not orig then orig = c.Text; c:SetAttribute("TLN_Orig", orig) end
+			c.Text = Keybinds.fmt(orig)
+		end
+	end
+end
+if Keybinds then Keybinds.Changed:Connect(relabelControls) end
+
 local function activate(i)
 	if state ~= "menu" then return end
 	local name = buttons[i].Name
@@ -725,6 +768,7 @@ local function activate(i)
 	elseif name == "CONTROLS" then
 		playClick()
 		state = "controls"
+		relabelControls()
 		showPanel(controlsPanel)
 	elseif name == "QUIT" then
 		playClick()

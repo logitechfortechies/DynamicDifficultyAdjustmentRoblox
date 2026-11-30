@@ -123,7 +123,7 @@ return {
 	},
 
 	AmmoRifle = {
-		icon         = "rbxassetid://131544810543575",
+		icon         = "rbxassetid://98090978161207",
 		name         = "Rifle Ammo",
 		description  = "5.56mm rounds for the M4.",
 		stackable    = true,
@@ -394,7 +394,7 @@ return {
 	},
 	
 	USP = {
-		icon          = "rbxassetid://137110140913726",
+		icon          = "rbxassetid://80070165334060",
 		hudIcon       = "rbxassetid://90398392539211", 
 		name          = "USP",
 		description   = "9mm sidearm. Reliable and precise.",
@@ -771,6 +771,11 @@ return {
 		{
 			ingredients = { { id = "Scrap", quantity = 1 }, { id = "Kegare", quantity = 12 } },
 			result      = { id = "AmmoRifle", quantity = 12 },
+		},
+		-- consumables only: guns and the top melee weapon stay loot (extraction economy)
+		{
+			ingredients = { { id = "Scrap", quantity = 2 }, { id = "GunPowder", quantity = 4 } },
+			result      = { id = "Grenade", quantity = 1 },
 		},
 	},
 }

@@ -167,6 +167,21 @@ end
 local SINK_KEYS = { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D, Enum.KeyCode.Space,
 	Enum.KeyCode.Up, Enum.KeyCode.Down, Enum.KeyCode.Left, Enum.KeyCode.Right, Enum.KeyCode.Q, Enum.KeyCode.E,
 	Enum.KeyCode.R, Enum.KeyCode.F, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.LeftShift }
+-- the same actions on whatever keys the player bound them to (Keybinds)
+local SINK_ACTIONS = { "Heal", "Interact", "Reload", "Parry", "Melee", "Crouch", "Sprint" }
+local function sinkKeys()
+	local list, seen = {}, {}
+	for _, k in ipairs(SINK_KEYS) do seen[k] = true; table.insert(list, k) end
+	local ok, Keybinds = pcall(require, script.Parent:FindFirstChild("Keybinds"))
+	if ok and Keybinds then
+		for _, id in ipairs(SINK_ACTIONS) do
+			for _, k in ipairs(Keybinds.keys(id)) do
+				if not seen[k] then seen[k] = true; table.insert(list, k) end
+			end
+		end
+	end
+	return list
+end
 local holders = {}
 local focusConn = nil
 
@@ -196,7 +211,7 @@ function MenuKit.pushFocus(id)
 	_G.OVERLAY_OPEN = true
 	_G.INVENTORY_OPEN = true -- the flag weapons, melee and the camera already respect
 	ContextActionService:BindActionAtPriority("MenuKitSink", function() return Enum.ContextActionResult.Sink end,
-		false, Enum.ContextActionPriority.High.Value + 200, table.unpack(SINK_KEYS))
+		false, Enum.ContextActionPriority.High.Value + 200, table.unpack(sinkKeys()))
 	MenuKit.setMovement(false)
 	local lastLock = 0
 	focusConn = RunService.RenderStepped:Connect(function()

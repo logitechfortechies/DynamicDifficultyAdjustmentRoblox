@@ -1,4 +1,5 @@
 -- PromptUI (client)
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- Every ProximityPrompt is drawn with the RE UI kit (MenuKit), so loot, containers,
 -- files, allies, vehicles, radios and Kegare bodies all prompt the same way:
@@ -39,8 +40,16 @@ holder.Parent = player:WaitForChild("PlayerGui")
 -- one prompt at a time (the nearest), like RE: two prompts on the same key used
 -- to show together and E went to whichever the engine picked (an ammo box on a
 -- body ate the Kegare harvest). AlwaysShow prompts are left alone.
+-- prompts on the default interact key (E) follow the player's Interact key (Settings > CONTROLS)
+local function followInteract(d)
+	if d:GetAttribute("TLN_BaseKey") == nil then d:SetAttribute("TLN_BaseKey", d.KeyboardKeyCode.Name) end
+	if d:GetAttribute("TLN_BaseKey") ~= "E" then return end
+	local k = Keybinds.key("Interact")
+	if k and d.KeyboardKeyCode ~= k then d.KeyboardKeyCode = k end
+end
 local function makeCustom(d)
 	if not d:IsA("ProximityPrompt") then return end
+	followInteract(d)
 	if d.Style ~= Enum.ProximityPromptStyle.Custom then d.Style = Enum.ProximityPromptStyle.Custom end
 	if d.Exclusivity == Enum.ProximityPromptExclusivity.OnePerButton then
 		d.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
@@ -48,6 +57,11 @@ local function makeCustom(d)
 end
 for _, d in ipairs(workspace:GetDescendants()) do makeCustom(d) end
 workspace.DescendantAdded:Connect(makeCustom)
+Keybinds.Changed:Connect(function()
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d:IsA("ProximityPrompt") then followInteract(d) end
+	end
+end)
 
 local GAMEPAD = { ButtonX = "X", ButtonY = "Y", ButtonA = "A", ButtonB = "B", ButtonR1 = "RB", ButtonL1 = "LB",
 	ButtonR2 = "RT", ButtonL2 = "LT", DPadUp = "UP", DPadDown = "DOWN" }
@@ -61,7 +75,7 @@ local function keyLabel(p, inputType)
 		return "TAP"
 	end
 	local n = p.KeyboardKeyCode.Name
-	return KEYS[n] or n
+	return KEYS[n] or Keybinds.labelOf(n)
 end
 
 local function tween(o, t, props, style)
@@ -189,6 +203,8 @@ local function build(p, inputType)
 			or _G.FIELD_MENU_OPEN == true
 			or _G.OVERLAY_OPEN == true
 			or player:GetAttribute("IsDead") == true
+			or player:GetAttribute("IsGrabbed") == true -- [E] is Break Free then
+			or player:GetAttribute("Downed") == true
 			or (hum ~= nil and hum.Health <= 0)
 		if blocked then
 			bb.Visible = false
@@ -200,7 +216,8 @@ local function build(p, inputType)
 		if bb.Visible then
 			local vp = camera.ViewportSize
 			local x = math.clamp(v.X, 28, math.max(28, vp.X - W + 24))
-			local y = math.clamp(v.Y, 36, math.max(36, vp.Y - 40))
+			-- stay above the bottom HUD band (spell bar, ammo ring)
+			local y = math.clamp(v.Y, 36, math.max(36, vp.Y - 175))
 			bb.Position = UDim2.fromOffset(x, y)
 		end
 	end

@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage2 = game:GetService("ReplicatedStorage")
 local _ItemRegistry = nil
@@ -1169,7 +1170,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	end
 	if _G.INVENTORY_OPEN == true or _G.FORCE_MOUSE_DEFAULT == true then return end
 	if isWeaponActionBlocked() then return end
-	if input.KeyCode == Enum.KeyCode.R then
+	if Keybinds.is(input, "Reload") then
 		if equippedSlot then task.spawn(reloadWeapon) end
 		return
 	end

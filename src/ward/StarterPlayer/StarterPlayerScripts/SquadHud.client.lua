@@ -1,4 +1,5 @@
 -- SquadHud
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- Co-op awareness:
 --  * A floating tag over every other player's head: name, health bar, and a
@@ -265,7 +266,7 @@ RunService.Heartbeat:Connect(function(dt)
 				t.fill.Size = UDim2.fromScale(math.clamp(frac, 0, 1), 1)
 				t.fill.BackgroundColor3 = healthColor(frac)
 				if status == "DOWN" then
-					t.state.Text = "DOWN  \u{00B7}  REVIVE [E]"
+					t.state.Text = Keybinds.fmt("DOWN  \u{00B7}  REVIVE [E]")
 					t.state.TextColor3 = RED
 					t.state.TextTransparency = flash and 0 or 0.5
 				else

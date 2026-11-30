@@ -753,8 +753,9 @@ game:GetService("Players").LocalPlayer.CharacterAdded:Connect(function()
     _isDead_inv = false
 end)
 
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 UIS.InputBegan:Connect(function(inp, gp)
-    if inp.KeyCode == Enum.KeyCode.Tab then
+    if Keybinds.is(inp, "Inventory") then
         if _isDead_inv         then return end
         if _G.OVERLAY_OPEN     then return end -- file reader / inspect / safe / shop is up
         if _G.IS_RELOADING     then return end

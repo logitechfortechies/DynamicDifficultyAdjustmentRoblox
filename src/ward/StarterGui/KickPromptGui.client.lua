@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
@@ -11,6 +12,18 @@ local playerKickRequest = remotes:WaitForChild("PlayerKickRequest", 10)
 local MAX_KICK_DIST = 6 -- a pushed zombie lands ~4.5 studs away
 
 local activeEnemyGuis = {}
+
+-- a changed Interact key relabels the kick prompts already on screen
+Keybinds.Changed:Connect(function()
+	for _, bb in pairs(activeEnemyGuis) do
+		local p = bb:FindFirstChild("Prompt")
+		if p and p:IsA("TextLabel") then
+			p.Text = "[" .. Keybinds.label("Interact") .. "] KICK"
+		elseif p then
+			require(ReplicatedStorage.HorrorGame.Modules.KeyCapUI).relabel(p:FindFirstChild("KeyCap"), Keybinds.keyName("Interact"))
+		end
+	end
+end)
 
 local function createEnemyBillboard(model)
 	local root = model:FindFirstChild("HumanoidRootPart")
@@ -49,7 +62,7 @@ local function createEnemyBillboard(model)
 	promptLabel.Position = UDim2.new(0, 0, 0.6, 0)
 	promptLabel.BackgroundTransparency = 1
 	promptLabel.BorderSizePixel = 0
-	promptLabel.Text = "[E] KICK"
+	promptLabel.Text = "[" .. Keybinds.label("Interact") .. "] KICK"
 	promptLabel.TextColor3 = Color3.new(1, 1, 1)
 	promptLabel.TextScaled = true
 	promptLabel.Font = Enum.Font.GothamBold
@@ -150,7 +163,7 @@ end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then return end
-	if input.KeyCode ~= Enum.KeyCode.E then return end
+	if not Keybinds.is(input, "Interact") then return end
 	if not _G.KICK_TARGET_MODEL or _G.IS_KICKING then return end
 	if _G.IS_GRABBED then return end
 

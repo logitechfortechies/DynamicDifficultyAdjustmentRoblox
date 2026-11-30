@@ -1,4 +1,5 @@
 -- PromptUI (client)
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local Players      = game:GetService("Players")
 local PPS          = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
@@ -19,8 +20,16 @@ holder.IgnoreGuiInset = true
 holder.DisplayOrder = 15
 holder.Parent = player:WaitForChild("PlayerGui")
 
+-- prompts on the default interact key (E) follow the player's Interact key (Settings > CONTROLS)
+local function followInteract(d)
+	if d:GetAttribute("TLN_BaseKey") == nil then d:SetAttribute("TLN_BaseKey", d.KeyboardKeyCode.Name) end
+	if d:GetAttribute("TLN_BaseKey") ~= "E" then return end
+	local k = Keybinds.key("Interact")
+	if k and d.KeyboardKeyCode ~= k then d.KeyboardKeyCode = k end
+end
 local function makeCustom(d)
 	if not d:IsA("ProximityPrompt") then return end
+	followInteract(d)
 	if d.Style ~= Enum.ProximityPromptStyle.Custom then d.Style = Enum.ProximityPromptStyle.Custom end
 	if d.Exclusivity == Enum.ProximityPromptExclusivity.OnePerButton then
 		d.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
@@ -28,6 +37,11 @@ local function makeCustom(d)
 end
 for _, d in ipairs(workspace:GetDescendants()) do makeCustom(d) end
 workspace.DescendantAdded:Connect(makeCustom)
+Keybinds.Changed:Connect(function()
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d:IsA("ProximityPrompt") then followInteract(d) end
+	end
+end)
 
 local GAMEPAD = { ButtonX = "X", ButtonY = "Y", ButtonA = "A", ButtonB = "B", ButtonR1 = "RB", ButtonL1 = "LB",
 	ButtonR2 = "RT", ButtonL2 = "LT", DPadUp = "UP", DPadDown = "DOWN" }
@@ -41,7 +55,7 @@ local function keyLabel(p, inputType)
 		return "TAP"
 	end
 	local n = p.KeyboardKeyCode.Name
-	return KEYS[n] or n
+	return KEYS[n] or Keybinds.labelOf(n)
 end
 
 local function tween(o, t, props, style)
@@ -154,7 +168,7 @@ local function build(p, inputType)
 	bb.Parent = holder
 	ui.place = function()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		local blocked = _G.MENU_OPEN == true or _G.HUB_OPEN == true or _G.INVENTORY_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.OVERLAY_OPEN == true or player:GetAttribute("IsDead") == true or (hum ~= nil and hum.Health <= 0)
+		local blocked = _G.MENU_OPEN == true or _G.HUB_OPEN == true or _G.INVENTORY_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.OVERLAY_OPEN == true or player:GetAttribute("IsDead") == true or player:GetAttribute("IsGrabbed") == true or player:GetAttribute("Downed") == true or (hum ~= nil and hum.Health <= 0)
 		if blocked then bb.Visible = false return end
 		local pos = adornee:IsA("Attachment") and adornee.WorldPosition or adornee.Position
 		local v, onScreen = camera:WorldToViewportPoint(pos)
@@ -162,7 +176,8 @@ local function build(p, inputType)
 		if bb.Visible then
 			local vp = camera.ViewportSize
 			local x = math.clamp(v.X, 28, math.max(28, vp.X - W + 24))
-			local y = math.clamp(v.Y, 36, math.max(36, vp.Y - 40))
+			-- stay above the bottom HUD band
+			local y = math.clamp(v.Y, 36, math.max(36, vp.Y - 175))
 			bb.Position = UDim2.fromOffset(x, y)
 		end
 	end

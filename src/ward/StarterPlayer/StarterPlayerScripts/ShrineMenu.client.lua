@@ -1,4 +1,5 @@
 -- ShrineMenu
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- The Sanctuary's shrine of purification. Triggering its prompt (Shrine
 -- attribute, WardSecretsService) opens this: the ofuda (WardInfo.Ofuda), their
@@ -131,7 +132,7 @@ local equipTitle = text(spellExtras, "EQUIP TO", { font = MenuKit.gotham(Enum.Fo
 	pos = UDim2.fromOffset(0, 114), z = 3 })
 local equipBtns = {}
 for i = 1, 3 do
-	local b = MenuKit.button(spellExtras, "[" .. SpellData.SLOT_LABELS[i] .. "]", { font = MenuKit.oswald(), size = 18, bg = C.PANEL, bgT = 0.2,
+	local b = MenuKit.button(spellExtras, "[" .. Keybinds.label("Spell" .. i) .. "]", { font = MenuKit.oswald(), size = 18, bg = C.PANEL, bgT = 0.2,
 		sz = UDim2.fromOffset(64, 30), pos = UDim2.fromOffset(120 + (i - 1) * 74, 107), z = 4 })
 	local st = MenuKit.stroke(b, C.LINE, 0.55)
 	b.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.12) end)
@@ -189,7 +190,7 @@ local spellSel = 1
 local function keyLabel(id)
 	if id == SpellData.ULTIMATE then return "HOLD [" .. SpellData.ULT_LABEL .. "]" end
 	local i = table.find(SpellData.loadout(player), id)
-	return i and ("KEY [" .. SpellData.SLOT_LABELS[i] .. "]") or "NOT EQUIPPED"
+	return i and ("KEY [" .. Keybinds.label("Spell" .. i) .. "]") or "NOT EQUIPPED"
 end
 for i, id in ipairs(SpellData.ORDER) do
 	local sp = SpellData.SPELLS[id]
@@ -295,6 +296,7 @@ local function refreshSpells(yen)
 	local slotted = table.find(SpellData.loadout(player), id)
 	for i, e in ipairs(equipBtns) do
 		e.btn.Visible = not sp.ultimate
+		e.btn.Text = "[" .. Keybinds.label("Spell" .. i) .. "]"
 		local on = slotted == i
 		e.stroke.Color = on and C.AMBER or C.LINE
 		e.stroke.Transparency = on and 0 or 0.55
@@ -424,7 +426,7 @@ equipSelected = function(slot)
 	busy = false
 	if okCall and ok then
 		MenuKit.sound(MenuKit.SND.click, 0.35)
-		setStatus(("%s is ready on [%s]."):format(sp.name, SpellData.SLOT_LABELS[slot]), C.GREEN)
+		setStatus(("%s is ready on [%s]."):format(sp.name, Keybinds.label("Spell" .. slot)), C.GREEN)
 	else
 		setStatus(okCall and tostring(res) or "The shrine is silent.", C.RED)
 		MenuKit.sound(MenuKit.SND.click, 0.3, 0.6)

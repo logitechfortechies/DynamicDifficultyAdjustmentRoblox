@@ -1,4 +1,5 @@
 -- MeleeController
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 --   [LMB] / [X] tap   attack. With your best melee weapon (Fire Axe > Crowbar >
 --                     knife): light, light, light, then a heavy finisher.
@@ -186,7 +187,8 @@ heatTick.BorderSizePixel = 0
 heatTick.Parent = heatTrack
 -- [T] ready: the same RE-style key cap as every other prompt (KeyCapUI)
 local KeyCapUI = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("KeyCapUI"))
-local heatHint = KeyCapUI.make(heatBox, "T", 20)
+local heatHint = KeyCapUI.make(heatBox, Keybinds.keyName("HeatAction"), 20)
+Keybinds.Changed:Connect(function() KeyCapUI.relabel(heatHint, Keybinds.keyName("HeatAction")) end)
 heatHint.Position = UDim2.fromOffset(214, 0)
 heatHint.Visible = false
 
@@ -667,7 +669,7 @@ local function onHolding()
 		_G.IS_MELEE = true
 		holdTrack = getTrack("hold")
 		if holdTrack then holdTrack:Play(0.15) end
-		flash(((player:GetAttribute("Heat") or 0) >= HEAT_COST) and "[G] THROW     [T] HEAT ACTION" or "[G] THROW", HEAT_BLUE)
+		flash(((player:GetAttribute("Heat") or 0) >= HEAT_COST) and Keybinds.fmt("[G] THROW     [T] HEAT ACTION") or Keybinds.fmt("[G] THROW"), HEAT_BLUE)
 	else
 		if holdTrack then holdTrack:Stop(0.15) end
 		if not _G.HEAT_ACTION then _G.IS_MELEE = false end
@@ -794,16 +796,16 @@ UserInputService.InputBegan:Connect(function(input, gp)
 		return
 	end
 	local k = input.KeyCode
-	if k == Enum.KeyCode.X then
+	if Keybinds.is(input, "Melee") then
 		if player:GetAttribute("Holding") == true then throwHeld() return end
 		holdStart = os.clock()
-	elseif k == Enum.KeyCode.J then -- B is spell slot 1
+	elseif Keybinds.is(input, "Punch") then
 		perform("punch")
-	elseif k == Enum.KeyCode.G then
+	elseif Keybinds.is(input, "Grab") then
 		grab()
-	elseif k == Enum.KeyCode.T then
+	elseif Keybinds.is(input, "HeatAction") then
 		heatAction()
-	elseif k == Enum.KeyCode.Z then
+	elseif Keybinds.is(input, "Shove") then
 		if player:GetAttribute("Holding") == true then throwHeld() return end
 		if _G.IS_SPRINTING == true and not blocked() and os.clock() >= busyUntil then
 			charge() -- running start: straight into the shoulder charge
@@ -819,11 +821,11 @@ UserInputService.InputEnded:Connect(function(input)
 		local held = os.clock() - lmbStart
 		lmbStart = nil
 		perform(held >= HEAVY_HOLD and "heavy" or "light")
-	elseif k == Enum.KeyCode.X and holdStart then
+	elseif Keybinds.is(input, "Melee") and holdStart then
 		local held = os.clock() - holdStart
 		holdStart = nil
 		perform(held >= HEAVY_HOLD and "heavy" or "light")
-	elseif (k == Enum.KeyCode.Z or ut == Enum.UserInputType.MouseButton2) and zDown then
+	elseif (Keybinds.is(input, "Shove") or ut == Enum.UserInputType.MouseButton2) and zDown then
 		local held = os.clock() - zDown
 		zDown = nil
 		if winding then
@@ -906,7 +908,7 @@ if parrySuccess then
 	table.insert(conns, parrySuccess.OnClientEvent:Connect(function()
 		counterUntil = os.clock() + COUNTER_WINDOW
 		busyUntil = math.min(busyUntil, os.clock())
-		flash(mouseMelee() and "[LMB]  COUNTER" or "[X]  COUNTER", HEAT_BLUE)
+		flash(mouseMelee() and "[LMB]  COUNTER" or Keybinds.fmt("[X]  COUNTER"), HEAT_BLUE)
 	end))
 end
 

@@ -1,3 +1,5 @@
+local _pcOk, _pc = pcall(require, game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("PlaceConfig"))
+if _pcOk and _pc.isLobby() then return end
 -- ThreatHud (client)
 -- Noise meter (Workspace "Threat", 0-100) at the top of the screen while
 -- deployed, and the horde warning when "HordeActive" flips on. Replaces the

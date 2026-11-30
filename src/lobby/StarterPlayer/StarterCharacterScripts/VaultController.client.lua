@@ -1,4 +1,5 @@
 -- VaultController
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 local Players           = game:GetService("Players")
 local UserInputService  = game:GetService("UserInputService")
 local RunService        = game:GetService("RunService")
@@ -184,7 +185,7 @@ local function tryVault()
 end
 
 UserInputService.InputBegan:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+	if Keybinds.is(input, "Vault") then
 		if UserInputService:GetFocusedTextBox() then return end
 		tryVault()
 	end

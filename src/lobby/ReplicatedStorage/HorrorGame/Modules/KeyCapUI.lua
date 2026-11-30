@@ -17,14 +17,24 @@ KeyCapUI.FONT = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWe
 KeyCapUI.FONT_BOLD = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
 
 local SHORT = {
-	LeftShift = "SHIFT", RightShift = "SHIFT", LeftControl = "CTRL", Space = "SPACE", Return = "ENTER", Tab = "TAB",
+	LeftShift = "SHIFT", RightShift = "SHIFT", LeftControl = "CTRL", RightControl = "CTRL", LeftAlt = "ALT", RightAlt = "ALT",
+	Space = "SPACE", Return = "ENTER", Tab = "TAB", CapsLock = "CAPS", Backquote = "`", Minus = "-", Equals = "=",
+	LeftBracket = "[", RightBracket = "]", BackSlash = "\\", Semicolon = ";", Quote = "'", Comma = ",", Period = ".",
+	Insert = "INS", Delete = "DEL", PageUp = "PG UP", PageDown = "PG DN",
 	ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", ButtonL1 = "LB", ButtonR1 = "RB", ButtonL2 = "LT", ButtonR2 = "RT",
-	One = "1", Two = "2", Three = "3", Four = "4", MouseButton1 = "LMB", MouseButton2 = "RMB",
+	Zero = "0", One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6", Seven = "7", Eight = "8", Nine = "9",
+	MouseButton1 = "LMB", MouseButton2 = "RMB", MouseButton3 = "MMB",
 }
+local PAD_OPS = { Period = ".", Plus = "+", Minus = "-", Multiply = "*", Divide = "/" }
 function KeyCapUI.label(key)
 	if typeof(key) == "EnumItem" then key = key.Name end
 	key = tostring(key or "E")
-	return SHORT[key] or key:upper()
+	if SHORT[key] then return SHORT[key] end
+	if key:sub(1, 6) == "Keypad" and #key > 6 then
+		local rest = key:sub(7)
+		return "NUM " .. (SHORT[rest] or PAD_OPS[rest] or rest:upper())
+	end
+	return key:upper()
 end
 
 -- a key cap Frame (or TextButton when o.button) sized `px` high; wider for long labels
@@ -57,6 +67,19 @@ function KeyCapUI.make(parent, key, px, o)
 	t.Parent = cap
 	cap.Parent = parent
 	return cap
+end
+
+-- change the key on an existing cap (same sizing rules as make); used when a binding changes
+function KeyCapUI.relabel(cap, key)
+	if not cap then return end
+	local text = KeyCapUI.label(key)
+	local px = cap.Size.Y.Offset
+	cap.Size = UDim2.fromOffset(math.max(px, math.floor(px * 0.42 * #text + px * 0.5)), px)
+	local t = cap:FindFirstChild("Key")
+	if t then
+		t.Text = text
+		t.TextSize = math.floor(px * (#text > 2 and 0.36 or 0.52))
+	end
 end
 
 -- an inline hint: [cap] ACTION, as one Frame (for HUD hints such as KICK or HEAT ACTION)

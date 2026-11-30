@@ -1,4 +1,5 @@
 -- InteractMarkers
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
 -- RE9-style interaction markers: a small hollow circle floats over anything
 -- you can interact with (items, containers, files, safes, the stash...) once
@@ -208,7 +209,7 @@ local hintToken = nil
 local function showHint(msg, kind)
 	if type(msg) ~= "string" or msg == "" then return end
 	hintScale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.6, 1.3)
-	hintText.Text = msg
+	hintText.Text = Keybinds.fmt(msg)
 	hintText.TextColor3 = COLORS[kind] or Color3.fromRGB(232, 224, 210)
 	local token = {}
 	hintToken = token

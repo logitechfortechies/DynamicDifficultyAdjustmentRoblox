@@ -1,3 +1,14 @@
+local _dmgDirRemote = nil
+local function _fireDmgDir(plr, srcPos, dmg, kind)
+	if not plr or typeof(srcPos) ~= "Vector3" then return end
+	if not _dmgDirRemote then
+		local hg = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorGame")
+		local rem = hg and hg:FindFirstChild("Remotes")
+		_dmgDirRemote = rem and rem:FindFirstChild("DamageDirection")
+	end
+	if _dmgDirRemote then _dmgDirRemote:FireClient(plr, srcPos, dmg or 10, kind or "acid") end
+end
+
 -- AnomalyAbilities (server)
 --
 -- Special behaviour for anomaly types whose EnemyConfig has an `Ability`.
@@ -227,8 +238,10 @@ local function makePuddle(pos, cfg, scale)
 				if root and hum and hum.Health > 0 and plr:GetAttribute("InGame") == true then
 					local d = root.Position - p.Position
 					if Vector3.new(d.X, 0, d.Z).Magnitude <= r and d.Y > -1 and d.Y < 5 then
-						hum:TakeDamage(dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
+						local _bd = dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+						hum:TakeDamage(_bd) -- AdaptiveDifficulty
 						fx:FireClient(plr, "burn")
+						_fireDmgDir(plr, p.Position, _bd, "acid")
 					end
 				end
 			end
@@ -327,9 +340,10 @@ function Spit:launch(origin, targetRoot)
 			local char = hit and charOf(hit.Instance)
 			if char then
 				local hum = char:FindFirstChildOfClass("Humanoid")
-				if hum and hum.Health > 0 then hum:TakeDamage((cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) end -- AdaptiveDifficulty
+				local _sd = (cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+				if hum and hum.Health > 0 then hum:TakeDamage(_sd) end -- AdaptiveDifficulty
 				local plr = Players:GetPlayerFromCharacter(char)
-				if plr then fx:FireClient(plr, "spithit") end
+				if plr then fx:FireClient(plr, "spithit"); _fireDmgDir(plr, (b and b.root and b.root.Position) or at, _sd, "spit") end
 			end
 			-- puddle on the ground below the impact
 			local groundParams = RaycastParams.new()

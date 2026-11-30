@@ -1,4 +1,5 @@
 --!nocheck
+local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- AirSupportClient (client, match place) - HUD card Nov 28 2026
 -- For Raijin Priority Strike gamepass owners: press [U] in Shimokawa Ward to call Raijin 1-1 once per raid.
 -- The status card sits under EXTRACTION in the HUD's right column (HudLayout), with the kit's key cap.
@@ -18,7 +19,8 @@ if not remote then return end
 
 local card = H.card(H.column("Right"), 2, 44, "AirSupport")
 card.Visible = false
-local cap = KeyCapUI.make(card, "U", 24)
+local cap = KeyCapUI.make(card, Keybinds.keyName("AirSupport"), 24)
+Keybinds.Changed:Connect(function() KeyCapUI.relabel(cap, Keybinds.keyName("AirSupport")) end)
 cap.AnchorPoint = Vector2.new(0, 0.5)
 cap.Position = UDim2.new(0, 0, 0.5, 0)
 local kick = H.kicker(card, "AIR SUPPORT", 0)
@@ -45,7 +47,7 @@ end
 refresh()
 
 UIS.InputBegan:Connect(function(inp, gp)
-	if gp or inp.KeyCode ~= Enum.KeyCode.U then return end
+	if gp or not Keybinds.is(inp, "AirSupport") then return end
 	if _G.MENU_OPEN or _G.INVENTORY_OPEN or _G.FIELD_MENU_OPEN or _G.OVERLAY_OPEN then return end
 	if player:GetAttribute("Pass_Gunship") == true and player:GetAttribute("AirSupportReady") == true then
 		remote:FireServer()
