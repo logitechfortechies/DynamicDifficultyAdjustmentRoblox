@@ -10,6 +10,7 @@ local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
 local Debris = game:GetService("Debris")
 local player = Players.LocalPlayer
 
@@ -138,6 +139,18 @@ local toast = K.text(gui, "", { font = K.gotham(Enum.FontWeight.Medium), size = 
 	sz = UDim2.fromOffset(560, 22), pos = UDim2.new(0.5, 0, 1, -122), anchor = Vector2.new(0.5, 1) })
 toast.TextStrokeTransparency = 0.6
 toast.Visible = false
+
+-- Cinematic Spell Cast Letterbox Bars & Japanese Calligraphy Cut-In Overlay (Gacha Covert & Mythic Forbidden Spells)
+local barTop = K.frame(gui, { Name = "CineBarTop", Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromScale(0, 0), BackgroundColor3 = Color3.fromRGB(4, 5, 8), BackgroundTransparency = 0.06, ZIndex = 12 })
+local barBot = K.frame(gui, { Name = "CineBarBot", AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(4, 5, 8), BackgroundTransparency = 0.06, ZIndex = 12 })
+local cineWrap = K.frame(gui, { Name = "CineCutIn", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.24), Size = UDim2.fromOffset(660, 118), BackgroundColor3 = Color3.fromRGB(8, 10, 16), BackgroundTransparency = 1, Visible = false, ZIndex = 14 })
+local cineLineT = K.frame(cineWrap, { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromScale(0, 0), BackgroundColor3 = AMBER, BackgroundTransparency = 1, ZIndex = 15 })
+local cineLineB = K.frame(cineWrap, { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = AMBER, BackgroundTransparency = 1, ZIndex = 15 })
+local cineTagL = K.text(cineWrap, "", { font = K.gotham(Enum.FontWeight.Bold), size = 12, color = AMBER, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 18), pos = UDim2.fromOffset(0, 10), z = 15, transp = 1 })
+local cineTitleL = K.text(cineWrap, "", { font = K.oswald(Enum.FontWeight.Bold), size = 46, color = C.BONE, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 54), pos = UDim2.fromOffset(0, 26), z = 15, transp = 1 })
+local cineJpL = K.text(cineWrap, "", { font = K.gotham(Enum.FontWeight.Bold), size = 18, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 24), pos = UDim2.fromOffset(0, 82), z = 15, transp = 1 })
+local cineScale = K.new("UIScale", { Scale = 1, Parent = cineWrap })
+local cineTok = 0
 local toastTok = 0
 local function showToast(text, color)
 	toastTok += 1
@@ -258,7 +271,7 @@ local function tryCast(id)
 	local sp = S.SPELLS[id]
 	local lv = S.level(player, id)
 	if lv <= 0 then
-		showToast(("%s is sealed  ·  unseal it at the Purify Shrine"):format(sp.name), DIM)
+		showToast(sp.gachaOnly and ("%s is Gacha-locked  ·  unbox in Onmyo Grimoire Case"):format(sp.name) or ("%s is sealed  ·  unseal it at the Purify Shrine"):format(sp.name), DIM)
 		return true
 	end
 	if readyIn(id) > 0.15 then return false end
@@ -268,7 +281,7 @@ local function tryCast(id)
 		return true
 	end
 	castRemote:FireServer("cast", id, aimPoint())
-	playCastPose(sp.ultimate and (st.charge + st.duration) or 0.55)
+	playCastPose(sp.ultimate and (st.charge + st.duration) or (sp.cinematic and 1.1 or 0.55))
 	return true
 end
 
@@ -365,8 +378,14 @@ RunService.RenderStepped:Connect(function(dt)
 				tryCast(id)
 			end
 		else
-			c.sub.Text = left > 0.05 and ("HOLD  -%d 穢"):format(S.HASTE_COST) or ("LV %d"):format(lv)
-			c.sub.TextColor3 = left > 0.05 and (k >= S.HASTE_COST and C.AMBER or C.RED) or C.SOFT
+			if left <= 0.05 and st.kegare then
+				local cost = math.floor(st.kegare + 0.5)
+				c.sub.Text = ("%d 穢  ·  LV %d"):format(cost, lv)
+				c.sub.TextColor3 = (IN_LOBBY or k >= cost) and C.AMBER or C.RED
+			else
+				c.sub.Text = left > 0.05 and ("HOLD  -%d 穢"):format(S.HASTE_COST) or ("LV %d"):format(lv)
+				c.sub.TextColor3 = left > 0.05 and (k >= S.HASTE_COST and C.AMBER or C.RED) or C.SOFT
+			end
 			local h = held[id]
 			local p = 0
 			if h and not h.hasted and left > 0.5 then
@@ -1075,6 +1094,247 @@ FX.crowHit = function(d)
 	end
 end
 
+-- =========================================================================
+-- CINEMATIC CAST ANIMATION (Levitation, R6/R15 Seal Pose, Magic Circle,
+-- Letterbox Bars, Kanji Cut-In, Camera FOV Pull & Atmospheric Flash!)
+-- =========================================================================
+FX.cinematic = function(d)
+	local caster = d.caster
+	local spellId = d.spell or d.id
+	local sp = S.SPELLS[spellId]
+	local col = d.color or (sp and sp.color) or AMBER
+	local col2 = d.color2 or col
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	local dur = math.clamp(tonumber(d.duration) or 0.95, 0.55, 1.5)
+	local isMythic = (sp and sp.gachaRarity == "Mythic")
+
+	local char = caster and caster.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
+
+	-- 1) World-space rotating Onmyodo Magic Circle & rising elemental aura around caster (visible to whole squad!)
+	if root then
+		local footPos = root.Position - Vector3.new(0, 2.8, 0)
+		dualRing(footPos, col, col2, isMythic and 11 or 8, dur)
+		pillar(footPos, col, coreCol, isMythic and 3.6 or 2.4, isMythic and 22 or 14, dur * 0.85)
+		sparkBurst(root.Position, col, coreCol, isMythic and 46 or 28, 24, dur)
+		playSkinOr(root.Position, isMythic and S.SOUNDS.celestial or S.SOUNDS.ward, isMythic and 1.1 or 0.9, isMythic and 0.92 or 1.15, nil, d.sfx, "cast")
+
+		-- Procedural caster levitation + dramatic Kuji-in / Domain arm-seal pose (restores exact rest C0!)
+		local rootJoint = root:FindFirstChild("RootJoint") or (char:FindFirstChild("LowerTorso") and char.LowerTorso:FindFirstChild("Root"))
+		local rSh = torso and torso:FindFirstChild("Right Shoulder")
+		local lSh = torso and torso:FindFirstChild("Left Shoulder")
+		local r0 = rootJoint and rootJoint:IsA("Motor6D") and rootJoint.C0 or nil
+		local rs0 = rSh and rSh:IsA("Motor6D") and rSh.C0 or nil
+		local ls0 = lSh and lSh:IsA("Motor6D") and lSh.C0 or nil
+		if r0 or rs0 or ls0 then
+			task.spawn(function()
+				local t0 = os.clock()
+				local liftH = isMythic and 2.5 or 1.35
+				local isRaise = (spellId == "Amaterasu" or spellId == "Futsunushi")
+				local isSweep = (spellId == "Mizuchi")
+				while os.clock() - t0 < dur and char.Parent and root.Parent do
+					local u = (os.clock() - t0) / dur
+					local env = math.sin(math.clamp(u, 0, 1) * math.pi) ^ 0.7
+					if rootJoint and r0 then
+						-- R6 RootJoint has Y pointing forward/Z pointing up; use local Z for R6, Y for R15
+						local upAxis = (rootJoint.Name == "RootJoint") and Vector3.new(0, 0, liftH * env) or Vector3.new(0, liftH * env, 0)
+						rootJoint.C0 = r0 * CFrame.new(upAxis)
+					end
+					if rSh and rs0 and lSh and ls0 then
+						if isRaise then
+							rSh.C0 = rs0 * CFrame.Angles(0, 0, math.rad(138 * env))
+							lSh.C0 = ls0 * CFrame.Angles(0, 0, math.rad(-138 * env))
+						elseif isSweep then
+							rSh.C0 = rs0 * CFrame.Angles(math.rad(30 * env), math.rad(55 * env), math.rad(88 * env))
+							lSh.C0 = ls0 * CFrame.Angles(math.rad(30 * env), math.rad(-55 * env), math.rad(-88 * env))
+						else
+							-- Wide forbidden domain / seal arm spread
+							rSh.C0 = rs0 * CFrame.Angles(math.rad(-20 * env), math.rad(-35 * env), math.rad(108 * env))
+							lSh.C0 = ls0 * CFrame.Angles(math.rad(-20 * env), math.rad(35 * env), math.rad(-108 * env))
+						end
+					end
+					RunService.RenderStepped:Wait()
+				end
+				if rootJoint and rootJoint.Parent and r0 then rootJoint.C0 = r0 end
+				if rSh and rSh.Parent and rs0 then rSh.C0 = rs0 end
+				if lSh and lSh.Parent and ls0 then lSh.C0 = ls0 end
+			end)
+		end
+	end
+
+	-- 2) Dramatic Local Cinema Cut-In (Caster screen only: Letterbox + Kanji Calligraphy + FOV Pull + Color Flash!)
+	if caster == player and sp then
+		cineTok += 1
+		local tok = cineTok
+		cineLineT.BackgroundColor3 = col
+		cineLineB.BackgroundColor3 = col
+		cineTagL.TextColor3 = col
+		cineTagL.Text = isMythic and "\u{2605}  FORBIDDEN ONMYO RITE  \u{2605}" or "COVERT ONMYO ART"
+		cineTitleL.Text = (sp.glyph or "") .. "   " .. sp.name
+		cineJpL.Text = sp.jp or ""
+		cineWrap.Visible = true
+		cineWrap.BackgroundTransparency = 0.22
+		cineLineT.BackgroundTransparency = 0.1
+		cineLineB.BackgroundTransparency = 0.1
+		cineTagL.TextTransparency = 0
+		cineTitleL.TextTransparency = 0
+		cineJpL.TextTransparency = 0
+		cineScale.Scale = 1.28
+		TweenService:Create(cineScale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+
+		local barH = isMythic and 46 or 28
+		TweenService:Create(barTop, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 0, barH) }):Play()
+		TweenService:Create(barBot, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 0, barH) }):Play()
+
+		-- Atmospheric ColorCorrection tint flash
+		local cc = Instance.new("ColorCorrectionEffect")
+		cc.Name = "SpellCineCC"
+		cc.TintColor = Color3.new(1, 1, 1):Lerp(col, isMythic and 0.42 or 0.24)
+		cc.Contrast = isMythic and 0.24 or 0.12
+		cc.Saturation = isMythic and 0.28 or 0.12
+		cc.Brightness = isMythic and -0.06 or 0.02
+		cc.Parent = Lighting
+		Debris:AddItem(cc, dur + 0.5)
+
+		-- Dramatic Camera FOV pull-in during charge -> snap wide on release (respects ADS!)
+		local cam = workspace.CurrentCamera
+		if cam and not _G.IS_ADS then
+			local baseFov = cam.FieldOfView
+			TweenService:Create(cam, TweenInfo.new(dur * 0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = baseFov - (isMythic and 9.5 or 5.5) }):Play()
+			task.delay(dur * 0.78, function()
+				if cam and not _G.IS_ADS then
+					TweenService:Create(cam, TweenInfo.new(0.14, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { FieldOfView = baseFov + (isMythic and 4.5 or 2.5) }):Play()
+					task.delay(0.16, function()
+						if cam and not _G.IS_ADS then
+							TweenService:Create(cam, TweenInfo.new(0.32, Enum.EasingStyle.Quad), { FieldOfView = baseFov }):Play()
+						end
+					end)
+				end
+			end)
+		end
+
+		task.delay(dur * 0.78, function()
+			if cc and cc.Parent then
+				TweenService:Create(cc, TweenInfo.new(0.38, Enum.EasingStyle.Quad), { TintColor = Color3.new(1, 1, 1), Contrast = 0, Saturation = 0, Brightness = 0 }):Play()
+			end
+			if cineTok ~= tok then return end
+			TweenService:Create(barTop, TweenInfo.new(0.32, Enum.EasingStyle.Quad), { Size = UDim2.new(1, 0, 0, 0) }):Play()
+			TweenService:Create(barBot, TweenInfo.new(0.32, Enum.EasingStyle.Quad), { Size = UDim2.new(1, 0, 0, 0) }):Play()
+			TweenService:Create(cineWrap, TweenInfo.new(0.32), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(cineLineT, TweenInfo.new(0.32), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(cineLineB, TweenInfo.new(0.32), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(cineTagL, TweenInfo.new(0.32), { TextTransparency = 1 }):Play()
+			TweenService:Create(cineTitleL, TweenInfo.new(0.32), { TextTransparency = 1 }):Play()
+			TweenService:Create(cineJpL, TweenInfo.new(0.32), { TextTransparency = 1 }):Play()
+			task.delay(0.36, function() if cineTok == tok then cineWrap.Visible = false end end)
+		end)
+	end
+end
+
+-- ★ 0.5% MYTHIC FORBIDDEN VFX: AMATERASU (Solar Eclipse Halo + Heaven-Splitting Sunfire Pillar)
+FX.amaterasu = function(d)
+	local col = d.color or Color3.fromRGB(255, 214, 72)
+	local col2 = d.color2 or Color3.fromRGB(255, 118, 32)
+	local coreCol = d.coreColor or Color3.fromRGB(255, 255, 240)
+	local r = d.radius or 16
+	if d.phase == "charge" then
+		-- Sky Solar Halo + targeting seal + converging golden spears
+		dualRing(d.pos + Vector3.new(0, 24, 0), col, coreCol, r * 1.45, 1.0)
+		dualRing(d.pos, col, col2, r, 0.98)
+		flash(d.pos + Vector3.new(0, 24, 0), col, 22, 0.9)
+		for k = 1, 6 do
+			local a = (k - 1) * (math.pi * 2 / 6)
+			local skyP = d.pos + Vector3.new(math.cos(a) * r * 0.85, 26, math.sin(a) * r * 0.85)
+			local ray = anchoredPart({ Size = Vector3.new(0.38, 0.38, 28), Material = Enum.Material.Neon, Color = coreCol, Transparency = 0.25, CFrame = CFrame.lookAt(skyP:Lerp(d.pos, 0.5), d.pos) })
+			TweenService:Create(ray, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(d.pos + Vector3.new(0, 12, 0), d.pos), Size = Vector3.new(0.9, 0.9, 26), Transparency = 0.85 }):Play()
+			Debris:AddItem(ray, 0.96)
+		end
+		playSkinOr(d.pos, S.SOUNDS.celestial, 1.15, 1.12, nil, d.sfx, "cast")
+		sound(S.SOUNDS.chime, d.pos, 0.9, 0.85)
+	else
+		-- Colossal 3-Layer Sunfire Heaven Pillar!
+		pillar(d.pos, col2, col, r * 1.15, 82, 1.15)
+		pillar(d.pos, col, coreCol, r * 0.62, 86, 0.95)
+		flash(d.pos + Vector3.new(0, 4, 0), coreCol, r * 1.9, 0.65)
+		dualRing(d.pos, col, col2, r * 1.65, 0.95)
+		task.delay(0.14, function() dualRing(d.pos + Vector3.new(0, 0.5, 0), coreCol, col, r * 1.35, 0.78) end)
+		local holder = anchoredPart({ Size = Vector3.new(r * 1.2, 1, r * 1.2), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 2, 0)) })
+		local pe = emitter(holder, col, { Color = ColorSequence.new(coreCol, col2), Shape = Enum.ParticleEmitterShape.Box, Speed = NumberRange.new(14, 38), Size = NumberSequence.new(2.8, 0.2), Lifetime = NumberRange.new(0.6, 1.35), Acceleration = Vector3.new(0, 22, 0) })
+		pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		pe:Emit(95)
+		sparkBurst(d.pos + Vector3.new(0, 3, 0), col, coreCol, 80, 46, 0.95)
+		Debris:AddItem(holder, 1.8)
+		playSkinOr(d.pos, S.SOUNDS.thunderLow, 1.25, 0.78, nil, d.sfx, "burst")
+		sound(S.SOUNDS.earthSlam, d.pos, 1.2, 0.62)
+		sound(S.SOUNDS.ward, d.pos, 0.95, 1.15)
+		shake(d.pos, 1.55, 0.85)
+	end
+end
+
+-- ★ 0.5% MYTHIC FORBIDDEN VFX: TSUKUYOMI (Blood-Moon Time-Stop Domain + Crescent X-Slashes + Shatter)
+FX.tsukuyomi = function(d)
+	local col = d.color or Color3.fromRGB(238, 42, 102)
+	local col2 = d.color2 or Color3.fromRGB(108, 44, 215)
+	local coreCol = d.coreColor or Color3.fromRGB(255, 224, 238)
+	local r = d.radius or 22
+	if d.phase == "open" then
+		local dur = d.duration or 4.2
+		-- Expanding crimson-indigo Blood-Moon Domain Dome!
+		local dome = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 3, Material = Enum.Material.ForceField, Color = col, Transparency = 0.25, CFrame = CFrame.new(d.pos) })
+		TweenService:Create(dome, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * (r * 2) }):Play()
+		local rim = anchoredPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 3, 3), Material = Enum.Material.Neon, Color = col2, Transparency = 0.25, CFrame = CFrame.new(d.pos + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, 0, math.pi * 0.5) })
+		TweenService:Create(rim, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.new(0.35, r * 2.02, r * 2.02) }):Play()
+		dualRing(d.pos, col, col2, r * 1.15, 0.85)
+		flash(d.pos + Vector3.new(0, 6, 0), col, r * 1.1, 0.55)
+		playSkinOr(d.pos, S.SOUNDS.ward, 1.15, 0.42, nil, d.sfx, "cast")
+		sound(S.SOUNDS.thunderLow, d.pos, 0.9, 0.65)
+		shake(d.pos, 0.95, 0.55)
+		task.delay(math.max(0.4, dur - 0.15), function()
+			if dome.Parent then TweenService:Create(dome, TweenInfo.new(0.28), { Transparency = 1, Size = Vector3.one * (r * 2.35) }):Play() end
+			if rim.Parent then TweenService:Create(rim, TweenInfo.new(0.28), { Transparency = 1 }):Play() end
+			Debris:AddItem(dome, 0.35); Debris:AddItem(rim, 0.35)
+		end)
+	elseif d.phase == "slash" then
+		local pts = d.targets or {}
+		-- Always draw dramatic domain air-slashes plus direct slashes across every frozen target!
+		local drawPts = {}
+		for _, p in ipairs(pts) do table.insert(drawPts, p) end
+		for k = 1, math.max(3, 5 - #drawPts) do
+			local a = math.random() * math.pi * 2
+			local rr = math.random() * r * 0.72
+			table.insert(drawPts, d.pos + Vector3.new(math.cos(a) * rr, 2.5 + math.random() * 6, math.sin(a) * rr))
+		end
+		for idx, pt in ipairs(drawPts) do
+			if idx > 10 then break end
+			local yaw = math.random() * math.pi * 2
+			for sgn = -1, 1, 2 do
+				local slash = anchoredPart({
+					Size = Vector3.new(0.24, 0.55, 11.5), Material = Enum.Material.Neon,
+					Color = sgn == 1 and col or coreCol, Transparency = 0.05,
+					CFrame = CFrame.new(pt) * CFrame.Angles(0, yaw, math.rad(42 * sgn)),
+				})
+				TweenService:Create(slash, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Size = Vector3.new(0.05, 0.08, 17), Transparency = 1,
+				}):Play()
+				Debris:AddItem(slash, 0.3)
+			end
+			sparkBurst(pt, col, coreCol, 12, 24, 0.35)
+		end
+		playSkinOr(d.pos, S.SOUNDS.bladeHeavy, 0.95, 1.18 + math.random() * 0.25, nil, d.sfx, "burst")
+		sound(S.SOUNDS.blade, d.pos, 0.75, 1.45)
+	else
+		-- Domain Shatter Finale!
+		pillar(d.pos, col, coreCol, r * 0.55, 42, 0.75)
+		flash(d.pos + Vector3.new(0, 3, 0), coreCol, r * 1.5, 0.5)
+		dualRing(d.pos, col, col2, r * 1.45, 0.85)
+		sparkBurst(d.pos + Vector3.new(0, 3, 0), col, col2, 85, 48, 0.9)
+		sound(S.SOUNDS.thunderLow, d.pos, 1.2, 0.72)
+		sound(S.SOUNDS.crack, d.pos, 1.05, 0.88)
+		shake(d.pos, 1.45, 0.8)
+	end
+end
+
 fxRemote.OnClientEvent:Connect(function(kind, data)
 	local f = FX[kind]
 	if f then
@@ -1091,3 +1351,4 @@ player:GetAttributeChangedSignal("SpellChannel"):Connect(function()
 		pcall(_G.ShowEquippedWeapon)
 	end
 end)
+

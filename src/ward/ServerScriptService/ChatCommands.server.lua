@@ -675,6 +675,12 @@ define("SpellSkin", {"sskin"}, ";spellskin <id> - equips a Spell VFX/SFX Skin (e
 	reply(msg)
 end)
 
+define("UnlockSpells", {"allspells", "spells"}, ";unlockspells [level] - unlocks all 20 Onmyodo spells including 0.5% Forbidden Gacha spells (Amaterasu, Tsukuyomi, YomiBaku, Shikigami)", function(player, args)
+	if type(_G.TLN_AdminUnlockAllSpells) ~= "function" then reply("WardSecretsService not loaded") return end
+	local _, msg = _G.TLN_AdminUnlockAllSpells(player, tonumber(args[1]) or 3)
+	reply(msg)
+end)
+
 define("Lens", {"flashlight"}, ";lens <id> - equips a Flashlight Lens (White, Tungsten, CrimsonNV, JadeOnmyo, Ultraviolet)", function(player, args)
 	if type(_G.TLN_AdminCosmetic) ~= "function" then reply("CosmeticService not loaded") return end
 	local _, msg = _G.TLN_AdminCosmetic(player, "set", "FlashlightLenses", args[1] or "")

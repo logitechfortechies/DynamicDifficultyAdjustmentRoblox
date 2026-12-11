@@ -126,7 +126,7 @@ function M.mount(parentFrame, callbacks)
 
 	local spCol = panel(spellSkinsView, UDim2.fromOffset(0, 0), UDim2.fromOffset(390, 694), 2)
 	frame(spCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = Color3.fromRGB(92, 224, 255), ZIndex = 3 })
-	text(spCol, track("ONMYODO SPELLS (18)"), { font = OSW(Enum.FontWeight.Medium), size = 20, sz = UDim2.fromOffset(340, 26), pos = UDim2.fromOffset(20, 14), z = 3 })
+	text(spCol, track("ONMYODO SPELLS (" .. #SpellData.ORDER .. ")"), { font = OSW(Enum.FontWeight.Medium), size = 20, sz = UDim2.fromOffset(340, 26), pos = UDim2.fromOffset(20, 14), z = 3 })
 	local spScroll = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(12, 50), Size = UDim2.fromOffset(366, 632), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 4, ScrollBarImageColor3 = C.LINE, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Parent = spCol,

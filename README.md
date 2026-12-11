@@ -28,9 +28,11 @@ Players deploy from the **Sanctuary** (`The Last Noobian.rbxl`) into **Shimokawa
 
 ---
 
-## High-Poly Onmyodo Magic (18 Spells, Full VFX/SFX & Spell Skins)
+## High-Poly Onmyodo Magic (20 Spells, Cinematics, Full VFX/SFX & Spell Skins)
 
-Expanded from 8 to **18 Cycles-baked high-poly PBR spells** across Fire, Wood/Spirit, Earth, Water, Metal/Lightning, and Forbidden schools (`Kitsunebi`, `Onibi`, `Ibara`, `Kodama`, `Kekkai`, `Ishigaki`, `Iwanami`, `Kagutsuchi`, `Kiri`, `Hisame`, `Suikyo`, `Mizuchi`, `Yaiba`, `Inazuma`, `Kanashibari`, `Futsunushi`, `YomiBaku`, `Shikigami`) with **18 elemental & weapon combos**, dedicated per-spell VFX and layered spatial SFX (`SpellService.server.lua`, `SpellClient.client.lua`), Kegare cooldown haste, and a **live 3D animated spell demo & Spell Skin switcher** inside the Purify Shrine (`SpellDemoViewport.lua`, `ShrineMenu.client.lua`).
+Expanded to **20 high-poly spells** across Fire, Wood/Spirit, Earth, Water, Metal/Lightning, and Forbidden schools (`Kitsunebi`, `Onibi`, `Ibara`, `Kodama`, `Kekkai`, `Ishigaki`, `Iwanami`, `Kagutsuchi`, `Kiri`, `Hisame`, `Suikyo`, `Mizuchi`, `Yaiba`, `Inazuma`, `Kanashibari`, `Futsunushi`, `YomiBaku`, `Shikigami`, **`Amaterasu`**, **`Tsukuyomi`**) with **20 elemental & weapon combos** (including `Solar Eclipse` and `Divine Judgment`), dedicated per-spell VFX and layered spatial SFX (`SpellService.server.lua`, `SpellClient.client.lua`), Kegare cooldown haste, and a **live 3D animated spell demo & Spell Skin switcher** inside the Purify Shrine (`SpellDemoViewport.lua`, `ShrineMenu.client.lua`).
+
+- **6 Gacha-Locked Strong & Forbidden Spells with Full Cinematic Cast Animations:** Unboxed exclusively in the **Onmyo Grimoire Case** (`Covert 5.5%`: `Mizuchi`, `Futsunushi`; `★ Mythic 0.5%`: `YomiBaku`, `Shikigami`, `Amaterasu`, `Tsukuyomi`). Each features levitation + R6/R15 arm-seal cast animations, rotating world-space magic circles, letterbox bars, Japanese calligraphy cut-ins, FOV pull/snap, atmospheric tint flashes, gravity-singularity pulls, 3-crow flocks, heaven-splitting solar pillars, and Blood-Moon time-stop domains. Duplicate pulls automatically grant **+1 Spell Level** (up to Lv 5) plus bonus Yen.
 
 ![Reworked Base Spells Showcase](Assets/Spells_HQ/preview/sheet_01_reworked_base_7.png)
 ![New Water and Metal Spells Showcase](Assets/Spells_HQ/preview/sheet_02_new_water_metal_8.png)
@@ -41,12 +43,12 @@ Expanded from 8 to **18 Cycles-baked high-poly PBR spells** across Fire, Wood/Sp
 ## High-Poly 3D Weapon Skins, Spell Skins & Reliquary Lootbox
 
 - **14 Sculpted 3D Weapon Skins with Mythic/Covert FX (`CosmeticCatalog.lua`, `WeaponDisplayService.server.lua`, `WeaponJuice.client.lua`, `RemoteWeaponPose.client.lua`, `HitEffectClient.client.lua`):** High-poly PBR firearm models featuring server-replicated elemental held-weapon auras, custom colored tracers, harmonic shot SFX layers, elemental impact sparks, and skyward Mythic/Covert kill finisher pillars (`★ Amaterasu Sovereign`, `★ Futsunushi Astral`, `Kagutsuchi Dragon`, `Oni Shogun`, and Classified/Restricted effects).
-- **17 Onmyo Spell VFX & SFX Skins (`CosmeticCatalog.lua`, `ArmoryUI.lua`, `ShrineMenu.client.lua`):** Transform both 3D spell colorways/particles/lighting and cast/impact audio, including `0.5%` Mythic & Forbidden spell overhauls (`★ Eclipse Supernova`, `★ Celestial Astral Blade`, `★ Amaterasu Nova`, `★ Astral Karasu`), previewable in live 3D inside the Armory and Purify Shrine.
+- **19 Onmyo Spell VFX & SFX Skins (`CosmeticCatalog.lua`, `ArmoryUI.lua`, `ShrineMenu.client.lua`):** Transform both 3D spell colorways/particles/lighting and cast/impact audio (including `Obsidian Eclipse Sun`, `Astral Ivory Moon`, `★ Eclipse Supernova`, `★ Celestial Astral Blade`, `★ Amaterasu Nova`, `★ Astral Karasu`), previewable in live 3D inside the Armory and Purify Shrine.
 - **3 CS2-Style Reliquary Cases (`LootboxService.server.lua`, `LootboxCatalog.lua`, `LootboxUI.lua`):**
   - **Shimokawa Reliquary (`¥25,000`):** 14 Weapon Skins (`0.5%` ★ Mythic).
-  - **Onmyo Grimoire Case (`¥50,000`):** 17 Spell VFX & SFX Skins (`0.5%` ★ Mythic / Forbidden).
+  - **Onmyo Grimoire Case (`¥50,000`):** Unified Spell Case — 19 Spell VFX/SFX Skins, 2 Covert Strong Spells (`Mizuchi`, `Futsunushi`), and 4 **`0.5%` ★ Mythic Forbidden Spells** (`YomiBaku`, `Shikigami`, `Amaterasu`, `Tsukuyomi`).
   - **Cursed Onmyo Case (`¥65,000`):** Elite Restricted+ Weapon Skins (`1.5%` ★ Mythic, zero Mil-Spec).
-  - Weighted CS2 horizontal tape deceleration, 20-open Covert/Mythic pity tracking, duplicate Yen refunds, and live 3D weapon & spell reveal modals with SFX preview.
+  - Weighted CS2 horizontal tape deceleration, 20-open Covert/Mythic pity tracking, duplicate Yen refunds (+1 Spell Level on duplicate Gacha spells), and live 3D weapon & spell reveal modals with SFX preview and instant Slot 3 equipping.
 
 ![High-Poly Weapon Skins Showcase](Assets/WeaponSkins_HQ/preview/sheet_weapon_skins.png)
 

@@ -377,10 +377,15 @@ local function refreshSpells(yen)
 		r.btn.BackgroundTransparency = on and 0 or 0.3
 		r.stroke.Transparency = on and 0.15 or 0.85
 		local lv = SpellData.level(player, r.id)
-		r.lvl.Text = lv <= 0 and "SEALED" or (lv >= SpellData.MAX_LEVEL and "COMPLETE" or ("LV %d / %d"):format(lv, SpellData.MAX_LEVEL))
-		r.lvl.TextColor3 = lv <= 0 and C.DIM or (lv >= SpellData.MAX_LEVEL and C.AMBER or C.BONE)
 		local rsp = SpellData.SPELLS[r.id]
-		r.sub.Text = (rsp.ultimate and "ULTIMATE  \u{00B7}  " or "") .. rsp.element .. "  \u{00B7}  " .. (lv > 0 and keyLabel(r.id) or "SEALED")
+		if lv <= 0 and rsp.gachaOnly then
+			r.lvl.Text = rsp.gachaRarity == "Mythic" and "\u{2605} 0.5% GACHA" or "COVERT GACHA"
+			r.lvl.TextColor3 = rsp.gachaRarity == "Mythic" and Color3.fromRGB(255, 215, 0) or Color3.fromRGB(235, 75, 75)
+		else
+			r.lvl.Text = lv <= 0 and "SEALED" or (lv >= SpellData.MAX_LEVEL and "COMPLETE" or ("LV %d / %d"):format(lv, SpellData.MAX_LEVEL))
+			r.lvl.TextColor3 = lv <= 0 and C.DIM or (lv >= SpellData.MAX_LEVEL and C.AMBER or C.BONE)
+		end
+		r.sub.Text = (rsp.ultimate and "ULTIMATE  \u{00B7}  " or (rsp.gachaOnly and "GRIMOIRE CASE  \u{00B7}  " or "")) .. rsp.element .. "  \u{00B7}  " .. (lv > 0 and keyLabel(r.id) or (rsp.gachaOnly and "GACHA LOCKED" or "SEALED"))
 	end
 	local r = spellRows[spellSel]
 	if not r then return end
@@ -430,7 +435,9 @@ local function refreshSpells(yen)
 	end
 	dName.Text = sp.name .. "  " .. sp.jp
 	dEffect.Text = (sp.ultimate and "ULTIMATE  \u{00B7}  " or "") .. sp.element .. " SPELL  \u{00B7}  " .. keyLabel(id)
-	dLevel.Text = lv <= 0 and "SEALED - NOT YET LEARNED" or ("LEVEL %d OF %d"):format(lv, SpellData.MAX_LEVEL)
+	dLevel.Text = (lv <= 0 and sp.gachaOnly)
+		and (sp.gachaRarity == "Mythic" and "\u{2605} 0.5% FORBIDDEN GACHA SPELL  \u{00B7}  ONMYO GRIMOIRE CASE" or "COVERT STRONG GACHA SPELL  \u{00B7}  ONMYO GRIMOIRE CASE")
+		or (lv <= 0 and "SEALED - NOT YET LEARNED" or ("LEVEL %d OF %d"):format(lv, SpellData.MAX_LEVEL))
 	setPips(lv, SpellData.MAX_LEVEL)
 	local cur = statsLine(id, SpellData.stats(id, math.max(1, lv)))
 	if lv <= 0 then
@@ -469,10 +476,16 @@ local function refreshSpells(yen)
 		e.stroke.Transparency = on and 0 or 0.55
 		e.btn.TextColor3 = (lv > 0) and (on and C.AMBER or C.BONE) or C.FAINT
 	end
-	equipTitle.Text = sp.ultimate and ("ALWAYS READY   \u{00B7}   HOLD [" .. SpellData.ULT_LABEL .. "]") or (lv > 0 and "EQUIP TO" or "UNSEAL TO EQUIP")
+	equipTitle.Text = sp.ultimate and ("ALWAYS READY   \u{00B7}   HOLD [" .. SpellData.ULT_LABEL .. "]") or (lv > 0 and "EQUIP TO" or (sp.gachaOnly and "UNBOX IN GRIMOIRE CASE TO EQUIP" or "UNSEAL TO EQUIP"))
 	local cost = SpellData.cost(id, lv + 1)
 	local can = false
-	if cost then
+	if lv <= 0 and sp.gachaOnly then
+		dSpec.Text = '<font color="#FFD700">Unbox in Onmyo Grimoire Case (Reliquary Cases) to unlock Lv 1. Duplicates auto-grant +1 Lv!</font>'
+		dYen.Text = SYM .. " 50,000"
+		dYen.TextColor3 = Color3.fromRGB(92, 224, 255)
+		riteBtn.Text = "\u{2605} UNBOX IN ONMYO GRIMOIRE CASE"
+		can = false
+	elseif cost then
 		local needK, needS, needY = cost.kegare or 0, cost.specimens or 0, cost.yen or 0
 		local okK, okS, okY = keg >= needK, spec >= needS, yen >= needY
 		can = okK and okS and okY
@@ -555,6 +568,11 @@ local function spellRite()
 	local id = r.id
 	local sp = SpellData.SPELLS[id]
 	local lv = SpellData.level(player, id)
+	if lv <= 0 and sp.gachaOnly then
+		setStatus(sp.name .. " can only be unlocked from the Onmyo Grimoire Case in Reliquary Cases!", Color3.fromRGB(255, 215, 0))
+		MenuKit.sound(MenuKit.SND.click, 0.3, 0.7)
+		return
+	end
 	local cost = SpellData.cost(id, lv + 1)
 	if not cost then
 		setStatus(sp.name .. " is already at full strength.", C.DIM)
@@ -844,3 +862,4 @@ end)
 
 local died = HG.Remotes:FindFirstChild("PlayerDied")
 if died then died.OnClientEvent:Connect(close) end
+

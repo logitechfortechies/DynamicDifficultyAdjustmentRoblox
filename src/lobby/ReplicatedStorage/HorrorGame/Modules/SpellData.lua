@@ -44,8 +44,8 @@ S.ORDER = {
 	"Kiri", "Hisame", "Suikyo", "Mizuchi",
 	-- Metal (4)
 	"Yaiba", "Inazuma", "Kanashibari", "Futsunushi",
-	-- Forbidden (2)
-	"YomiBaku", "Shikigami",
+	-- Forbidden (4 — 0.5% Mythic Gacha Spells)
+	"YomiBaku", "Shikigami", "Amaterasu", "Tsukuyomi",
 }
 S.ELEMENTS = { "ALL", "FIRE", "WOOD", "EARTH", "WATER", "METAL", "FORBIDDEN" }
 
@@ -143,11 +143,12 @@ S.SPELLS = {
 	},
 	Mizuchi = {
 		name = "MIZUCHI", jp = "蛟", glyph = "蛟", element = "WATER", start = 0, isNew = true,
-		cooldown = 20, range = 42, length = 34, width = 9, damage = 46, force = 32,
-		per = { damage = 0.18, length = 3, cooldown = -1.2 },
+		gachaOnly = true, gachaRarity = "Covert", cinematic = true,
+		cooldown = 20, range = 48, length = 40, width = 11, damage = 95, force = 44,
+		per = { damage = 0.2, length = 4, cooldown = -1.2 },
 		color = Color3.fromRGB(68, 178, 255),
-		desc = "Summon a horned river serpent that surges straight down the road, sweeping anomalies off their feet and soaking them.",
-		costs = { { kegare = 65, yen = 1000 }, { kegare = 90, yen = 1350 }, { kegare = 130, yen = 1800 }, { kegare = 175, yen = 2500 }, { kegare = 230, yen = 3400 } },
+		desc = "Covert Grimoire Spell. Perform a cinematic tidal kata to unleash a horned river dragon that tears down the street, launching and soaking every anomaly.",
+		costs = { { kegare = 65, yen = 1000 }, { kegare = 95, yen = 1450 }, { kegare = 135, yen = 2000 }, { kegare = 185, yen = 2800 }, { kegare = 245, yen = 3800 } },
 	},
 	-- NEW METAL SPELLS (4)
 	Yaiba = {
@@ -176,31 +177,54 @@ S.SPELLS = {
 	},
 	Futsunushi = {
 		name = "FUTSUNUSHI", jp = "布都御魂", glyph = "剣", element = "METAL", start = 0, isNew = true,
-		cooldown = 28, range = 75, radius = 12, damage = 86, force = 36,
-		per = { damage = 0.18, radius = 0.8, cooldown = -1.6 },
+		gachaOnly = true, gachaRarity = "Covert", cinematic = true,
+		cooldown = 26, range = 82, radius = 14, damage = 155, force = 52,
+		per = { damage = 0.2, radius = 1.0, cooldown = -1.6 },
 		color = Color3.fromRGB(245, 218, 130),
-		desc = "Drop a colossal shrine greatsword from the heavens, cleaving the asphalt and launching anomalies with a golden shockwave.",
-		costs = { { kegare = 80, yen = 1300, specimens = 1 }, { kegare = 115, yen = 1800 }, { kegare = 155, yen = 2400 },
-			{ kegare = 205, yen = 3200, specimens = 1 }, { kegare = 270, yen = 4200, specimens = 1 } },
+		desc = "Covert Grimoire Spell. Rise skyward and tear open a heaven portal, plunging a colossal shrine Odachi down in a blinding golden shockwave.",
+		costs = { { kegare = 80, yen = 1300, specimens = 1 }, { kegare = 120, yen = 1900 }, { kegare = 165, yen = 2600 },
+			{ kegare = 220, yen = 3500, specimens = 1 }, { kegare = 285, yen = 4800, specimens = 1 } },
 	},
-	-- NEW FORBIDDEN SPELLS (2)
+	-- FORBIDDEN MYTHIC GACHA SPELLS (4 — 0.5% ONMYO GRIMOIRE CASE)
 	YomiBaku = {
 		name = "YOMIBAKU", jp = "黄泉爆", glyph = "呪", element = "FORBIDDEN", start = 0, isNew = true,
-		cooldown = 26, range = 70, radius = 13, damage = 105, force = 40,
-		per = { damage = 0.2, radius = 0.8, cooldown = -1.5 },
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 28, range = 80, radius = 15, damage = 195, force = 58,
+		per = { damage = 0.22, radius = 1.0, cooldown = -1.5 },
 		color = Color3.fromRGB(204, 88, 255),
-		desc = "Forbidden rite. Etch an underworld seal that implodes after a heartbeat, obliterating anomalies caught inside.",
-		costs = { { kegare = 90, yen = 1500, specimens = 1 }, { kegare = 125, yen = 2000 }, { kegare = 165, yen = 2700 },
-			{ kegare = 220, yen = 3500, specimens = 1 }, { kegare = 285, yen = 4800, specimens = 2 } },
+		desc = "★ 0.5% Forbidden Spell. Levitate in an abyssal seal to open a gravity singularity that drags anomalies inward before detonating in a triple-ring implosion.",
+		costs = { { kegare = 90, yen = 1500, specimens = 1 }, { kegare = 130, yen = 2200 }, { kegare = 175, yen = 3000 },
+			{ kegare = 230, yen = 4000, specimens = 1 }, { kegare = 300, yen = 5500, specimens = 2 } },
 	},
 	Shikigami = {
 		name = "SHIKIGAMI", jp = "式神", glyph = "鴉", element = "FORBIDDEN", start = 0, isNew = true,
-		cooldown = 18, range = 80, life = 11, speed = 44, seek = 55, damage = 26, hits = 6, heal = 6,
-		per = { damage = 0.16, hits = 1, life = 1.2, cooldown = -1.0 },
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 20, range = 85, life = 12, speed = 48, seek = 62, damage = 40, hits = 7, heal = 10, flock = 3,
+		per = { damage = 0.18, hits = 1, life = 1.4, heal = 2, cooldown = -1.0 },
 		color = Color3.fromRGB(232, 74, 104),
-		desc = "Forbidden rite. Release a razor-winged origami crow that hunts down anomalies from above and siphons vitality back to you.",
-		costs = { { kegare = 85, yen = 1400, specimens = 1 }, { kegare = 120, yen = 1900 }, { kegare = 160, yen = 2500 },
-			{ kegare = 210, yen = 3300, specimens = 1 }, { kegare = 275, yen = 4500, specimens = 2 } },
+		desc = "★ 0.5% Forbidden Spell. Unleash a cinematic crimson feather-burst summoning a flock of 3 razor-winged origami crows that hunt anomalies and siphon vitality back to you.",
+		costs = { { kegare = 85, yen = 1400, specimens = 1 }, { kegare = 125, yen = 2100 }, { kegare = 170, yen = 2900 },
+			{ kegare = 225, yen = 3800, specimens = 1 }, { kegare = 290, yen = 5200, specimens = 2 } },
+	},
+	Amaterasu = {
+		name = "AMATERASU", jp = "天照", glyph = "照", element = "FORBIDDEN", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 32, range = 105, radius = 16, damage = 240, burnDps = 22, burnTime = 6, heal = 35, force = 65, kegare = 10,
+		per = { damage = 0.22, radius = 1.2, heal = 8, cooldown = -1.6 },
+		color = Color3.fromRGB(255, 214, 72),
+		desc = "★ 0.5% Forbidden Solar Rite. Levitate beneath a Solar Eclipse Halo and call down a colossal heaven-splitting Sunfire Pillar that incinerates anomalies and heals nearby survivors.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	Tsukuyomi = {
+		name = "TSUKUYOMI", jp = "月読", glyph = "月", element = "FORBIDDEN", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 34, range = 90, radius = 22, damage = 44, slashes = 5, duration = 4.2, force = 50, kegare = 10,
+		per = { damage = 0.22, radius = 1.4, duration = 0.35, cooldown = -1.6 },
+		color = Color3.fromRGB(238, 42, 102),
+		desc = "★ 0.5% Forbidden Eclipse Domain. Expand a 22-stud Blood-Moon Domain that freezes anomalies in time while five crimson crescent slashes carve through everything before shattering.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
 	},
 }
 
@@ -319,17 +343,22 @@ S.COMBOS = {
 		desc = "YomiBaku on chained or pinned anomalies triggers a second underworld shockwave." },
 	CursedFlock = { name = "CURSED FLOCK", a = "Shikigami", b = "Onibi", anyFire = true, bonus = 45, color = Color3.fromRGB(255, 110, 150),
 		desc = "Shikigami + any Fire. The origami crow ignites with ghostfire, searing every target it dives." },
+	SolarEclipse = { name = "SOLAR ECLIPSE", a = "Amaterasu", b = "Tsukuyomi", bonus = 140, color = Color3.fromRGB(255, 175, 72),
+		desc = "Amaterasu + Tsukuyomi. Sun and Blood-Moon collide inside the domain, detonating a blinding eclipse nova." },
+	DivineJudgment = { name = "DIVINE JUDGMENT", a = "Amaterasu", b = "Futsunushi", bonus = 110, color = Color3.fromRGB(255, 224, 96),
+		desc = "Amaterasu + Futsunushi. Solar fire supercharges the fallen Odachi into a heaven-cleaving eruption." },
 }
 S.COMBO_ORDER = {
 	"Wildfire", "Pyre", "Magma", "Impale", "Landslide", "StoneCircle", "SacredFlame", "Sanctuary", "Lantern", "GhostRound",
 	"Scald", "Electrolysis", "Frostbind", "LightningRod", "BladeStorm", "MoltenSteel", "SoulEruption", "CursedFlock",
+	"SolarEclipse", "DivineJudgment",
 }
 S.GUN = { name = "GUN", glyph = "銃", color = Color3.fromRGB(220, 220, 220) } -- the banner icon for gun combos
 -- elemental sets (combos marked anyFire / anyWater accept any spell in that role)
-S.FIRE = { Kitsunebi = true, Onibi = true, Kagutsuchi = true }
+S.FIRE = { Kitsunebi = true, Onibi = true, Kagutsuchi = true, Amaterasu = true }
 S.WATER = { Kiri = true, Hisame = true, Suikyo = true, Mizuchi = true }
 S.METAL = { Yaiba = true, Inazuma = true, Kanashibari = true, Futsunushi = true }
-S.FORBIDDEN = { YomiBaku = true, Shikigami = true }
+S.FORBIDDEN = { YomiBaku = true, Shikigami = true, Amaterasu = true, Tsukuyomi = true }
 local function nameOf(id) return (S.SPELLS[id] and S.SPELLS[id].name) or (id == "GUN" and "GUN") or tostring(id) end
 -- the combos a spell takes part in, in COMBO_ORDER: { key, name, partner = "IBARA", desc, secret }
 function S.combosFor(id)
@@ -376,3 +405,4 @@ S.SOUNDS = {
 }
 
 return S
+

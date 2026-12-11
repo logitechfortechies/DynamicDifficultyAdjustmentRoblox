@@ -39,6 +39,8 @@ M.CONFIG = {
 	Futsunushi  = { asset = "SK_Futsunushi",  anim = "plunge",    pitch = 16, dist = 1.15, yOff = 0.0 },
 	YomiBaku    = { asset = "SK_YomiBaku",    anim = "pulse",     pitch = 24, dist = 1.18, yOff = 0.0 },
 	Shikigami   = { asset = "SK_Shikigami",   anim = "glide",     pitch = 26, dist = 1.20, yOff = 0.0 },
+	Amaterasu   = { asset = "SK_Amaterasu",   anim = "spinfast",  pitch = 12, dist = 1.22, yOff = 0.0 },
+	Tsukuyomi   = { asset = "SK_Tsukuyomi",   anim = "spinfast",  pitch = 16, dist = 1.22, yOff = 0.0 },
 }
 
 -- Make a clean ViewportFrame-ready clone (converts metallic SurfaceAppearances to TextureID so they never render pitch-black)
@@ -485,3 +487,4 @@ function M.create(parentFrame, opts)
 end
 
 return M
+

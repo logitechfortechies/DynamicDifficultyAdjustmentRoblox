@@ -296,6 +296,7 @@ local mirrorZones = {} -- { pos, radius, untilT, model, player, sp, nextPulse }
 local chainZones = {} -- { pos, radius, untilT, model, player, sp, struck }
 local fallenSwords = {} -- { pos, radius, untilT, model, player, molten }
 local crows = {} -- { m, pos, untilT, hits, sp, player, nextHit, fiery, vel }
+local tsukuyomiZones = {} -- { pos, radius, untilT, model, player, sp, nextSlash, slashesLeft, eclipsed }
 
 local function soak(e, dur)
 	local untilT = now() + (dur or 6)
@@ -1084,6 +1085,7 @@ SPELL.Mizuchi = function(player, char, aimPos, sp)
 		styleSpellModel(m, sp, 26)
 		m.Parent = fxFolder
 	end
+	fx:FireAllClients("cinematic", fxPack(sp, { caster = player, spell = "Mizuchi", pos = start, duration = 0.72 }))
 	fx:FireAllClients("serpent", fxPack(sp, { pos = start, dir = fwd, length = sp.length }))
 	noise(start, S.NOISE)
 	task.spawn(function()
@@ -1242,19 +1244,21 @@ end
 SPELL.Futsunushi = function(player, char, aimPos, sp)
 	sp = sp or S.stats("Futsunushi", 1)
 	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	fx:FireAllClients("cinematic", fxPack(sp, { caster = player, spell = "Futsunushi", pos = ground, duration = 0.78 }))
 	local m = Assets:FindFirstChild("SK_Futsunushi") and Assets.SK_Futsunushi:Clone()
 	local base = CFrame.new(ground) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
 	if m then
-		m:PivotTo(base * CFrame.new(0, 26, 0))
-		styleSpellModel(m, sp, 22)
+		m:PivotTo(base * CFrame.new(0, 32, 0))
+		styleSpellModel(m, sp, 26)
 		m.Parent = fxFolder
 	end
-	local sw = { pos = ground, radius = sp.radius, untilT = now() + 5.0, model = m, player = player }
+	local sw = { pos = ground, radius = sp.radius, untilT = now() + 5.5, model = m, player = player }
 	table.insert(fallenSwords, sw)
 	task.spawn(function()
+		task.wait(0.26)
 		for k = 1, 6 do
-			if m and m.Parent then m:PivotTo(base * CFrame.new(0, 26 * (1 - (k / 6) ^ 2), 0)) end
-			task.wait(0.035)
+			if m and m.Parent then m:PivotTo(base * CFrame.new(0, 32 * (1 - (k / 6) ^ 2), 0)) end
+			task.wait(0.032)
 		end
 		for _, t in ipairs(enemies()) do
 			local d = flat(t[3].Position, ground)
@@ -1278,28 +1282,45 @@ SPELL.Futsunushi = function(player, char, aimPos, sp)
 			end
 		end
 		fx:FireAllClients("greatsword", fxPack(sp, { pos = ground, radius = sp.radius }))
-		noise(ground, S.NOISE * 1.35)
+		noise(ground, S.NOISE * 1.45)
 	end)
 end
 
 SPELL.YomiBaku = function(player, char, aimPos, sp)
 	sp = sp or S.stats("YomiBaku", 1)
 	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	fx:FireAllClients("cinematic", fxPack(sp, { caster = player, spell = "YomiBaku", pos = ground, duration = 1.05 }))
 	local m = Assets:FindFirstChild("SK_YomiBaku") and Assets.SK_YomiBaku:Clone()
 	if m then
 		m:PivotTo(CFrame.new(ground + Vector3.new(0, 0.1, 0)))
-		styleSpellModel(m, sp, 22)
+		styleSpellModel(m, sp, 26)
 		m.Parent = fxFolder
 	end
 	fx:FireAllClients("yomi", fxPack(sp, { pos = ground, radius = sp.radius, phase = "arm" }))
-	noise(ground, S.NOISE * 0.8)
+	noise(ground, S.NOISE * 0.9)
+	-- Active gravity singularity pull during arming!
+	task.spawn(function()
+		for pulse = 1, 3 do
+			task.wait(0.28)
+			for _, t in ipairs(enemies()) do
+				if t[1]:GetAttribute("IsBoss") ~= true then
+					local off = ground - t[3].Position
+					local flatD = Vector3.new(off.X, 0, off.Z).Magnitude
+					if flatD > 2.2 and flatD <= sp.radius * 1.45 then
+						local pullDir = Vector3.new(off.X, 0, off.Z).Unit
+						t[3].AssemblyLinearVelocity = pullDir * 30 + Vector3.new(0, 4, 0)
+					end
+				end
+			end
+		end
+	end)
 	task.delay(1.05, function()
 		local soulBonus = false
 		for _, t in ipairs(enemies()) do
 			local d = flat(t[3].Position, ground)
 			if d <= sp.radius then
 				local pinned = (t[1]:GetAttribute("PinnedUntil") or 0) > now() or (t[1]:GetAttribute("ChainedUntil") or 0) > now()
-				local dmg = sp.damage * (1 - 0.35 * d / sp.radius)
+				local dmg = sp.damage * (1 - 0.3 * d / sp.radius)
 				if pinned then
 					dmg += S.COMBOS.SoulEruption.bonus
 					soulBonus = true
@@ -1310,7 +1331,7 @@ SPELL.YomiBaku = function(player, char, aimPos, sp)
 		end
 		if soulBonus then comboBanner(player, "SoulEruption", ground, "YomiBaku", "Kanashibari") end
 		fx:FireAllClients("yomi", fxPack(sp, { pos = ground, radius = sp.radius, phase = "blast" }))
-		noise(ground, S.NOISE * 1.5)
+		noise(ground, S.NOISE * 1.65)
 		if m and m.Parent then Debris:AddItem(m, 0.6) end
 	end)
 end
@@ -1318,19 +1339,126 @@ end
 SPELL.Shikigami = function(player, char, aimPos, sp)
 	sp = sp or S.stats("Shikigami", 1)
 	local head = char:FindFirstChild("Head")
-	local start = head.Position + char.HumanoidRootPart.CFrame.LookVector * 2.5 + Vector3.new(0, 2.2, 0)
-	local m = Assets:FindFirstChild("SK_Shikigami") and Assets.SK_Shikigami:Clone()
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local look = root.CFrame.LookVector
+	local right = root.CFrame.RightVector
+	local start = head.Position + look * 2.5 + Vector3.new(0, 2.4, 0)
+	fx:FireAllClients("cinematic", fxPack(sp, { caster = player, spell = "Shikigami", pos = start, duration = 0.78 }))
+	local count = math.max(1, math.floor(sp.flock or 3))
+	for k = 1, count do
+		local side = (k - (count + 1) * 0.5) * 2.6
+		local cStart = start + right * side + Vector3.new(0, math.abs(side) * 0.3, 0)
+		local m = Assets:FindFirstChild("SK_Shikigami") and Assets.SK_Shikigami:Clone()
+		if m then
+			m:PivotTo(CFrame.lookAt(cStart, aimPos))
+			styleSpellModel(m, sp, 20)
+			m.Parent = fxFolder
+		end
+		table.insert(crows, {
+			m = m, pos = cStart, untilT = now() + sp.life, hits = 0, sp = sp, player = player, nextHit = now() + (k - 1) * 0.18, fiery = false,
+			dir = (aimPos - cStart).Magnitude > 1 and (aimPos - cStart).Unit or look,
+		})
+	end
+	fx:FireAllClients("crow", fxPack(sp, { pos = start }))
+	noise(start, S.NOISE * 0.75)
+end
+
+-- ★ 0.5% MYTHIC FORBIDDEN SPELL: AMATERASU (Solar Judgment Heaven-Pillar)
+SPELL.Amaterasu = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Amaterasu", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	fx:FireAllClients("cinematic", fxPack(sp, { caster = player, spell = "Amaterasu", pos = ground, duration = 1.15 }))
+	fx:FireAllClients("amaterasu", fxPack(sp, { pos = ground, radius = sp.radius, phase = "charge" }))
+	local m = Assets:FindFirstChild("SK_Amaterasu") and Assets.SK_Amaterasu:Clone()
+	local skyPos = ground + Vector3.new(0, 24, 0)
 	if m then
-		m:PivotTo(CFrame.lookAt(start, aimPos))
-		styleSpellModel(m, sp, 18)
+		m:ScaleTo(2.4)
+		m:PivotTo(CFrame.new(skyPos))
+		styleSpellModel(m, sp, 32)
+		m.Parent = fxFolder
+		task.spawn(function()
+			local t0 = os.clock()
+			while m and m.Parent and os.clock() - t0 < 2.2 do
+				local el = os.clock() - t0
+				m:PivotTo(CFrame.new(skyPos + Vector3.new(0, math.sin(el * 5) * 0.8, 0)) * CFrame.Angles(0, el * 3.8, 0))
+				task.wait(0.03)
+			end
+			if m and m.Parent then m:Destroy() end
+		end)
+	end
+	noise(ground, S.NOISE * 1.2)
+	task.delay(0.95, function()
+		-- Solar Strike: incinerate anomalies, burn ground, heal nearby allies, trigger Divine combos!
+		for _, t in ipairs(enemies()) do
+			local d = flat(t[3].Position, ground)
+			if d <= sp.radius then
+				hurt(t[1], t[2], sp.damage * (1 - 0.25 * d / sp.radius), player, ground, sp.force)
+				ignite(t[1], player, sp.burnDps or 22, sp.burnTime or 6, sp.color)
+				if t[2].Health > 0 then knock(t[1], player, sp.force) end
+			end
+		end
+		for _, pl in ipairs(Players:GetPlayers()) do
+			local ch = pl.Character
+			local hm = ch and ch:FindFirstChildOfClass("Humanoid")
+			local rt = ch and ch:FindFirstChild("HumanoidRootPart")
+			if hm and rt and hm.Health > 0 and flat(rt.Position, ground) <= sp.radius * 1.25 then
+				hm.Health = math.min(hm.MaxHealth, hm.Health + (sp.heal or 35))
+			end
+		end
+		addGroundFire(ground, sp.radius * 0.82, 6, player, sp.color)
+		fireTouch(player, "Amaterasu", ground, sp.radius)
+		-- Combo: SOLAR ECLIPSE (Amaterasu + Tsukuyomi)
+		for _, tz in ipairs(tsukuyomiZones) do
+			if tz.untilT > now() and not tz.eclipsed and flat(tz.pos, ground) <= tz.radius + sp.radius * 0.6 then
+				tz.eclipsed = true
+				for _, t in ipairs(enemies()) do
+					if flat(t[3].Position, tz.pos) <= tz.radius + 4 then
+						hurt(t[1], t[2], S.COMBOS.SolarEclipse.bonus, player, tz.pos, 55)
+					end
+				end
+				comboBanner(player, "SolarEclipse", tz.pos, "Amaterasu", "Tsukuyomi")
+				break
+			end
+		end
+		-- Combo: DIVINE JUDGMENT (Amaterasu + Futsunushi)
+		for _, sw in ipairs(fallenSwords) do
+			if sw.untilT > now() and not sw.divine and flat(sw.pos, ground) <= sw.radius + sp.radius * 0.7 then
+				sw.divine = true
+				for _, t in ipairs(enemies()) do
+					if flat(t[3].Position, sw.pos) <= sw.radius + 8 then
+						hurt(t[1], t[2], S.COMBOS.DivineJudgment.bonus, player, sw.pos, 50)
+					end
+				end
+				comboBanner(player, "DivineJudgment", sw.pos, "Amaterasu", "Futsunushi")
+				break
+			end
+		end
+		fx:FireAllClients("amaterasu", fxPack(sp, { pos = ground, radius = sp.radius, phase = "strike" }))
+		noise(ground, S.NOISE * 1.85)
+	end)
+end
+
+-- ★ 0.5% MYTHIC FORBIDDEN SPELL: TSUKUYOMI (Blood-Moon Time-Stop Domain)
+SPELL.Tsukuyomi = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Tsukuyomi", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	fx:FireAllClients("cinematic", fxPack(sp, { caster = player, spell = "Tsukuyomi", pos = ground, duration = 1.0 }))
+	local m = Assets:FindFirstChild("SK_Tsukuyomi") and Assets.SK_Tsukuyomi:Clone()
+	local moonPos = ground + Vector3.new(0, 14, 0)
+	if m then
+		m:ScaleTo(2.4)
+		m:PivotTo(CFrame.new(moonPos))
+		styleSpellModel(m, sp, 30)
 		m.Parent = fxFolder
 	end
-	table.insert(crows, {
-		m = m, pos = start, untilT = now() + sp.life, hits = 0, sp = sp, player = player, nextHit = 0, fiery = false,
-		dir = (aimPos - start).Magnitude > 1 and (aimPos - start).Unit or char.HumanoidRootPart.CFrame.LookVector,
-	})
-	fx:FireAllClients("crow", fxPack(sp, { pos = start }))
-	noise(start, S.NOISE * 0.6)
+	local tz = {
+		pos = ground, moonPos = moonPos, radius = sp.radius, untilT = now() + (sp.duration or 4.2),
+		model = m, player = player, sp = sp, nextSlash = now() + 0.65,
+		slashesLeft = math.max(3, math.floor(sp.slashes or 5)), eclipsed = false,
+	}
+	table.insert(tsukuyomiZones, tz)
+	fx:FireAllClients("tsukuyomi", fxPack(sp, { pos = ground, radius = sp.radius, duration = sp.duration or 4.2, phase = "open" }))
+	noise(ground, S.NOISE * 1.75)
 end
 
 ---------------------------------------------------------------------------- the world tick
@@ -1575,6 +1703,47 @@ task.spawn(function()
 				table.remove(fallenSwords, i)
 			end
 		end
+		-- Tsukuyomi Blood-Moon Time-Stop Domains
+		for i = #tsukuyomiZones, 1, -1 do
+			local tz = tsukuyomiZones[i]
+			if t >= tz.untilT or not tz.player.Parent then
+				for _, e in ipairs(list) do
+					if flat(e[3].Position, tz.pos) <= tz.radius then
+						hurt(e[1], e[2], 65, tz.player, tz.pos, tz.sp.force or 50)
+						if e[2].Health > 0 then knock(e[1], tz.player, 38) end
+					end
+				end
+				fx:FireAllClients("tsukuyomi", fxPack(tz.sp, { pos = tz.pos, radius = tz.radius, phase = "shatter" }))
+				if tz.model and tz.model.Parent then tz.model:Destroy() end
+				table.remove(tsukuyomiZones, i)
+			else
+				if tz.model and tz.model.Parent then
+					tz.model:PivotTo(CFrame.new(tz.moonPos + Vector3.new(0, math.sin(t * 2.5) * 0.7, 0)) * CFrame.Angles(0, t * 1.4, 0))
+				end
+				-- Freeze standard anomalies & heavily slow Raid Bosses inside the Blood-Moon Domain!
+				for _, e in ipairs(list) do
+					if flat(e[3].Position, tz.pos) <= tz.radius and math.abs(e[3].Position.Y - tz.pos.Y) < 14 then
+						if e[1]:GetAttribute("IsBoss") == true then
+							chill(e[1], e[2], 0.8, 65)
+						else
+							pin(e[1], tz.untilT)
+						end
+					end
+				end
+				if tz.slashesLeft > 0 and t >= tz.nextSlash then
+					tz.slashesLeft -= 1
+					tz.nextSlash = t + 0.68
+					local hitPts = {}
+					for _, e in ipairs(list) do
+						if flat(e[3].Position, tz.pos) <= tz.radius and math.abs(e[3].Position.Y - tz.pos.Y) < 14 then
+							hurt(e[1], e[2], tz.sp.damage, tz.player, tz.pos, 16)
+							table.insert(hitPts, bodyPos(e[1]) or e[3].Position)
+						end
+					end
+					fx:FireAllClients("tsukuyomi", fxPack(tz.sp, { pos = tz.pos, radius = tz.radius, targets = hitPts, phase = "slash" }))
+				end
+			end
+		end
 		-- Shikigami origami crows
 		for i = #crows, 1, -1 do
 			local cr = crows[i]
@@ -1681,7 +1850,10 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if action ~= "cast" then return end
 	if t < r - 0.15 then return end
 	local lv = S.level(p, id)
-	if lv <= 0 then deny(p, ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name)) return end
+	if lv <= 0 then
+		deny(p, sp.gachaOnly and ("%s is Gacha-locked. Unbox it in the Onmyo Grimoire Case!"):format(sp.name) or ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name))
+		return
+	end
 	local st = attachSpellSkinToStats(p, id, S.stats(id, lv))
 	if typeof(aimPos) ~= "Vector3" or aimPos ~= aimPos or (aimPos - char.Head.Position).Magnitude > 600 then
 		aimPos = char.Head.Position + char.HumanoidRootPart.CFrame.LookVector * 30
@@ -1708,3 +1880,4 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.ORDER, ", ") .. "), loadout per player" .. (IN_LOBBY and ", sparring ring only" or ""))
+

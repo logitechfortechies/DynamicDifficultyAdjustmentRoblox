@@ -1084,7 +1084,7 @@ shrineRequest.OnServerInvoke = function(player, key)
 	if not o or not prof then return false, "Unknown ofuda." end
 	if player:GetAttribute("InGame") == true then return false, "The shrine is back in the Sanctuary." end
 	local altar = shrineAltar()
-	if not altar or not near(player, altar:GetPivot().Position, WardInfo.Shrine.range) then return false, "You're too far from the shrine." end
+	if not hubReach(player) and (not altar or not near(player, altar:GetPivot().Position, WardInfo.Shrine.range)) then return false, "You're too far from the shrine." end
 	local have = prof.ofuda[key] or 0
 	local cost = o.levels[have + 1]
 	if not cost then return false, "This ofuda is already at full strength." end
@@ -1114,6 +1114,9 @@ spellRequest.OnServerInvoke = function(player, id)
 	if not altar or not near(player, altar:GetPivot().Position, WardInfo.Shrine.range) then return false, "You're too far from the shrine." end
 	local sp = SpellData.SPELLS[id]
 	local have = prof.spells[id] or sp.start or 0
+	if have <= 0 and sp.gachaOnly == true then
+		return false, sp.name .. " is a Gacha Spell! Unbox it in the Onmyo Grimoire Case first."
+	end
 	local cost = SpellData.cost(id, have + 1)
 	if not cost then return false, sp.name .. " is already at full strength." end
 	local spec = cost.specimens or 0
@@ -1134,6 +1137,45 @@ spellRequest.OnServerInvoke = function(player, id)
 	saveSoon(player)
 	print(("[WardSecrets] %s raised %s to level %d"):format(player.Name, sp.name, prof.spells[id]))
 	return true, { id = id, level = prof.spells[id], yen = prof.yen }
+end
+
+-- Gacha Spell Unlock hook (used by LootboxService when unboxing Covert/Mythic spells from Onmyo Grimoire Case)
+-- First pull unlocks Lv 1 permanently; duplicate pulls auto-level up +1 (up to Lv 5)!
+_G.TLN_UnlockGachaSpell = function(player, spellId)
+	local prof = profiles[player]
+	local sp = type(spellId) == "string" and SpellData.SPELLS[spellId] or nil
+	if not prof or not sp then return false, false, 0 end
+	local have = prof.spells[spellId] or sp.start or 0
+	if have <= 0 then
+		prof.spells[spellId] = 1
+		prof.dirty = true
+		publish(player)
+		saveSoon(player)
+		print(("[WardSecrets] %s unboxed Gacha Spell %s -> Lv 1"):format(player.Name, sp.name))
+		return true, true, 1
+	elseif have < SpellData.MAX_LEVEL then
+		prof.spells[spellId] = have + 1
+		prof.dirty = true
+		publish(player)
+		saveSoon(player)
+		print(("[WardSecrets] %s unboxed duplicate %s -> leveled up to Lv %d"):format(player.Name, sp.name, prof.spells[spellId]))
+		return true, false, prof.spells[spellId]
+	end
+	return true, false, have
+end
+
+-- Admin helper: unlock all 20 spells at a chosen level (default Lv 3)
+_G.TLN_AdminUnlockAllSpells = function(player, lv)
+	local prof = profiles[player]
+	if not prof then return false, "Profile not loaded." end
+	local targetLv = math.clamp(math.floor(tonumber(lv) or 3), 1, SpellData.MAX_LEVEL)
+	for _, id in ipairs(SpellData.ORDER) do
+		prof.spells[id] = math.max(prof.spells[id] or 0, targetLv)
+	end
+	prof.dirty = true
+	publish(player)
+	saveSoon(player)
+	return true, ("Unlocked all %d spells to at least Lv %d!"):format(#SpellData.ORDER, targetLv)
 end
 
 -- Equip (SPELLS tab of the shrine): put a learned spell in slot 1-3 (B / N / H); a spell already
@@ -1321,3 +1363,4 @@ end
 local safeCount = 0
 for _ in pairs(Data.Safes) do safeCount += 1 end
 print(("[WardSecrets] Active - %d files, %d safes, %s"):format(#Data.Files, safeCount, store and "saving on" or "saving off"))
+

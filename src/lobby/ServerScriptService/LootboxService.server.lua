@@ -110,18 +110,19 @@ local function buildReel(caseDef, winRarity, winSkinId)
 	local reel = {}
 	for i = 1, count do
 		if i == winIdx then
-			reel[i] = { skinId = winSkinId, rarity = winRarity, category = cat }
+			reel[i] = { skinId = winSkinId, rarity = winRarity, category = LootboxCatalog.resolveCategory(winSkinId, cat) }
 		else
 			local rKey = rollRarity(caseDef, false)
 			local sId = pickFromPool(caseDef, rKey)
-			reel[i] = { skinId = sId, rarity = rKey, category = cat }
+			reel[i] = { skinId = sId, rarity = rKey, category = LootboxCatalog.resolveCategory(sId, cat) }
 		end
 	end
 	-- Authentic CS2 near-miss tension on decoy slot adjacent to winner (~38% chance when winner isn't already Covert/Mythic)
 	if winRarity ~= "Covert" and winRarity ~= "Mythic" and rng:NextNumber() < 0.38 then
 		local adj = (rng:NextNumber() < 0.5) and (winIdx - 1) or (winIdx + 1)
 		local teaseR = (rng:NextNumber() < 0.35 and caseDef.pool.Mythic) and "Mythic" or "Covert"
-		reel[adj] = { skinId = pickFromPool(caseDef, teaseR), rarity = teaseR, category = cat }
+		local teaseId = pickFromPool(caseDef, teaseR)
+		reel[adj] = { skinId = teaseId, rarity = teaseR, category = LootboxCatalog.resolveCategory(teaseId, cat) }
 	end
 	return reel
 end
@@ -171,27 +172,42 @@ remote.OnServerInvoke = function(player, action, caseId)
 	publish(player)
 	task.spawn(savePlayer, player)
 
-	-- Grant skin atomically into CosmeticService immediately (disconnect-safe!)
-	local cat = caseDef.category or "WeaponSkins"
-	local isNew, cosData = true, nil
-	if _G.TLN_GrantCosmetic then
-		local _, grantedNew, snap = _G.TLN_GrantCosmetic(player, cat, winSkinId, false)
-		isNew = grantedNew
-		cosData = snap
-	end
-
+	-- Grant item atomically (disconnect-safe!): SpellUnlocks unlock/level up via WardSecretsService; Skins via CosmeticService
+	local cat = LootboxCatalog.resolveCategory(winSkinId, caseDef.category or "WeaponSkins")
+	local itemMeta = CosmeticCatalog.get(cat, winSkinId)
+	local isNew, cosData, spellLevel, upgraded = true, nil, 0, false
 	local dupeYen = 0
-	if not isNew then
-		local rMeta = LootboxCatalog.getRarity(winRarity)
-		dupeYen = rMeta and rMeta.dupeYen or 6500
-		addYen(player, dupeYen)
+	if cat == "SpellUnlocks" and itemMeta and itemMeta.spell then
+		local prevLv = tonumber(player:GetAttribute("SpellLv_" .. itemMeta.spell)) or 0
+		if _G.TLN_UnlockGachaSpell then
+			local _, unlockedNew, newLv = _G.TLN_UnlockGachaSpell(player, itemMeta.spell)
+			isNew = unlockedNew
+			spellLevel = newLv or 1
+			upgraded = (not isNew) and (spellLevel > prevLv)
+		end
+		if not isNew then
+			local rMeta = LootboxCatalog.getRarity(winRarity)
+			local baseDupe = rMeta and rMeta.dupeYen or 45000
+			dupeYen = upgraded and math.floor(baseDupe * 0.5) or baseDupe
+			addYen(player, dupeYen)
+		end
+	else
+		if _G.TLN_GrantCosmetic then
+			local _, grantedNew, snap = _G.TLN_GrantCosmetic(player, cat, winSkinId, false)
+			isNew = grantedNew
+			cosData = snap
+		end
+		if not isNew then
+			local rMeta = LootboxCatalog.getRarity(winRarity)
+			dupeYen = rMeta and rMeta.dupeYen or 6500
+			addYen(player, dupeYen)
+		end
 	end
 
 	local reel = buildReel(caseDef, winRarity, winSkinId)
-	local itemMeta = CosmeticCatalog.get(cat, winSkinId)
 	print(("[LootboxService] %s unsealed %s (%s) -> [%s] %s (%s)"):format(
 		player.Name, caseDef.id, cat, winRarity, itemMeta and itemMeta.name or winSkinId,
-		isNew and "NEW" or ("DUPE +" .. dupeYen .. " Yen")
+		isNew and "NEW" or (upgraded and ("DUPE LV" .. spellLevel .. " +" .. dupeYen .. " Yen") or ("DUPE +" .. dupeYen .. " Yen"))
 	))
 
 	task.delay(0.8, function() busy[player] = nil end)
@@ -203,6 +219,8 @@ remote.OnServerInvoke = function(player, action, caseId)
 		winner = { skinId = winSkinId, rarity = winRarity, category = cat },
 		isNew = isNew,
 		dupeYen = dupeYen,
+		spellLevel = spellLevel,
+		upgraded = upgraded,
 		reel = reel,
 		pity = st.pity,
 		pityLimit = LootboxCatalog.PITY_LIMIT,

@@ -42,12 +42,17 @@ function M.mount(parentFrame, callbacks)
 
 	local lootboxRemote = Remotes:WaitForChild("LootboxRemote", 15)
 	local cosmeticRemote = Remotes:WaitForChild("CosmeticRemote", 15)
+	local spellEquipRemote = Remotes:WaitForChild("SpellEquip", 15)
 
 	local selCaseId = LootboxCatalog.CASES[1].id
 	local spinning = false
 	local skipRequested = false
 	local cosOwnedByCat = { WeaponSkins = {}, SpellSkins = {} }
 	local function isOwned(cat, id)
+		if cat == "SpellUnlocks" then
+			local sk = CosmeticCatalog.get("SpellUnlocks", id)
+			return sk ~= nil and SpellData.level(player, sk.spell) > 0
+		end
 		local tbl = cosOwnedByCat[cat or "WeaponSkins"]
 		return tbl and tbl[id] == true or false
 	end
@@ -202,7 +207,7 @@ function M.mount(parentFrame, callbacks)
 
 	local function playModalSfx()
 		if not modalItem then return end
-		if modalCat == "SpellSkins" then
+		if modalCat == "SpellSkins" or modalCat == "SpellUnlocks" then
 			local sp = modalItem.soundPack
 			local sid = (sp and sp.cast) or (SpellData.SOUNDS and SpellData.SOUNDS.cast) or "rbxassetid://186311262"
 			MenuKit.sound(sid, 0.5, (sp and sp.pitch) or 1)
@@ -226,11 +231,12 @@ function M.mount(parentFrame, callbacks)
 	end
 	modalSfxBtn.Activated:Connect(playModalSfx)
 
-	local function openRevealModal(skinId, rarityKey, isUnbox, isNew, dupeYen, cat)
-		local category = cat or "WeaponSkins"
+	local function openRevealModal(skinId, rarityKey, isUnbox, isNew, dupeYen, cat, extra)
+		local category = LootboxCatalog.resolveCategory(skinId, cat or "WeaponSkins")
 		local sk = CosmeticCatalog.get(category, skinId)
 		local rMeta = LootboxCatalog.getRarity(rarityKey or (sk and sk.rarity) or "MilSpec")
 		if not sk then return end
+		extra = extra or {}
 		modalItem = sk
 		modalCat = category
 		modalStroke.Color = rMeta.color
@@ -238,7 +244,18 @@ function M.mount(parentFrame, callbacks)
 		modalTitleL.Text = track(sk.name:upper())
 		modalDescL.Text = sk.desc or ""
 		if isUnbox then
-			if isNew then
+			if category == "SpellUnlocks" then
+				if isNew then
+					modalBadge.Text = rarityKey == "Mythic" and "\u{2605} FORBIDDEN SPELL UNLOCKED! (LV 1)" or "STRONG SPELL UNLOCKED! (LV 1)"
+					modalBadge.TextColor3 = rarityKey == "Mythic" and GOLD or C.GREEN
+				elseif extra.upgraded then
+					modalBadge.Text = ("LEVEL UP \u{2192} LV %d  \u{00B7}  +%s%s YEN"):format(extra.spellLevel or 2, SYM, fmtYen(dupeYen or 0))
+					modalBadge.TextColor3 = GOLD
+				else
+					modalBadge.Text = ("MAX LV DUPLICATE  \u{00B7}  +%s%s YEN"):format(SYM, fmtYen(dupeYen or 0))
+					modalBadge.TextColor3 = GOLD
+				end
+			elseif isNew then
 				modalBadge.Text = "NEW SKIN UNLOCKED!"
 				modalBadge.TextColor3 = C.GREEN
 			else
@@ -248,14 +265,34 @@ function M.mount(parentFrame, callbacks)
 			modalAgainBtn.Visible = true
 		else
 			local owned = isOwned(category, sk.id)
-			modalBadge.Text = owned and "\u{2713} OWNED IN ARMORY" or "LOCKED · UNBOX TO CLAIM"
+			if category == "SpellUnlocks" then
+				local lv = SpellData.level(player, sk.spell)
+				modalBadge.Text = lv > 0 and ("\u{2713} UNLOCKED \u{00B7} LV " .. lv) or "LOCKED \u{00B7} UNBOX TO UNSEAL"
+			else
+				modalBadge.Text = owned and "\u{2713} OWNED IN ARMORY" or "LOCKED \u{00B7} UNBOX TO CLAIM"
+			end
 			modalBadge.TextColor3 = owned and C.GREEN or C.DIM
 			modalAgainBtn.Visible = false
 		end
 		local canEquip = isUnbox or isOwned(category, sk.id)
 		modalEquipBtn.Visible = canEquip
 		modal.Visible = true
-		if category == "SpellSkins" then
+		if category == "SpellUnlocks" then
+			local sp = SpellData.SPELLS[sk.spell]
+			local spLabel = sp and (sp.name .. " · " .. sp.element) or sk.spell
+			modalRarL.Text = track((rMeta.name or rarityKey) .. "   \u{00B7}   " .. spLabel:upper() .. " SPELL UNLOCK")
+			modalRarL.TextColor3 = rMeta.color
+			modalEquipBtn.Text = ("EQUIP %s TO SLOT 3 [H]"):format((sp and sp.name or sk.spell):upper())
+			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  CINEMATIC ONMYODO SPELL"
+			modalSfxBtn.Visible = true
+			revealVP:setActive(false)
+			spellVP:setSpell(sk.spell, "Default")
+			spellVP:setActive(true)
+			spellVP:replay()
+			if sk.soundPack and sk.soundPack.cast then
+				MenuKit.sound(sk.soundPack.cast, 0.45, sk.soundPack.pitch or 1)
+			end
+		elseif category == "SpellSkins" then
 			local sp = SpellData.SPELLS[sk.spell]
 			local spLabel = sp and (sp.name .. " · " .. sp.element) or sk.spell
 			modalRarL.Text = track((rMeta.name or rarityKey) .. "   \u{00B7}   " .. spLabel:upper() .. " SPELL SKIN")
@@ -285,8 +322,20 @@ function M.mount(parentFrame, callbacks)
 	end
 
 	modalEquipBtn.Activated:Connect(function()
-		if not modalItem or not cosmeticRemote then return end
+		if not modalItem then return end
 		MenuKit.sound(MenuKit.SND.craft, 0.4)
+		if modalCat == "SpellUnlocks" then
+			if not spellEquipRemote then return end
+			local ok, eqOk, msg = pcall(function() return spellEquipRemote:InvokeServer(modalItem.spell, 3) end)
+			if ok and eqOk then
+				say("Equipped " .. modalItem.name .. " to Slot 3 [H]!", C.GREEN)
+				modalEquipBtn.Text = "\u{2713} EQUIPPED IN SLOT 3!"
+			else
+				say(ok and tostring(msg) or "Failed to equip spell.", C.RED)
+			end
+			return
+		end
+		if not cosmeticRemote then return end
 		local ok, res
 		if modalCat == "SpellSkins" then
 			ok, res = pcall(function() return cosmeticRemote:InvokeServer("equipSpellSkin", modalItem.spell, modalItem.id) end)
@@ -309,7 +358,7 @@ function M.mount(parentFrame, callbacks)
 	local CARD_W, CARD_H, CARD_GAP = 196, 186, 10
 	local STRIDE = CARD_W + CARD_GAP
 
-	local function buildSpellArt(parent, sk, pos, sz, z)
+	local function buildSpellArt(parent, sk, pos, sz, z, category)
 		local sp = sk and SpellData.SPELLS[sk.spell] or nil
 		local pCol = (sk and sk.primary) or (sp and sp.color) or GOLD
 		local sCol = (sk and sk.secondary) or Color3.fromRGB(24, 26, 36)
@@ -324,14 +373,18 @@ function M.mount(parentFrame, callbacks)
 			}),
 		})
 		text(art, (sp and sp.glyph) or "\u{970A}", { font = GOT(Enum.FontWeight.Bold), size = sz.Y.Offset > 100 and 58 or 48, color = (sk and sk.core) or Color3.new(1, 1, 1), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = z + 1 })
-		local tag = frame(art, { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(58, 16), BackgroundColor3 = Color3.fromRGB(10, 12, 18), BackgroundTransparency = 0.25, ZIndex = z + 2 })
-		MenuKit.stroke(tag, pCol, 0.35)
-		text(tag, "VFX · SFX", { font = GOT(Enum.FontWeight.Bold), size = 8, color = pCol, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = z + 3 })
+		local isSpellUnlock = (category == "SpellUnlocks")
+		local isMythicUnlock = isSpellUnlock and sk and sk.rarity == "Mythic"
+		local tagW = isSpellUnlock and 92 or 58
+		local tagCol = isMythicUnlock and GOLD or pCol
+		local tag = frame(art, { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(tagW, 16), BackgroundColor3 = Color3.fromRGB(10, 12, 18), BackgroundTransparency = 0.2, ZIndex = z + 2 })
+		MenuKit.stroke(tag, tagCol, 0.25)
+		text(tag, isMythicUnlock and "\u{2605} FORBIDDEN" or (isSpellUnlock and "STRONG SPELL" or "VFX · SFX"), { font = GOT(Enum.FontWeight.Bold), size = 8, color = tagCol, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = z + 3 })
 		return art
 	end
 
 	local function buildReelTile(idx, entry, concealMythic, fallbackCat)
-		local category = entry.category or fallbackCat or "WeaponSkins"
+		local category = LootboxCatalog.resolveCategory(entry.skinId, entry.category or fallbackCat or "WeaponSkins")
 		local sk = CosmeticCatalog.get(category, entry.skinId)
 		local rMeta = LootboxCatalog.getRarity(entry.rarity)
 		local isSecretMythic = concealMythic and entry.rarity == "Mythic"
@@ -346,13 +399,13 @@ function M.mount(parentFrame, callbacks)
 
 		if isSecretMythic then
 			text(card, "\u{2605}", { font = OSW(Enum.FontWeight.Bold), size = 68, color = GOLD, sz = UDim2.fromOffset(CARD_W, 88), pos = UDim2.fromOffset(0, 14), x = Enum.TextXAlignment.Center, z = 5 })
-			text(card, category == "SpellSkins" and "MYTHIC / FORBIDDEN" or "RARE SPECIAL ITEM", { font = OSW(Enum.FontWeight.Bold), size = 15, color = GOLD, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
+			text(card, (category == "SpellUnlocks" and "\u{2605} FORBIDDEN SPELL") or (category == "SpellSkins" and "MYTHIC / FORBIDDEN") or "RARE SPECIAL ITEM", { font = OSW(Enum.FontWeight.Bold), size = 15, color = GOLD, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
 			text(card, "EXCEEDINGLY RARE · 0.5%", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(255, 238, 175), sz = UDim2.fromOffset(CARD_W - 12, 16), pos = UDim2.fromOffset(6, 146), x = Enum.TextXAlignment.Center, z = 5 })
-		elseif category == "SpellSkins" then
-			buildSpellArt(card, sk, UDim2.fromOffset(10, 10), UDim2.fromOffset(CARD_W - 20, 110), 5)
+		elseif category == "SpellSkins" or category == "SpellUnlocks" then
+			buildSpellArt(card, sk, UDim2.fromOffset(10, 10), UDim2.fromOffset(CARD_W - 20, 110), 5, category)
 			local sp = sk and SpellData.SPELLS[sk.spell] or nil
 			local spLbl = sp and (sp.name .. " · " .. sp.element) or (sk and sk.spell or "SPELL")
-			text(card, spLbl:upper(), { font = GOT(Enum.FontWeight.Bold), size = 10, color = rMeta.color, sz = UDim2.fromOffset(CARD_W - 16, 14), pos = UDim2.fromOffset(8, 128), z = 5 })
+			text(card, spLbl:upper() .. (category == "SpellUnlocks" and " · SPELL" or ""), { font = GOT(Enum.FontWeight.Bold), size = 10, color = rMeta.color, sz = UDim2.fromOffset(CARD_W - 16, 14), pos = UDim2.fromOffset(8, 128), z = 5 })
 			text(card, sk and sk.name:upper() or entry.skinId, { font = OSW(Enum.FontWeight.Medium), size = 16, color = C.BONE, sz = UDim2.fromOffset(CARD_W - 16, 22), pos = UDim2.fromOffset(8, 144), z = 5 })
 		else
 			local img = new("ImageLabel", {
@@ -415,18 +468,19 @@ function M.mount(parentFrame, callbacks)
 		local cat = cDef.category or "WeaponSkins"
 		local items = LootboxCatalog.allItemsInCase(cDef)
 		for idx, entry in ipairs(items) do
-			local sk = CosmeticCatalog.get(cat, entry.skinId)
+			local entryCat = entry.category or LootboxCatalog.resolveCategory(entry.skinId, cat)
+			local sk = CosmeticCatalog.get(entryCat, entry.skinId)
 			local rm = LootboxCatalog.getRarity(entry.rarity)
 			if sk then
-				local owned = isOwned(cat, sk.id)
+				local owned = isOwned(entryCat, sk.id)
 				local card = new("TextButton", {
 					Text = "", AutoButtonColor = false, LayoutOrder = idx,
 					BackgroundColor3 = rm.bg, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 4, Parent = gridScroll,
 				})
 				local cst = MenuKit.stroke(card, rm.color, 0.45)
 				frame(card, { Position = UDim2.new(0, 0, 1, -5), Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = rm.color, ZIndex = 6 })
-				if cat == "SpellSkins" then
-					buildSpellArt(card, sk, UDim2.fromOffset(10, 8), UDim2.fromOffset(224, 90), 5)
+				if entryCat == "SpellSkins" or entryCat == "SpellUnlocks" then
+					buildSpellArt(card, sk, UDim2.fromOffset(10, 8), UDim2.fromOffset(224, 90), 5, entryCat)
 					local sp = SpellData.SPELLS[sk.spell]
 					local spLabel = sp and (sp.name .. " · " .. sp.element) or sk.spell
 					text(card, spLabel:upper() .. "  \u{00B7}  " .. rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(224, 14), pos = UDim2.fromOffset(10, 102), z = 5 })
@@ -441,16 +495,17 @@ function M.mount(parentFrame, callbacks)
 				end
 				text(card, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.BONE, sz = UDim2.fromOffset(224, 22), pos = UDim2.fromOffset(10, 118), z = 5 })
 				if owned then
+					local ownedTxt = entryCat == "SpellUnlocks" and ("LV " .. SpellData.level(player, sk.spell)) or "OWNED"
 					local tag = frame(card, { Position = UDim2.new(1, -8, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(62, 18), BackgroundColor3 = Color3.fromRGB(22, 54, 34), ZIndex = 8 })
 					MenuKit.stroke(tag, C.GREEN, 0.2)
-					text(tag, "OWNED", { font = GOT(Enum.FontWeight.Bold), size = 9, color = C.GREEN, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 9 })
+					text(tag, ownedTxt, { font = GOT(Enum.FontWeight.Bold), size = 9, color = C.GREEN, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 9 })
 				end
 				card.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.1); cst.Transparency = 0.08 end)
 				card.MouseLeave:Connect(function() cst.Transparency = 0.45 end)
 				card.Activated:Connect(function()
 					if spinning then return end
 					MenuKit.sound(MenuKit.SND.click, 0.25)
-					openRevealModal(sk.id, entry.rarity, false, false, 0, cat)
+					openRevealModal(sk.id, entry.rarity, false, false, 0, entryCat)
 				end)
 			end
 		end
@@ -546,6 +601,7 @@ function M.mount(parentFrame, callbacks)
 				skipBtn.Visible = false
 
 				local win = res.winner
+				local winCat = LootboxCatalog.resolveCategory(win.skinId, win.category or spinCat)
 				local rMeta = LootboxCatalog.getRarity(win.rarity)
 				-- Dramatic rarity flash + reveal chime!
 				reelFlash.BackgroundColor3 = rMeta.color
@@ -553,13 +609,13 @@ function M.mount(parentFrame, callbacks)
 				tween(reelFlash, 0.85, { BackgroundTransparency = 1 })
 				MenuKit.sound(MenuKit.SND.craft, win.rarity == "Mythic" and 0.7 or 0.5, win.rarity == "Mythic" and 1.35 or 1.05)
 
-				local winMeta = CosmeticCatalog.get(spinCat, win.skinId)
+				local winMeta = CosmeticCatalog.get(winCat, win.skinId)
 				reelStatus.Text = "UNSEALED: " .. (winMeta and winMeta.name:upper() or win.skinId)
 				reelStatus.TextColor3 = rMeta.color
 
 				task.delay(skipRequested and 0.12 or 0.55, function()
 					refreshCaseUI(true)
-					openRevealModal(win.skinId, win.rarity, true, res.isNew, res.dupeYen, spinCat)
+					openRevealModal(win.skinId, win.rarity, true, res.isNew, res.dupeYen, winCat, { spellLevel = res.spellLevel, upgraded = res.upgraded })
 				end)
 			end
 		end)
