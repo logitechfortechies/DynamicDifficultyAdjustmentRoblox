@@ -12,7 +12,7 @@ local WardInfo = {}
 
 WardInfo.Currency = { symbol = "\u{00A5}", name = "YEN" }
 WardInfo.StartingYen = 500
-WardInfo.MaxYen = 999999
+WardInfo.MaxYen = 9999999
 
 -- yen per kill, by EnemyConfig type (the zombie's Type value)
 WardInfo.KillReward = { Ganado = 12, GanadoSprint = 18, Tank = 90, Horde = 8, default = 12,

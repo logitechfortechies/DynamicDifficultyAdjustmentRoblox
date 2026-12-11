@@ -3,16 +3,18 @@
 
 local Catalog = {}
 
-Catalog.PITY_LIMIT = 20
-Catalog.REEL_COUNT = 58
-Catalog.WIN_INDEX  = 46
+Catalog.PITY_LIMIT        = 20
+Catalog.COVERT_PITY_LIMIT = 20
+Catalog.MYTHIC_PITY_LIMIT = 60
+Catalog.REEL_COUNT        = 58
+Catalog.WIN_INDEX         = 46
 
 Catalog.RARITIES = {
-	MilSpec    = { id = "MilSpec",    name = "MIL-SPEC",           short = "MIL-SPEC",   order = 1, color = Color3.fromRGB(75, 105, 255),  bg = Color3.fromRGB(20, 28, 56), dupeYen = 6500 },
-	Restricted = { id = "Restricted", name = "RESTRICTED",         short = "RESTRICTED", order = 2, color = Color3.fromRGB(136, 71, 255),  bg = Color3.fromRGB(34, 20, 58), dupeYen = 14000 },
-	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(211, 44, 230),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 26000 },
-	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(235, 75, 75),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 45000 },
-	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(255, 215, 0),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 85000 },
+	MilSpec    = { id = "MilSpec",    name = "MIL-SPEC",           short = "MIL-SPEC",   order = 1, color = Color3.fromRGB(75, 105, 255),  bg = Color3.fromRGB(20, 28, 56), dupeYen = 8000 },
+	Restricted = { id = "Restricted", name = "RESTRICTED",         short = "RESTRICTED", order = 2, color = Color3.fromRGB(136, 71, 255),  bg = Color3.fromRGB(34, 20, 58), dupeYen = 16000 },
+	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(211, 44, 230),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 28000 },
+	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(235, 75, 75),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 48000 },
+	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(255, 215, 0),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 90000 },
 }
 
 Catalog.RARITY_ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythic" }
@@ -21,6 +23,7 @@ Catalog.CASES = {
 	{
 		id = "ShimokawaCase",
 		category = "WeaponSkins",
+		pityTrack = "Weapon",
 		name = "SHIMOKAWA RELIQUARY",
 		jp = "下川遺物箱",
 		price = 25000,
@@ -45,6 +48,7 @@ Catalog.CASES = {
 	{
 		id = "GrimoireCase",
 		category = "SpellSkins",
+		pityTrack = "Spell",
 		name = "ONMYO GRIMOIRE CASE",
 		jp = "陰陽霊装箱",
 		price = 50000,
@@ -69,6 +73,7 @@ Catalog.CASES = {
 	{
 		id = "OnmyoCase",
 		category = "WeaponSkins",
+		pityTrack = "Weapon",
 		name = "CURSED ONMYO CASE",
 		jp = "陰陽呪箱",
 		price = 65000,
@@ -101,6 +106,11 @@ end
 
 function Catalog.getRarity(id)
 	return Catalog.RARITIES[id] or Catalog.RARITIES.MilSpec
+end
+
+function Catalog.salvageValue(rarityId)
+	local rm = Catalog.getRarity(rarityId)
+	return rm and rm.dupeYen or 8000
 end
 
 function Catalog.resolveCategory(skinId, fallbackCat)

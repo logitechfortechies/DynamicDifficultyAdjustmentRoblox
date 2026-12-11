@@ -12,8 +12,12 @@ local RunService        = game:GetService("RunService")
 local HG             = ReplicatedStorage:WaitForChild("HorrorGame")
 local Modules        = HG:WaitForChild("Modules")
 local Remotes        = HG:WaitForChild("Remotes")
-local LootboxCatalog = require(Modules:WaitForChild("LootboxCatalog"))
+local LootboxCatalog  = require(Modules:WaitForChild("LootboxCatalog"))
 local CosmeticCatalog = require(Modules:WaitForChild("CosmeticCatalog"))
+local SpellData       = require(Modules:WaitForChild("SpellData"))
+
+local COVERT_LIMIT = LootboxCatalog.COVERT_PITY_LIMIT or 20
+local MYTHIC_LIMIT = LootboxCatalog.MYTHIC_PITY_LIMIT or 60
 
 local remote = Remotes:FindFirstChild("LootboxRemote")
 if not remote then
@@ -26,23 +30,40 @@ local store = nil
 pcall(function() store = DataStoreService:GetDataStore("TLN_Lootbox_v1") end)
 
 local rng = Random.new()
-local stats = {} -- player -> { opened = n, pity = n, dirty = bool }
+local stats = {} -- player -> { opened, weaponOpened, spellOpened, weaponPity, weaponMythicPity, spellPity, spellMythicPity, dirty }
 local busy = {}
 
 local function publish(player)
 	local st = stats[player]
 	if not st then return end
 	player:SetAttribute("Lootbox_Opened", st.opened)
-	player:SetAttribute("Lootbox_Pity", st.pity)
+	player:SetAttribute("Lootbox_WeaponOpened", st.weaponOpened)
+	player:SetAttribute("Lootbox_SpellOpened", st.spellOpened)
+	player:SetAttribute("Lootbox_WeaponPity", st.weaponPity)
+	player:SetAttribute("Lootbox_WeaponMythicPity", st.weaponMythicPity)
+	player:SetAttribute("Lootbox_SpellPity", st.spellPity)
+	player:SetAttribute("Lootbox_SpellMythicPity", st.spellMythicPity)
+	player:SetAttribute("Lootbox_Pity", math.max(st.weaponPity, st.spellPity))
 end
 
 local function loadPlayer(player)
-	local st = { opened = 0, pity = 0, dirty = false }
+	local st = {
+		opened = 0, weaponOpened = 0, spellOpened = 0,
+		weaponPity = 0, weaponMythicPity = 0,
+		spellPity = 0, spellMythicPity = 0,
+		dirty = false,
+	}
 	if store and player.UserId > 0 then
 		local ok, raw = pcall(function() return store:GetAsync("u_" .. player.UserId) end)
 		if ok and type(raw) == "table" then
 			st.opened = math.max(0, math.floor(tonumber(raw.opened) or 0))
-			st.pity = math.clamp(math.floor(tonumber(raw.pity) or 0), 0, LootboxCatalog.PITY_LIMIT)
+			st.weaponOpened = math.max(0, math.floor(tonumber(raw.weaponOpened) or 0))
+			st.spellOpened = math.max(0, math.floor(tonumber(raw.spellOpened) or 0))
+			local legacyPity = math.clamp(math.floor(tonumber(raw.pity) or 0), 0, COVERT_LIMIT)
+			st.weaponPity = math.clamp(math.floor(tonumber(raw.weaponPity) or legacyPity), 0, COVERT_LIMIT)
+			st.spellPity = math.clamp(math.floor(tonumber(raw.spellPity) or legacyPity), 0, COVERT_LIMIT)
+			st.weaponMythicPity = math.clamp(math.floor(tonumber(raw.weaponMythicPity) or 0), 0, MYTHIC_LIMIT)
+			st.spellMythicPity = math.clamp(math.floor(tonumber(raw.spellMythicPity) or 0), 0, MYTHIC_LIMIT)
 		end
 	end
 	stats[player] = st
@@ -53,7 +74,16 @@ local function savePlayer(player)
 	local st = stats[player]
 	if not st or not st.dirty or not store or player.UserId <= 0 then return end
 	st.dirty = false
-	local snap = { opened = st.opened, pity = st.pity }
+	local snap = {
+		opened = st.opened,
+		weaponOpened = st.weaponOpened,
+		spellOpened = st.spellOpened,
+		weaponPity = st.weaponPity,
+		weaponMythicPity = st.weaponMythicPity,
+		spellPity = st.spellPity,
+		spellMythicPity = st.spellMythicPity,
+		pity = math.max(st.weaponPity, st.spellPity),
+	}
 	pcall(function() store:SetAsync("u_" .. player.UserId, snap) end)
 end
 
@@ -127,12 +157,47 @@ local function buildReel(caseDef, winRarity, winSkinId)
 	return reel
 end
 
+local function pickMythicPreferUnowned(player, caseDef)
+	local list = caseDef.pool.Mythic
+	if not list or #list == 0 then return pickFromPool(caseDef, "Covert") end
+	local cosSnap = _G.TLN_GetCosmeticSnapshot and _G.TLN_GetCosmeticSnapshot(player) or nil
+	local unowned = {}
+	for _, sId in ipairs(list) do
+		local eCat = LootboxCatalog.resolveCategory(sId, caseDef.category)
+		local owned = false
+		if eCat == "SpellUnlocks" then
+			local meta = CosmeticCatalog.get("SpellUnlocks", sId)
+			owned = meta ~= nil and SpellData.level(player, meta.spell) > 0
+		elseif cosSnap and cosSnap.owned and cosSnap.owned[eCat] then
+			owned = cosSnap.owned[eCat][sId] == true
+		end
+		if not owned then table.insert(unowned, sId) end
+	end
+	if #unowned > 0 then
+		return unowned[rng:NextInteger(1, #unowned)]
+	end
+	return list[rng:NextInteger(1, #list)]
+end
+
 remote.OnServerInvoke = function(player, action, caseId)
 	local st = stats[player]
 	if not st then loadPlayer(player); st = stats[player] end
 
 	if action == "info" then
-		return { ok = true, opened = st.opened, pity = st.pity, pityLimit = LootboxCatalog.PITY_LIMIT }
+		return {
+			ok = true,
+			opened = st.opened,
+			weaponOpened = st.weaponOpened,
+			spellOpened = st.spellOpened,
+			weaponPity = st.weaponPity,
+			weaponMythicPity = st.weaponMythicPity,
+			spellPity = st.spellPity,
+			spellMythicPity = st.spellMythicPity,
+			pity = math.max(st.weaponPity, st.spellPity),
+			pityLimit = COVERT_LIMIT,
+			covertPityLimit = COVERT_LIMIT,
+			mythicPityLimit = MYTHIC_LIMIT,
+		}
 	end
 
 	if action ~= "open" then
@@ -157,57 +222,89 @@ remote.OnServerInvoke = function(player, action, caseId)
 		return { ok = false, msg = "Treasury unavailable." }
 	end
 
-	-- Roll authoritative winner (respecting pity limit)
-	local hitPity = (st.pity + 1) >= LootboxCatalog.PITY_LIMIT
-	local winRarity = rollRarity(caseDef, hitPity)
-	local winSkinId = pickFromPool(caseDef, winRarity)
+	-- Separate Weapon vs. Spell pity tracks with Covert (20) + ★ Mythic Hard Pity (60)!
+	local track = caseDef.pityTrack or (caseDef.category == "SpellSkins" and "Spell" or "Weapon")
+	local isSpellTrack = (track == "Spell")
+	local curCovert = isSpellTrack and st.spellPity or st.weaponPity
+	local curMythic = isSpellTrack and st.spellMythicPity or st.weaponMythicPity
+
+	local hitMythicPity = (curMythic + 1) >= MYTHIC_LIMIT and caseDef.pool.Mythic ~= nil
+	local hitCovertPity = (not hitMythicPity) and ((curCovert + 1) >= COVERT_LIMIT)
+
+	local winRarity, winSkinId
+	if hitMythicPity then
+		winRarity = "Mythic"
+		winSkinId = pickMythicPreferUnowned(player, caseDef)
+	elseif hitCovertPity then
+		winRarity = rollRarity(caseDef, true)
+		winSkinId = (winRarity == "Mythic") and pickMythicPreferUnowned(player, caseDef) or pickFromPool(caseDef, winRarity)
+	else
+		winRarity = rollRarity(caseDef, false)
+		winSkinId = pickFromPool(caseDef, winRarity)
+	end
 
 	st.opened += 1
-	if winRarity == "Covert" or winRarity == "Mythic" then
-		st.pity = 0
+	if isSpellTrack then st.spellOpened += 1 else st.weaponOpened += 1 end
+
+	local nextCovert, nextMythic
+	if winRarity == "Mythic" then
+		nextCovert, nextMythic = 0, 0
+	elseif winRarity == "Covert" then
+		nextCovert, nextMythic = 0, curMythic + 1
 	else
-		st.pity += 1
+		nextCovert, nextMythic = curCovert + 1, curMythic + 1
+	end
+	if isSpellTrack then
+		st.spellPity = nextCovert
+		st.spellMythicPity = nextMythic
+	else
+		st.weaponPity = nextCovert
+		st.weaponMythicPity = nextMythic
 	end
 	st.dirty = true
 	publish(player)
 	task.spawn(savePlayer, player)
 
-	-- Grant item atomically (disconnect-safe!): SpellUnlocks unlock/level up via WardSecretsService; Skins via CosmeticService
+	-- Grant atomically with STACKABLE DUPLICATES & TRADABLE SPELL SCROLLS!
 	local cat = LootboxCatalog.resolveCategory(winSkinId, caseDef.category or "WeaponSkins")
 	local itemMeta = CosmeticCatalog.get(cat, winSkinId)
-	local isNew, cosData, spellLevel, upgraded = true, nil, 0, false
-	local dupeYen = 0
+	local salvageYen = LootboxCatalog.salvageValue(winRarity)
+	local isNew, cosData, spellLevel, storedAsScroll, stackCount = true, nil, 0, false, 1
+
 	if cat == "SpellUnlocks" and itemMeta and itemMeta.spell then
-		local prevLv = tonumber(player:GetAttribute("SpellLv_" .. itemMeta.spell)) or 0
-		if _G.TLN_UnlockGachaSpell then
-			local _, unlockedNew, newLv = _G.TLN_UnlockGachaSpell(player, itemMeta.spell)
-			isNew = unlockedNew
-			spellLevel = newLv or 1
-			upgraded = (not isNew) and (spellLevel > prevLv)
-		end
-		if not isNew then
-			local rMeta = LootboxCatalog.getRarity(winRarity)
-			local baseDupe = rMeta and rMeta.dupeYen or 45000
-			dupeYen = upgraded and math.floor(baseDupe * 0.5) or baseDupe
-			addYen(player, dupeYen)
+		local prevLv = SpellData.level(player, itemMeta.spell)
+		if prevLv <= 0 then
+			if _G.TLN_UnlockGachaSpell then
+				local _, unlockedNew, newLv = _G.TLN_UnlockGachaSpell(player, itemMeta.spell)
+				isNew = unlockedNew
+				spellLevel = newLv or 1
+			end
+			cosData = _G.TLN_GetCosmeticSnapshot and _G.TLN_GetCosmeticSnapshot(player) or nil
+		else
+			-- Duplicate Gacha Spell -> stored as a Tradable Spell Scroll! (Player chooses: Use +1 Lv, Trade, or Sell for Yen)
+			isNew = false
+			storedAsScroll = true
+			spellLevel = prevLv
+			if _G.TLN_GrantCosmetic then
+				local _, _, snap, cnt = _G.TLN_GrantCosmetic(player, "SpellScrolls", winSkinId, false, true)
+				cosData = snap
+				stackCount = cnt or 1
+			end
 		end
 	else
 		if _G.TLN_GrantCosmetic then
-			local _, grantedNew, snap = _G.TLN_GrantCosmetic(player, cat, winSkinId, false)
+			local _, grantedNew, snap, cnt = _G.TLN_GrantCosmetic(player, cat, winSkinId, false, true)
 			isNew = grantedNew
 			cosData = snap
-		end
-		if not isNew then
-			local rMeta = LootboxCatalog.getRarity(winRarity)
-			dupeYen = rMeta and rMeta.dupeYen or 6500
-			addYen(player, dupeYen)
+			stackCount = cnt or 1
 		end
 	end
 
 	local reel = buildReel(caseDef, winRarity, winSkinId)
-	print(("[LootboxService] %s unsealed %s (%s) -> [%s] %s (%s)"):format(
-		player.Name, caseDef.id, cat, winRarity, itemMeta and itemMeta.name or winSkinId,
-		isNew and "NEW" or (upgraded and ("DUPE LV" .. spellLevel .. " +" .. dupeYen .. " Yen") or ("DUPE +" .. dupeYen .. " Yen"))
+	print(("[LootboxService] %s unsealed %s [%s track %d/%d | ★%d/%d] -> [%s] %s (%s)"):format(
+		player.Name, caseDef.id, track, nextCovert, COVERT_LIMIT, nextMythic, MYTHIC_LIMIT,
+		winRarity, itemMeta and itemMeta.name or winSkinId,
+		isNew and "NEW" or (storedAsScroll and ("SCROLL x" .. stackCount) or ("STACK x" .. stackCount))
 	))
 
 	task.delay(0.8, function() busy[player] = nil end)
@@ -215,19 +312,29 @@ remote.OnServerInvoke = function(player, action, caseId)
 		ok = true,
 		caseId = caseDef.id,
 		category = cat,
+		pityTrack = track,
 		winIndex = LootboxCatalog.WIN_INDEX,
 		winner = { skinId = winSkinId, rarity = winRarity, category = cat },
 		isNew = isNew,
-		dupeYen = dupeYen,
+		dupeYen = 0,
+		salvageYen = salvageYen,
+		stackCount = stackCount,
+		storedAsScroll = storedAsScroll,
 		spellLevel = spellLevel,
-		upgraded = upgraded,
+		hitMythicPity = hitMythicPity,
 		reel = reel,
-		pity = st.pity,
-		pityLimit = LootboxCatalog.PITY_LIMIT,
+		pity = nextCovert,
+		pityLimit = COVERT_LIMIT,
+		weaponPity = st.weaponPity,
+		weaponMythicPity = st.weaponMythicPity,
+		spellPity = st.spellPity,
+		spellMythicPity = st.spellMythicPity,
+		covertPityLimit = COVERT_LIMIT,
+		mythicPityLimit = MYTHIC_LIMIT,
 		opened = st.opened,
 		cosmetics = cosData,
-		subOffset = rng:NextNumber(-0.36, 0.36), -- CS2 razor-edge landing tension!
+		subOffset = rng:NextNumber(-0.36, 0.36),
 	}
 end
 
-print("[LootboxService] Active - 3 CS2 Reliquary Cases ready (Weapons ¥25k/¥65k, Spells ¥50k, 0.5% Mythic).")
+print("[LootboxService] Active - Separate Weapon & Spell Pity (20 Covert / 60 ★ Mythic Hard Pity) + Stackable Duplicates & Spell Scrolls.")

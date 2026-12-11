@@ -37,6 +37,7 @@ local okSell, SellPrices = pcall(require, Modules:WaitForChild("SellPrices", 5))
 local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
 local okArmUI, ArmoryUI = pcall(require, Modules:WaitForChild("ArmoryUI", 5))
 local okBoxUI, LootboxUI = pcall(require, Modules:WaitForChild("LootboxUI", 5))
+local okTrdUI, TradeUI = pcall(require, Modules:WaitForChild("TradeUI", 5))
 local Remotes = HG:WaitForChild("Remotes")
 local hubDeploy = Remotes:WaitForChild("HubDeploy", 30)
 local campRequest = Remotes:WaitForChild("CampRequest", 30)
@@ -209,10 +210,10 @@ frame(topBar, { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1),
 text(topBar, track("THE LAST NOOBIAN"), { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, sz = UDim2.fromOffset(330, 30), pos = UDim2.fromOffset(78, 22), z = 3 })
 text(topBar, track("SANCTUARY · SHIMOKAWA WARD"), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(330, 16), pos = UDim2.fromOffset(79, 54), z = 3 })
 
-local TABS = { "PLAY", "CHARACTER", "ARMORY", "CASES", "SHOP", "TRADERS", "TASKS", "SANCTUARY", "SETTINGS" }
+local TABS = { "PLAY", "CHARACTER", "ARMORY", "CASES", "TRADE", "SHOP", "TRADERS", "TASKS", "SANCTUARY", "SETTINGS" }
 local tabButtons, tabFrames, current = {}, {}, nil
-local tabRow = frame(topBar, { Name = "Tabs", Position = UDim2.fromOffset(384, 0), Size = UDim2.fromOffset(1260, 92), BackgroundTransparency = 1, ZIndex = 3 })
-new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 16), VerticalAlignment = Enum.VerticalAlignment.Center,
+local tabRow = frame(topBar, { Name = "Tabs", Position = UDim2.fromOffset(384, 0), Size = UDim2.fromOffset(1270, 92), BackgroundTransparency = 1, ZIndex = 3 })
+new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), VerticalAlignment = Enum.VerticalAlignment.Center,
 	SortOrder = Enum.SortOrder.LayoutOrder })
 local function setTab(name) end -- forward
 for i, name in ipairs(TABS) do
@@ -691,12 +692,14 @@ end)
 ---------------------------------------------------------------------------
 local AR = tabFrames.ARMORY
 local CS = tabFrames.CASES
-local armoryCtrl, lootboxCtrl = nil, nil
+local TR = tabFrames.TRADE
+local armoryCtrl, lootboxCtrl, tradeCtrl = nil, nil, nil
 
 local function refreshArmory()
 	if armoryCtrl then
 		local data = armoryCtrl.refresh()
 		if lootboxCtrl then lootboxCtrl.refresh(data) end
+		if tradeCtrl then tradeCtrl.refresh(data) end
 	end
 end
 
@@ -709,10 +712,18 @@ local function refreshCases()
 	end
 end
 
+local function refreshTrade()
+	if tradeCtrl then
+		local data = armoryCtrl and armoryCtrl.getState() or nil
+		tradeCtrl.refresh(data)
+	end
+end
+
 if okArmUI and ArmoryUI then
 	armoryCtrl = ArmoryUI.mount(AR, {
 		say = say,
 		openCases = function() setTab("CASES") end,
+		openTrade = function() setTab("TRADE") end,
 		onRefreshPlay = refreshPlay,
 	})
 end
@@ -722,14 +733,34 @@ if okBoxUI and LootboxUI then
 		say = say,
 		onCosmeticUpdate = function(data)
 			if armoryCtrl then armoryCtrl.refresh(data) end
+			if tradeCtrl then tradeCtrl.refresh(data) end
 			refreshPlay()
 		end,
 	})
 end
 
+if okTrdUI and TradeUI then
+	tradeCtrl = TradeUI.mount(TR, {
+		say = say,
+		onCosmeticUpdate = function(data)
+			if armoryCtrl then armoryCtrl.refresh(data) end
+			if lootboxCtrl then lootboxCtrl.refresh(data) end
+			refreshPlay()
+		end,
+		onInviteBadge = function(count)
+			local tb = tabButtons["TRADE"]
+			if tb and tb.b then
+				tb.b.Text = count > 0 and track(("TRADE (%d)"):format(count)) or track("TRADE")
+			end
+		end,
+		onOpenTradeTab = function() if _G.OpenLobbyHub then _G.OpenLobbyHub("TRADE") end end,
+	})
+end
+
 player:GetAttributeChangedSignal("Yen"):Connect(function()
 	if isOpen and current == "ARMORY" then refreshArmory()
-	elseif isOpen and current == "CASES" then refreshCases() end
+	elseif isOpen and current == "CASES" then refreshCases()
+	elseif isOpen and current == "TRADE" then refreshTrade() end
 end)
 
 ---------------------------------------------------------------------------
@@ -1205,7 +1236,7 @@ end
 -- Tabs, open / close, camera
 ---------------------------------------------------------------------------
 local isOpen = false
-local REFRESH = { PLAY = refreshPlay, CHARACTER = refreshCharacter, ARMORY = refreshArmory, CASES = refreshCases, SHOP = refreshShop, TASKS = refreshTasks, SANCTUARY = refreshCamp }
+local REFRESH = { PLAY = refreshPlay, CHARACTER = refreshCharacter, ARMORY = refreshArmory, CASES = refreshCases, TRADE = refreshTrade, SHOP = refreshShop, TASKS = refreshTasks, SANCTUARY = refreshCamp }
 function setTab(name)
 	if name == "SETTINGS" then
 		if _G.OpenSettings then
@@ -1386,6 +1417,7 @@ _G.CloseLobbyHub = closeHub
 _G.IsLobbyHubOpen = function() return isOpen end
 _G.OpenLootbox = function() openHub("CASES") end
 _G.OpenArmory = function() openHub("ARMORY") end
+_G.OpenTrade = function() openHub("TRADE") end
 
 exploreBtn.Activated:Connect(closeHub)
 closeTopBtn.Activated:Connect(closeHub)

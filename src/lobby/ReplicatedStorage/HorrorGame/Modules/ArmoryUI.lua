@@ -38,17 +38,23 @@ function M.mount(parentFrame, callbacks)
 	callbacks = callbacks or {}
 	local say = callbacks.say or function() end
 	local openCases = callbacks.openCases or function() end
+	local openTrade = callbacks.openTrade or function() end
 	local onRefreshPlay = callbacks.onRefreshPlay or function() end
 
 	local cosmeticRemote = Remotes:WaitForChild("CosmeticRemote", 15)
-	local cosState = { owned = {}, equipped = {}, weaponEquipped = {}, spellEquipped = {} }
+	local cosState = { owned = {}, counts = { WeaponSkins = {}, SpellSkins = {}, SpellScrolls = {} }, equipped = {}, weaponEquipped = {}, spellEquipped = {} }
 	local subTab = "skins"
 	local selWeaponId = CosmeticCatalog.WEAPONS[1].id
 	local selSkinId = "Standard"
 	local selSpellId = SpellData.ORDER[1] or "Kitsunebi"
 	local selSpellSkinId = "Default"
+	local selScrollId = (CosmeticCatalog.ITEMS.SpellUnlocks and CosmeticCatalog.ITEMS.SpellUnlocks[1] and CosmeticCatalog.ITEMS.SpellUnlocks[1].id) or "SPELL_Amaterasu"
 	local busy = false
 	local tabVisible = false
+	local function countOf(cat, id)
+		local c = cosState.counts and cosState.counts[cat]
+		return (c and tonumber(c[id])) or 0
+	end
 
 	local function clear(f)
 		for _, c in ipairs(f:GetChildren()) do
@@ -79,10 +85,11 @@ function M.mount(parentFrame, callbacks)
 	text(head, track("ARMORY & SKINS"), { font = OSW(Enum.FontWeight.Bold), size = 32, color = C.BONE, sz = UDim2.fromOffset(420, 38), pos = UDim2.fromOffset(26, 12), z = 3 })
 	text(head, "HIGH-POLY 3D WEAPON FINISHES & SPELL VFX/SFX SKINS  \u{00B7}  SAVED PERMANENTLY", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(680, 16), pos = UDim2.fromOffset(28, 56), z = 3 })
 
-	local btnSubSkins = makeBtn(head, "WEAPON SKINS (3D)", UDim2.fromOffset(770, 22), UDim2.fromOffset(220, 48), Color3.fromRGB(154, 30, 28), C.BONE, 4)
-	local btnSubSpells = makeBtn(head, "SPELL SKINS (3D)", UDim2.fromOffset(1002, 22), UDim2.fromOffset(220, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
-	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1234, 22), UDim2.fromOffset(220, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
-	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN RELIQUARY CASES", UDim2.fromOffset(1476, 22), UDim2.fromOffset(340, 48), Color3.fromRGB(64, 48, 16), GOLD, 4)
+	local btnSubSkins = makeBtn(head, "WEAPON SKINS", UDim2.fromOffset(666, 22), UDim2.fromOffset(186, 48), Color3.fromRGB(154, 30, 28), C.BONE, 4)
+	local btnSubSpells = makeBtn(head, "SPELL SKINS", UDim2.fromOffset(862, 22), UDim2.fromOffset(186, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
+	local btnSubScrolls = makeBtn(head, "SPELL SCROLLS", UDim2.fromOffset(1058, 22), UDim2.fromOffset(196, 48), Color3.fromRGB(36, 38, 46), GOLD, 4)
+	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1264, 22), UDim2.fromOffset(196, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
+	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN CASES", UDim2.fromOffset(1476, 22), UDim2.fromOffset(340, 48), Color3.fromRGB(64, 48, 16), GOLD, 4)
 	stGotoCases.Color = GOLD
 
 	-- VIEW 1: 3D WEAPON SKINS
@@ -111,6 +118,9 @@ function M.mount(parentFrame, callbacks)
 	local stageDescL = text(stageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(848, 48), pos = UDim2.fromOffset(26, 538), z = 4 })
 	local actionBtn, actionStroke = makeBtn(stageCol, "EQUIP SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(36, 108, 62), C.BONE, 5)
 	actionBtn.TextSize = 24
+	local sellSkinBtn = makeBtn(stageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(92, 66, 20), GOLD, 6)
+	sellSkinBtn.TextSize = 18
+	sellSkinBtn.Visible = false
 
 	local skinCol = panel(skinsView, UDim2.fromOffset(1334, 0), UDim2.fromOffset(506, 694), 2)
 	frame(skinCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = GOLD, ZIndex = 3 })
@@ -150,6 +160,9 @@ function M.mount(parentFrame, callbacks)
 	local spStageDescL = text(spStageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(848, 48), pos = UDim2.fromOffset(26, 538), z = 4 })
 	local spActionBtn, spActionStroke = makeBtn(spStageCol, "EQUIP SPELL SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(36, 108, 62), C.BONE, 5)
 	spActionBtn.TextSize = 24
+	local sellSpSkinBtn = makeBtn(spStageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(92, 66, 20), GOLD, 6)
+	sellSpSkinBtn.TextSize = 18
+	sellSpSkinBtn.Visible = false
 
 	local spSkinCol = panel(spellSkinsView, UDim2.fromOffset(1334, 0), UDim2.fromOffset(506, 694), 2)
 	frame(spSkinCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = GOLD, ZIndex = 3 })
@@ -159,6 +172,33 @@ function M.mount(parentFrame, callbacks)
 		ScrollBarThickness = 4, ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Parent = spSkinCol,
 	})
 	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = spSkinScroll })
+
+	-- VIEW 2B: TRADABLE GACHA SPELL SCROLLS (CONSUME +1 LV, SELL FOR YEN, OR TRADE!)
+	local scrollsView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
+	local scListCol = panel(scrollsView, UDim2.fromOffset(0, 0), UDim2.fromOffset(720, 694), 2)
+	frame(scListCol, { Size = UDim2.fromOffset(44, 2), BackgroundColor3 = GOLD, ZIndex = 3 })
+	text(scListCol, track("TRADABLE GACHA SPELL SCROLLS"), { font = OSW(Enum.FontWeight.Medium), size = 21, sz = UDim2.fromOffset(660, 26), pos = UDim2.fromOffset(20, 14), z = 3 })
+	text(scListCol, "DUPLICATE GACHA SPELL PULLS ARE STORED AS SCROLLS  \u{00B7}  USE FOR +1 LV, SELL, OR TRADE!", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.DIM, sz = UDim2.fromOffset(680, 14), pos = UDim2.fromOffset(20, 44), z = 3 })
+	local scScroll = new("ScrollingFrame", {
+		Position = UDim2.fromOffset(16, 68), Size = UDim2.fromOffset(688, 610), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 4, ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Parent = scListCol,
+	})
+	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scScroll })
+
+	local scStageCol = panel(scrollsView, UDim2.fromOffset(742, 0), UDim2.fromOffset(1098, 694), 2)
+	local scStageBar = frame(scStageCol, { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = GOLD, ZIndex = 4 })
+	local scStageRarL = text(scStageCol, "", { font = GOT(Enum.FontWeight.Bold), size = 12, color = GOLD, sz = UDim2.fromOffset(720, 18), pos = UDim2.fromOffset(28, 18), z = 4 })
+	local scStageTitleL = text(scStageCol, "", { font = OSW(Enum.FontWeight.Bold), size = 38, color = C.BONE, sz = UDim2.fromOffset(720, 44), pos = UDim2.fromOffset(28, 36), z = 4 })
+	local scStageStatusL = text(scStageCol, "", { font = OSW(Enum.FontWeight.Bold), size = 20, color = GOLD, sz = UDim2.fromOffset(320, 28), pos = UDim2.fromOffset(1070, 42), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
+	local scVpBox = frame(scStageCol, { Position = UDim2.fromOffset(28, 94), Size = UDim2.fromOffset(1042, 430), BackgroundColor3 = Color3.fromRGB(10, 12, 17), BackgroundTransparency = 0.08, ClipsDescendants = true, ZIndex = 3 })
+	MenuKit.stroke(scVpBox, C.LINE, 0.55)
+	local scrollVP = SpellViewport.create(scVpBox)
+	scrollVP:setActive(false)
+	local scStageDescL = text(scStageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(1042, 48), pos = UDim2.fromOffset(28, 538), z = 4 })
+	local scUseBtn = makeBtn(scStageCol, "USE SCROLL (+1 LV)", UDim2.fromOffset(28, 608), UDim2.fromOffset(340, 60), Color3.fromRGB(36, 114, 64), C.BONE, 5)
+	local scSellBtn = makeBtn(scStageCol, "SELL SCROLL", UDim2.fromOffset(380, 608), UDim2.fromOffset(340, 60), Color3.fromRGB(92, 66, 20), GOLD, 5)
+	local scTradeBtn = makeBtn(scStageCol, "TRADE IN SANCTUARY", UDim2.fromOffset(732, 608), UDim2.fromOffset(338, 60), Color3.fromRGB(48, 68, 122), C.BONE, 5)
+	scUseBtn.TextSize = 18; scSellBtn.TextSize = 18; scTradeBtn.TextSize = 18
 
 	-- VIEW 3: FLASHLIGHT LENSES & SURVIVOR TITLES
 	local vanityView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
@@ -271,6 +311,8 @@ function M.mount(parentFrame, callbacks)
 			text(b, rm and rm.name or "TRADITIONAL RITE", { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm and rm.color or C.DIM, sz = UDim2.fromOffset(315, 14), pos = UDim2.fromOffset(136, 14), z = 5 })
 			text(b, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 21, color = C.BONE, sz = UDim2.fromOffset(315, 26), pos = UDim2.fromOffset(136, 30), z = 5 })
 			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or "LOCKED  \u{00B7}  ONMYO GRIMOIRE CASE")
+			local cnt = (sk.id ~= "Default") and countOf("SpellSkins", sk.id) or 0
+			if cnt >= 2 then stText = stText .. ("  \u{00B7}  \u{00D7}%d"):format(cnt) end
 			local stCol = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
 			text(b, stText, { font = GOT(Enum.FontWeight.Bold), size = 11, color = stCol, sz = UDim2.fromOffset(315, 16), pos = UDim2.fromOffset(136, 66), z = 5 })
 
@@ -293,8 +335,17 @@ function M.mount(parentFrame, callbacks)
 		spStageRarL.TextColor3 = rm and rm.color or accent
 		spStageTitleL.Text = track((curSk and curSk.name or "Traditional Rite"):upper())
 		spStageDescL.Text = (curSk and curSk.desc) or ""
-		spStageStatusL.Text = isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "GRIMOIRE CASE")
+		local spCnt = (selSpellSkinId ~= "Default") and countOf("SpellSkins", selSpellSkinId) or 0
+		spStageStatusL.Text = (isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "GRIMOIRE CASE")) .. (spCnt >= 2 and (" (\u{00D7}" .. spCnt .. ")") or "")
 		spStageStatusL.TextColor3 = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
+
+		local canSellSp = spCnt >= 2
+		spActionBtn.Size = UDim2.fromOffset(canSellSp and 566 or 848, 60)
+		sellSpSkinBtn.Visible = canSellSp
+		if canSellSp then
+			local sal = LootboxCatalog.salvageValue(curSk and curSk.rarity)
+			sellSpSkinBtn.Text = ("SELL 1 DUPE (+%s%s)"):format(SYM, fmtYen(sal))
+		end
 
 		if isEq then
 			spActionBtn.Text = "\u{2713}  CURRENTLY EQUIPPED ON " .. sp.name:upper()
@@ -380,6 +431,8 @@ function M.mount(parentFrame, callbacks)
 			text(b, rm and rm.name or "FACTORY ISSUE", { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm and rm.color or C.DIM, sz = UDim2.fromOffset(290, 14), pos = UDim2.fromOffset(158, 14), z = 5 })
 			text(b, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 21, color = C.BONE, sz = UDim2.fromOffset(290, 26), pos = UDim2.fromOffset(158, 30), z = 5 })
 			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or "LOCKED  \u{00B7}  RELIQUARY CASE")
+			local cnt = (sk.id ~= "Standard") and countOf("WeaponSkins", sk.id) or 0
+			if cnt >= 2 then stText = stText .. ("  \u{00B7}  \u{00D7}%d"):format(cnt) end
 			local stCol = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
 			text(b, stText, { font = GOT(Enum.FontWeight.Bold), size = 11, color = stCol, sz = UDim2.fromOffset(290, 16), pos = UDim2.fromOffset(158, 66), z = 5 })
 
@@ -401,8 +454,17 @@ function M.mount(parentFrame, callbacks)
 		stageRarL.TextColor3 = accent
 		stageTitleL.Text = track((curSk and curSk.name or "Factory Issue"):upper())
 		stageDescL.Text = (curSk and curSk.desc) or ""
-		stageStatusL.Text = isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "CASE DROP")
+		local wCnt = (selSkinId ~= "Standard") and countOf("WeaponSkins", selSkinId) or 0
+		stageStatusL.Text = (isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "CASE DROP")) .. (wCnt >= 2 and (" (\u{00D7}" .. wCnt .. ")") or "")
 		stageStatusL.TextColor3 = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
+
+		local canSellW = wCnt >= 2
+		actionBtn.Size = UDim2.fromOffset(canSellW and 566 or 848, 60)
+		sellSkinBtn.Visible = canSellW
+		if canSellW then
+			local sal = LootboxCatalog.salvageValue(curSk and curSk.rarity)
+			sellSkinBtn.Text = ("SELL 1 DUPE (+%s%s)"):format(SYM, fmtYen(sal))
+		end
 
 		if isEq then
 			actionBtn.Text = "\u{2713}  CURRENTLY EQUIPPED ON " .. ((wMeta and wMeta.name or selWeaponId):upper())
@@ -528,26 +590,151 @@ function M.mount(parentFrame, callbacks)
 		onRefreshPlay()
 	end)
 
+	local function refreshScrollsView()
+		clear(scScroll)
+		local totalScrolls = 0
+		for _, item in ipairs(CosmeticCatalog.ITEMS.SpellUnlocks or {}) do
+			totalScrolls += countOf("SpellScrolls", item.id)
+		end
+		btnSubScrolls.Text = totalScrolls > 0 and ("SPELL SCROLLS (" .. totalScrolls .. ")") or "SPELL SCROLLS"
+		for idx, item in ipairs(CosmeticCatalog.ITEMS.SpellUnlocks or {}) do
+			local sp = SpellData.SPELLS[item.spell]
+			local lv = SpellData.level(player, item.spell)
+			local cnt = countOf("SpellScrolls", item.id)
+			local rm = LootboxCatalog.getRarity(item.rarity)
+			local on = (item.id == selScrollId)
+			local b = new("TextButton", {
+				Text = "", AutoButtonColor = false, LayoutOrder = idx, Size = UDim2.new(1, -6, 0, 90),
+				BackgroundColor3 = on and rm.bg or C.PANEL, BackgroundTransparency = on and 0.12 or 0.34, BorderSizePixel = 0, ZIndex = 4, Parent = scScroll,
+			})
+			MenuKit.stroke(b, on and rm.color or C.LINE, on and 0.1 or 0.78)
+			frame(b, { Size = UDim2.new(0, 5, 1, 0), BackgroundColor3 = rm.color, ZIndex = 5 })
+			local gTile = frame(b, { Position = UDim2.fromOffset(14, 15), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = Color3.fromRGB(16, 18, 26), ZIndex = 5 })
+			MenuKit.stroke(gTile, item.primary or rm.color, 0.35)
+			text(gTile, sp and sp.glyph or "\u{970A}", { font = GOT(Enum.FontWeight.Bold), size = 34, color = item.core or Color3.new(1, 1, 1), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 6 })
+			text(b, rm.name .. "  \u{00B7}  " .. (sp and sp.element or "SPELL"), { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm.color, sz = UDim2.fromOffset(420, 14), pos = UDim2.fromOffset(88, 12), z = 5 })
+			text(b, item.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 21, color = C.BONE, sz = UDim2.fromOffset(420, 26), pos = UDim2.fromOffset(88, 28), z = 5 })
+			local stLbl = (lv > 0 and ("SPELL LV " .. lv .. " / " .. SpellData.MAX_LEVEL) or "SPELL SEALED (LV 0)")
+			text(b, stLbl, { font = GOT(Enum.FontWeight.Bold), size = 11, color = lv > 0 and C.GREEN or C.DIM, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(88, 60), z = 5 })
+			local cntPill = frame(b, { Position = UDim2.new(1, -14, 0.5, -16), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(130, 32), BackgroundColor3 = cnt > 0 and Color3.fromRGB(48, 38, 14) or Color3.fromRGB(22, 24, 30), ZIndex = 6 })
+			MenuKit.stroke(cntPill, cnt > 0 and GOLD or C.LINE, cnt > 0 and 0.2 or 0.75)
+			text(cntPill, cnt > 0 and ("SCROLL \u{00D7}" .. cnt) or "NO SCROLLS", { font = OSW(Enum.FontWeight.Bold), size = 14, color = cnt > 0 and GOLD or C.DIM, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 7 })
+			b.Activated:Connect(function()
+				MenuKit.sound(MenuKit.SND.click, 0.22)
+				selScrollId = item.id
+				refreshScrollsView()
+			end)
+		end
+		local cur = CosmeticCatalog.get("SpellUnlocks", selScrollId)
+		if cur then
+			local rm = LootboxCatalog.getRarity(cur.rarity)
+			local lv = SpellData.level(player, cur.spell)
+			local cnt = countOf("SpellScrolls", cur.id)
+			local sal = LootboxCatalog.salvageValue(cur.rarity)
+			scStageBar.BackgroundColor3 = rm.color
+			scStageRarL.Text = rm.name .. "   \u{00B7}   TRADABLE GACHA SPELL SCROLL"
+			scStageRarL.TextColor3 = rm.color
+			scStageTitleL.Text = track(cur.name:upper())
+			scStageStatusL.Text = ("SCROLLS: \u{00D7}%d  \u{00B7}  SPELL LV %d"):format(cnt, lv)
+			scStageStatusL.TextColor3 = cnt > 0 and GOLD or C.DIM
+			scStageDescL.Text = cur.desc or ""
+			local canUse = cnt >= 1 and lv < SpellData.MAX_LEVEL
+			scUseBtn.Text = (lv >= SpellData.MAX_LEVEL) and "SPELL MAX LV 5" or (cnt >= 1 and (lv <= 0 and "UNSEAL SPELL (LV 1)" or ("USE SCROLL (\u{2192} LV " .. (lv + 1) .. ")")) or "NEED SCROLL")
+			scUseBtn.BackgroundColor3 = canUse and Color3.fromRGB(36, 114, 64) or Color3.fromRGB(38, 40, 46)
+			scSellBtn.Text = ("SELL 1 (+%s%s)"):format(SYM, fmtYen(sal))
+			scSellBtn.BackgroundColor3 = cnt >= 1 and Color3.fromRGB(92, 66, 20) or Color3.fromRGB(38, 40, 46)
+			scrollVP:setSpell(cur.spell, "Default")
+			scrollVP:setActive(tabVisible and subTab == "scrolls")
+		end
+	end
+
+	sellSkinBtn.Activated:Connect(function()
+		if busy or not cosmeticRemote or selSkinId == "Standard" then return end
+		busy = true
+		MenuKit.sound(MenuKit.SND.click, 0.35)
+		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("salvage", "WeaponSkins", selSkinId) end)
+		busy = false
+		if ok and type(res) == "table" then
+			if res.data then cosState = res.data end
+			say(res.msg or "Sold duplicate!", res.ok and GOLD or C.RED)
+		end
+		refreshSkinsView()
+		onRefreshPlay()
+	end)
+
+	sellSpSkinBtn.Activated:Connect(function()
+		if busy or not cosmeticRemote or selSpellSkinId == "Default" then return end
+		busy = true
+		MenuKit.sound(MenuKit.SND.click, 0.35)
+		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("salvage", "SpellSkins", selSpellSkinId) end)
+		busy = false
+		if ok and type(res) == "table" then
+			if res.data then cosState = res.data end
+			say(res.msg or "Sold duplicate!", res.ok and GOLD or C.RED)
+		end
+		refreshSpellSkinsView()
+		onRefreshPlay()
+	end)
+
+	scUseBtn.Activated:Connect(function()
+		if busy or not cosmeticRemote then return end
+		busy = true
+		MenuKit.sound(MenuKit.SND.craft, 0.4)
+		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("consumeScroll", "SpellScrolls", selScrollId) end)
+		busy = false
+		if ok and type(res) == "table" then
+			if res.data then cosState = res.data end
+			say(res.msg or "Updated!", res.ok and GOLD or C.RED)
+		end
+		refreshScrollsView()
+		onRefreshPlay()
+	end)
+
+	scSellBtn.Activated:Connect(function()
+		if busy or not cosmeticRemote then return end
+		busy = true
+		MenuKit.sound(MenuKit.SND.click, 0.35)
+		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("salvage", "SpellScrolls", selScrollId) end)
+		busy = false
+		if ok and type(res) == "table" then
+			if res.data then cosState = res.data end
+			say(res.msg or "Sold scroll!", res.ok and GOLD or C.RED)
+		end
+		refreshScrollsView()
+		onRefreshPlay()
+	end)
+
+	scTradeBtn.Activated:Connect(function()
+		MenuKit.sound(MenuKit.SND.click, 0.25)
+		openTrade()
+	end)
+
 	local function setSubTab(t)
 		subTab = t
 		skinsView.Visible = t == "skins"
 		spellSkinsView.Visible = t == "spells"
+		scrollsView.Visible = t == "scrolls"
 		vanityView.Visible = t == "vanity"
 		btnSubSkins.BackgroundColor3 = t == "skins" and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 46)
 		btnSubSkins.TextColor3 = t == "skins" and C.BONE or C.SOFT
 		btnSubSpells.BackgroundColor3 = t == "spells" and Color3.fromRGB(32, 92, 134) or Color3.fromRGB(36, 38, 46)
 		btnSubSpells.TextColor3 = t == "spells" and C.BONE or C.SOFT
+		btnSubScrolls.BackgroundColor3 = t == "scrolls" and Color3.fromRGB(118, 86, 20) or Color3.fromRGB(36, 38, 46)
+		btnSubScrolls.TextColor3 = t == "scrolls" and C.BONE or GOLD
 		btnSubVanity.BackgroundColor3 = t == "vanity" and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 46)
 		btnSubVanity.TextColor3 = t == "vanity" and C.BONE or C.SOFT
 		weaponVP:setActive(tabVisible and t == "skins")
 		spellVP:setActive(tabVisible and t == "spells")
+		scrollVP:setActive(tabVisible and t == "scrolls")
 		if t == "skins" then refreshSkinsView()
 		elseif t == "spells" then refreshSpellSkinsView()
+		elseif t == "scrolls" then refreshScrollsView()
 		else refreshVanityView() end
 	end
 
 	btnSubSkins.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("skins") end)
 	btnSubSpells.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("spells") end)
+	btnSubScrolls.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("scrolls") end)
 	btnSubVanity.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("vanity") end)
 	btnGotoCases.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.25); openCases() end)
 
@@ -561,8 +748,14 @@ function M.mount(parentFrame, callbacks)
 				cosState = res.data
 			end
 		end
+		local totalScrolls = 0
+		for _, item in ipairs(CosmeticCatalog.ITEMS.SpellUnlocks or {}) do
+			totalScrolls += countOf("SpellScrolls", item.id)
+		end
+		btnSubScrolls.Text = totalScrolls > 0 and ("SPELL SCROLLS (" .. totalScrolls .. ")") or "SPELL SCROLLS"
 		if subTab == "skins" then refreshSkinsView()
 		elseif subTab == "spells" then refreshSpellSkinsView()
+		elseif subTab == "scrolls" then refreshScrollsView()
 		else refreshVanityView() end
 		return cosState
 	end
@@ -570,6 +763,7 @@ function M.mount(parentFrame, callbacks)
 		tabVisible = on
 		weaponVP:setActive(on and subTab == "skins")
 		spellVP:setActive(on and subTab == "spells")
+		scrollVP:setActive(on and subTab == "scrolls")
 	end
 	function ctrl.getState()
 		return cosState

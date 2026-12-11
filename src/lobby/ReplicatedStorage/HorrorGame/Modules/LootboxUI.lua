@@ -48,6 +48,11 @@ function M.mount(parentFrame, callbacks)
 	local spinning = false
 	local skipRequested = false
 	local cosOwnedByCat = { WeaponSkins = {}, SpellSkins = {} }
+	local cosCountsByCat = { WeaponSkins = {}, SpellSkins = {}, SpellScrolls = {} }
+	local function getCount(cat, id)
+		local tbl = cosCountsByCat[cat]
+		return (tbl and tonumber(tbl[id])) or 0
+	end
 	local function isOwned(cat, id)
 		if cat == "SpellUnlocks" then
 			local sk = CosmeticCatalog.get("SpellUnlocks", id)
@@ -57,9 +62,16 @@ function M.mount(parentFrame, callbacks)
 		return tbl and tbl[id] == true or false
 	end
 	local function syncOwned(cosData)
-		if type(cosData) ~= "table" or type(cosData.owned) ~= "table" then return end
-		if type(cosData.owned.WeaponSkins) == "table" then cosOwnedByCat.WeaponSkins = cosData.owned.WeaponSkins end
-		if type(cosData.owned.SpellSkins) == "table" then cosOwnedByCat.SpellSkins = cosData.owned.SpellSkins end
+		if type(cosData) ~= "table" then return end
+		if type(cosData.owned) == "table" then
+			if type(cosData.owned.WeaponSkins) == "table" then cosOwnedByCat.WeaponSkins = cosData.owned.WeaponSkins end
+			if type(cosData.owned.SpellSkins) == "table" then cosOwnedByCat.SpellSkins = cosData.owned.SpellSkins end
+		end
+		if type(cosData.counts) == "table" then
+			cosCountsByCat.WeaponSkins = type(cosData.counts.WeaponSkins) == "table" and cosData.counts.WeaponSkins or {}
+			cosCountsByCat.SpellSkins = type(cosData.counts.SpellSkins) == "table" and cosData.counts.SpellSkins or {}
+			cosCountsByCat.SpellScrolls = type(cosData.counts.SpellScrolls) == "table" and cosData.counts.SpellScrolls or {}
+		end
 	end
 
 	local function clear(f)
@@ -106,17 +118,21 @@ function M.mount(parentFrame, callbacks)
 		caseCards[cDef.id] = { btn = b, stroke = st, def = cDef }
 	end
 
-	-- Right half of top bar: Transparent Drop Odds + Pity Counter + OPEN CASE CTA
+	-- Right half of top bar: Transparent Drop Odds + Separate Weapon/Spell Dual Pity (Covert 20 + ★ Mythic 60) + OPEN CASE CTA
 	local oddsPanel = frame(topRow, { Position = UDim2.fromOffset(896, 16), Size = UDim2.fromOffset(556, 112), BackgroundColor3 = Color3.fromRGB(12, 14, 18), BackgroundTransparency = 0.2, ZIndex = 3 })
 	MenuKit.stroke(oddsPanel, C.LINE, 0.72)
-	text(oddsPanel, "TRANSPARENT DROP ODDS  \u{00B7}  DUPLICATES REFUND YEN", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(530, 16), pos = UDim2.fromOffset(14, 10), z = 4 })
-	local oddsRow = frame(oddsPanel, { Position = UDim2.fromOffset(14, 30), Size = UDim2.fromOffset(528, 36), BackgroundTransparency = 1, ZIndex = 4 })
+	local oddsTitle = text(oddsPanel, "TRANSPARENT DROP ODDS  \u{00B7}  STACKABLE DUPES (TRADE OR SELL)", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.DIM, sz = UDim2.fromOffset(390, 14), pos = UDim2.fromOffset(14, 6), z = 4 })
+	local openedLabel = text(oddsPanel, "OPENED: 0", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.DIM, sz = UDim2.fromOffset(140, 14), pos = UDim2.fromOffset(542, 6), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
+	local oddsRow = frame(oddsPanel, { Position = UDim2.fromOffset(14, 22), Size = UDim2.fromOffset(528, 34), BackgroundTransparency = 1, ZIndex = 4 })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = oddsRow })
 
-	local pityLabel = text(oddsPanel, "COVERT / MYTHIC PITY: 0 / 20", { font = GOT(Enum.FontWeight.Bold), size = 11, color = GOLD, sz = UDim2.fromOffset(320, 16), pos = UDim2.fromOffset(14, 74), z = 4 })
-	local openedLabel = text(oddsPanel, "OPENED: 0", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(180, 16), pos = UDim2.fromOffset(540, 74), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
-	local pityTrack = frame(oddsPanel, { Position = UDim2.fromOffset(14, 94), Size = UDim2.fromOffset(528, 7), BackgroundColor3 = C.FAINT, ZIndex = 4 })
-	local pityFill = frame(pityTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, ZIndex = 5 })
+	local pityLabel = text(oddsPanel, "WEAPON COVERT PITY: 0 / 20", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(235, 95, 95), sz = UDim2.fromOffset(528, 13), pos = UDim2.fromOffset(14, 60), z = 4 })
+	local pityTrack = frame(oddsPanel, { Position = UDim2.fromOffset(14, 75), Size = UDim2.fromOffset(528, 5), BackgroundColor3 = C.FAINT, ZIndex = 4 })
+	local pityFill = frame(pityTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(235, 75, 75), ZIndex = 5 })
+
+	local mythicPityLabel = text(oddsPanel, "\u{2605} WEAPON MYTHIC HARD PITY: 0 / 60", { font = GOT(Enum.FontWeight.Bold), size = 10, color = GOLD, sz = UDim2.fromOffset(528, 13), pos = UDim2.fromOffset(14, 84), z = 4 })
+	local mythicTrack = frame(oddsPanel, { Position = UDim2.fromOffset(14, 99), Size = UDim2.fromOffset(528, 6), BackgroundColor3 = C.FAINT, ZIndex = 4 })
+	local mythicFill = frame(mythicTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, ZIndex = 5 })
 
 	local openBtn, openStroke = makeBtn(topRow, "UNSEAL CASE", UDim2.fromOffset(1474, 22), UDim2.fromOffset(346, 68), Color3.fromRGB(154, 30, 28), C.BONE, 5)
 	openBtn.TextSize = 26
@@ -191,12 +207,21 @@ function M.mount(parentFrame, callbacks)
 	modalSfxBtn.Visible = false
 
 	local modalDescL = text(modalBox, "", { size = 16, color = C.SOFT, wrap = true, sz = UDim2.fromOffset(1008, 44), pos = UDim2.fromOffset(36, 540), z = 27 })
-	local modalEquipBtn = makeBtn(modalBox, "EQUIP SKIN NOW", UDim2.fromOffset(36, 600), UDim2.fromOffset(320, 58), Color3.fromRGB(36, 108, 62), C.BONE, 28)
-	local modalAgainBtn = makeBtn(modalBox, "OPEN ANOTHER", UDim2.fromOffset(380, 600), UDim2.fromOffset(320, 58), Color3.fromRGB(154, 30, 28), C.BONE, 28)
-	local modalCloseBtn = makeBtn(modalBox, "CLOSE", UDim2.fromOffset(724, 600), UDim2.fromOffset(320, 58), Color3.fromRGB(40, 42, 48), C.BONE, 28)
+	local modalEquipBtn = makeBtn(modalBox, "EQUIP SKIN NOW", UDim2.fromOffset(36, 600), UDim2.fromOffset(242, 58), Color3.fromRGB(36, 108, 62), C.BONE, 28)
+	local modalSellBtn = makeBtn(modalBox, "SELL DUPE", UDim2.fromOffset(290, 600), UDim2.fromOffset(242, 58), Color3.fromRGB(92, 66, 20), GOLD, 28)
+	local modalAgainBtn = makeBtn(modalBox, "OPEN ANOTHER", UDim2.fromOffset(544, 600), UDim2.fromOffset(242, 58), Color3.fromRGB(154, 30, 28), C.BONE, 28)
+	local modalCloseBtn = makeBtn(modalBox, "CLOSE", UDim2.fromOffset(798, 600), UDim2.fromOffset(246, 58), Color3.fromRGB(40, 42, 48), C.BONE, 28)
+	modalEquipBtn.TextSize = 16
+	modalSellBtn.TextSize = 15
+	modalAgainBtn.TextSize = 16
+	modalCloseBtn.TextSize = 16
+	modalSellBtn.Visible = false
 
 	local modalItem = nil
 	local modalCat = "WeaponSkins"
+	local modalPrimaryAction = "equip"
+	local modalSellCat = nil
+	local refreshCaseUI -- forward
 	local function closeModal()
 		modal.Visible = false
 		revealVP:setActive(false)
@@ -239,27 +264,34 @@ function M.mount(parentFrame, callbacks)
 		extra = extra or {}
 		modalItem = sk
 		modalCat = category
+		modalPrimaryAction = "equip"
+		modalSellCat = nil
+		modalSellBtn.Visible = false
 		modalStroke.Color = rMeta.color
 		modalBar.BackgroundColor3 = rMeta.color
 		modalTitleL.Text = track(sk.name:upper())
 		modalDescL.Text = sk.desc or ""
+		local salVal = extra.salvageYen or LootboxCatalog.salvageValue(rarityKey or sk.rarity)
+		local scrollCnt = (category == "SpellUnlocks") and getCount("SpellScrolls", sk.id) or 0
+		local skinCnt = (category == "WeaponSkins" or category == "SpellSkins") and getCount(category, sk.id) or 0
+		local pitySuffix = extra.hitMythicPity and "  \u{00B7}  \u{2605} HARD PITY!" or ""
+
 		if isUnbox then
 			if category == "SpellUnlocks" then
 				if isNew then
-					modalBadge.Text = rarityKey == "Mythic" and "\u{2605} FORBIDDEN SPELL UNLOCKED! (LV 1)" or "STRONG SPELL UNLOCKED! (LV 1)"
+					modalBadge.Text = (rarityKey == "Mythic" and "\u{2605} FORBIDDEN SPELL UNLOCKED! (LV 1)" or "STRONG SPELL UNLOCKED! (LV 1)") .. pitySuffix
 					modalBadge.TextColor3 = rarityKey == "Mythic" and GOLD or C.GREEN
-				elseif extra.upgraded then
-					modalBadge.Text = ("LEVEL UP \u{2192} LV %d  \u{00B7}  +%s%s YEN"):format(extra.spellLevel or 2, SYM, fmtYen(dupeYen or 0))
-					modalBadge.TextColor3 = GOLD
 				else
-					modalBadge.Text = ("MAX LV DUPLICATE  \u{00B7}  +%s%s YEN"):format(SYM, fmtYen(dupeYen or 0))
+					local cnt = math.max(1, extra.stackCount or scrollCnt)
+					modalBadge.Text = ("\u{2605} SPELL SCROLL STORED (\u{00D7}%d) · TRADABLE"):format(cnt) .. pitySuffix
 					modalBadge.TextColor3 = GOLD
 				end
 			elseif isNew then
-				modalBadge.Text = "NEW SKIN UNLOCKED!"
+				modalBadge.Text = "NEW SKIN UNLOCKED!" .. pitySuffix
 				modalBadge.TextColor3 = C.GREEN
 			else
-				modalBadge.Text = ("DUPLICATE  \u{00B7}  +%s%s YEN"):format(SYM, fmtYen(dupeYen or 0))
+				local cnt = math.max(2, extra.stackCount or skinCnt)
+				modalBadge.Text = ("DUPLICATE STORED (\u{00D7}%d) · TRADE OR SELL"):format(cnt) .. pitySuffix
 				modalBadge.TextColor3 = GOLD
 			end
 			modalAgainBtn.Visible = true
@@ -267,22 +299,54 @@ function M.mount(parentFrame, callbacks)
 			local owned = isOwned(category, sk.id)
 			if category == "SpellUnlocks" then
 				local lv = SpellData.level(player, sk.spell)
-				modalBadge.Text = lv > 0 and ("\u{2713} UNLOCKED \u{00B7} LV " .. lv) or "LOCKED \u{00B7} UNBOX TO UNSEAL"
+				if lv > 0 and scrollCnt > 0 then
+					modalBadge.Text = ("\u{2713} LV %d  \u{00B7}  %d TRADABLE SCROLL%s"):format(lv, scrollCnt, scrollCnt > 1 and "S" or "")
+					modalBadge.TextColor3 = GOLD
+				elseif lv > 0 then
+					modalBadge.Text = "\u{2713} UNLOCKED \u{00B7} LV " .. lv
+					modalBadge.TextColor3 = C.GREEN
+				elseif scrollCnt > 0 then
+					modalBadge.Text = ("\u{2605} %d SCROLL%s IN VAULT"):format(scrollCnt, scrollCnt > 1 and "S" or "")
+					modalBadge.TextColor3 = GOLD
+				else
+					modalBadge.Text = "LOCKED \u{00B7} UNBOX OR TRADE"
+					modalBadge.TextColor3 = C.DIM
+				end
 			else
-				modalBadge.Text = owned and "\u{2713} OWNED IN ARMORY" or "LOCKED \u{00B7} UNBOX TO CLAIM"
+				if owned and skinCnt >= 2 then
+					modalBadge.Text = ("\u{2713} OWNED (\u{00D7}%d) · TRADABLE"):format(skinCnt)
+					modalBadge.TextColor3 = GOLD
+				else
+					modalBadge.Text = owned and "\u{2713} OWNED IN ARMORY" or "LOCKED \u{00B7} UNBOX OR TRADE"
+					modalBadge.TextColor3 = owned and C.GREEN or C.DIM
+				end
 			end
-			modalBadge.TextColor3 = owned and C.GREEN or C.DIM
 			modalAgainBtn.Visible = false
 		end
-		local canEquip = isUnbox or isOwned(category, sk.id)
-		modalEquipBtn.Visible = canEquip
+
 		modal.Visible = true
 		if category == "SpellUnlocks" then
 			local sp = SpellData.SPELLS[sk.spell]
+			local lv = SpellData.level(player, sk.spell)
 			local spLabel = sp and (sp.name .. " · " .. sp.element) or sk.spell
 			modalRarL.Text = track((rMeta.name or rarityKey) .. "   \u{00B7}   " .. spLabel:upper() .. " SPELL UNLOCK")
 			modalRarL.TextColor3 = rMeta.color
-			modalEquipBtn.Text = ("EQUIP %s TO SLOT 3 [H]"):format((sp and sp.name or sk.spell):upper())
+			if scrollCnt >= 1 and lv < SpellData.MAX_LEVEL then
+				modalPrimaryAction = "consumeScroll"
+				modalEquipBtn.Text = lv <= 0 and ("UNSEAL SCROLL (LV 1)") or ("USE SCROLL (\u{2192} LV " .. (lv + 1) .. ")")
+				modalEquipBtn.Visible = true
+			elseif lv > 0 then
+				modalPrimaryAction = "equip"
+				modalEquipBtn.Text = ("EQUIP TO SLOT 3 [H]")
+				modalEquipBtn.Visible = true
+			else
+				modalEquipBtn.Visible = false
+			end
+			if scrollCnt >= 1 then
+				modalSellCat = "SpellScrolls"
+				modalSellBtn.Text = ("SELL SCROLL (+%s%s)"):format(SYM, fmtYen(salVal))
+				modalSellBtn.Visible = true
+			end
 			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  CINEMATIC ONMYODO SPELL"
 			modalSfxBtn.Visible = true
 			revealVP:setActive(false)
@@ -298,6 +362,12 @@ function M.mount(parentFrame, callbacks)
 			modalRarL.Text = track((rMeta.name or rarityKey) .. "   \u{00B7}   " .. spLabel:upper() .. " SPELL SKIN")
 			modalRarL.TextColor3 = rMeta.color
 			modalEquipBtn.Text = ("EQUIP ON %s"):format((sp and sp.name or sk.spell):upper())
+			modalEquipBtn.Visible = isUnbox or isOwned(category, sk.id)
+			if skinCnt >= 2 or (isUnbox and not isNew) then
+				modalSellCat = "SpellSkins"
+				modalSellBtn.Text = ("SELL DUPE (+%s%s)"):format(SYM, fmtYen(salVal))
+				modalSellBtn.Visible = true
+			end
 			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  LIVE 3D SPELL VFX & SFX SKIN"
 			modalSfxBtn.Visible = true
 			revealVP:setActive(false)
@@ -312,6 +382,12 @@ function M.mount(parentFrame, callbacks)
 			modalRarL.Text = track((rMeta.name or rarityKey) .. "   \u{00B7}   " .. (wMeta and wMeta.name:upper() or sk.weapon:upper()))
 			modalRarL.TextColor3 = rMeta.color
 			modalEquipBtn.Text = ("EQUIP ON %s"):format((wMeta and wMeta.name or sk.weapon):upper())
+			modalEquipBtn.Visible = isUnbox or isOwned(category, sk.id)
+			if skinCnt >= 2 or (isUnbox and not isNew) then
+				modalSellCat = "WeaponSkins"
+				modalSellBtn.Text = ("SELL DUPE (+%s%s)"):format(SYM, fmtYen(salVal))
+				modalSellBtn.Visible = true
+			end
 			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  HIGH-POLY 3D WEAPON SKIN"
 			local wfx = CosmeticCatalog.getWeaponFx and CosmeticCatalog.getWeaponFx(sk.id) or nil
 			modalSfxBtn.Visible = (wfx ~= nil and wfx.shotSound ~= nil)
@@ -324,6 +400,21 @@ function M.mount(parentFrame, callbacks)
 	modalEquipBtn.Activated:Connect(function()
 		if not modalItem then return end
 		MenuKit.sound(MenuKit.SND.craft, 0.4)
+		if modalPrimaryAction == "consumeScroll" then
+			if not cosmeticRemote then return end
+			local ok, res = pcall(function() return cosmeticRemote:InvokeServer("consumeScroll", "SpellScrolls", modalItem.id) end)
+			if ok and type(res) == "table" and res.ok then
+				say(res.msg or "Scroll channeled!", GOLD)
+				if res.data then syncOwned(res.data); onCosmeticUpdate(res.data) end
+				modalEquipBtn.Text = "\u{2713} LEVEL UP (LV " .. tostring(res.level or 1) .. ")!"
+				modalPrimaryAction = "equip"
+				if (res.remaining or 0) <= 0 then modalSellBtn.Visible = false end
+				if refreshCaseUI then refreshCaseUI(true) end
+			else
+				say(ok and tostring(res and res.msg) or "Failed to use scroll.", C.RED)
+			end
+			return
+		end
 		if modalCat == "SpellUnlocks" then
 			if not spellEquipRemote then return end
 			local ok, eqOk, msg = pcall(function() return spellEquipRemote:InvokeServer(modalItem.spell, 3) end)
@@ -349,6 +440,29 @@ function M.mount(parentFrame, callbacks)
 			modalEquipBtn.Text = "\u{2713} EQUIPPED!"
 		else
 			say(ok and tostring(res and res.msg) or "Failed to equip.", C.RED)
+		end
+	end)
+
+	modalSellBtn.Activated:Connect(function()
+		if not modalItem or not modalSellCat or not cosmeticRemote then return end
+		MenuKit.sound(MenuKit.SND.click, 0.35)
+		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("salvage", modalSellCat, modalItem.id) end)
+		if ok and type(res) == "table" and res.ok then
+			say(res.msg or "Sold duplicate!", GOLD)
+			if res.data then syncOwned(res.data); onCosmeticUpdate(res.data) end
+			local minMore = (modalSellCat == "SpellScrolls") and 1 or 2
+			if (res.remaining or 0) < minMore then
+				modalSellBtn.Visible = false
+				if modalPrimaryAction == "consumeScroll" then
+					modalPrimaryAction = "equip"
+					modalEquipBtn.Text = "EQUIP TO SLOT 3 [H]"
+				end
+			else
+				modalBadge.Text = ("REMAINING IN VAULT: \u{00D7}%d"):format(res.remaining)
+			end
+			if refreshCaseUI then refreshCaseUI(true) end
+		else
+			say(ok and tostring(res and res.msg) or "Could not sell duplicate.", C.RED)
 		end
 	end)
 
@@ -435,7 +549,7 @@ function M.mount(parentFrame, callbacks)
 		tape.Position = UDim2.fromOffset(18, 26)
 	end
 
-	local function refreshCaseUI(keepTape)
+	refreshCaseUI = function(keepTape)
 		local cDef = LootboxCatalog.getCase(selCaseId)
 		if not cDef then return end
 		for id, cc in pairs(caseCards) do
@@ -447,17 +561,26 @@ function M.mount(parentFrame, callbacks)
 		clear(oddsRow)
 		for idx, o in ipairs(cDef.odds) do
 			local rm = LootboxCatalog.getRarity(o.rarity)
-			local pill = frame(oddsRow, { Size = UDim2.fromOffset(98, 34), BackgroundColor3 = rm.bg, BackgroundTransparency = 0.1, LayoutOrder = idx, ZIndex = 5 })
+			local pill = frame(oddsRow, { Size = UDim2.fromOffset(98, 32), BackgroundColor3 = rm.bg, BackgroundTransparency = 0.1, LayoutOrder = idx, ZIndex = 5 })
 			MenuKit.stroke(pill, rm.color, 0.35)
-			text(pill, rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(92, 13), pos = UDim2.fromOffset(3, 3), x = Enum.TextXAlignment.Center, z = 6 })
-			text(pill, string.format("%.1f%%", o.weight), { font = OSW(Enum.FontWeight.Bold), size = 15, color = C.BONE, sz = UDim2.fromOffset(92, 16), pos = UDim2.fromOffset(3, 15), x = Enum.TextXAlignment.Center, z = 6 })
+			text(pill, rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(92, 12), pos = UDim2.fromOffset(3, 2), x = Enum.TextXAlignment.Center, z = 6 })
+			text(pill, string.format("%.1f%%", o.weight), { font = OSW(Enum.FontWeight.Bold), size = 14, color = C.BONE, sz = UDim2.fromOffset(92, 16), pos = UDim2.fromOffset(3, 14), x = Enum.TextXAlignment.Center, z = 6 })
 		end
-		-- Pity + Opens
-		local pity = tonumber(player:GetAttribute("Lootbox_Pity")) or 0
-		local opened = tonumber(player:GetAttribute("Lootbox_Opened")) or 0
-		pityLabel.Text = ("COVERT / MYTHIC PITY:  %d / %d"):format(pity, LootboxCatalog.PITY_LIMIT)
-		openedLabel.Text = ("CASES UNSEALED:  %d"):format(opened)
-		pityFill.Size = UDim2.fromScale(math.clamp(pity / LootboxCatalog.PITY_LIMIT, 0, 1), 1)
+		-- Separate Weapon vs. Spell Pity Tracks (Covert 20 + ★ Mythic Hard Pity 60)
+		local isSpellTrack = (cDef.pityTrack == "Spell") or (cDef.category == "SpellSkins")
+		local covLimit = LootboxCatalog.COVERT_PITY_LIMIT or 20
+		local mytLimit = LootboxCatalog.MYTHIC_PITY_LIMIT or 60
+		local covPity = tonumber(player:GetAttribute(isSpellTrack and "Lootbox_SpellPity" or "Lootbox_WeaponPity")) or 0
+		local mytPity = tonumber(player:GetAttribute(isSpellTrack and "Lootbox_SpellMythicPity" or "Lootbox_WeaponMythicPity")) or 0
+		local trackOpened = tonumber(player:GetAttribute(isSpellTrack and "Lootbox_SpellOpened" or "Lootbox_WeaponOpened")) or 0
+		oddsTitle.Text = isSpellTrack
+			and "SPELL TRACK ODDS  \u{00B7}  STACKABLE DUPES & TRADABLE SCROLLS"
+			or "WEAPON TRACK ODDS  \u{00B7}  STACKABLE DUPES (TRADE OR SELL)"
+		pityLabel.Text = (isSpellTrack and "SPELL COVERT+ PITY:  %d / %d" or "WEAPON COVERT+ PITY:  %d / %d"):format(covPity, covLimit)
+		mythicPityLabel.Text = (isSpellTrack and "\u{2605} FORBIDDEN SPELL HARD PITY (GUARANTEED):  %d / %d" or "\u{2605} MYTHIC WEAPON HARD PITY (GUARANTEED):  %d / %d"):format(mytPity, mytLimit)
+		openedLabel.Text = ("%s OPENED: %d"):format(isSpellTrack and "SPELL" or "WEAPON", trackOpened)
+		pityFill.Size = UDim2.fromScale(math.clamp(covPity / covLimit, 0, 1), 1)
+		mythicFill.Size = UDim2.fromScale(math.clamp(mytPity / mytLimit, 0, 1), 1)
 		-- Open button state
 		local yen = tonumber(player:GetAttribute("Yen")) or 0
 		openBtn.Text = spinning and "UNSEALING..." or ("UNSEAL  \u{00B7}  %s%s"):format(SYM, fmtYen(cDef.price))
@@ -473,6 +596,7 @@ function M.mount(parentFrame, callbacks)
 			local rm = LootboxCatalog.getRarity(entry.rarity)
 			if sk then
 				local owned = isOwned(entryCat, sk.id)
+				local stackCnt = (entryCat == "SpellUnlocks") and getCount("SpellScrolls", sk.id) or getCount(entryCat, sk.id)
 				local card = new("TextButton", {
 					Text = "", AutoButtonColor = false, LayoutOrder = idx,
 					BackgroundColor3 = rm.bg, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 4, Parent = gridScroll,
@@ -494,11 +618,26 @@ function M.mount(parentFrame, callbacks)
 					text(card, (wMeta and wMeta.name or sk.weapon):upper() .. "  \u{00B7}  " .. rm.short, { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm.color, sz = UDim2.fromOffset(224, 14), pos = UDim2.fromOffset(10, 102), z = 5 })
 				end
 				text(card, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.BONE, sz = UDim2.fromOffset(224, 22), pos = UDim2.fromOffset(10, 118), z = 5 })
-				if owned then
-					local ownedTxt = entryCat == "SpellUnlocks" and ("LV " .. SpellData.level(player, sk.spell)) or "OWNED"
-					local tag = frame(card, { Position = UDim2.new(1, -8, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(62, 18), BackgroundColor3 = Color3.fromRGB(22, 54, 34), ZIndex = 8 })
-					MenuKit.stroke(tag, C.GREEN, 0.2)
-					text(tag, ownedTxt, { font = GOT(Enum.FontWeight.Bold), size = 9, color = C.GREEN, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 9 })
+				if owned or stackCnt > 0 then
+					local ownedTxt, pillCol, pillW = "OWNED", C.GREEN, 62
+					if entryCat == "SpellUnlocks" then
+						local lv = SpellData.level(player, sk.spell)
+						if lv > 0 and stackCnt > 0 then
+							ownedTxt = ("LV %d · +%d"):format(lv, stackCnt)
+							pillCol, pillW = GOLD, 78
+						elseif lv > 0 then
+							ownedTxt = "LV " .. lv
+						else
+							ownedTxt = "SCROLL \u{00D7}" .. stackCnt
+							pillCol, pillW = GOLD, 78
+						end
+					elseif stackCnt >= 2 then
+						ownedTxt = "OWNED \u{00D7}" .. stackCnt
+						pillCol, pillW = GOLD, 78
+					end
+					local tag = frame(card, { Position = UDim2.new(1, -8, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(pillW, 18), BackgroundColor3 = Color3.fromRGB(22, 42, 30), ZIndex = 8 })
+					MenuKit.stroke(tag, pillCol, 0.2)
+					text(tag, ownedTxt, { font = GOT(Enum.FontWeight.Bold), size = 9, color = pillCol, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 9 })
 				end
 				card.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.1); cst.Transparency = 0.08 end)
 				card.MouseLeave:Connect(function() cst.Transparency = 0.45 end)
@@ -615,7 +754,13 @@ function M.mount(parentFrame, callbacks)
 
 				task.delay(skipRequested and 0.12 or 0.55, function()
 					refreshCaseUI(true)
-					openRevealModal(win.skinId, win.rarity, true, res.isNew, res.dupeYen, winCat, { spellLevel = res.spellLevel, upgraded = res.upgraded })
+					openRevealModal(win.skinId, win.rarity, true, res.isNew, res.dupeYen, winCat, {
+						spellLevel = res.spellLevel,
+						storedAsScroll = res.storedAsScroll,
+						stackCount = res.stackCount,
+						salvageYen = res.salvageYen,
+						hitMythicPity = res.hitMythicPity,
+					})
 				end)
 			end
 		end)

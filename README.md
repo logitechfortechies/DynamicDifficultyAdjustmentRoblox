@@ -44,11 +44,13 @@ Expanded to **20 high-poly spells** across Fire, Wood/Spirit, Earth, Water, Meta
 
 - **14 Sculpted 3D Weapon Skins with Mythic/Covert FX (`CosmeticCatalog.lua`, `WeaponDisplayService.server.lua`, `WeaponJuice.client.lua`, `RemoteWeaponPose.client.lua`, `HitEffectClient.client.lua`):** High-poly PBR firearm models featuring server-replicated elemental held-weapon auras, custom colored tracers, harmonic shot SFX layers, elemental impact sparks, and skyward Mythic/Covert kill finisher pillars (`★ Amaterasu Sovereign`, `★ Futsunushi Astral`, `Kagutsuchi Dragon`, `Oni Shogun`, and Classified/Restricted effects).
 - **19 Onmyo Spell VFX & SFX Skins (`CosmeticCatalog.lua`, `ArmoryUI.lua`, `ShrineMenu.client.lua`):** Transform both 3D spell colorways/particles/lighting and cast/impact audio (including `Obsidian Eclipse Sun`, `Astral Ivory Moon`, `★ Eclipse Supernova`, `★ Celestial Astral Blade`, `★ Amaterasu Nova`, `★ Astral Karasu`), previewable in live 3D inside the Armory and Purify Shrine.
-- **3 CS2-Style Reliquary Cases (`LootboxService.server.lua`, `LootboxCatalog.lua`, `LootboxUI.lua`):**
+- **3 CS2-Style Reliquary Cases with Separate Pity Tracks (`LootboxService.server.lua`, `LootboxCatalog.lua`, `LootboxUI.lua`):**
   - **Shimokawa Reliquary (`¥25,000`):** 14 Weapon Skins (`0.5%` ★ Mythic).
   - **Onmyo Grimoire Case (`¥50,000`):** Unified Spell Case — 19 Spell VFX/SFX Skins, 2 Covert Strong Spells (`Mizuchi`, `Futsunushi`), and 4 **`0.5%` ★ Mythic Forbidden Spells** (`YomiBaku`, `Shikigami`, `Amaterasu`, `Tsukuyomi`).
   - **Cursed Onmyo Case (`¥65,000`):** Elite Restricted+ Weapon Skins (`1.5%` ★ Mythic, zero Mil-Spec).
-  - Weighted CS2 horizontal tape deceleration, 20-open Covert/Mythic pity tracking, duplicate Yen refunds (+1 Spell Level on duplicate Gacha spells), and live 3D weapon & spell reveal modals with SFX preview and instant Slot 3 equipping.
+  - **Independent Weapon & Spell Pity:** Separate **20-open Covert+** pity and **60-open ★ Mythic Hard Pity** (with unowned-priority selection) for Weapons vs. Spells.
+  - **Stackable Duplicates & Tradable Spell Scrolls (`CosmeticService.server.lua`, `ArmoryUI.lua`):** Duplicate skin pulls stack in your inventory (`×2`, `×3`, …) and duplicate Gacha Spells are stored as **Tradable Spell Scrolls**—choose to sell dupes for Yen, consume scrolls for `+1 Spell Level`, or trade them.
+- **Sanctuary Player-to-Player Trading Post (`TradeService.server.lua`, `TradeUI.lua`, `LobbyHub.client.lua`):** Trade up to 6 Weapon Skins, Spell Skins, Gacha Spell Scrolls, and Yen (max cap raised to `¥9,999,999`) inside the Sanctuary Hub's `TRADE` tab with live invite notifications, dual-lock + 4-second anti-scam verification countdown (any edit resets locks), and atomic disconnect-safe DataStore commits.
 
 ![High-Poly Weapon Skins Showcase](Assets/WeaponSkins_HQ/preview/sheet_weapon_skins.png)
 
