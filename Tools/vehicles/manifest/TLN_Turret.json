@@ -1,0 +1,100 @@
+{
+ "name": "TLN_Turret",
+ "studsPerMetre": 4.0,
+ "parts": {
+  "TurretYaw": {
+   "pivot": [
+    -0.0,
+    7.84,
+    2.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    -0.0,
+    8.88,
+    -0.64
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  }
+ },
+ "sets": {
+  "Turret": {
+   "color": "TLN_Turret_Turret_color.png",
+   "rough": "TLN_Turret_Turret_rough.png",
+   "metal": "TLN_Turret_Turret_metal.png",
+   "normal": "TLN_Turret_Turret_normal.png"
+  }
+ },
+ "objects": {
+  "TLN_Turret_TurretYaw_Turret": 13416,
+  "TLN_Turret_TurretYaw_Glass": 12,
+  "TLN_Turret_TurretGun_Turret": 15174
+ },
+ "tris": 28602,
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    0.0,
+    9.08,
+    -5.36
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "muzzle"
+  },
+  "GripL": {
+   "pos": [
+    -0.3,
+    8.96,
+    1.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "grip"
+  },
+  "GripR": {
+   "pos": [
+    0.3,
+    8.96,
+    1.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "grip"
+  },
+  "Eye": {
+   "pos": [
+    0.0,
+    10.48,
+    2.48
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "cam"
+  }
+ }
+}

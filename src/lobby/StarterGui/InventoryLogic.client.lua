@@ -993,8 +993,8 @@ end
 player:GetAttributeChangedSignal("InventorySlots"):Connect(syncDynamicSlots)
 task.defer(syncDynamicSlots)
 
--- Health strip intentionally removed so pressing Tab (inventory) shows no health bar
-do
-	local oldEcg = pageItems and pageItems:FindFirstChild("ECG_HealthStrip")
+-- Health strip removed from Tab inventory per design (no visible health when pressing Tab)
+if pageItems then
+	local oldEcg = pageItems:FindFirstChild("ECG_HealthStrip")
 	if oldEcg then oldEcg:Destroy() end
 end

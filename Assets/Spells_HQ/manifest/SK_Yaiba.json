@@ -1,0 +1,58 @@
+{
+  "name": "SK_Yaiba",
+  "total_tris": 9016,
+  "max_part_tris": 5088,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Yaiba_Blades": {
+      "group": "Blades",
+      "mat": "DamascusSteel",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 856
+    },
+    "SK_Yaiba_GoldRunes": {
+      "group": "GoldRunes",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 176
+    },
+    "SK_Yaiba_GoldTrim": {
+      "group": "GoldTrim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 432
+    },
+    "SK_Yaiba_IronGuard": {
+      "group": "IronGuard",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1440
+    },
+    "SK_Yaiba_CordWrap": {
+      "group": "CordWrap",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1024
+    },
+    "SK_Yaiba_CursedOfuda": {
+      "group": "CursedOfuda",
+      "mat": "OfudaCursed",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 5088
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Yaiba.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Yaiba_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Yaiba_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Yaiba_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Yaiba_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Yaiba.png"
+}

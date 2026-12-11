@@ -1,0 +1,44 @@
+{
+  "name": "SK_Shimenawa",
+  "total_tris": 9934,
+  "max_part_tris": 8900,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Shimenawa_Rope": {
+      "group": "Rope",
+      "mat": "HempRope",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 8900
+    },
+    "SK_Shimenawa_Shide": {
+      "group": "Shide",
+      "mat": "ShidePaper",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 800
+    },
+    "SK_Shimenawa_Cairns": {
+      "group": "Cairns",
+      "mat": "GraniteDark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 170
+    },
+    "SK_Shimenawa_Glyph": {
+      "group": "Glyph",
+      "mat": "SealKekkai",
+      "role": "seal",
+      "custom_uv": true,
+      "tris": 64
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Shimenawa.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shimenawa_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shimenawa_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shimenawa_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shimenawa_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Shimenawa.png"
+}

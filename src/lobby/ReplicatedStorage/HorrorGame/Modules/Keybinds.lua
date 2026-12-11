@@ -21,7 +21,10 @@ K.ACTIONS = {
 	-- Ctrl like most Roblox games (Nov 30 2026); Alt was unreliable (Windows / Studio grab it). Alt still works as a spare.
 	{ id = "FreeCursor", group = "MOVEMENT", label = "Free the cursor",              key = "LeftControl", alt = { "RightControl", "LeftAlt", "RightAlt" } },
 	{ id = "Interact",   group = "ACTIONS",  label = "Interact · kick · revive",     key = "E" },
-	{ id = "Heal",       group = "ACTIONS",  label = "Quick heal",                   key = "Q" },
+	-- (Dec 11 2026, Alex) Q is the weapon key now (WeaponWheel: tap = next weapon, hold = the wheel);
+	-- Quick heal moved to H and Spell slot 3 from H to CapsLock
+	{ id = "WeaponCycle", group = "COMBAT", label = "Weapons (tap: next · hold: wheel)", key = "Q" },
+	{ id = "Heal",       group = "ACTIONS",  label = "Quick heal",                   key = "H" },
 	{ id = "Reload",     group = "ACTIONS",  label = "Reload",                       key = "R" },
 	{ id = "Melee",      group = "COMBAT",   label = "Quick melee (hold: heavy)",    key = "X" },
 	{ id = "Shove",      group = "COMBAT",   label = "Shove (hold: charge)",         key = "Z" },
@@ -31,7 +34,7 @@ K.ACTIONS = {
 	{ id = "HeatAction", group = "COMBAT",   label = "Heat Action",                  key = "T" },
 	{ id = "Spell1",     group = "SPELLS",   label = "Spell slot 1",                 key = "B" },
 	{ id = "Spell2",     group = "SPELLS",   label = "Spell slot 2",                 key = "N" },
-	{ id = "Spell3",     group = "SPELLS",   label = "Spell slot 3",                 key = "H" },
+	{ id = "Spell3",     group = "SPELLS",   label = "Spell slot 3",                 key = "CapsLock" },
 	{ id = "Ultimate",   group = "SPELLS",   label = "Ultimate (or hold MMB)",       key = "Y" },
 	{ id = "Shouts",     group = "SQUAD",    label = "Shout wheel (hold)",           key = "V", alt = { "O" } },
 	{ id = "AirSupport", group = "SQUAD",    label = "Call air support",             key = "U" },

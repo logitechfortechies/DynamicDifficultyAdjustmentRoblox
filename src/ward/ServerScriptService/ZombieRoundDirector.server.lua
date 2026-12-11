@@ -241,7 +241,19 @@ local function kegareBorn(model)
 					p.Material = Enum.Material.Neon
 				elseif p.Name:find("_Skin$") then
 					p.Color = p.Color:Lerp(Color3.fromRGB(60, 48, 62), 0.45)
+				elseif p.Name:find("_Glow") then
+					p.Color = Color3.fromRGB(255, 36, 42)
+					p.Material = Enum.Material.Neon
 				end
+			end
+		end
+	end
+	-- Darken native R6 catalog limbs as well when a Catalog anomaly rises as a Yomigaeri
+	if model:GetAttribute("CatalogAnomaly") then
+		for _, n in ipairs({ "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg" }) do
+			local bp = model:FindFirstChild(n)
+			if bp and bp:IsA("BasePart") then
+				bp.Color = bp.Color:Lerp(Color3.fromRGB(58, 44, 62), 0.5)
 			end
 		end
 	end

@@ -278,12 +278,12 @@ EnemyConfig.Types = {
 		KickSounds = {
 			kickSwing   = "rbxassetid://110560270330687",
 			kickVoice   = "rbxassetid://140497435604422",
-			zombieGrunt = "rbxassetid://9113980644", -- ProSoundEffects Giant Monster Roar Growl 4
-			kickImpact  = "rbxassetid://9117969687", -- ProSoundEffects Punch Kit Beefy Hit 2
+			zombieGrunt = "rbxassetid://9113636490", -- ProSoundEffects Bull Monster Groan 1
+			kickImpact  = "rbxassetid://9117969584", -- ProSoundEffects Punch Kit Beefy Hit 1
 		},
 		AttackSounds = {
-			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463" },
-			hit  = { "rbxassetid://9117969878", "rbxassetid://9117969717" },
+			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463", "rbxassetid://9125466770" },
+			hit  = { "rbxassetid://9117969687", "rbxassetid://9117969717" },
 		},
 
 		GrabChance = 0,

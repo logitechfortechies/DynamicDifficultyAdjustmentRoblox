@@ -1,0 +1,10 @@
+{
+  "creatorId": 487656533,
+  "universeId": 532668559,
+  "kegareKit": {
+    "KH_HeadIchor":   { "model": 109060725207469, "limb": "Head" },
+    "KH_CrownGrowth": { "model": 120054490931629, "limb": "Head" },
+    "KH_BackSpines":  { "model": 107835467345484, "limb": "Torso" },
+    "KH_ClawArm":     { "model": 106519599449491, "limb": "Right Arm" }
+  }
+}

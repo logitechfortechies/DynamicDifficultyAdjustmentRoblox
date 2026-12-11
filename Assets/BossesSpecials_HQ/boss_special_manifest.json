@@ -1,0 +1,20 @@
+[
+  {
+    "id": "Boss_YomiTengu_HQ",
+    "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\BossesSpecials_HQ\\fbx\\Boss_YomiTengu_HQ.fbx",
+    "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\BossesSpecials_HQ\\preview\\Boss_YomiTengu_HQ.png",
+    "parts": [
+      "Handle",
+      "Head_Armor",
+      "Head_Eye",
+      "Torso_Armor",
+      "Torso_Glow",
+      "LArm_Armor",
+      "RArm_Armor",
+      "LLeg_Armor",
+      "RLeg_Armor",
+      "RArm_Naginata",
+      "RArm_Edge"
+    ]
+  }
+]

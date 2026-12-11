@@ -1,0 +1,51 @@
+{
+  "name": "SK_Kanashibari",
+  "total_tris": 19940,
+  "max_part_tris": 17280,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Kanashibari_IronChains": {
+      "group": "IronChains",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 17280
+    },
+    "SK_Kanashibari_PadlockBronze": {
+      "group": "PadlockBronze",
+      "mat": "AntiqueBronze",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 108
+    },
+    "SK_Kanashibari_GoldTrim": {
+      "group": "GoldTrim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 320
+    },
+    "SK_Kanashibari_CursedOfuda": {
+      "group": "CursedOfuda",
+      "mat": "OfudaCursed",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 1272
+    },
+    "SK_Kanashibari_BindGlow": {
+      "group": "BindGlow",
+      "mat": "GlowCrimson",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 960
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Kanashibari.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kanashibari_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kanashibari_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kanashibari_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kanashibari_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Kanashibari.png"
+}

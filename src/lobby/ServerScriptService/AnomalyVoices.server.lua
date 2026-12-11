@@ -290,7 +290,6 @@ local function attach(model)
 		lastId = nil,
 	}
 	voices[model] = v
-	-- horde runners announce themselves as they pour in (staggered so a spawn wave layers cleanly)
 	if model:GetAttribute("Horde") == true then
 		v.next = os.clock() + 1.8 + math.random() * 3.0
 		if math.random() < 0.45 then

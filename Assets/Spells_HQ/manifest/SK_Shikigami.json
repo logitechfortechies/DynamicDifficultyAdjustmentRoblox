@@ -1,0 +1,44 @@
+{
+  "name": "SK_Shikigami",
+  "total_tris": 1304,
+  "max_part_tris": 696,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Shikigami_OrigamiCrow": {
+      "group": "OrigamiCrow",
+      "mat": "OrigamiPaper",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 248
+    },
+    "SK_Shikigami_BeakAndClaws": {
+      "group": "BeakAndClaws",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 200
+    },
+    "SK_Shikigami_CrowEyes": {
+      "group": "CrowEyes",
+      "mat": "GlowCrimson",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 160
+    },
+    "SK_Shikigami_InkTrails": {
+      "group": "InkTrails",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 696
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Shikigami.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shikigami_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shikigami_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shikigami_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shikigami_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Shikigami.png"
+}

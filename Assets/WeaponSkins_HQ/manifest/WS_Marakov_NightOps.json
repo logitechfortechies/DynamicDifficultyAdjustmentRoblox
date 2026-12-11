@@ -1,0 +1,27 @@
+{
+  "id": "WS_Marakov_NightOps",
+  "weapon": "Handgun",
+  "rarity": "MilSpec",
+  "glow_col": [
+    38,
+    255,
+    107
+  ],
+  "total_tris": 14706,
+  "max_part_tris": 11108,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Marakov_NightOps_Body",
+    "WS_Marakov_NightOps_Details",
+    "WS_Marakov_NightOps_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Marakov_NightOps.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Marakov_NightOps.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Marakov_NightOps_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Marakov_NightOps_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Marakov_NightOps_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Marakov_NightOps_metal.png"
+  }
+}

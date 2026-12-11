@@ -216,7 +216,9 @@ local function sortie(focus, reason, opts)
 	active += 1
 	workspace:SetAttribute("GunshipBusy", true)
 	local aimAt = target and pts[3] or pack
-	local awayP = flat(pack - focus)
+	-- (Dec 11 2026) a building target with no pack in the street left pack nil here (error, no sortie);
+	-- awayP is only used when there is no building, so an empty one is fine then
+	local awayP = pack and flat(pack - focus) or Vector3.zero
 	awayP = awayP.Magnitude > 1 and awayP.Unit or Vector3.new(1, 0, 0)
 	local hold = target and hoverFor(target, pts, look, front, sz) or (pack + Vector3.new(0, 110, 0) + awayP * 80)
 	local away = flat(hold - focus)

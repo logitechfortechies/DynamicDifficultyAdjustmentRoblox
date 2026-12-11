@@ -1,0 +1,28 @@
+{
+  "id": "WS_Rifle_HisameFrost",
+  "weapon": "HuntingRifle",
+  "rarity": "Classified",
+  "glow_col": [
+    122,
+    244,
+    255
+  ],
+  "total_tris": 22258,
+  "max_part_tris": 14182,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Rifle_HisameFrost_Body",
+    "WS_Rifle_HisameFrost_Details",
+    "WS_Rifle_HisameFrost_Glow",
+    "Lens"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Rifle_HisameFrost.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Rifle_HisameFrost.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_HisameFrost_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_HisameFrost_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_HisameFrost_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_HisameFrost_metal.png"
+  }
+}

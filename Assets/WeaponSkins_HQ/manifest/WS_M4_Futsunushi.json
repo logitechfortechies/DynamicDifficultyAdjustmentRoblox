@@ -1,0 +1,29 @@
+{
+  "id": "WS_M4_Futsunushi",
+  "weapon": "M4",
+  "rarity": "Mythic",
+  "glow_col": [
+    255,
+    214,
+    86
+  ],
+  "total_tris": 30840,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_M4_Futsunushi_Body",
+    "WS_M4_Futsunushi_Details",
+    "WS_M4_Futsunushi_Glow",
+    "Lens",
+    "WS_M4_Futsunushi_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_M4_Futsunushi.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_M4_Futsunushi.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_Futsunushi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_Futsunushi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_Futsunushi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_Futsunushi_metal.png"
+  }
+}

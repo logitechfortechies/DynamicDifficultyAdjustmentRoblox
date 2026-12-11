@@ -142,8 +142,7 @@ local function hurt(e, h, amount, player, from, force)
 	e:SetAttribute("LastHitDirZ", d.Z)
 	e:SetAttribute("LastShotRagdollForce", force or 18)
 	e:SetAttribute("LastHitZone", "Torso")
-	local finalDmg = math.max(1, math.floor(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "spell") or 1) + 0.5))
-	h:TakeDamage(finalDmg) -- Devil Cleanser (RosterService)
+	h:TakeDamage(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "spell") or 1)) -- Devil Cleanser (RosterService)
 end
 
 local burning = {} -- model -> { untilT, dps, player, fx = {...} }
@@ -202,6 +201,30 @@ local wards = {} -- { pos, radius, untilT, model, dome, touched = {}, flame, san
 local walls = {} -- { cf, size, untilT, model, collider, player, molten, shattered }
 local lures = {} -- { pos, untilT, model, player, sp, lantern, sanct }
 local wisps = {} -- { m, root, ap, untilT, hits, sp, player, target, nextHit, home }
+local mistZones = {} -- { pos, radius, untilT, model, player, sp, scalded }
+local mirrorZones = {} -- { pos, radius, untilT, model, player, sp, nextPulse }
+local chainZones = {} -- { pos, radius, untilT, model, player, sp, struck }
+local fallenSwords = {} -- { pos, radius, untilT, model, player, molten }
+local crows = {} -- { m, pos, untilT, hits, sp, player, nextHit, fiery, vel }
+
+local function soak(e, dur)
+	local untilT = now() + (dur or 6)
+	if untilT > (e:GetAttribute("SoakedUntil") or 0) then e:SetAttribute("SoakedUntil", untilT) end
+end
+local function isSoaked(e)
+	return (e:GetAttribute("SoakedUntil") or 0) > now()
+end
+local function chill(e, h, dur, slowPct)
+	soak(e, dur or 5)
+	local untilT = now() + (dur or 4)
+	if untilT > (e:GetAttribute("ChilledUntil") or 0) then e:SetAttribute("ChilledUntil", untilT) end
+	if h and h.Health > 0 then
+		if e:GetAttribute("_OrigWS") == nil then e:SetAttribute("_OrigWS", h.WalkSpeed) end
+		local base = tonumber(e:GetAttribute("_OrigWS")) or h.WalkSpeed
+		local want = math.max(3, base * (1 - (slowPct or 45) / 100))
+		if h.WalkSpeed > want then h.WalkSpeed = want end
+	end
+end
 local function distToWall(w, pos)
 	local p = w.cf:PointToObjectSpace(pos)
 	local h = w.size / 2
@@ -374,6 +397,52 @@ local function fireTouch(player, src, pos, r)
 	end
 	for _, l in ipairs(lures) do
 		if l.untilT > t and not l.lantern and (l.pos - pos).Magnitude <= r + 4 then lantern(player, l, src) end
+	end
+	-- NEW COMBOS: Scald (Water + Fire), MoltenSteel (Futsunushi + Fire), CursedFlock (Shikigami + Fire)
+	for _, mz in ipairs(mistZones) do
+		if mz.untilT > t and not mz.scalded and flat(mz.pos, pos) <= mz.radius + r then
+			mz.scalded = true
+			local c = S.COMBOS.Scald
+			for _, e in ipairs(enemies()) do
+				if flat(e[3].Position, mz.pos) <= mz.radius + 2 then
+					hurt(e[1], e[2], c.bonus, player, mz.pos, 24)
+				end
+			end
+			fx:FireAllClients("burst", { pos = mz.pos + Vector3.new(0, 2, 0), radius = mz.radius, color = c.color })
+			comboBanner(player, "Scald", mz.pos, "Kiri", src)
+		end
+	end
+	for _, sw in ipairs(fallenSwords) do
+		if sw.untilT > t and not sw.molten and flat(sw.pos, pos) <= sw.radius + r then
+			sw.molten = true
+			local c = S.COMBOS.MoltenSteel
+			for _, e in ipairs(enemies()) do
+				if flat(e[3].Position, sw.pos) <= sw.radius + 4 then
+					hurt(e[1], e[2], c.bonus, player, sw.pos, 32)
+					ignite(e[1], player, 12, 5, c.color)
+				end
+			end
+			addGroundFire(sw.pos, sw.radius * 0.85, 5, player, c.color)
+			fx:FireAllClients("burst", { pos = sw.pos + Vector3.new(0, 2, 0), radius = sw.radius + 3, color = c.color })
+			comboBanner(player, "MoltenSteel", sw.pos, "Futsunushi", src)
+		end
+	end
+	for _, cr in ipairs(crows) do
+		if cr.untilT > t and not cr.fiery and (cr.pos - pos).Magnitude <= r + 8 then
+			cr.fiery = true
+			comboBanner(player, "CursedFlock", cr.pos, "Shikigami", src)
+		end
+	end
+	local scaldedAny = false
+	for _, e in ipairs(enemies()) do
+		if isSoaked(e[1]) and flat(e[3].Position, pos) <= r + 2 then
+			e[1]:SetAttribute("SoakedUntil", nil)
+			hurt(e[1], e[2], S.COMBOS.Scald.bonus, player, pos, 20)
+			if not scaldedAny then
+				scaldedAny = true
+				comboBanner(player, "Scald", e[3].Position, "Mizuchi", src)
+			end
+		end
 	end
 end
 
@@ -814,6 +883,352 @@ SPELL.Kagutsuchi = function(player, char, aimPos, sp)
 	end)
 end
 
+---------------------------------------------------------------------------- NEW 10 GOGYO & FORBIDDEN SPELLS
+SPELL.Kiri = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Kiri", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	local m = Assets:FindFirstChild("SK_Kiri") and Assets.SK_Kiri:Clone()
+	if m then
+		m:PivotTo(CFrame.new(ground))
+		m.Parent = fxFolder
+	end
+	local mz = { pos = ground, radius = sp.radius, untilT = now() + sp.lifetime, model = m, player = player, sp = sp }
+	table.insert(mistZones, mz)
+	for _, t in ipairs(enemies()) do
+		if flat(t[3].Position, ground) <= sp.radius then
+			hurt(t[1], t[2], sp.damage, player, ground, 6)
+			chill(t[1], t[2], sp.lifetime, sp.slow)
+		end
+	end
+	fx:FireAllClients("mist", { pos = ground, radius = sp.radius, color = sp.color, t = sp.lifetime })
+	noise(ground, S.NOISE * 0.5)
+end
+
+SPELL.Hisame = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Hisame", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	fx:FireAllClients("hail", { pos = ground, radius = sp.radius, color = sp.color, t = sp.duration })
+	noise(ground, S.NOISE * 0.8)
+	local frozeVines = false
+	for _, z in ipairs(vineZones) do
+		if z.untilT > now() and flat(z.pos, ground) <= z.radius + sp.radius then
+			frozeVines = true
+			z.untilT += 2.5
+			for _, e in ipairs(enemies()) do
+				if flat(e[3].Position, z.pos) <= z.radius + 2 then
+					hurt(e[1], e[2], S.COMBOS.Frostbind.bonus, player, z.pos, 22)
+					pin(e[1], z.untilT)
+				end
+			end
+			comboBanner(player, "Frostbind", z.pos, "Hisame", "Ibara")
+			break
+		end
+	end
+	task.spawn(function()
+		local waves = math.max(3, math.floor(sp.duration / 0.55))
+		for w = 1, waves do
+			local icSrc = Assets:FindFirstChild("SK_Hisame")
+			if icSrc then
+				for k = 1, 2 do
+					local ang = math.random() * math.pi * 2
+					local rr = math.random() * sp.radius * 0.85
+					local p = ground + Vector3.new(math.cos(ang) * rr, 0, math.sin(ang) * rr)
+					local m = icSrc:Clone()
+					m:ScaleTo(0.45 + math.random() * 0.25)
+					m:PivotTo(CFrame.new(p + Vector3.new(0, 14, 0)) * CFrame.Angles(math.rad(180), ang, 0))
+					m.Parent = fxFolder
+					task.spawn(function()
+						for s = 1, 5 do
+							if not m.Parent then return end
+							m:PivotTo(CFrame.new(p + Vector3.new(0, 14 * (1 - s / 5), 0)) * CFrame.Angles(math.rad(180), ang, 0))
+							task.wait(0.03)
+						end
+						task.wait(0.5)
+						if m.Parent then m:Destroy() end
+					end)
+				end
+			end
+			for _, t in ipairs(enemies()) do
+				if flat(t[3].Position, ground) <= sp.radius and math.abs(t[3].Position.Y - ground.Y) < 10 then
+					hurt(t[1], t[2], sp.damage * 0.55, player, ground, 10)
+					chill(t[1], t[2], 3.5, sp.slow)
+				end
+			end
+			task.wait(0.55)
+		end
+	end)
+end
+
+SPELL.Suikyo = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Suikyo", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	local m = Assets:FindFirstChild("SK_Suikyo") and Assets.SK_Suikyo:Clone()
+	if m then
+		m:PivotTo(CFrame.new(ground + Vector3.new(0, 0.1, 0)))
+		m.Parent = fxFolder
+	end
+	local mz = { pos = ground, radius = sp.radius, untilT = now() + sp.lifetime, model = m, player = player, sp = sp, nextPulse = 0 }
+	table.insert(mirrorZones, mz)
+	fx:FireAllClients("mirror", { pos = ground, radius = sp.radius, color = sp.color, t = sp.lifetime })
+	noise(ground, S.NOISE * 0.5)
+end
+
+SPELL.Mizuchi = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Mizuchi", 1)
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local fwd = Vector3.new(aimPos.X - root.Position.X, 0, aimPos.Z - root.Position.Z)
+	if fwd.Magnitude < 0.5 then fwd = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z) end
+	fwd = fwd.Unit
+	local start = groundAt(root.Position + fwd * 3) or (root.Position + fwd * 3 - Vector3.new(0, 2.5, 0))
+	local m = Assets:FindFirstChild("SK_Mizuchi") and Assets.SK_Mizuchi:Clone()
+	if m then
+		m:PivotTo(CFrame.lookAt(start, start + fwd))
+		m.Parent = fxFolder
+	end
+	fx:FireAllClients("serpent", { pos = start, dir = fwd, length = sp.length, color = sp.color })
+	noise(start, S.NOISE)
+	task.spawn(function()
+		local hitSet = {}
+		local steps = 14
+		for s = 1, steps do
+			local frac = s / steps
+			local p = start + fwd * (sp.length * frac)
+			p = groundAt(p) or p
+			if m and m.Parent then
+				m:PivotTo(CFrame.lookAt(p + Vector3.new(0, math.sin(frac * math.pi) * 1.4, 0), p + fwd * 4))
+			end
+			for _, t in ipairs(enemies()) do
+				if not hitSet[t[1]] and flat(t[3].Position, p) <= sp.width * 0.65 and math.abs(t[3].Position.Y - p.Y) < 8 then
+					hitSet[t[1]] = true
+					hurt(t[1], t[2], sp.damage, player, start, sp.force)
+					chill(t[1], t[2], 5, 35)
+					if t[2].Health > 0 then knock(t[1], player, sp.force) end
+				end
+			end
+			task.wait(0.045)
+		end
+		if m and m.Parent then m:Destroy() end
+	end)
+end
+
+SPELL.Yaiba = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Yaiba", 1)
+	local head = char:FindFirstChild("Head")
+	local origin = head.Position + char.HumanoidRootPart.CFrame.LookVector * 1.6
+	local dir = (aimPos - origin)
+	if dir.Magnitude < 1 then dir = char.HumanoidRootPart.CFrame.LookVector end
+	dir = dir.Unit
+	local count = math.max(3, math.floor(sp.blades or 5))
+	local spread = math.rad(28)
+	local targets = {}
+	local hitCount = {}
+	for i = 1, count do
+		local frac = count > 1 and ((i - 1) / (count - 1) - 0.5) or 0
+		local bDir = (CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(0, frac * spread, 0)).LookVector
+		local dest = origin + bDir * sp.range
+		rp.FilterDescendantsInstances = skipList({ workspace:FindFirstChild("Enemies") })
+		local wall = workspace:Raycast(origin, bDir * sp.range, rp)
+		if wall then dest = wall.Position end
+		table.insert(targets, dest)
+		local seg = dest - origin
+		local L = seg.Magnitude
+		local u = L > 0.1 and seg.Unit or bDir
+		for _, t in ipairs(enemies()) do
+			local bp = bodyPos(t[1])
+			if bp then
+				local rel = bp - origin
+				local along = rel:Dot(u)
+				if along > 0 and along < L and (rel - u * along).Magnitude <= 3.0 then
+					hitCount[t[1]] = (hitCount[t[1]] or 0) + 1
+					local mult = hitCount[t[1]] == 1 and 1.0 or 0.45
+					hurt(t[1], t[2], sp.damage * mult, player, origin, 22)
+				end
+			end
+		end
+	end
+	-- BLADE STORM combo: cast Yaiba from inside Kekkai
+	for _, w in ipairs(wards) do
+		if w.untilT > now() and flat(w.pos, char.HumanoidRootPart.Position) <= w.radius then
+			for _, t in ipairs(enemies()) do
+				local d = flat(t[3].Position, w.pos)
+				if d <= w.radius + 7 then
+					hurt(t[1], t[2], S.COMBOS.BladeStorm.bonus, player, w.pos, 28)
+				end
+			end
+			comboBanner(player, "BladeStorm", w.pos, "Kekkai", "Yaiba")
+			break
+		end
+	end
+	fx:FireAllClients("blades", { from = origin, targets = targets, color = sp.color })
+	noise(origin, S.NOISE * 0.7)
+end
+
+SPELL.Inazuma = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Inazuma", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	local m = Assets:FindFirstChild("SK_Inazuma") and Assets.SK_Inazuma:Clone()
+	if m then
+		m:PivotTo(CFrame.new(ground))
+		m.Parent = fxFolder
+		Debris:AddItem(m, 2.2)
+	end
+	local bonusRange, bonusDmg = 1.0, 1.0
+	-- Check combos: Electrolysis (Water) and LightningRod (Kanashibari)
+	local electro = false
+	for _, mz in ipairs(mistZones) do
+		if mz.untilT > now() and flat(mz.pos, ground) <= mz.radius + 8 then
+			electro = true; bonusRange = 1.6; bonusDmg = 1.45
+			comboBanner(player, "Electrolysis", ground, "Inazuma", "Kiri")
+			break
+		end
+	end
+	for _, cz in ipairs(chainZones) do
+		if cz.untilT > now() and flat(cz.pos, ground) <= cz.radius + 6 then
+			bonusDmg = math.max(bonusDmg, 1.85)
+			comboBanner(player, "LightningRod", cz.pos, "Kanashibari", "Inazuma")
+			break
+		end
+	end
+	local pts = { ground + Vector3.new(0, 26, 0), ground + Vector3.new(0, 1.5, 0) }
+	local hitSet = {}
+	local curPos = ground
+	local maxHits = math.max(2, math.floor(sp.hits or 4))
+	for h = 1, maxHits do
+		local best, bestD = nil, sp.radius * bonusRange
+		for _, t in ipairs(enemies()) do
+			if not hitSet[t[1]] then
+				local d = flat(t[3].Position, curPos)
+				if d <= bestD then bestD = d; best = t end
+			end
+		end
+		if not best then break end
+		hitSet[best[1]] = true
+		if isSoaked(best[1]) and not electro then
+			electro = true; bonusRange = 1.6; bonusDmg = math.max(bonusDmg, 1.45)
+			comboBanner(player, "Electrolysis", best[3].Position, "Inazuma", "Hisame")
+		end
+		local dmg = sp.damage * bonusDmg * (1 - (h - 1) * 0.12)
+		hurt(best[1], best[2], dmg, player, curPos, 28)
+		if best[2].Health > 0 then knock(best[1], player, 18) end
+		curPos = bodyPos(best[1]) or best[3].Position
+		table.insert(pts, curPos)
+	end
+	fx:FireAllClients("lightning", { points = pts, color = sp.color })
+	noise(ground, S.NOISE * 1.2)
+end
+
+SPELL.Kanashibari = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Kanashibari", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	local m = Assets:FindFirstChild("SK_Kanashibari") and Assets.SK_Kanashibari:Clone()
+	if m then
+		m:PivotTo(CFrame.new(ground))
+		m.Parent = fxFolder
+	end
+	local cz = { pos = ground, radius = sp.radius, untilT = now() + sp.lifetime, model = m, player = player, sp = sp }
+	table.insert(chainZones, cz)
+	for _, t in ipairs(enemies()) do
+		if flat(t[3].Position, ground) <= sp.radius then
+			hurt(t[1], t[2], sp.damage, player, ground, 0)
+			pin(t[1], cz.untilT)
+			t[1]:SetAttribute("ChainedUntil", cz.untilT)
+		end
+	end
+	fx:FireAllClients("chains", { pos = ground, radius = sp.radius, color = sp.color })
+	noise(ground, S.NOISE * 0.85)
+end
+
+SPELL.Futsunushi = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Futsunushi", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	local m = Assets:FindFirstChild("SK_Futsunushi") and Assets.SK_Futsunushi:Clone()
+	local base = CFrame.new(ground) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
+	if m then
+		m:PivotTo(base * CFrame.new(0, 26, 0))
+		m.Parent = fxFolder
+	end
+	local sw = { pos = ground, radius = sp.radius, untilT = now() + 5.0, model = m, player = player }
+	table.insert(fallenSwords, sw)
+	task.spawn(function()
+		for k = 1, 6 do
+			if m and m.Parent then m:PivotTo(base * CFrame.new(0, 26 * (1 - (k / 6) ^ 2), 0)) end
+			task.wait(0.035)
+		end
+		for _, t in ipairs(enemies()) do
+			local d = flat(t[3].Position, ground)
+			if d <= sp.radius then
+				hurt(t[1], t[2], sp.damage * (1 - 0.35 * d / sp.radius), player, ground, sp.force)
+				if t[2].Health > 0 then knock(t[1], player, sp.force) end
+			end
+		end
+		-- Check if dropped into existing groundFire -> MoltenSteel!
+		for _, gf in ipairs(groundFires) do
+			if gf.untilT > now() and flat(gf.pos, ground) <= gf.radius + sp.radius * 0.6 then
+				sw.molten = true
+				for _, t in ipairs(enemies()) do
+					if flat(t[3].Position, ground) <= sp.radius + 3 then
+						hurt(t[1], t[2], S.COMBOS.MoltenSteel.bonus, player, ground, 34)
+						ignite(t[1], player, 12, 5, S.COMBOS.MoltenSteel.color)
+					end
+				end
+				comboBanner(player, "MoltenSteel", ground, "Futsunushi", "Kitsunebi")
+				break
+			end
+		end
+		fx:FireAllClients("greatsword", { pos = ground, radius = sp.radius, color = sp.color })
+		noise(ground, S.NOISE * 1.35)
+	end)
+end
+
+SPELL.YomiBaku = function(player, char, aimPos, sp)
+	sp = sp or S.stats("YomiBaku", 1)
+	local _, _, ground = aimImpact(char, aimPos, sp.range)
+	local m = Assets:FindFirstChild("SK_YomiBaku") and Assets.SK_YomiBaku:Clone()
+	if m then
+		m:PivotTo(CFrame.new(ground + Vector3.new(0, 0.1, 0)))
+		m.Parent = fxFolder
+	end
+	fx:FireAllClients("yomi", { pos = ground, radius = sp.radius, color = sp.color, phase = "arm" })
+	noise(ground, S.NOISE * 0.8)
+	task.delay(1.05, function()
+		local soulBonus = false
+		for _, t in ipairs(enemies()) do
+			local d = flat(t[3].Position, ground)
+			if d <= sp.radius then
+				local pinned = (t[1]:GetAttribute("PinnedUntil") or 0) > now() or (t[1]:GetAttribute("ChainedUntil") or 0) > now()
+				local dmg = sp.damage * (1 - 0.35 * d / sp.radius)
+				if pinned then
+					dmg += S.COMBOS.SoulEruption.bonus
+					soulBonus = true
+				end
+				hurt(t[1], t[2], dmg, player, ground, sp.force)
+				if t[2].Health > 0 then knock(t[1], player, sp.force) end
+			end
+		end
+		if soulBonus then comboBanner(player, "SoulEruption", ground, "YomiBaku", "Kanashibari") end
+		fx:FireAllClients("yomi", { pos = ground, radius = sp.radius, color = sp.color, phase = "blast" })
+		noise(ground, S.NOISE * 1.5)
+		if m and m.Parent then Debris:AddItem(m, 0.6) end
+	end)
+end
+
+SPELL.Shikigami = function(player, char, aimPos, sp)
+	sp = sp or S.stats("Shikigami", 1)
+	local head = char:FindFirstChild("Head")
+	local start = head.Position + char.HumanoidRootPart.CFrame.LookVector * 2.5 + Vector3.new(0, 2.2, 0)
+	local m = Assets:FindFirstChild("SK_Shikigami") and Assets.SK_Shikigami:Clone()
+	if m then
+		m:PivotTo(CFrame.lookAt(start, aimPos))
+		m.Parent = fxFolder
+	end
+	table.insert(crows, {
+		m = m, pos = start, untilT = now() + sp.life, hits = 0, sp = sp, player = player, nextHit = 0, fiery = false,
+		dir = (aimPos - start).Magnitude > 1 and (aimPos - start).Unit or char.HumanoidRootPart.CFrame.LookVector,
+	})
+	fx:FireAllClients("crow", { pos = start, color = sp.color })
+	noise(start, S.NOISE * 0.6)
+end
+
 ---------------------------------------------------------------------------- the world tick
 task.spawn(function()
 	local burnAcc = 0
@@ -887,9 +1302,6 @@ task.spawn(function()
 						local goal = w.pos + dir * (w.radius + 1.6)
 						e[1]:PivotTo(e[1]:GetPivot() + Vector3.new(goal.X - rpos.X, 0, goal.Z - rpos.Z))
 						e[3].AssemblyLinearVelocity = dir * 16 + Vector3.new(0, 3, 0)
-						if w.flame and w.player and w.player.Parent then
-							ignite(e[1], w.player, S.SPELLS.Kitsunebi.burnDps, 3, Color3.fromRGB(255, 190, 90))
-						end
 						if not w.touched[e[1]] then
 							w.touched[e[1]] = true
 							if w.player.Parent then hurt(e[1], e[2], 6, w.player, w.pos, 10) end
@@ -899,67 +1311,7 @@ task.spawn(function()
 				end
 			end
 		end
-		-- Onibi wisps: hunt anomalies, leap to the next target on hit, trigger fire combos, and despawn on expiry/burst
-		for i = #wisps, 1, -1 do
-			local w = wisps[i]
-			local maxHits = (w.sp and w.sp.hits) or 4
-			if t >= w.untilT or w.popped or not w.m.Parent or not w.root.Parent or w.hits >= maxHits or not w.player.Parent then
-				if w.m and w.m.Parent then
-					for _, pe in ipairs(w.m:GetDescendants()) do
-						if pe:IsA("ParticleEmitter") then pe.Enabled = false end
-					end
-					w.m:Destroy()
-				end
-				table.remove(wisps, i)
-			else
-				local wpos = w.root.Position
-				fireTouch(w.player, "Onibi", wpos, 3.2)
-				local seek = (w.sp and w.sp.seek) or 45
-				local tgt, thum, tpos
-				if w.target and w.target.Parent then
-					local h = w.target:FindFirstChildOfClass("Humanoid")
-					local p = bodyPos(w.target)
-					if h and h.Health > 0 and p and (p - wpos).Magnitude <= seek * 1.25 then
-						tgt, thum, tpos = w.target, h, p
-					else
-						w.target = nil
-					end
-				end
-				if not tgt then
-					local bestD, fbT, fbH, fbP, fbD = seek, nil, nil, nil, seek
-					for _, e in ipairs(list) do
-						local p = bodyPos(e[1]) or e[3].Position
-						local d = (p - wpos).Magnitude
-						if d < fbD then fbT, fbH, fbP, fbD = e[1], e[2], p, d end
-						if e[1] ~= w.lastHit and d < bestD then
-							tgt, thum, tpos, bestD = e[1], e[2], p, d
-						end
-					end
-					if not tgt and fbT then tgt, thum, tpos = fbT, fbH, fbP end
-					w.target = tgt
-				end
-				if tgt and tpos then
-					w.ap.Position = tpos + Vector3.new(0, 1.2, 0)
-					if (tpos - wpos).Magnitude <= 4.2 and t >= (w.nextHit or 0) then
-						w.hits += 1
-						w.nextHit = t + 0.45
-						w.lastHit = tgt
-						w.target = nil
-						local sp = w.sp or S.stats("Onibi", 1)
-						hurt(tgt, thum, sp.damage or 18, w.player, wpos, 18)
-						if thum.Health > 0 then
-							ignite(tgt, w.player, sp.burnDps or 8, sp.burnTime or 3, sp.color)
-						end
-						fx:FireAllClients("wisp", { pos = wpos, color = sp.color })
-						if w.hits >= maxHits then w.untilT = 0 end
-					end
-				else
-					local home = w.home or wpos
-					w.ap.Position = home + Vector3.new(math.cos(t * 1.8 + i) * 2.2, 3.0 + math.sin(t * 2.6 + i) * 0.7, math.sin(t * 1.8 + i) * 2.2)
-				end
-			end
-		end
-		-- Ishigaki walls crumble back into the street when their time is up (or when shattered); molten walls burn nearby anomalies
+		-- Ishigaki walls crumble back into the street when their time is up (or when shattered)
 		for i = #walls, 1, -1 do
 			local w = walls[i]
 			if t >= w.untilT or w.shattered then
@@ -977,16 +1329,10 @@ task.spawn(function()
 					end)
 				end
 				table.remove(walls, i)
-			elseif w.molten and w.player and w.player.Parent then
-				for _, e in ipairs(list) do
-					if distToWall(w, e[3].Position) <= 4.5 then
-						ignite(e[1], w.player, S.SPELLS.Kitsunebi.burnDps, 2.5, Color3.fromRGB(255, 90, 30))
-					end
-				end
 			end
 		end
 		-- Kodama: anomalies nearby forget you and claw at the spirit (EnemyBrain LurePos/LureUntil),
-		-- survivors standing close mend (doubled in Sanctuary); Spirit Lantern ignites whatever claws at it
+		-- survivors standing close mend; the tree sinks away when its time is up
 		for i = #lures, 1, -1 do
 			local l = lures[i]
 			if t >= l.untilT or not l.model.Parent then
@@ -1012,16 +1358,12 @@ task.spawn(function()
 			else
 				local lsp = l.sp or S.stats("Kodama", 1)
 				for _, e in ipairs(list) do
-					local d = flat(e[3].Position, l.pos)
-					if d <= (lsp.lure or 30) and math.abs(e[3].Position.Y - l.pos.Y) < 12 then
+					if flat(e[3].Position, l.pos) <= (lsp.lure or 30) and math.abs(e[3].Position.Y - l.pos.Y) < 12 then
 						e[1]:SetAttribute("LurePos", l.pos)
 						e[1]:SetAttribute("LureUntil", l.untilT)
 					end
-					if l.lantern and l.player and l.player.Parent and d <= 7.5 and math.abs(e[3].Position.Y - l.pos.Y) < 8 then
-						ignite(e[1], l.player, S.SPELLS.Kitsunebi.burnDps, 2.5, S.SPELLS.Onibi.color)
-					end
 				end
-				local heal = (lsp.heal or 4) * (l.sanct and 2 or 1) * dt
+				local heal = (lsp.heal or 4) * dt
 				for _, pl in ipairs(Players:GetPlayers()) do
 					local ch = pl.Character
 					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -1029,6 +1371,137 @@ task.spawn(function()
 					if hm and rt and hm.Health > 0 and hm.Health < hm.MaxHealth and flat(rt.Position, l.pos) <= (lsp.healRadius or 14) then
 						hm.Health = math.min(hm.MaxHealth, hm.Health + heal)
 					end
+				end
+			end
+		end
+		-- Restore chilled enemy walkspeed once chill expires
+		for _, e in ipairs(list) do
+			local cu = e[1]:GetAttribute("ChilledUntil")
+			if cu and t >= cu then
+				e[1]:SetAttribute("ChilledUntil", nil)
+				local orig = tonumber(e[1]:GetAttribute("_OrigWS"))
+				if orig and e[2].Health > 0 then e[2].WalkSpeed = orig end
+			end
+		end
+		-- Onibi wisps: seek nearest enemy and burn/leap
+		for i = #wisps, 1, -1 do
+			local w = wisps[i]
+			if t >= w.untilT or not w.m.Parent or w.hits >= (w.sp.hits or 4) then
+				if w.m.Parent then w.m:Destroy() end
+				table.remove(wisps, i)
+			else
+				local best, bestD = nil, w.sp.seek or 45
+				for _, e in ipairs(list) do
+					local d = (e[3].Position - w.root.Position).Magnitude
+					if d < bestD then bestD = d; best = e end
+				end
+				if best then
+					w.ap.Position = (bodyPos(best[1]) or best[3].Position) + Vector3.new(0, 1.2, 0)
+					if bestD <= 4.2 and t >= w.nextHit then
+						w.nextHit = t + 0.65
+						w.hits += 1
+						hurt(best[1], best[2], w.sp.damage, w.player, w.root.Position, 16)
+						ignite(best[1], w.player, w.sp.burnDps or 8, w.sp.burnTime or 3, w.sp.color)
+						fireTouch(w.player, "Onibi", w.root.Position, 5)
+					end
+				end
+			end
+		end
+		-- Kiri mist zones
+		for i = #mistZones, 1, -1 do
+			local mz = mistZones[i]
+			if t >= mz.untilT then
+				if mz.model and mz.model.Parent then mz.model:Destroy() end
+				table.remove(mistZones, i)
+			else
+				for _, e in ipairs(list) do
+					if flat(e[3].Position, mz.pos) <= mz.radius and math.abs(e[3].Position.Y - mz.pos.Y) < 8 then
+						chill(e[1], e[2], 1.5, mz.sp.slow or 45)
+					end
+				end
+			end
+		end
+		-- Suikyo water mirror zones
+		for i = #mirrorZones, 1, -1 do
+			local mz = mirrorZones[i]
+			if t >= mz.untilT then
+				if mz.model and mz.model.Parent then mz.model:Destroy() end
+				table.remove(mirrorZones, i)
+			elseif t >= mz.nextPulse then
+				mz.nextPulse = t + 1.4
+				for _, pl in ipairs(Players:GetPlayers()) do
+					local ch = pl.Character
+					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
+					local rt = ch and ch:FindFirstChild("HumanoidRootPart")
+					if hm and rt and hm.Health > 0 and flat(rt.Position, mz.pos) <= mz.radius then
+						hm.Health = math.min(hm.MaxHealth, hm.Health + (mz.sp.heal or 16) * 0.35)
+					end
+				end
+				for _, e in ipairs(list) do
+					if flat(e[3].Position, mz.pos) <= mz.radius and math.abs(e[3].Position.Y - mz.pos.Y) < 8 then
+						hurt(e[1], e[2], mz.sp.damage * 0.45, mz.player, mz.pos, mz.sp.force or 24)
+						soak(e[1], 5)
+						if e[2].Health > 0 then knock(e[1], mz.player, 18) end
+					end
+				end
+			end
+		end
+		-- Kanashibari iron chain zones
+		for i = #chainZones, 1, -1 do
+			local cz = chainZones[i]
+			if t >= cz.untilT then
+				if cz.model and cz.model.Parent then cz.model:Destroy() end
+				table.remove(chainZones, i)
+			else
+				for _, e in ipairs(list) do
+					if flat(e[3].Position, cz.pos) <= cz.radius and math.abs(e[3].Position.Y - cz.pos.Y) < 7 then
+						pin(e[1], cz.untilT)
+						e[1]:SetAttribute("ChainedUntil", cz.untilT)
+					end
+				end
+			end
+		end
+		-- Futsunushi fallen greatswords
+		for i = #fallenSwords, 1, -1 do
+			local sw = fallenSwords[i]
+			if t >= sw.untilT then
+				if sw.model and sw.model.Parent then sw.model:Destroy() end
+				table.remove(fallenSwords, i)
+			end
+		end
+		-- Shikigami origami crows
+		for i = #crows, 1, -1 do
+			local cr = crows[i]
+			if t >= cr.untilT or cr.hits >= (cr.sp.hits or 6) or not cr.player.Parent then
+				if cr.m and cr.m.Parent then cr.m:Destroy() end
+				table.remove(crows, i)
+			else
+				local best, bestD = nil, cr.sp.seek or 55
+				for _, e in ipairs(list) do
+					local d = (e[3].Position - cr.pos).Magnitude
+					if d < bestD then bestD = d; best = e end
+				end
+				local goal = best and ((bodyPos(best[1]) or best[3].Position) + Vector3.new(0, 1.4, 0))
+					or (cr.pos + cr.dir * 8 + Vector3.new(0, math.sin(t * 4) * 0.4, 0))
+				local delta = goal - cr.pos
+				local step = math.min(delta.Magnitude, (cr.sp.speed or 44) * dt)
+				if delta.Magnitude > 0.1 then
+					cr.dir = delta.Unit
+					cr.pos = cr.pos + cr.dir * step
+					if cr.m and cr.m.Parent then
+						cr.m:PivotTo(CFrame.lookAt(cr.pos, cr.pos + cr.dir) * CFrame.Angles(0, 0, math.sin(t * 7) * 0.25))
+					end
+				end
+				if best and (best[3].Position - cr.pos).Magnitude <= 4.5 and t >= cr.nextHit then
+					cr.nextHit = t + 0.55
+					cr.hits += 1
+					hurt(best[1], best[2], cr.sp.damage, cr.player, cr.pos, 18)
+					if cr.fiery then ignite(best[1], cr.player, 12, 4, S.COMBOS.CursedFlock.color) end
+					-- Siphon small heal back to caster
+					local ch = cr.player.Character
+					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
+					if hm and hm.Health > 0 then hm.Health = math.min(hm.MaxHealth, hm.Health + (cr.sp.heal or 6)) end
+					fx:FireAllClients("crowHit", { pos = cr.pos, color = cr.fiery and S.COMBOS.CursedFlock.color or cr.sp.color })
 				end
 			end
 		end

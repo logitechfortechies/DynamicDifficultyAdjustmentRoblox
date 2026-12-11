@@ -1,0 +1,25 @@
+{
+  "name": "SK_Ofuda",
+  "total_tris": 1636,
+  "max_part_tris": 1272,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Ofuda_Ofuda": {
+      "group": "Ofuda",
+      "mat": "OfudaSacred",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 1272
+    },
+    "SK_Ofuda_Cord": {
+      "group": "Cord",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 364
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Ofuda.fbx",
+  "textures": {},
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Ofuda.png"
+}

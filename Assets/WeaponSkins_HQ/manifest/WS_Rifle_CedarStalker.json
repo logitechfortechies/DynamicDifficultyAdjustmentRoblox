@@ -1,0 +1,28 @@
+{
+  "id": "WS_Rifle_CedarStalker",
+  "weapon": "HuntingRifle",
+  "rarity": "MilSpec",
+  "glow_col": [
+    255,
+    173,
+    56
+  ],
+  "total_tris": 26478,
+  "max_part_tris": 14182,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Rifle_CedarStalker_Body",
+    "WS_Rifle_CedarStalker_Details",
+    "WS_Rifle_CedarStalker_Glow",
+    "Lens"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Rifle_CedarStalker.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Rifle_CedarStalker.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_CedarStalker_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_CedarStalker_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_CedarStalker_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_CedarStalker_metal.png"
+  }
+}

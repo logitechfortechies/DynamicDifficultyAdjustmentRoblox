@@ -5,9 +5,11 @@
 --      routed through PA radio EQ/Distortion/Echo, zero-touch WardScreen billboard hijacking,
 --      BossEvent commentary, and [I] hotkey for live Objective & Ward Intel checks.
 --   2. ALLIED NPCs & AIR SUPPORT (Zero-touch via Remotes.GameHint):
---      When Lt. Hara, Cpl. Fujita, Dr. Mori, Officer Sato, RALLY1-4, or Raijin 1-1 speak
---      over radio/callouts, they ALSO pop into the live 3D-portrait comms box with their
---      actual cloned 3D character head/gear from workspace.Allies (color-coded by unit)!
+--      When Lt. Hara, Cpl. Fujita, Dr. Mori, Officer Sato, Lt. Aoki, RALLY1-4, Capt. Arai,
+--      or Raijin 1-1 speak over radio/callouts, they pop into the live 3D-portrait comms box:
+--        - Ward Allies: their actual cloned 3D character head/gear from workspace.Allies facing the camera!
+--        - Capt. Arai / Raijin 1-1 / Kestrel 2: the real Blender Raijin 1-1 gunship (TLN_Kestrel + TLN_ESSS)
+--          with spinning main & tail rotors!
 
 local Players           = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -215,7 +217,6 @@ local function ensureRaijinPortrait()
 			local x = c:FindFirstChild(n)
 			if x then x:Destroy() end
 		end
-		-- Strip non-visual instances first (keep parts & spin groups intact)
 		for _, d in ipairs(c:GetDescendants()) do
 			if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Light") or d:IsA("ParticleEmitter")
 				or d:IsA("Beam") or d:IsA("Trail") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then
@@ -287,7 +288,6 @@ local function buildKitBustPortrait(kitName)
 			d.Anchored = true; d.CanCollide = false; d.CanQuery = false; d.CanTouch = false
 		end
 	end
-	-- AK_* visuals are already authored facing -Z around Torso=(0,0,0), Head≈(0,1.65,0)
 	local headY = headPart and headPart.Position.Y or 1.65
 	local dy = 1.58 - headY
 	for _, d in ipairs(clone:GetDescendants()) do
@@ -320,11 +320,11 @@ local function buildNpcPortrait(callsign)
 		end
 	end
 
-	-- Prefer live streamed-in model (preserves friend avatars / R15 models) when Head & visuals are present
 	if src and src:FindFirstChild("Head") then
 		local vis = src:FindFirstChild("AllyVisual")
 		local isR15 = src:GetAttribute("IsR15") == true or src:GetAttribute("FriendUserId") ~= nil
-		if isR15 or (vis and #vis:GetChildren() > 0) then
+		local isCatalog = src:GetAttribute("CatalogTemplate") == true or src:FindFirstChildOfClass("Accessory") ~= nil
+		if isR15 or isCatalog or (vis and #vis:GetChildren() > 0) then
 			local ok, clone = pcall(function()
 				local wasArch = src.Archivable
 				src.Archivable = true
@@ -361,7 +361,7 @@ local function buildNpcPortrait(callsign)
 					end
 					if flat.Magnitude < 0.05 then flat = Vector3.new(0, 0, -1) end
 					local headBasis = CFrame.lookAt(head.Position, head.Position + flat.Unit)
-					local desiredHead = CFrame.new(0, 1.55, 0) -- faces -Z toward camera
+					local desiredHead = CFrame.new(0, 1.55, 0)
 					local delta = desiredHead * headBasis:Inverse()
 					for _, d in ipairs(clone:GetDescendants()) do
 						if d:IsA("BasePart") then
@@ -378,7 +378,6 @@ local function buildNpcPortrait(callsign)
 		end
 	end
 
-	-- StreamingEnabled fallback: ally is across the map, so build their exact AK_<Kit> 3D bust from ReplicatedStorage!
 	if src or kitHint then
 		local bust = buildKitBustPortrait(kitHint)
 		if bust then
@@ -426,7 +425,6 @@ local function showPortrait(kind, callsign, accentCol)
 			vpCam.FieldOfView = 34
 			vpCam.CFrame = CFrame.lookAt(Vector3.new(0.46, 1.72, -3.45), Vector3.new(0, 1.52, 0))
 		else
-			-- Fallback to real Raijin 1-1 gunship if the radio speaker isn't physically spawned in the ward
 			activePortraitKind = "air"
 			local rig = ensureRaijinPortrait()
 			if rig and rig.model then
@@ -643,17 +641,15 @@ local function enqueue(payload)
 	if not payload or type(payload.text) ~= "string" or payload.text == "" then return end
 	local isOv = payload.source ~= "ally" and payload.source ~= "air"
 	if isOv then
-		-- Signal 121.5 has priority: hijacks over lower-priority ally radio callouts cleanly!
 		if activeSpeaking and not activeItemIsOverseer then
 			table.clear(queue)
 			table.insert(queue, payload)
-			currentGen += 1 -- immediately interrupt ally card for dramatic 121.5 hijack!
+			currentGen += 1
 			return
 		end
 		if #queue >= 2 then table.remove(queue, 1) end
 		table.insert(queue, payload)
 	else
-		-- Don't cut off or queue behind an active 121.5 Overseer monologue
 		if activeItemIsOverseer or #queue >= 1 then return end
 		table.insert(queue, payload)
 	end
@@ -663,8 +659,6 @@ end
 broadcastRem.OnClientEvent:Connect(enqueue)
 
 -- ------------------------------------------------------------------ ALLIED NPC & AIR SUPPORT RADIO HOOK
--- Zero-touch passive listener on Remotes.GameHint: turns AllyService & GunshipService radio
--- messages into live 3D-portrait comms cards!
 if hintRem then
 	local lastAllyCard = 0
 	local function classifyUnit(callsign)
@@ -701,8 +695,6 @@ if hintRem then
 	hintRem.OnClientEvent:Connect(function(rawText)
 		if type(rawText) ~= "string" then return end
 		if player:GetAttribute("InGame") ~= true then return end
-		-- Match standard AllyService / GunshipService radio quotes:
-		--   `CPL. FUJITA (radio): "Horde inbound..."` or `Lt. Hara: "Contact north!"`
 		local speaker, quote = rawText:match('^([^:"]-)%s*%(radio%):%s*"(.-)"$')
 		if not speaker then
 			speaker, quote = rawText:match('^([^:"]-):%s*"(.-)"$')
@@ -725,7 +717,7 @@ if hintRem then
 			color    = col,
 			text     = quote,
 			dur      = math.clamp(2.4 + #quote * 0.035, 2.8, 4.8),
-			tts      = false, -- Keep spoken TTS unique to Signal 121.5!
+			tts      = false,
 		})
 	end)
 end
@@ -818,7 +810,6 @@ RunService.RenderStepped:Connect(function(dt)
 			Vector3.new(0, 9.2, -5.5)
 		)
 	elseif activePortraitKind == "npc" and activeNpcModel then
-		-- Subtle camera breathing & talk sway looking directly at the NPC's FRONT face
 		vpCam.CFrame = CFrame.lookAt(
 			Vector3.new(0.46 + math.sin(t * 1.5) * 0.14, 1.72 + (talking and math.sin(t * 8) * 0.03 or 0), -3.45),
 			Vector3.new(0, 1.52, 0)

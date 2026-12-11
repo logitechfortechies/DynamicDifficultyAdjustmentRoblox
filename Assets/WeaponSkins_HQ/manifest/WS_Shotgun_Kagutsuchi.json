@@ -1,0 +1,26 @@
+{
+  "id": "WS_Shotgun_Kagutsuchi",
+  "weapon": "Shotgun",
+  "rarity": "Covert",
+  "glow_col": [
+    255,
+    96,
+    15
+  ],
+  "total_tris": 15072,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Shotgun_Kagutsuchi_Details",
+    "WS_Shotgun_Kagutsuchi_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Shotgun_Kagutsuchi.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Shotgun_Kagutsuchi.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Kagutsuchi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Kagutsuchi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Kagutsuchi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Kagutsuchi_metal.png"
+  }
+}

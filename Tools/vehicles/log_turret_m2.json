@@ -1,0 +1,28 @@
+{
+ "ok": true,
+ "info": {
+  "sets": {
+   "Turret": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Turret_Turret_color.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Turret_Turret_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Turret_Turret_metal.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\tex\\TLN_Turret_Turret_normal.png"
+   }
+  },
+  "tris": 28602,
+  "objects": {
+   "TLN_Turret_TurretYaw_Turret": 13416,
+   "TLN_Turret_TurretYaw_Glass": 12,
+   "TLN_Turret_TurretGun_Turret": 15174
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Vehicles\\TLN_Turret.fbx",
+  "elapsed": 176.3
+ },
+ "previews": [
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Turret_front.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Turret_rear.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Turret_side.jpg",
+  "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Tools\\vehicles\\preview\\TLN_Turret_gunner.jpg"
+ ],
+ "elapsed": 200.7
+}

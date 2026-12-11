@@ -40,7 +40,8 @@ _G.OpenParryWindow = function(player, onParried, enemyModel)
 	local _char = player.Character
 	local _pRoot = _char and _char:FindFirstChild("HumanoidRootPart")
 	local _eRoot = enemyModel and (enemyModel:FindFirstChild("HumanoidRootPart") or enemyModel.PrimaryPart)
-	local maxDist = (enemyModel and enemyModel.Name == "Boss_KuroganeNoOni") and 19 or PARRY_HUD_MAX_DISTANCE
+	local isBoss = enemyModel and (enemyModel:GetAttribute("IsBoss") == true or string.sub(enemyModel.Name, 1, 5) == "Boss_")
+	local maxDist = isBoss and 21 or PARRY_HUD_MAX_DISTANCE
 	if _pRoot and _eRoot then
 		if (_pRoot.Position - _eRoot.Position).Magnitude > maxDist then
 			_showHUD = false

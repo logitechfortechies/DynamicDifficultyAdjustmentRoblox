@@ -1,0 +1,51 @@
+{
+  "name": "SK_Onibi",
+  "total_tris": 6188,
+  "max_part_tris": 3108,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Onibi_IronCore": {
+      "group": "IronCore",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1080
+    },
+    "SK_Onibi_Ofuda": {
+      "group": "Ofuda",
+      "mat": "OfudaCursed",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 1272
+    },
+    "SK_Onibi_Core": {
+      "group": "Core",
+      "mat": "GlowCore",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 320
+    },
+    "SK_Onibi_Flame": {
+      "group": "Flame",
+      "mat": "GlowFoxfire",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 3108
+    },
+    "SK_Onibi_Embers": {
+      "group": "Embers",
+      "mat": "GlowFoxfire",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 408
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Onibi.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Onibi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Onibi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Onibi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Onibi_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Onibi.png"
+}

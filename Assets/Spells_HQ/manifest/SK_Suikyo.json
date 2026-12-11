@@ -1,0 +1,58 @@
+{
+  "name": "SK_Suikyo",
+  "total_tris": 12588,
+  "max_part_tris": 5544,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Suikyo_CurbStones": {
+      "group": "CurbStones",
+      "mat": "GraniteDark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 5544
+    },
+    "SK_Suikyo_Moss": {
+      "group": "Moss",
+      "mat": "Moss",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 560
+    },
+    "SK_Suikyo_MirrorPool": {
+      "group": "MirrorPool",
+      "mat": "MirrorWater",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 2184
+    },
+    "SK_Suikyo_WaterGlow": {
+      "group": "WaterGlow",
+      "mat": "GlowFoxfire",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1120
+    },
+    "SK_Suikyo_SpiritBust": {
+      "group": "SpiritBust",
+      "mat": "MirrorWater",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 900
+    },
+    "SK_Suikyo_Splash": {
+      "group": "Splash",
+      "mat": "GlowMist",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 2280
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Suikyo.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Suikyo_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Suikyo_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Suikyo_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Suikyo_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Suikyo.png"
+}

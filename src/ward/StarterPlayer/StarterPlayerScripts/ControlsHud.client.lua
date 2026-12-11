@@ -7,7 +7,8 @@
 -- Keys come from Keybinds (Settings > CONTROLS); mouse, 1-8 and F1 are fixed. Owners:
 --   WeaponController LMB shoot, RMB aim, R reload, 1-8 weapons
 --   MeleeController  LMB / X attack, hold heavy, RMB shove (hold: charge), G grab, T Heat Action
---   ParryController F   KickPromptGui E   PickupClient Q heal, E use   InventoryLogic Tab
+--   ParryController F   KickPromptGui E   PickupClient H heal, E use   InventoryLogic Tab
+--   WeaponWheel Q (tap: next weapon, hold: the weapon wheel - guns, melee weapons, bare hands)
 --   SquadClient V shouts   RECameraController Alt camera lock / cursor, Shift sprint, C crouch
 --   FieldMenu M map   SettingsController F1   VaultController Space (facing a ledge)   LobbyHub P
 
@@ -27,12 +28,13 @@ local C = H.C
 -- "#Action" = that action's current key (Keybinds); anything else is a fixed key
 local SETS = {
 	gun = { title = "GUN", rows = {
-		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "1-8", "Switch weapon" },
+		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#WeaponCycle", "Next weapon  \u{00B7}  hold: wheel" },
 		{ "#Melee", "Quick melee" }, { "#Parry", "Parry" },
 	} },
 	melee = { title = "MELEE", rows = {
 		{ "LMB", "Combo  \u{00B7}  hold: heavy" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
 		{ "#Grab", "Grab / throw" }, { "#HeatAction", "Heat Action" }, { "#Interact", "Kick a staggered anomaly" },
+		{ "#WeaponCycle", "Next weapon  \u{00B7}  hold: wheel" },
 	} },
 	lobby = { title = "SANCTUARY", rows = {
 		{ "#OpsHub", "Ops Hub  \u{00B7}  deploy, stash, shop" }, { "#Interact", "Talk / interact" }, { "#FreeCursor", "Free the cursor" }, { "1-8", "Draw a weapon (range)" },

@@ -238,7 +238,7 @@ local function makePuddle(pos, cfg, scale)
 				if root and hum and hum.Health > 0 and plr:GetAttribute("InGame") == true then
 					local d = root.Position - p.Position
 					if Vector3.new(d.X, 0, d.Z).Magnitude <= r and d.Y > -1 and d.Y < 5 then
-						local _bd = math.max(1, math.floor(dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1) + 0.5))
+						local _bd = dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
 						hum:TakeDamage(_bd) -- AdaptiveDifficulty
 						fx:FireClient(plr, "burn")
 						_fireDmgDir(plr, p.Position, _bd, "acid")
@@ -340,7 +340,7 @@ function Spit:launch(origin, targetRoot)
 			local char = hit and charOf(hit.Instance)
 			if char then
 				local hum = char:FindFirstChildOfClass("Humanoid")
-				local _sd = math.max(1, math.floor((cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1) + 0.5))
+				local _sd = (cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
 				if hum and hum.Health > 0 then hum:TakeDamage(_sd) end -- AdaptiveDifficulty
 				local plr = Players:GetPlayerFromCharacter(char)
 				if plr then fx:FireClient(plr, "spithit"); _fireDmgDir(plr, (b and b.root and b.root.Position) or at, _sd, "spit") end

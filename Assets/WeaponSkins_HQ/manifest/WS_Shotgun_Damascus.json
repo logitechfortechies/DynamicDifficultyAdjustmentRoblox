@@ -1,0 +1,26 @@
+{
+  "id": "WS_Shotgun_Damascus",
+  "weapon": "Shotgun",
+  "rarity": "Restricted",
+  "glow_col": [
+    114,
+    209,
+    255
+  ],
+  "total_tris": 15036,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Shotgun_Damascus_Details",
+    "WS_Shotgun_Damascus_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Shotgun_Damascus.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Shotgun_Damascus.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Damascus_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Damascus_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Damascus_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_Damascus_metal.png"
+  }
+}

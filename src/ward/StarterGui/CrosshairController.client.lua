@@ -30,8 +30,12 @@ container.Position    = UDim2.new(0.5, 0, 0.5, 0)
 container.Size        = UDim2.new(0, 120, 0, 120)
 container.Parent      = screenGui
 
-local WHITE = Color3.fromRGB(255, 255, 255)
-local BLACK = Color3.fromRGB(0, 0, 0)
+-- (Dec 11 2026) the RE kit's palette (MenuKit): bone bars on ink, amber while on an anomaly, a red X
+-- where the gun is blocked; faded while sprinting / reloading (you can't shoot then)
+local WHITE = Color3.fromRGB(232, 224, 210) -- MenuKit BONE
+local BLACK = Color3.fromRGB(7, 8, 10)      -- MenuKit INK
+local AMBER = Color3.fromRGB(255, 196, 70)  -- MenuKit AMBER
+local RED   = Color3.fromRGB(226, 64, 52)   -- MenuKit RED
 
 local SPREAD_REST = 5
 local BAR_LEN     = 9
@@ -53,6 +57,8 @@ local bT, bTO = makeBar("Top")
 local bB, bBO = makeBar("Bot")
 local bL, bLO = makeBar("Lft")
 local bR, bRO = makeBar("Rgt")
+local BARS = { bT, bB, bL, bR }
+local OUTS = { bTO, bBO, bLO, bRO }
 
 local function makeDot(sz, parent)
 	local o = Instance.new("Frame")
@@ -74,6 +80,27 @@ local simpleDot = Instance.new("Frame")
 simpleDot.BackgroundTransparency = 1; simpleDot.AnchorPoint = Vector2.new(0.5, 0.5)
 simpleDot.Position = UDim2.new(0.5, 0, 0.5, 0); simpleDot.Size = UDim2.new(0, 30, 0, 30); simpleDot.Parent = screenGui
 makeDot(4, simpleDot)
+
+-- blocked-gun marker: a small red X on the cover the gun would hit first (AimLine)
+local blockMark = Instance.new("Frame")
+blockMark.Name = "Blocked"; blockMark.BackgroundTransparency = 1
+blockMark.AnchorPoint = Vector2.new(0.5, 0.5); blockMark.Size = UDim2.fromOffset(16, 16)
+blockMark.Visible = false; blockMark.Parent = screenGui
+for _, rot in ipairs({ 45, -45 }) do
+	local o = Instance.new("Frame"); o.BorderSizePixel = 0; o.BackgroundColor3 = BLACK; o.BackgroundTransparency = 0.4
+	o.AnchorPoint = Vector2.new(0.5, 0.5); o.Position = UDim2.fromScale(0.5, 0.5); o.Size = UDim2.fromOffset(16, 4); o.Rotation = rot; o.Parent = blockMark
+	local b = Instance.new("Frame"); b.BorderSizePixel = 0; b.BackgroundColor3 = RED
+	b.AnchorPoint = Vector2.new(0.5, 0.5); b.Position = UDim2.fromScale(0.5, 0.5); b.Size = UDim2.fromOffset(14, 2); b.Rotation = rot; b.ZIndex = 2; b.Parent = blockMark
+end
+local AimLine = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("AimLine"))
+local aimAt, onAnomaly, blockedAt = 0, false, nil
+local tint, fade = 0, 0
+local function isAnomaly(inst)
+	local m = inst and inst:FindFirstAncestorOfClass("Model")
+	local h = m and m:FindFirstChildOfClass("Humanoid")
+	if not h or h.Health <= 0 or m:GetAttribute("Ally") == true then return false end
+	return Players:GetPlayerFromCharacter(m) == nil
+end
 
 local function applyGap(g)
 	local h = BAR_LEN / 2
@@ -170,9 +197,9 @@ end
 
 RunService.Heartbeat:Connect(function(dt)
 	local isFree = _G.FORCE_MOUSE_DEFAULT == true or _G.INVENTORY_OPEN == true or _G.CURSOR_UNLOCKED == true
-	if isFree then setMode(MODE_FREE); scope.Visible = false; return end
+	if isFree then setMode(MODE_FREE); scope.Visible = false; blockMark.Visible = false; return end
 
-	if _G.EQUIPPED_WEAPON_SLOT == nil then setMode(MODE_NONE); scope.Visible = false; return end
+	if _G.EQUIPPED_WEAPON_SLOT == nil then setMode(MODE_NONE); scope.Visible = false; blockMark.Visible = false; return end
 	setMode(MODE_WEAPON)
 
 	local scoped = _G.WEAPON_SCOPE == true and _G.IS_ADS == true and (tonumber(_G.ADS_ALPHA) or 0) > 0.8
@@ -187,6 +214,34 @@ RunService.Heartbeat:Connect(function(dt)
 	local target = math.clamp(px, 2, 160) + kick
 	curGap = curGap + (target - curGap) * math.min(1, dt * 20)
 	applyGap(curGap)
+	-- what the crosshair is on (30 times a second): an anomaly turns it amber; cover the gun would hit
+	-- first gets a red X and the bars fade
+	local now = os.clock()
+	if now >= aimAt then
+		aimAt = now + 1 / 30
+		local it = (_G.INVENTORY or {})[_G.EQUIPPED_WEAPON_SLOT]
+		local range = math.clamp(tonumber(it and it.range) or 250, 20, 600)
+		local _, _, hit, _, blocked = AimLine.solve(player.Character, cam.CFrame, cam.CFrame.LookVector, range)
+		onAnomaly = hit ~= nil and not blocked and isAnomaly(hit.Instance)
+		blockedAt = blocked and blocked.Position or nil
+	end
+	tint += ((onAnomaly and 1 or 0) - tint) * math.min(1, dt * 14)
+	local wantFade = (_G.IS_SPRINTING == true and 0.85) or (_G.IS_RELOADING == true and 0.55) or (blockedAt and 0.5) or 0
+	fade += (wantFade - fade) * math.min(1, dt * 12)
+	local col = WHITE:Lerp(AMBER, tint)
+	for i, b in ipairs(BARS) do
+		b.BackgroundColor3 = col
+		b.BackgroundTransparency = fade
+		OUTS[i].BackgroundTransparency = 0.4 + 0.6 * fade
+	end
+	dotInWeapon.BackgroundColor3 = col
+	if blockedAt and not scoped then
+		local sp, onScreen = cam:WorldToViewportPoint(blockedAt)
+		blockMark.Visible = onScreen
+		blockMark.Position = UDim2.fromOffset(sp.X, sp.Y)
+	else
+		blockMark.Visible = false
+	end
 	dotInWeapon.Visible = _G.IS_ADS == true or spread < 1
 	dotInWeaponOut.Visible = dotInWeapon.Visible
 end)

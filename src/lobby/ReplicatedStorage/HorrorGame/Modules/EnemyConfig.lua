@@ -32,12 +32,9 @@ EnemyConfig.Types = {
 		KickRange      = 5.2,
 		KickDamage     = 50,
 		KickWindup     = 0.28,
-		KickRecovery   = 0.50,
-		KickCooldown     = 3.5,
 		KickForce        = 25,
 		KickRagdollTime  = 2.2,
 		KickDeathForce   = 60,
-		AttackSlotWeight = 1,
 		CanBeKicked      = true,
 
 		KickSounds = {
@@ -150,12 +147,9 @@ EnemyConfig.Types = {
 		KickRange      = 5.2,
 		KickDamage     = 37,
 		KickWindup     = 0.28,
-		KickRecovery   = 0.50,
-		KickCooldown     = 3.5,
 		KickForce        = 25,
 		KickRagdollTime  = 2.2,
 		KickDeathForce   = 60,
-		AttackSlotWeight = 1,
 		CanBeKicked      = true,
 
 		KickSounds = {
@@ -267,23 +261,20 @@ EnemyConfig.Types = {
 		KickRange      = 6.5,
 		KickDamage     = 60,
 		KickWindup     = 0.3,
-		KickRecovery   = 0.55,
-		KickCooldown   = 3.8,
 		KickForce      = 30,
 		KickRagdollTime = 2.4,
 		KickDeathForce  = 70,
-		AttackSlotWeight = 2,
 		CanBeKicked      = true,
 
 		KickSounds = {
 			kickSwing   = "rbxassetid://110560270330687",
 			kickVoice   = "rbxassetid://140497435604422",
-			zombieGrunt = "rbxassetid://9113980644", -- ProSoundEffects Giant Monster Roar Growl 4
-			kickImpact  = "rbxassetid://9117969687", -- ProSoundEffects Punch Kit Beefy Hit 2
+			zombieGrunt = "rbxassetid://9113636490", -- ProSoundEffects Bull Monster Groan 1
+			kickImpact  = "rbxassetid://9117969584", -- ProSoundEffects Punch Kit Beefy Hit 1
 		},
 		AttackSounds = {
-			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463" },
-			hit  = { "rbxassetid://9117969878", "rbxassetid://9117969717" },
+			bite = { "rbxassetid://9125467298", "rbxassetid://9125466463", "rbxassetid://9125466770" },
+			hit  = { "rbxassetid://9117969687", "rbxassetid://9117969717" },
 		},
 
 		GrabChance = 0,

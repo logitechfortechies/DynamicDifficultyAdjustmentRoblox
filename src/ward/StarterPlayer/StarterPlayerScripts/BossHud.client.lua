@@ -94,18 +94,45 @@ teleLbl.Text = ""
 teleLbl.Visible = false
 teleLbl.Parent = gui
 
+local activeTheme = {
+	p1 = Color3.fromRGB(184, 32, 26),
+	p2 = Color3.fromRGB(232, 44, 32),
+	sub = Color3.fromRGB(210, 62, 54),
+	phaseText = "PHASE II — KEGARE UNLEASHED!",
+}
+
+local function applyTheme(themeKey)
+	if themeKey == "Tengu" then
+		activeTheme = {
+			p1 = Color3.fromRGB(48, 178, 226),
+			p2 = Color3.fromRGB(115, 232, 255),
+			sub = Color3.fromRGB(110, 228, 255),
+			phaseText = "PHASE II — TEMPEST OF YOMI UNLEASHED!",
+		}
+	else
+		activeTheme = {
+			p1 = Color3.fromRGB(184, 32, 26),
+			p2 = Color3.fromRGB(232, 44, 32),
+			sub = Color3.fromRGB(210, 62, 54),
+			phaseText = "PHASE II — KEGARE UNLEASHED!",
+		}
+	end
+	subLbl.TextColor3 = activeTheme.sub
+end
+
 local function updateHP(hp, maxHp, phase)
 	local frac = math.clamp(hp / math.max(1, maxHp), 0, 1)
 	TweenService:Create(fill, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(frac, 1) }):Play()
 	hpLbl.Text = string.format("%d / %d", math.ceil(hp), math.ceil(maxHp))
 	subLbl.Text = (phase == 2) and "PHASE II · ENRAGED" or "PHASE I"
-	fill.BackgroundColor3 = (phase == 2) and Color3.fromRGB(232, 44, 32) or Color3.fromRGB(184, 32, 26)
+	fill.BackgroundColor3 = (phase == 2) and activeTheme.p2 or activeTheme.p1
 end
 
 bossRem.OnClientEvent:Connect(function(action, data)
 	data = data or {}
 	if action == "Spawn" then
 		_G.BOSS_ACTIVE = true
+		applyTheme(data.bossId)
 		nameLbl.Text = (data.name or "KUROGANE NO ONI") .. "  —  " .. (data.title or "RAID BOSS")
 		updateHP(data.hp or 2600, data.maxHp or 2600, data.phase or 1)
 		gui.Enabled = true
@@ -115,16 +142,26 @@ bossRem.OnClientEvent:Connect(function(action, data)
 		gui.Enabled = true
 		updateHP(data.hp or 0, data.maxHp or 2600, data.phase or 1)
 	elseif action == "Phase" then
+		if data.bossId then applyTheme(data.bossId) end
 		updateHP(data.hp or 1, data.maxHp or 2600, 2)
 		if _G.TriggerCameraShake then pcall(_G.TriggerCameraShake, 1.1, 1.0) end
-		teleLbl.Text = "PHASE II — KEGARE UNLEASHED!"
-		teleLbl.BorderColor3 = Color3.fromRGB(255, 50, 38)
+		teleLbl.Text = data.text or activeTheme.phaseText
+		teleLbl.BorderColor3 = activeTheme.p2
+		teleLbl.TextColor3 = Color3.fromRGB(245, 248, 255)
 		teleLbl.Visible = true
 		task.delay(2.5, function() teleLbl.Visible = false end)
 	elseif action == "Telegraph" then
 		teleLbl.Text = Keybinds.fmt(data.text or "INCOMING ATTACK!")
-		teleLbl.BorderColor3 = (data.kind == "parry") and Color3.fromRGB(240, 210, 120) or Color3.fromRGB(225, 42, 34)
-		teleLbl.TextColor3 = (data.kind == "parry") and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(255, 210, 204)
+		if data.kind == "parry" then
+			teleLbl.BorderColor3 = Color3.fromRGB(240, 210, 120)
+			teleLbl.TextColor3 = Color3.fromRGB(255, 240, 190)
+		elseif data.kind == "lightning" or data.kind == "gale" then
+			teleLbl.BorderColor3 = Color3.fromRGB(92, 228, 255)
+			teleLbl.TextColor3 = Color3.fromRGB(215, 248, 255)
+		else
+			teleLbl.BorderColor3 = Color3.fromRGB(225, 42, 34)
+			teleLbl.TextColor3 = Color3.fromRGB(255, 210, 204)
+		end
 		teleLbl.Visible = true
 		task.delay((data.duration or 0.8) + 0.15, function() teleLbl.Visible = false end)
 	elseif action == "Parried" then
@@ -138,7 +175,8 @@ bossRem.OnClientEvent:Connect(function(action, data)
 	elseif action == "Defeated" then
 		_G.BOSS_ACTIVE = false
 		updateHP(0, 1, 2)
-		teleLbl.Text = (data.name or "KUROGANE NO ONI") .. " VANQUISHED  ·  +¥3,500"
+		local yenStr = tostring(data.yen or 3500)
+		teleLbl.Text = (data.name or "RAID BOSS") .. " VANQUISHED  ·  +¥" .. yenStr
 		teleLbl.BorderColor3 = Color3.fromRGB(220, 220, 225)
 		teleLbl.TextColor3 = Color3.fromRGB(240, 240, 245)
 		teleLbl.Visible = true

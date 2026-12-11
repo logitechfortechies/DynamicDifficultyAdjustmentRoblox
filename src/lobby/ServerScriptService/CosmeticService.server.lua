@@ -34,7 +34,11 @@ local function defaultProfile()
 		owned[cat] = { [defId] = true }
 		equipped[cat] = defId
 	end
-	return { owned = owned, equipped = equipped, dirty = false }
+	local weaponEquipped = {}
+	for _, w in ipairs(Catalog.WEAPONS or {}) do
+		weaponEquipped[w.id] = "Standard"
+	end
+	return { owned = owned, equipped = equipped, weaponEquipped = weaponEquipped, dirty = false }
 end
 
 local function normalize(raw)
@@ -56,6 +60,17 @@ local function normalize(raw)
 			local eq = raw.equipped[cat]
 			if type(eq) == "string" and p.owned[cat][eq] and Catalog.get(cat, eq) then
 				p.equipped[cat] = eq
+			end
+		end
+	end
+	if type(raw.weaponEquipped) == "table" then
+		for _, w in ipairs(Catalog.WEAPONS or {}) do
+			local skId = raw.weaponEquipped[w.id]
+			if type(skId) == "string" and skId ~= "Standard" and p.owned.WeaponSkins[skId] then
+				local item = Catalog.get("WeaponSkins", skId)
+				if item and item.weapon == w.id then
+					p.weaponEquipped[w.id] = skId
+				end
 			end
 		end
 	end
@@ -83,6 +98,9 @@ local function publish(player)
 	player:SetAttribute("Cosmetic_Flashlight", flId)
 	player:SetAttribute("Cosmetic_Title", titleId)
 	player:SetAttribute("Cosmetic_TitleLabel", titleDef and (titleDef.label or "") or "")
+	for _, w in ipairs(Catalog.WEAPONS or {}) do
+		player:SetAttribute("WeaponSkin_" .. w.id, (prof.weaponEquipped and prof.weaponEquipped[w.id]) or "Standard")
+	end
 	applyFlashlightTint(player)
 end
 
@@ -117,7 +135,7 @@ local function saveProfile(player)
 	local prof = profiles[player]
 	if not prof or not prof.dirty or not store or player.UserId <= 0 then return end
 	prof.dirty = false
-	local ownedSnap, eqSnap = prof.owned, prof.equipped
+	local ownedSnap, eqSnap, weqSnap = prof.owned, prof.equipped, prof.weaponEquipped
 	pcall(function()
 		store:UpdateAsync("u_" .. player.UserId, function(old)
 			local merged = normalize(old)
@@ -128,7 +146,15 @@ local function saveProfile(player)
 				local eq = eqSnap[cat]
 				if type(eq) == "string" and merged.owned[cat][eq] then merged.equipped[cat] = eq end
 			end
-			return { owned = merged.owned, equipped = merged.equipped }
+			for _, w in ipairs(Catalog.WEAPONS or {}) do
+				local sk = weqSnap and weqSnap[w.id]
+				if sk == "Standard" then
+					merged.weaponEquipped[w.id] = "Standard"
+				elseif type(sk) == "string" and merged.owned.WeaponSkins[sk] then
+					merged.weaponEquipped[w.id] = sk
+				end
+			end
+			return { owned = merged.owned, equipped = merged.equipped, weaponEquipped = merged.weaponEquipped }
 		end)
 	end)
 end
@@ -181,7 +207,7 @@ local function deductYen(player, cost)
 end
 
 local function serialize(prof)
-	return { owned = prof.owned, equipped = prof.equipped }
+	return { owned = prof.owned, equipped = prof.equipped, weaponEquipped = prof.weaponEquipped }
 end
 
 remote.OnServerInvoke = function(player, action, category, itemId)
@@ -196,6 +222,33 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 		return { ok = true, data = serialize(prof) }
 	end
 
+	-- Per-weapon high-poly 3D skin equip: (action="equipWeaponSkin", weaponId, skinId)
+	if action == "equipWeaponSkin" then
+		local weaponId, skinId = tostring(category or ""), tostring(itemId or "Standard")
+		if not Catalog.getWeapon(weaponId) then
+			return { ok = false, msg = "Unknown weapon.", data = serialize(prof) }
+		end
+		if skinId == "Standard" then
+			prof.weaponEquipped[weaponId] = "Standard"
+			prof.dirty = true
+			publish(player)
+			task.spawn(saveProfile, player)
+			return { ok = true, msg = "Restored Factory Issue finish.", data = serialize(prof) }
+		end
+		local item = Catalog.get("WeaponSkins", skinId)
+		if not item or item.weapon ~= weaponId then
+			return { ok = false, msg = "That skin does not fit this weapon.", data = serialize(prof) }
+		end
+		if not prof.owned.WeaponSkins[skinId] then
+			return { ok = false, msg = "Unbox this skin in Reliquary Cases first.", data = serialize(prof) }
+		end
+		prof.weaponEquipped[weaponId] = skinId
+		prof.dirty = true
+		publish(player)
+		task.spawn(saveProfile, player)
+		return { ok = true, msg = "Equipped " .. item.name .. "!", data = serialize(prof) }
+	end
+
 	local item = Catalog.get(category, itemId)
 	if not item then
 		return { ok = false, msg = "Unknown cosmetic item.", data = serialize(prof) }
@@ -205,9 +258,14 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 		if not prof.owned[category][item.id] then
 			return { ok = false, msg = "Not unlocked yet.", data = serialize(prof) }
 		end
-		prof.equipped[category] = item.id
+		if category == "WeaponSkins" and item.weapon then
+			prof.weaponEquipped[item.weapon] = item.id
+		else
+			prof.equipped[category] = item.id
+		end
 		prof.dirty = true
 		publish(player)
+		task.spawn(saveProfile, player)
 		return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
 	elseif action == "buy" then
 		if buying[player] then
@@ -215,11 +273,19 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 		end
 		buying[player] = true
 		if prof.owned[category][item.id] then
-			prof.equipped[category] = item.id
+			if category == "WeaponSkins" and item.weapon then
+				prof.weaponEquipped[item.weapon] = item.id
+			else
+				prof.equipped[category] = item.id
+			end
 			prof.dirty = true
 			publish(player)
 			buying[player] = nil
 			return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
+		end
+		if item.caseOnly then
+			buying[player] = nil
+			return { ok = false, msg = "Unbox " .. item.name .. " in Reliquary Cases!", data = serialize(prof) }
 		end
 		local price = tonumber(item.price) or 0
 		if item.freeAttr and player:GetAttribute(item.freeAttr) == true then price = 0 end
@@ -228,7 +294,11 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 			return { ok = false, msg = ("Need \u{00A5}%d to unlock %s."):format(price, item.name), data = serialize(prof) }
 		end
 		prof.owned[category][item.id] = true
-		prof.equipped[category] = item.id
+		if category == "WeaponSkins" and item.weapon then
+			prof.weaponEquipped[item.weapon] = item.id
+		else
+			prof.equipped[category] = item.id
+		end
 		prof.dirty = true
 		publish(player)
 		task.spawn(saveProfile, player)
@@ -237,6 +307,32 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 	end
 
 	return { ok = false, msg = "Invalid action.", data = serialize(prof) }
+end
+
+-- Server-to-server atomic cosmetic grant hook (used by LootboxService)
+_G.TLN_GrantCosmetic = function(player, category, itemId, autoEquip)
+	local prof = profiles[player]
+	if not prof then
+		loadProfile(player)
+		prof = profiles[player]
+	end
+	local item = Catalog.get(category, itemId)
+	if not item then return false, false, serialize(prof) end
+	local already = prof.owned[category][item.id] == true
+	if not already then
+		prof.owned[category][item.id] = true
+		if autoEquip then
+			if category == "WeaponSkins" and item.weapon then
+				prof.weaponEquipped[item.weapon] = item.id
+			else
+				prof.equipped[category] = item.id
+			end
+		end
+		prof.dirty = true
+		publish(player)
+		task.spawn(saveProfile, player)
+	end
+	return true, not already, serialize(prof)
 end
 
 -- Admin helper for AdminCommands / ChatCommands
@@ -273,7 +369,11 @@ _G.TLN_AdminCosmetic = function(player, action, category, itemId)
 			return false, "Options: " .. table.concat(ids, ", ")
 		end
 		prof.owned[category][found.id] = true
-		prof.equipped[category] = found.id
+		if category == "WeaponSkins" and found.weapon then
+			prof.weaponEquipped[found.weapon] = found.id
+		else
+			prof.equipped[category] = found.id
+		end
 		prof.dirty = true
 		publish(player)
 		task.spawn(saveProfile, player)

@@ -1,0 +1,36 @@
+{
+  "creatorUserId": "487656533",
+  "uploadedAt": "2026-12-11T17:44:48+07:00",
+  "assets": {
+    "SP_BruteMutant_HQ": {
+      "assetId": 79070218499537,
+      "fbx": "Assets/BossesSpecials_HQ/fbx/SP_BruteMutant.fbx",
+      "moderationState": "Approved"
+    },
+    "SP_ScreamerOnryo_HQ": {
+      "assetId": 92628935056124,
+      "fbx": "Assets/BossesSpecials_HQ/fbx/SP_ScreamerOnryo.fbx",
+      "moderationState": "Approved"
+    },
+    "SP_CrawlerHaiyori_HQ": {
+      "assetId": 114031654356263,
+      "fbx": "Assets/BossesSpecials_HQ/fbx/SP_CrawlerHaiyori.fbx",
+      "moderationState": "Approved"
+    },
+    "SP_GakiBile_HQ": {
+      "assetId": 79483796769800,
+      "fbx": "Assets/BossesSpecials_HQ/fbx/SP_GakiBile.fbx",
+      "moderationState": "Approved"
+    },
+    "Boss_KuroganeNoOni_HQ": {
+      "assetId": 125110518809876,
+      "fbx": "Assets/BossesSpecials_HQ/fbx/Boss_KuroganeNoOni_HQ.fbx",
+      "moderationState": "Approved"
+    },
+    "Boss_YomiTengu_HQ": {
+      "assetId": 102985519262690,
+      "fbx": "Assets/BossesSpecials_HQ/fbx/Boss_YomiTengu_HQ.fbx",
+      "moderationState": "Approved"
+    }
+  }
+}

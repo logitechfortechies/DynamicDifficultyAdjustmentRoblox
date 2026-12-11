@@ -1,0 +1,29 @@
+{
+  "id": "WS_M4_OniShogun",
+  "weapon": "M4",
+  "rarity": "Covert",
+  "glow_col": [
+    255,
+    40,
+    45
+  ],
+  "total_tris": 30840,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_M4_OniShogun_Body",
+    "WS_M4_OniShogun_Details",
+    "WS_M4_OniShogun_Glow",
+    "Lens",
+    "WS_M4_OniShogun_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_M4_OniShogun.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_M4_OniShogun.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_OniShogun_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_OniShogun_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_OniShogun_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_OniShogun_metal.png"
+  }
+}

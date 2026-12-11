@@ -1,0 +1,58 @@
+{
+  "name": "SK_Ishigaki",
+  "total_tris": 33520,
+  "max_part_tris": 14652,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Ishigaki_MortarCore": {
+      "group": "MortarCore",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 108
+    },
+    "SK_Ishigaki_Granite": {
+      "group": "Granite",
+      "mat": "Granite",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 13464
+    },
+    "SK_Ishigaki_GraniteDark": {
+      "group": "GraniteDark",
+      "mat": "GraniteDark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 14652
+    },
+    "SK_Ishigaki_Moss": {
+      "group": "Moss",
+      "mat": "Moss",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 640
+    },
+    "SK_Ishigaki_AsphaltBase": {
+      "group": "AsphaltBase",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 2112
+    },
+    "SK_Ishigaki_Ofuda": {
+      "group": "Ofuda",
+      "mat": "OfudaSacred",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 2544
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Ishigaki.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ishigaki_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ishigaki_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ishigaki_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ishigaki_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Ishigaki.png"
+}

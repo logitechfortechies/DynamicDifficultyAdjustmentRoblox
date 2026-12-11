@@ -368,6 +368,14 @@ local function buildAlly(tpl, post, kit, role)
 		m = r15Src:Clone()
 		isR15 = true
 	end
+	-- Upgraded Avatar Catalog R6 Ally Kits (Catalog_Soldier, Catalog_Medic, ..., keeping 100% of custom R6 combat animations)
+	if not m and atFolder then
+		local catR6 = atFolder:FindFirstChild("Catalog_" .. kit) or atFolder:FindFirstChild("Catalog_Soldier")
+		if catR6 and catR6:IsA("Model") then
+			m = catR6:Clone()
+			isR15 = false
+		end
+	end
 
 	if m then
 		m.Name = "Ally_" .. callsign
@@ -864,7 +872,6 @@ local function run(post, tpl)
 		hum.WalkSpeed = speed
 		maxLen = maxPath
 		if goal and flatDist(goal, pos) < 2.2 then return end
-		-- Update goal without wiping current waypoints so following a moving player stays smooth!
 		local hadGoal = goal ~= nil
 		goal = pos
 		if not hadGoal or not wps or not lastPathGoal or flatDist(lastPathGoal, pos) > 5.0 then
@@ -879,7 +886,6 @@ local function run(post, tpl)
 
 		local isUrgent = (followPlr ~= nil) or (rushRoot ~= nil and rushRoot.Parent ~= nil)
 
-		-- Active sidestep around a snagged bumper/pole/corner
 		if now < sidestepUntil and sidestepPos then
 			if flatDist(pos, sidestepPos) > 2.2 then
 				hum:MoveTo(sidestepPos)
@@ -889,14 +895,12 @@ local function run(post, tpl)
 			sidestepPos = nil
 		end
 
-		-- Fast stuck detection (0.9s): hop curbs, sidestep toward open side, and repath cleanly
 		if now - stuckAt >= 0.9 then
 			local moved = flatDist(pos, lastP)
 			lastP, stuckAt = pos, now
 			if moved < 0.85 and hum.WalkSpeed > 1 then
 				fails += 1
 				if fails <= 2 then hum.Jump = true end
-				-- If genuinely stranded far behind a followed survivor, catch up cleanly behind them
 				if isUrgent and fails >= 4 and gDist > 75 and NavHelper then
 					local anchorPos = (rushRoot and rushRoot.Parent and rushRoot.Position)
 						or (followPlr and followPlr.Character and followPlr.Character:FindFirstChild("HumanoidRootPart") and followPlr.Character.HumanoidRootPart.Position)
@@ -929,14 +933,12 @@ local function run(post, tpl)
 			end
 		end
 
-		-- Direct move when close AND unobstructed by cars/fences/walls
 		if gDist <= 14 and NavHelper and NavHelper.hasDirectClearance(pos, goal, 1.8, 2.5, m) then
 			wps = nil
 			hum:MoveTo(goal)
 			return true
 		end
 
-		-- Non-blocking async path compute (keeps walking current waypoints until ready)
 		local interval = isUrgent and 0.95 or 2.0
 		if now >= repathAt and not pathPending then
 			if NavHelper then
@@ -998,7 +1000,6 @@ local function run(post, tpl)
 			end
 		end
 
-		-- Advance waypoints + handle jump steps
 		if wps then
 			local w = wps[wi]
 			while w and flatDist(pos, w.Position) < 2.6 and math.abs(pos.Y - w.Position.Y) < 4.5 and wi < #wps do

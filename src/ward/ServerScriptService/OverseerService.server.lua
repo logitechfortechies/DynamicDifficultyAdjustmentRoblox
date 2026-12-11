@@ -319,7 +319,7 @@ local function speak(opts)
 	return true
 end
 
--- Expanded Dialogue Banks (120+ Hand-Crafted Contextual Lines!) --------------
+-- Expanded Dialogue Banks (160+ Hand-Crafted Contextual Lines!) --------------
 local LINES = {
 	-- Class & Specialisation-aware arrivals
 	arriveSoldier = {
@@ -682,7 +682,6 @@ queryRem.OnServerEvent:Connect(function(p)
 	local text, banner = buildObjectiveReport(p, true)
 	speak({ targetPlayer = p, text = text, banner = banner, mood = "smug", urgent = true, showDrone = true })
 end)
-
 -- Active Living-Director Powers (Adaptive Servers Only!) ---------------------
 local function triggerOverseerWeather()
 	if not canUseActivePowers() then return false end
@@ -773,7 +772,6 @@ workspace:GetAttributeChangedSignal("DirectorPhase"):Connect(function()
 	end
 end)
 
--- Horde start & repelled watcher
 workspace:GetAttributeChangedSignal("HordeActive"):Connect(function()
 	if #deployedPlayers() == 0 then return end
 	local now = os.clock()
@@ -914,7 +912,6 @@ local function hookPlayer(p)
 		end
 	end)
 
-	-- Kill-streak & milestone watcher
 	p:GetAttributeChangedSignal("Kills"):Connect(function()
 		if p:GetAttribute("InGame") ~= true then return end
 		local k = tonumber(p:GetAttribute("Kills")) or 0
@@ -961,7 +958,6 @@ local function hookPlayer(p)
 		end
 	end)
 
-	-- High Kegare hoarding watcher
 	p:GetAttributeChangedSignal("Kegare"):Connect(function()
 		if p:GetAttribute("InGame") ~= true or announcedKeg[p] then return end
 		local keg = tonumber(p:GetAttribute("Kegare")) or 0
@@ -1021,7 +1017,6 @@ task.spawn(function()
 			local now = os.clock()
 			if now - (lastEnemyIntro[key] or 0) < 55 then return end
 
-			-- Only announce if it spawned within 120 studs of an active deployed survivor
 			local pos = m.PrimaryPart and m.PrimaryPart.Position or (m:FindFirstChild("HumanoidRootPart") and m.HumanoidRootPart.Position)
 			if not pos then return end
 			local nearP = nil
@@ -1126,7 +1121,6 @@ task.spawn(function()
 		local serverNow = workspace:GetServerTimeNow()
 		local phase = workspace:GetAttribute("DirectorPhase")
 
-		-- Notice when a second survivor joins a solo raid
 		if prevSquadCnt == 1 and cnt >= 2 then
 			speak({ text = pick("sqJoin", LINES.squadJoined), banner = "121.5 · NEW CAST MEMBER", mood = "amused", showDrone = false })
 		end
@@ -1135,7 +1129,6 @@ task.spawn(function()
 		for _, e in ipairs(list) do
 			local p, root = e.player, e.root
 
-			-- Low-HP warning & clutch-heal detection
 			local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 			if hum and hum.Health > 0 and p:GetAttribute("Downed") ~= true then
 				local hpFrac = hum.Health / math.max(1, hum.MaxHealth)
@@ -1161,13 +1154,11 @@ task.spawn(function()
 					})
 				end
 
-				-- Ironic ally drop when a solo player is critically low HP (Adaptive only)
 				if cnt == 1 and canUseActivePowers() and hpFrac < 0.30 and now - lastAllyAct >= IRONIC_ALLY_COOLDOWN then
 					triggerIronicAlly(p, root)
 				end
 			end
 
-			-- Objective reminder at <= 5 minutes left
 			local endsAt = p:GetAttribute("RaidEndsAt")
 			if type(endsAt) == "number" and not announced5Min[p] then
 				local left = endsAt - serverNow
@@ -1178,7 +1169,6 @@ task.spawn(function()
 				end
 			end
 
-			-- Greedy-loot observation (>= 2500 yen)
 			if not announcedRich[p] then
 				local yen = carriedValue(p)
 				if yen >= 2500 then
@@ -1194,7 +1184,6 @@ task.spawn(function()
 				end
 			end
 
-			-- Anti-camp tracker (Adaptive only, BuildUp only)
 			if canUseActivePowers() and phase == "BuildUp" and p:GetAttribute("Downed") ~= true then
 				local tr = campTrack[p]
 				if not tr or (root.Position - tr.anchor).Magnitude > CAMP_RADIUS then
@@ -1206,11 +1195,9 @@ task.spawn(function()
 			end
 		end
 
-		-- Periodic dramatic weather shift (Adaptive only)
 		if canUseActivePowers() and now - lastWeatherAt >= WEATHER_COOLDOWN then
 			triggerOverseerWeather()
 		elseif now - lastAnySpeech >= IDLE_BANTER_AFTER and (workspace:GetAttribute("DirectorIntensity") or 0) < 25 then
-			-- Quiet-night ambient banter (keeps the ward feeling watched even during lulls)
 			if cnt == 1 and rng:NextNumber() < 0.35 then
 				speak({
 					targetPlayer = list[1].player,
@@ -1317,4 +1304,4 @@ task.spawn(function()
 	fn.Parent = gh
 end)
 
-print("[OverseerService] SIGNAL 121.5 — THE BROADCASTER active (expanded 120+ lines, zero-touch observer + Adaptive living director)")
+print("[OverseerService] SIGNAL 121.5 — THE BROADCASTER active (expanded 160+ lines, zero-touch observer + Adaptive living director)")

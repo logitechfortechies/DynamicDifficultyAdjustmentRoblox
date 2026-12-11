@@ -1,0 +1,65 @@
+{
+  "name": "SK_Mizuchi",
+  "total_tris": 13402,
+  "max_part_tris": 6360,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Mizuchi_WaveVortex": {
+      "group": "WaveVortex",
+      "mat": "MirrorWater",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1776
+    },
+    "SK_Mizuchi_FoamCrests": {
+      "group": "FoamCrests",
+      "mat": "GlowMist",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 2552
+    },
+    "SK_Mizuchi_DragonBody": {
+      "group": "DragonBody",
+      "mat": "DragonJade",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1800
+    },
+    "SK_Mizuchi_DragonFins": {
+      "group": "DragonFins",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 534
+    },
+    "SK_Mizuchi_FrostOfuda": {
+      "group": "FrostOfuda",
+      "mat": "OfudaFrost",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 6360
+    },
+    "SK_Mizuchi_Fangs": {
+      "group": "Fangs",
+      "mat": "BoneThorn",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 220
+    },
+    "SK_Mizuchi_DragonEyes": {
+      "group": "DragonEyes",
+      "mat": "GlowCore",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 160
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Mizuchi.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Mizuchi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Mizuchi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Mizuchi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Mizuchi_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Mizuchi.png"
+}

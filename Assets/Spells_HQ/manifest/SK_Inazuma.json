@@ -1,0 +1,51 @@
+{
+  "name": "SK_Inazuma",
+  "total_tris": 8012,
+  "max_part_tris": 3872,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Inazuma_Asphalt": {
+      "group": "Asphalt",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 3872
+    },
+    "SK_Inazuma_VajraBronze": {
+      "group": "VajraBronze",
+      "mat": "AntiqueBronze",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1436
+    },
+    "SK_Inazuma_GoldTrim": {
+      "group": "GoldTrim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1856
+    },
+    "SK_Inazuma_Cords": {
+      "group": "Cords",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 80
+    },
+    "SK_Inazuma_Lightning": {
+      "group": "Lightning",
+      "mat": "GlowLightning",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 768
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Inazuma.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Inazuma_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Inazuma_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Inazuma_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Inazuma_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Inazuma.png"
+}

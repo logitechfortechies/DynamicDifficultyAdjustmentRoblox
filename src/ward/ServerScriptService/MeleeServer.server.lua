@@ -110,6 +110,7 @@ local HEAT_GAIN = { jab = 4, cross = 6, hook = 7, uppercut = 10, light = 6, heav
 -- the weapon stays in the hand this long after a swing, for the ready stance
 -- (MeleeController plays Melee 1H / 2H Ready meanwhile)
 local WEAPON_LINGER = 2.4
+local HELD = 1e6 -- (Dec 11 2026) drawn on the weapon wheel: stays in the hand like a gun until put away
 local PUSH_TARGETS = 4
 local PUSH_STAGGER = 1.0       -- normal zombies always stagger
 local TANK_PUSH_STAGGER = 0.25 -- tanks mostly shrug it off
@@ -117,15 +118,27 @@ local TANK_PUSH_STAGGER = 0.25 -- tanks mostly shrug it off
 local busyUntil = {}   -- player -> os.clock() when they can act again
 local durability = {}  -- player -> { [itemId] = hits left on the current one }
 
+-- (Dec 11 2026) the weapon wheel (WeaponWheel -> MeleeController "draw"): the melee weapon picked
+-- there is the one swung (choice), and while drawn it is held like a gun (drawn; player attribute
+-- MeleeDrawn, "Fists" for bare hands). Without a choice the best weapon is used, as before.
+local choice = {} -- player -> itemId | "Fists"
+local drawn = {}  -- player -> itemId | "Fists"
 local function bestMelee(player)
+	local pick = choice[player]
+	if pick == "Fists" then return nil end
 	local best, bestRank = nil, -1
 	for _, slot in pairs(ServerInventory.GetInventory(player)) do
 		local data = slot and ItemRegistry.get(slot.id)
-		if data and data.isMelee and (data.meleeRank or 0) > bestRank then
-			best, bestRank = slot.id, data.meleeRank or 0
+		if data and data.isMelee then
+			if slot.id == pick then return pick end
+			if (data.meleeRank or 0) > bestRank then best, bestRank = slot.id, data.meleeRank or 0 end
 		end
 	end
 	return best
+end
+local function setDrawn(player, v)
+	drawn[player] = v
+	if player:GetAttribute("MeleeDrawn") ~= v then player:SetAttribute("MeleeDrawn", v) end
 end
 
 local function canAct(player)
@@ -289,30 +302,27 @@ local function impactPlayer(attackerRoot, t, speed, stun)
 	meleeImpact:FireClient(t.player, { dir = away, speed = speed, time = 0.2, stun = stun })
 end
 
-local function showHit(attackerRoot, t)
+-- power (Dec 11 2026): how hard the body jolts on every screen (HitReactions); the attacker's own
+-- client has already played it on the contact frame (MeleeController predicts it)
+local function showHit(attackerRoot, t, power)
 	if not hitEffect then return end
 	local part = t.model:FindFirstChild("Torso") or t.model:FindFirstChild("UpperTorso") or t.root
 	local toward = attackerRoot.Position - part.Position
 	local n = toward.Magnitude > 0.1 and toward.Unit or Vector3.yAxis
-	hitEffect:FireAllClients({ position = part.Position + n * 0.6 + Vector3.new(0, 0.4, 0), normal = n, isHumanoid = true, hitPart = part })
-end
-
-local function meleeDamageValue(player, amount)
-	local mult = (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "melee")) or 1
-	return math.max(1, math.floor(amount * mult + 0.5))
+	hitEffect:FireAllClients({ position = part.Position + n * 0.6 + Vector3.new(0, 0.4, 0), normal = n, isHumanoid = true, hitPart = part, power = power })
 end
 
 local function damage(player, t, amount)
 	t.model:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
 	-- squad role perks (RosterService): Martial Artist, Rally
-	t.hum:TakeDamage(meleeDamageValue(player, amount))
+	t.hum:TakeDamage(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "melee") or 1))
 end
 
 -- tell the attacker what landed: damage number, marker, hit flash, combo count
 local function confirm(player, t, amount, finisher, kind)
 	local part = t.model:FindFirstChild("Head") or t.root
 	hitConfirm:FireClient(player, {
-		damage = meleeDamageValue(player, amount), position = part.Position + Vector3.new(0, 0.8, 0),
+		damage = math.floor(amount + 0.5), position = part.Position + Vector3.new(0, 0.8, 0),
 		crit = finisher == true, kill = t.hum.Health <= 0, melee = true, model = t.model,
 		finisher = finisher == true, kind = kind,
 	})
@@ -343,6 +353,13 @@ local function wearDown(player, itemId)
 	end
 	durability[player][itemId] = left
 	return left, max, false
+end
+-- the hits a drawn weapon has left, for the ring HUD (WeaponHUDController)
+local function publishDurability(player, itemId)
+	local data = ItemRegistry.get(itemId)
+	local max = data and data.durability or 50
+	player:SetAttribute("MeleeDurability", (durability[player] and durability[player][itemId]) or max)
+	player:SetAttribute("MeleeDurabilityMax", max)
 end
 
 ---------------------------------------------------------------------------
@@ -426,7 +443,7 @@ local function strike(player, char, kind, spec, itemId, hint, step, finisher)
 		end
 		if not down then return {} end
 		damage(player, down, spec.damage)
-		showHit(root, down)
+		showHit(root, down, 1.6)
 		playAt(down.model:FindFirstChild("Torso") or down.root, SFX.slam, 0.9)
 		confirm(player, down, spec.damage, false, "stomp")
 		addHeat(player, HEAT_GAIN.stomp + (down.hum.Health <= 0 and HEAT_GAIN.kill or 0))
@@ -453,7 +470,7 @@ local function strike(player, char, kind, spec, itemId, hint, step, finisher)
 		else
 			damage(player, t, dmg)
 		end
-		showHit(root, t)
+		showHit(root, t, finisher and 2.1 or ((kind == "heavy" or kind == "cross" or kind == "hook") and 1.5 or 1.1))
 		impactSound(t, kind, itemId, finisher)
 		confirm(player, t, dmg, finisher, kind)
 		addHeat(player, (HEAT_GAIN[kind] or 0) + (finisher and 4 or 0) + (t.hum.Health <= 0 and HEAT_GAIN.kill or 0))
@@ -481,7 +498,7 @@ local function chargeRun(player, char, spec, hint)
 		for _, t in ipairs(findTargets(player, char, spec, spec.maxTargets - hits, hint, hitSet)) do
 			hitSet[t.model] = true
 			hits += 1
-			showHit(root, t)
+			showHit(root, t, 1.8) -- shoulder charge
 			playAt(t.model:FindFirstChild("Torso") or t.root, SFX.heavy[1], 0.95, 0.8)
 			confirm(player, t, spec.damage, true, "charge")
 			addHeat(player, HEAT_GAIN.charge)
@@ -672,7 +689,7 @@ local function doHeat(player, char, action, hint)
 	local function hit(amount)
 		if not t or t.hum.Health <= 0 or player.Character ~= char then return end
 		damage(player, t, amount * mult)
-		showHit(root, t)
+		showHit(root, t, 2.4) -- heat action
 		meleeFeedback:FireClient(player, { kind = "heat", action = action, hits = 1 })
 	end
 	if action == "CURB_STOMP" then
@@ -715,6 +732,29 @@ meleeRequest.OnServerEvent:Connect(function(player, kind, hint, action)
 		-- a gun came out (or a sprint started): put the melee weapon away
 		local w = player.Character and player.Character:FindFirstChild("MeleeWeapon")
 		if w and w:GetAttribute("ItemId") then w:Destroy() end
+		setDrawn(player, nil)
+		return
+	end
+	if kind == "draw" then
+		-- the weapon wheel: hold this melee weapon like a gun (action = its item id), or bare fists
+		local char = player.Character
+		if not char or not canAct(player) then return end
+		if action == "Fists" then
+			choice[player] = "Fists"
+			local w = char:FindFirstChild("MeleeWeapon")
+			if w then w:Destroy() end
+			setDrawn(player, "Fists")
+		elseif type(action) == "string" and ServerInventory.GetTotalQuantity(player, action) > 0
+			and (ItemRegistry.get(action) or {}).isMelee then
+			choice[player] = action
+			setDrawn(player, action)
+			showWeapon(char, action, HELD)
+			publishDurability(player, action)
+		else
+			return
+		end
+		local best = bestMelee(player)
+		if player:GetAttribute("MeleeWeapon") ~= best then player:SetAttribute("MeleeWeapon", best) end
 		return
 	end
 	if kind == "grab" or kind == "throw" or kind == "heat" then
@@ -765,7 +805,7 @@ meleeRequest.OnServerEvent:Connect(function(player, kind, hint, action)
 	if finisher then comboStep[player] = 0 end
 
 	local char = player.Character
-	if itemId then showWeapon(char, itemId, spec.duration + WEAPON_LINGER) end
+	if itemId then showWeapon(char, itemId, (drawn[player] == itemId) and HELD or (spec.duration + WEAPON_LINGER)) end
 
 	task.delay(spec.hitAt, function()
 		if not canAct(player) or player.Character ~= char then return end
@@ -780,6 +820,15 @@ meleeRequest.OnServerEvent:Connect(function(player, kind, hint, action)
 			local left, max, broke = wearDown(player, itemId)
 			fb.item, fb.left, fb.max, fb.broke = itemId, left, max, broke
 			fb.name = data and data.name or itemId
+			if drawn[player] == itemId then
+				if broke then
+					setDrawn(player, nil)
+					local w = char:FindFirstChild("MeleeWeapon")
+					if w then w:Destroy() end
+				else
+					publishDurability(player, itemId)
+				end
+			end
 		end
 		meleeFeedback:FireClient(player, fb)
 	end)
@@ -788,6 +837,7 @@ end)
 Players.PlayerRemoving:Connect(function(p)
 	busyUntil[p] = nil
 	comboStep[p], comboAt[p] = nil, nil
+	choice[p], drawn[p] = nil, nil
 	durability[p] = nil
 	held[p] = nil
 	heat[p] = nil
@@ -800,6 +850,7 @@ local function watchCharacter(p)
 	p.CharacterAdded:Connect(function()
 		heat[p] = 0
 		p:SetAttribute("Heat", 0)
+		setDrawn(p, nil) -- a new body starts with empty hands
 	end)
 	-- QA (Studio only): setting the player attribute _SetHeat fills the meter
 	if game:GetService("RunService"):IsStudio() then
@@ -851,6 +902,13 @@ end)
 local function publishWeapon(p)
 	local id = bestMelee(p)
 	if p:GetAttribute("MeleeWeapon") ~= id then p:SetAttribute("MeleeWeapon", id) end
+	-- a drawn weapon that left the inventory (dropped, stashed, broken) leaves the hand too
+	local d = drawn[p]
+	if d and d ~= "Fists" and ServerInventory.GetTotalQuantity(p, d) <= 0 then
+		setDrawn(p, nil)
+		local w = p.Character and p.Character:FindFirstChild("MeleeWeapon")
+		if w then w:Destroy() end
+	end
 end
 if hooks:FindFirstChild("InventoryChanged") then
 	hooks.InventoryChanged.Event:Connect(function(p)

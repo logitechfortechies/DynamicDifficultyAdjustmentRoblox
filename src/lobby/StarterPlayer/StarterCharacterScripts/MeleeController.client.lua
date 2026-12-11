@@ -393,6 +393,13 @@ local pending, pendingAt = nil, 0   -- a buffered press
 local counterUntil = 0              -- a successful parry opens the riposte
 local lastAttackAt, lastArmed = 0, false -- drive the guard / weapon-ready stance
 local sheathed = true
+-- (Dec 11 2026) contact frames, the same as MeleeServer's KINDS hitAt (keep them in step): the hit-stop
+-- is predicted on this frame (predictStrike, set up with the feedback below)
+local HIT_AT = { light = 0.18, heavy = 0.45, push = 0.20, jab = 0.12, cross = 0.15, hook = 0.16, uppercut = 0.22,
+	roundhouse = 0.30, counter = 0.20, stomp = 0.30 }
+local FINISHERS = { uppercut = true, roundhouse = true, counter = true }
+local HEAVY_HITS = { heavy = true, cross = true, hook = true, stomp = true }
+local predictStrike = nil
 
 local swingSound = Instance.new("Sound")
 swingSound.Name = "MeleeSwing"
@@ -431,6 +438,7 @@ local function startAttack(kind, key, target, dir)
 	end
 	if kind ~= "push" and kind ~= "stomp" then whoosh(kind) end
 	meleeRequest:FireServer(kind, target)
+	if predictStrike then predictStrike(kind, target, my) end
 	task.delay(DURATION[kind], function()
 		if my == meleeToken then _G.IS_MELEE = false end
 	end)
@@ -712,6 +720,50 @@ local function hitStop(strength)
 	end
 end
 
+-- (Dec 11 2026) hit-stop ON the contact frame. It used to wait for MeleeServer's feedback, which comes
+-- after the server's own wait for the blow plus a round trip, so online the freeze landed after the
+-- swing had already gone through. Now a blow at a soft-locked target that is still in reach when the
+-- clip reaches its contact frame (HIT_AT) freezes both bodies right then and jolts the target
+-- (HitReactions); the server's feedback only adds the finisher flourish. A miss the server disagrees
+-- with costs a 50 ms pause, nothing else.
+local predictedAt = 0
+local function freezeVictim(model, seconds)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local an = hum and hum:FindFirstChildOfClass("Animator")
+	if not an then return end
+	for _, tr in ipairs(an:GetPlayingAnimationTracks()) do
+		local sp = tr.Speed
+		if sp ~= 0 then
+			tr:AdjustSpeed(0)
+			task.delay(seconds, function()
+				if tr.IsPlaying and tr.Speed == 0 then tr:AdjustSpeed(sp) end
+			end)
+		end
+	end
+end
+predictStrike = function(kind, target, my)
+	local at = HIT_AT[kind]
+	if not at or typeof(target) ~= "Instance" then return end
+	task.delay(at, function()
+		if my ~= meleeToken or not target.Parent or not rootPart.Parent then return end
+		local hum = target:FindFirstChildOfClass("Humanoid")
+		local r = target:FindFirstChild("HumanoidRootPart")
+		if not hum or hum.Health <= 0 or not r then return end
+		if (r.Position - rootPart.Position).Magnitude > (REACH[kind] or 6) + 1.5 then return end
+		local strength = FINISHERS[kind] and 2.6 or (HEAVY_HITS[kind] and 1.6 or 1)
+		predictedAt = os.clock()
+		hitStop(strength)
+		freezeVictim(target, 0.05 + 0.03 * strength)
+		if _G.TLN_PredictHit and kind ~= "push" then
+			local part = target:FindFirstChild("Torso") or target:FindFirstChild("UpperTorso") or r
+			local push = Vector3.new(r.Position.X - rootPart.Position.X, 0, r.Position.Z - rootPart.Position.Z)
+			if push.Magnitude > 0.1 then
+				pcall(_G.TLN_PredictHit, part, part.Position - push.Unit * 0.6 + Vector3.new(0, 0.4, 0), push.Unit, 0.8 + 0.5 * strength)
+			end
+		end
+	end)
+end
+
 meleeFeedback.OnClientEvent:Connect(function(fb)
 	if type(fb) ~= "table" then return end
 	if fb.kind == "grab" then
@@ -736,12 +788,13 @@ meleeFeedback.OnClientEvent:Connect(function(fb)
 		return
 	end
 	if (tonumber(fb.hits) or 0) > 0 then
+		local predicted = os.clock() - predictedAt < 0.6 -- the freeze already played on the contact frame
 		if fb.finisher then
 			-- the end of a string: hold the frame, punch the camera in
-			hitStop(2.6)
+			if not predicted then hitStop(2.6) end
 			fovPunch(0.45)
 			if _G.TriggerCameraShake then _G.TriggerCameraShake(0.45, 0.18) end
-		else
+		elseif not predicted then
 			hitStop((fb.kind == "heavy" or fb.kind == "charge" or fb.kind == "cross" or fb.kind == "hook") and 1.6 or 1)
 		end
 	end
@@ -779,7 +832,7 @@ end
 local holdStart, lmbStart = nil, nil
 -- left / right mouse fight only while no gun is out (a gun owns them)
 local function mouseMelee()
-	return _G.EQUIPPED_WEAPON_SLOT == nil and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true
+	return _G.EQUIPPED_WEAPON_SLOT == nil and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true and _G.WEAPON_WHEEL_OPEN ~= true
 end
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp then return end
@@ -876,12 +929,27 @@ end)
 -- or the weapon at the ready (Melee 1H / 2H Ready); the legs keep walking.
 -- A gun, a sprint, a crouch or carrying something drops it, and the melee
 -- weapon (MeleeServer keeps it in the hand meanwhile) is put away.
+-- (Dec 11 2026) the weapon wheel (WeaponWheel) draws a melee weapon like a gun: MeleeServer keeps it
+-- in the hand (player attribute MeleeDrawn) and swings it, and the ready stance holds while it's out.
+-- id = a melee item id, or "Fists" for bare hands. Any gun is holstered first.
+_G.DrawMelee = function(id)
+	if blocked() then return false end
+	if _G.EQUIPPED_WEAPON_SLOT ~= nil and _G.UnequipWeapon then _G.UnequipWeapon() end
+	meleeRequest:FireServer("draw", nil, id)
+	sheathed = id == "Fists"
+	lastArmed = id ~= "Fists"
+	lastAttackAt = os.clock()
+	return true
+end
+
 local stanceKey, stanceTrack = nil, nil
 local function wantStance()
-	if os.clock() - lastAttackAt > STANCE_HOLD then return nil end
+	local d = player:GetAttribute("MeleeDrawn")
+	local drawnWeapon = d ~= nil and d ~= "Fists"
+	if not drawnWeapon and os.clock() - lastAttackAt > STANCE_HOLD then return nil end
 	if _G.EQUIPPED_WEAPON_SLOT ~= nil or _G.IS_SPRINTING == true or _G.IS_CROUCHING == true then return nil end
 	if player:GetAttribute("Holding") == true or humanoid.Sit or blocked() then return nil end
-	if lastArmed then
+	if lastArmed or drawnWeapon then
 		local c = weaponClass()
 		if c == "2h" then return "ready2" elseif c == "1h" then return "ready1" end
 	end
@@ -897,9 +965,11 @@ table.insert(conns, RunService.Heartbeat:Connect(function()
 			if stanceTrack then stanceTrack:Play(0.2) end
 		end
 	end
-	if not sheathed and (_G.EQUIPPED_WEAPON_SLOT ~= nil or _G.IS_SPRINTING == true) then
+	-- a gun coming out puts the melee weapon away; a sprint only does so when it wasn't drawn on purpose
+	local drawnNow = player:GetAttribute("MeleeDrawn")
+	if not sheathed and (_G.EQUIPPED_WEAPON_SLOT ~= nil or (_G.IS_SPRINTING == true and drawnNow == nil)) then
 		sheathed = true
-		if character:FindFirstChild("MeleeWeapon") then meleeRequest:FireServer("sheathe") end
+		if character:FindFirstChild("MeleeWeapon") or drawnNow ~= nil then meleeRequest:FireServer("sheathe") end
 	end
 end))
 

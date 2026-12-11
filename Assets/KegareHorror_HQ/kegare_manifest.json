@@ -1,0 +1,42 @@
+[
+  {
+    "id": "KH_HeadIchor",
+    "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\fbx\\KH_HeadIchor.fbx",
+    "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\preview\\KH_HeadIchor.png",
+    "parts": [
+      "Handle",
+      "KH_HeadIchor_Body",
+      "Head_Eye"
+    ]
+  },
+  {
+    "id": "KH_CrownGrowth",
+    "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\fbx\\KH_CrownGrowth.fbx",
+    "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\preview\\KH_CrownGrowth.png",
+    "parts": [
+      "Handle",
+      "KH_CrownGrowth_Body",
+      "KH_CrownGrowth_Glow"
+    ]
+  },
+  {
+    "id": "KH_BackSpines",
+    "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\fbx\\KH_BackSpines.fbx",
+    "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\preview\\KH_BackSpines.png",
+    "parts": [
+      "Handle",
+      "KH_BackSpines_Body",
+      "KH_BackSpines_Glow"
+    ]
+  },
+  {
+    "id": "KH_ClawArm",
+    "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\fbx\\KH_ClawArm.fbx",
+    "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\KegareHorror_HQ\\preview\\KH_ClawArm.png",
+    "parts": [
+      "Handle",
+      "KH_ClawArm_Body",
+      "KH_ClawArm_Glow"
+    ]
+  }
+]

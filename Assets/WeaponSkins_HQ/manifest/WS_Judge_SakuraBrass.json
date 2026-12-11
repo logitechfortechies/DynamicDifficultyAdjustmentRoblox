@@ -1,0 +1,27 @@
+{
+  "id": "WS_Judge_SakuraBrass",
+  "weapon": "Judge",
+  "rarity": "MilSpec",
+  "glow_col": [
+    255,
+    107,
+    173
+  ],
+  "total_tris": 14502,
+  "max_part_tris": 8818,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Judge_SakuraBrass_Body",
+    "WS_Judge_SakuraBrass_Details",
+    "WS_Judge_SakuraBrass_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Judge_SakuraBrass.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Judge_SakuraBrass.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Judge_SakuraBrass_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Judge_SakuraBrass_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Judge_SakuraBrass_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Judge_SakuraBrass_metal.png"
+  }
+}

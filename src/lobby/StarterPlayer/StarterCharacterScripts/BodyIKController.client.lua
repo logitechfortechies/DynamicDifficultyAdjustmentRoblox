@@ -33,6 +33,15 @@ local cachedMotor   = nil
 local cachedBaseC0  = nil
 local lastSlot      = nil
 
+-- (Dec 11 2026) this pose is only on your screen; the pitch goes to the server (AimSync ->
+-- AimPitch / AimArms) so RemoteWeaponPose shows it on everyone else's, ~12 times a second
+local aimSync = nil
+task.spawn(function()
+    local r = game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Remotes")
+    aimSync = r:WaitForChild("AimSync", 30)
+end)
+local sentPitch, sentArms, sentAt = 999, nil, 0
+
 local function getWeaponMotor()
     local char = player.Character
     if not char then return nil end
@@ -72,6 +81,14 @@ RunService.RenderStepped:Connect(function(dt)
 
     local wantsIK = (_G.EQUIPPED_WEAPON_SLOT ~= nil) and (_G.IS_AIMING == true)
     armAlpha = armAlpha + ((wantsIK and 1 or 0) - armAlpha) * math.min(dt * ARM_SPEED, 1)
+
+    if aimSync then
+        local now = os.clock()
+        if now - sentAt > 0.08 and (math.abs(smoothPitch - sentPitch) > 0.025 or wantsIK ~= sentArms) then
+            sentAt, sentPitch, sentArms = now, smoothPitch, wantsIK
+            aimSync:FireServer(smoothPitch, wantsIK)
+        end
+    end
 
     if armAlpha >= 0.005 then
         local armP = math.clamp(smoothPitch, ARM_DOWN, ARM_UP)

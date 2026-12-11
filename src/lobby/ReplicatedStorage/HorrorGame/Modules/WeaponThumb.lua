@@ -89,11 +89,6 @@ local function sanitizeClone(src)
 			d.CanTouch = false
 			d.CanQuery = false
 			d.CastShadow = false
-			-- ViewportFrames have no skybox/IBL reflection cubemap, so high-Metalness
-			-- SurfaceAppearances reflect black. The GunKit MeshParts carry their baked
-			-- 2K diffuse map in TextureID (overridden by SurfaceAppearance in-world);
-			-- removing SurfaceAppearance on this thumbnail clone reveals the diffuse
-			-- TextureID cleanly under crisp ViewportFrame lighting.
 			if d:IsA("MeshPart") then
 				local sa = d:FindFirstChildOfClass("SurfaceAppearance")
 				if sa and d.TextureID ~= "" then

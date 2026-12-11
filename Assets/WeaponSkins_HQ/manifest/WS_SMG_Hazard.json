@@ -1,0 +1,27 @@
+{
+  "id": "WS_SMG_Hazard",
+  "weapon": "SMG",
+  "rarity": "MilSpec",
+  "glow_col": [
+    255,
+    183,
+    25
+  ],
+  "total_tris": 18910,
+  "max_part_tris": 10526,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_SMG_Hazard_Body",
+    "WS_SMG_Hazard_Details",
+    "WS_SMG_Hazard_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_SMG_Hazard.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_SMG_Hazard.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_Hazard_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_Hazard_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_Hazard_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_Hazard_metal.png"
+  }
+}

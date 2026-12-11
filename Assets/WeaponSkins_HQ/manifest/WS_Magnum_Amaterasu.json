@@ -1,0 +1,26 @@
+{
+  "id": "WS_Magnum_Amaterasu",
+  "weapon": "Magnum44",
+  "rarity": "Mythic",
+  "glow_col": [
+    255,
+    219,
+    71
+  ],
+  "total_tris": 14344,
+  "max_part_tris": 14260,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Magnum_Amaterasu_Details",
+    "WS_Magnum_Amaterasu_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Magnum_Amaterasu.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Magnum_Amaterasu.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Amaterasu_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Amaterasu_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Amaterasu_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Amaterasu_metal.png"
+  }
+}

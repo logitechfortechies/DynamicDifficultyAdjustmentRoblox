@@ -1,0 +1,58 @@
+{
+  "name": "SK_Kiri",
+  "total_tris": 7784,
+  "max_part_tris": 2856,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Kiri_Plinth": {
+      "group": "Plinth",
+      "mat": "GraniteDark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 56
+    },
+    "SK_Kiri_Bronze": {
+      "group": "Bronze",
+      "mat": "AntiqueBronze",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1112
+    },
+    "SK_Kiri_Verdigris": {
+      "group": "Verdigris",
+      "mat": "Verdigris",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1484
+    },
+    "SK_Kiri_GoldTrim": {
+      "group": "GoldTrim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1956
+    },
+    "SK_Kiri_MistCore": {
+      "group": "MistCore",
+      "mat": "GlowMist",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 320
+    },
+    "SK_Kiri_Mist": {
+      "group": "Mist",
+      "mat": "GlowMist",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 2856
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Kiri.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kiri_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kiri_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kiri_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kiri_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Kiri.png"
+}

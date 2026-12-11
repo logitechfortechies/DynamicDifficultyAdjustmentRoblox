@@ -20,6 +20,63 @@ local hitConfirmEvent = remotes:FindFirstChild("HitConfirm") or Instance.new("Re
 hitConfirmEvent.Name = "HitConfirm"
 hitConfirmEvent.Parent = remotes
 
+-- Everyone else sees / hears your shots (Dec 11 2026): muzzle flash, light, 3D gunshot, tracer and
+-- a kick on your server-built gun (WeaponDisplayService), drawn by RemoteWeaponPose on their screens.
+-- Unreliable: a dropped flash costs nothing. The shooter draws their own (WeaponController).
+local weaponFxEvent = remotes:FindFirstChild("WeaponFx")
+if weaponFxEvent and not weaponFxEvent:IsA("UnreliableRemoteEvent") then weaponFxEvent:Destroy() weaponFxEvent = nil end
+if not weaponFxEvent then
+	weaponFxEvent = Instance.new("UnreliableRemoteEvent")
+	weaponFxEvent.Name = "WeaponFx"
+	weaponFxEvent.Parent = remotes
+end
+-- Favour the shooter (Dec 11 2026): the client sends what its round hit on ITS screen (payload
+-- hitPart / hitPos). An anomaly on the move is a little further on by the time a shot arrives, so a
+-- server re-trace missed shots that had plainly landed. For a single-shot gun the claim is used when
+-- it checks out: on the client's ray, within range, on (or just behind, for a moving target) the
+-- part it names, and nothing solid between the muzzle and the point. Otherwise the server traces.
+local claimParams = RaycastParams.new()
+claimParams.FilterType = Enum.RaycastFilterType.Exclude
+local function validateClaim(char, origin, dir, range, part, pos)
+	if not part:IsA("BasePart") or not part:IsDescendantOf(workspace) or part:IsDescendantOf(char) then return nil end
+	local rel = pos - origin
+	local along = rel:Dot(dir)
+	if along < 0 or along > range + 1 then return nil end
+	if (rel - dir * along).Magnitude > 1 then return nil end
+	local lp = part.CFrame:PointToObjectSpace(pos)
+	local slack = 1.25 + math.clamp(part.AssemblyLinearVelocity.Magnitude * 0.4, 0, 8)
+	local h = part.Size / 2
+	if math.abs(lp.X) > h.X + slack or math.abs(lp.Y) > h.Y + slack or math.abs(lp.Z) > h.Z + slack then return nil end
+	-- line of sight through the static world only (characters and anomalies move, so they don't count)
+	local ignore = { char }
+	local target = part:FindFirstAncestorOfClass("Model")
+	if target and target:FindFirstChildOfClass("Humanoid") then table.insert(ignore, target) end
+	for _, n in ipairs({ "Enemies", "Allies" }) do
+		local f = workspace:FindFirstChild(n)
+		if f then table.insert(ignore, f) end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p.Character then table.insert(ignore, p.Character) end
+	end
+	claimParams.FilterDescendantsInstances = ignore
+	if along > 1 and workspace:Raycast(origin, dir * (along - 0.75), claimParams) then return nil end
+	return { Instance = part, Position = pos, Normal = -dir }
+end
+
+local FX_RANGE = 650
+local function broadcastShot(shooter, weaponId, origin, endPos)
+	if typeof(endPos) ~= "Vector3" then return end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= shooter then
+			local c = p.Character
+			local r = c and c.PrimaryPart
+			if r and (r.Position - origin).Magnitude <= FX_RANGE then
+				weaponFxEvent:FireClient(p, shooter, weaponId, endPos)
+			end
+		end
+	end
+end
+
 local lastShotByPlayer = {}
 local DEFAULT_RANGE    = 250
 local MIN_FIRE_INTERVAL = 0.05 -- hard floor for any gun (fastest: the tuned SMG, ~16/s)
@@ -226,6 +283,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		local wall = workspace:Raycast(eyePos, origin - eyePos, checkParams)
 		if wall then originBlocked = true end
 	end
+	local originOk = not originBlocked and (origin - root.Position).Magnitude <= 6 -- favour-the-shooter needs a trusted muzzle
 	if originBlocked or (origin - root.Position).Magnitude > 6 then
 		origin = eyePos
 		if typeof(aimPoint) == "Vector3" then
@@ -235,7 +293,9 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	end
 
 	local pellets   = math.clamp(math.floor(tonumber(stats.pellets) or 1), 1, 20)
-	local spreadDeg = math.clamp(tonumber(stats.spread) or 0, 0, 45)
+	-- (Dec 11 2026) only a pellet pattern spreads here. A single-shot gun's spread is already in the
+	-- cone the client fired through (and drew on the crosshair); adding it again made shots stray unseen.
+	local spreadDeg = pellets > 1 and math.clamp(tonumber(stats.spread) or 0, 0, 45) or 0
 	local spreadRad = math.rad(spreadDeg)
 
 	local params = RaycastParams.new()
@@ -257,10 +317,16 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 
 	local hitHumanoids = {}
 	local dealtThisShot = {} -- humanoid -> damage queued this shot (TakeDamage is deferred)
+	local fxEnd = nil -- where the first pellet stopped: the tracer other players see
+	local claim = nil
+	if pellets == 1 and originOk and typeof(payload.hitPart) == "Instance" and isFiniteVec(payload.hitPos) then
+		claim = validateClaim(char, origin, direction.Unit, range, payload.hitPart, payload.hitPos)
+	end
 
 	for pellet = 1, pellets do
 		local pelletDir = applySpread(direction.Unit, spreadRad)
-		local result = workspace:Raycast(origin, pelletDir * range, params)
+		local result = (pellet == 1 and claim) or workspace:Raycast(origin, pelletDir * range, params)
+		if pellet == 1 then fxEnd = result and result.Position or (origin + pelletDir * range) end
 		if not result then continue end
 
 		local hitPos   = result.Position
@@ -347,7 +413,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		if not extraPellet then enemyModel:SetAttribute("LastHitIsCritical", isCritical) end
 		enemyModel:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
 		hitHumanoids[targetHumanoid] = true
-		if not targetPlayer and _G.TLN_RoleMult then finalDamage = math.max(1, math.floor(finalDamage * _G.TLN_RoleMult(player, "gun") + 0.5)) end -- squad role perks (RosterService)
+		if not targetPlayer and _G.TLN_RoleMult then finalDamage *= _G.TLN_RoleMult(player, "gun") end -- squad role perks (RosterService)
 
 		local capturedHumanoid = targetHumanoid
 		local capturedModel    = enemyModel
@@ -377,6 +443,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				hitPart.Name, zone, tostring(isCritical), damage, multiplier, finalDamage))
 		end
 	end
+	broadcastShot(player, payload.weaponId, origin, fxEnd)
 end)
 
 Players.PlayerRemoving:Connect(function(player)

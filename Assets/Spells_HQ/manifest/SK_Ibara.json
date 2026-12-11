@@ -1,0 +1,44 @@
+{
+  "name": "SK_Ibara",
+  "total_tris": 13000,
+  "max_part_tris": 6072,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Ibara_Asphalt": {
+      "group": "Asphalt",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 3872
+    },
+    "SK_Ibara_Briars": {
+      "group": "Briars",
+      "mat": "CharredWood",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 6072
+    },
+    "SK_Ibara_Thorns": {
+      "group": "Thorns",
+      "mat": "BoneThorn",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 2376
+    },
+    "SK_Ibara_Leaves": {
+      "group": "Leaves",
+      "mat": "WitherLeaf",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 680
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Ibara.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ibara_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ibara_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ibara_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Ibara_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Ibara.png"
+}

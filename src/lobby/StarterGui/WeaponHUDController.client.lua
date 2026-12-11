@@ -34,44 +34,14 @@ local player    = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui", 10)
 local gui       = playerGui:WaitForChild("WeaponHUD", 10)
 
-local crossCanvas = gui:WaitForChild("CrossCanvas", 10)
+-- (Dec 11 2026) the old RE quick-slot cross (CrossCanvas, HK_1..8) is retired: the weapon wheel
+-- (WeaponWheel, [Q]) lists every gun and melee weapon now. Its frame stays in WeaponHUD, hidden.
+local crossCanvas = gui:FindFirstChild("CrossCanvas")
+if crossCanvas then crossCanvas.Visible = false end
 local ammoHolder  = gui:WaitForChild("AmmoHolder", 10)
 local weaponIcon  = nil
 local ammoText    = nil
 local arcSegments = {}
-
-local slotWidgets = {}
-for hk = 1, 8 do
-    local frame = crossCanvas:FindFirstChild("HK_" .. hk)
-    if frame then
-        local ic = frame:FindFirstChild("Icon")
-        if ic then
-            ic.Size = UDim2.fromOffset(72, 42)
-            ic.Position = UDim2.new(0.5, 0, 0.45, 0)
-            ic.AnchorPoint = Vector2.new(0.5, 0.5)
-        end
-        slotWidgets[hk] = {
-            frame  = frame,
-            icon   = ic,
-            ammo   = frame:FindFirstChild("Ammo"),
-            num    = frame:FindFirstChild("Num"),
-            stroke = frame:FindFirstChildOfClass("UIStroke"),
-        }
-    end
-end
-
-local C_BG_EMPTY   = Color3.fromRGB(10,  10,  12)
-local C_BG_ITEM    = Color3.fromRGB(16,  16,  20)
-local C_BG_SEL     = Color3.fromRGB(32,  32,  40)
-local C_BORDER     = Color3.fromRGB(65,  65,  72)
-local C_BORDER_SEL = Color3.fromRGB(215, 215, 225)
-local C_NUM        = Color3.fromRGB(160, 160, 168)
-local C_NUM_SEL    = Color3.fromRGB(255, 255, 255)
-local C_AMMO       = Color3.fromRGB(200, 200, 208)
-
-local SHOW_DURATION = 2.2
-local FADE_IN_TIME  = 0.12
-local FADE_OUT_TIME = 0.40
 
 local function normalizeIcon(raw)
     if not raw then return "" end
@@ -102,104 +72,6 @@ local function getReserveAmmo(inv, ammoId)
         end
     end
     return total
-end
-
-local tweenIn   = nil
-local tweenOut  = nil
-local hideTask  = nil
-
-local function cancelAll()
-    if tweenIn  then tweenIn:Cancel();  tweenIn  = nil end
-    if tweenOut then tweenOut:Cancel(); tweenOut = nil end
-    if hideTask then task.cancel(hideTask); hideTask = nil end
-end
-
-local function hideCross()
-    cancelAll()
-    tweenOut = TweenService:Create(
-        crossCanvas,
-        TweenInfo.new(FADE_OUT_TIME, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-        {GroupTransparency = 1}
-    )
-    tweenOut:Play()
-    tweenOut.Completed:Connect(function(state)
-        if state == Enum.PlaybackState.Completed then
-            crossCanvas.Visible = false
-        end
-    end)
-end
-
-local function showCross()
-    cancelAll()
-    crossCanvas.Visible = true
-    tweenIn = TweenService:Create(
-        crossCanvas,
-        TweenInfo.new(FADE_IN_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        {GroupTransparency = 0}
-    )
-    tweenIn:Play()
-
-    hideTask = task.delay(SHOW_DURATION, function()
-        hideTask = nil
-        hideCross()
-    end)
-end
-
-local function refreshCross()
-    local inv      = _G.INVENTORY or {}
-    local hotkeys  = _G.WEAPON_HOTKEYS or {}
-    local eqSlot   = _G.EQUIPPED_WEAPON_SLOT
-
-    for hk, w in pairs(slotWidgets) do
-        if not w.frame then continue end
-        local invSlot  = hotkeys[hk]
-        local item     = invSlot and inv[invSlot] or nil
-        if item and item.isWeapon ~= true then item = nil end
-
-        local isSel = invSlot ~= nil and eqSlot == invSlot
-
-        if isSel then
-            w.frame.BackgroundColor3 = C_BG_SEL
-            w.stroke.Color           = C_BORDER_SEL
-            w.stroke.Thickness       = 1.5
-            w.num.TextColor3         = C_NUM_SEL
-        elseif item then
-            w.frame.BackgroundColor3 = C_BG_ITEM
-            w.stroke.Color           = C_BORDER
-            w.stroke.Thickness       = 1
-            w.num.TextColor3         = C_NUM
-        else
-            w.frame.BackgroundColor3 = C_BG_EMPTY
-            w.stroke.Color           = C_BORDER
-            w.stroke.Thickness       = 1
-            w.num.TextColor3         = C_NUM
-        end
-
-        if item then
-            local wt = getWeaponThumb()
-            local shown3d = wt and w.icon and wt.apply(w.icon, item, {
-                aspect = 72 / 42,
-                flat = true,
-                transparency = isSel and 0 or 0.22,
-            })
-            if not shown3d and w.icon then
-                w.icon.Image             = normalizeIcon(getHudIcon(item))
-                w.icon.ImageTransparency = isSel and 0 or 0.20
-                w.icon.Visible           = w.icon.Image ~= ""
-            end
-            local cur = math.max(0, tonumber(item.currentAmmo) or 0)
-            local res = getReserveAmmo(inv, item.ammoId)
-            w.ammo.Text = cur .. "/" .. res
-        else
-            local wt = getWeaponThumb()
-            if wt and w.icon then wt.clear(w.icon) end
-            if w.icon then
-                w.icon.Image = ""
-                w.icon.Visible = false
-            end
-            w.ammo.Text  = ""
-        end
-    end
 end
 
 local HUD_SIZE      = 130
@@ -252,6 +124,30 @@ local function refreshAmmoHUD()
     local item   = eqSlot and inv[eqSlot]
 
     if not item or item.isWeapon ~= true or _G.INVENTORY_OPEN then
+        -- (Dec 11 2026) a melee weapon drawn on the weapon wheel shows in the ring like a gun: its icon
+        -- and the hits it has left (MeleeServer: MeleeDrawn / MeleeDurability / MeleeDurabilityMax)
+        local drawnId = player:GetAttribute("MeleeDrawn")
+        if drawnId and drawnId ~= "Fists" and not _G.INVENTORY_OPEN then
+            local melee = { id = drawnId }
+            if weaponIcon then
+                local wt = getWeaponThumb()
+                local shown3d = wt and wt.apply(weaponIcon, melee, { aspect = 74 / 42, flat = true })
+                if not shown3d then
+                    local img = normalizeIcon(getHudIcon(melee))
+                    weaponIcon.Image   = img
+                    weaponIcon.Visible = img ~= ""
+                end
+            end
+            if ammoText then
+                local left = tonumber(player:GetAttribute("MeleeDurability")) or 0
+                local max = tonumber(player:GetAttribute("MeleeDurabilityMax")) or left
+                ammoText.Text = '<b>' .. left .. '</b><font size="12" color="rgb(180,185,195)">/' .. max .. '</font>'
+            end
+            ammoHolder.Visible = true
+            local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+            if hum then updateHealthArc(math.clamp(hum.Health / hum.MaxHealth, 0, 1)) end
+            return
+        end
         ammoHolder.Visible = false
         return
     end
@@ -282,7 +178,6 @@ end
 
 _G.UpdateWeaponHUD = function(_item)
     refreshAmmoHUD()
-    if crossCanvas.Visible then refreshCross() end
 end
 
 local lastEquipped    = "INIT"
@@ -293,12 +188,10 @@ buildCircularHUD()
 
 RunService.Heartbeat:Connect(function()
     local inv     = _G.INVENTORY or {}
-    local hotkeys = _G.WEAPON_HOTKEYS or {}
     local eqSlot  = _G.EQUIPPED_WEAPON_SLOT
 
     local invOpen = _G.INVENTORY_OPEN == true
     if invOpen and not lastInvOpen then
-        if crossCanvas.Visible then hideCross() end
         ammoHolder.Visible = false
     elseif not invOpen and lastInvOpen then
         refreshAmmoHUD()
@@ -308,12 +201,6 @@ RunService.Heartbeat:Connect(function()
     local eqStr = tostring(eqSlot or "nil")
     if eqStr ~= lastEquipped then
         lastEquipped = eqStr
-        if eqSlot then
-            refreshCross()
-            showCross()
-        else
-            hideCross()
-        end
         refreshAmmoHUD()
     end
 
@@ -327,17 +214,9 @@ RunService.Heartbeat:Connect(function()
         reserveHash = "|res=" .. r
     end
     local hash = tostring(eqSlot) .. "|" .. tostring(item and (item.id or item.weaponId) or "") .. "|" .. tostring(item and item.currentAmmo or -1) .. "|hp=" .. hp__ .. reserveHash
-    for hk = 1, 8 do
-        local si = hotkeys[hk]
-        local it = si and inv[si]
-        if it and it.isWeapon then
-            hash ..= "|" .. hk .. "=" .. tostring(it.id or it.weaponId or "") .. ":" .. tostring(it.currentAmmo or 0)
-        end
-    end
-
+        .. "|m=" .. tostring(player:GetAttribute("MeleeDrawn")) .. ":" .. tostring(player:GetAttribute("MeleeDurability"))
     if hash ~= lastAmmoHash then
         lastAmmoHash = hash
         refreshAmmoHUD()
-        if crossCanvas.Visible then refreshCross() end
     end
 end)

@@ -1,0 +1,65 @@
+{
+  "name": "SK_YomiBaku",
+  "total_tris": 9552,
+  "max_part_tris": 4224,
+  "roblox_valid": true,
+  "parts": {
+    "SK_YomiBaku_Asphalt": {
+      "group": "Asphalt",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 4224
+    },
+    "SK_YomiBaku_KegareSeal": {
+      "group": "KegareSeal",
+      "mat": "SealYomi",
+      "role": "seal",
+      "custom_uv": true,
+      "tris": 64
+    },
+    "SK_YomiBaku_KegareCrystals": {
+      "group": "KegareCrystals",
+      "mat": "KegareCrystal",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 644
+    },
+    "SK_YomiBaku_OniSkull": {
+      "group": "OniSkull",
+      "mat": "CursedBone",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1388
+    },
+    "SK_YomiBaku_OniHorns": {
+      "group": "OniHorns",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 152
+    },
+    "SK_YomiBaku_VioletGlow": {
+      "group": "VioletGlow",
+      "mat": "GlowViolet",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 536
+    },
+    "SK_YomiBaku_CursedOfuda": {
+      "group": "CursedOfuda",
+      "mat": "OfudaCursed",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 2544
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_YomiBaku.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_YomiBaku_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_YomiBaku_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_YomiBaku_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_YomiBaku_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_YomiBaku.png"
+}

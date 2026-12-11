@@ -1,0 +1,26 @@
+{
+  "id": "WS_Magnum_Raijin",
+  "weapon": "Magnum44",
+  "rarity": "Classified",
+  "glow_col": [
+    56,
+    239,
+    255
+  ],
+  "total_tris": 14196,
+  "max_part_tris": 14112,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Magnum_Raijin_Details",
+    "WS_Magnum_Raijin_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Magnum_Raijin.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Magnum_Raijin.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Raijin_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Raijin_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Raijin_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Magnum_Raijin_metal.png"
+  }
+}

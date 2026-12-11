@@ -1,0 +1,28 @@
+{
+  "id": "WS_SMG_YomiCrimson",
+  "weapon": "SMG",
+  "rarity": "Classified",
+  "glow_col": [
+    242,
+    45,
+    132
+  ],
+  "total_tris": 19216,
+  "max_part_tris": 10436,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_SMG_YomiCrimson_Body",
+    "WS_SMG_YomiCrimson_Details",
+    "WS_SMG_YomiCrimson_Glow",
+    "WS_SMG_YomiCrimson_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_SMG_YomiCrimson.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_SMG_YomiCrimson.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_YomiCrimson_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_YomiCrimson_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_YomiCrimson_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_SMG_YomiCrimson_metal.png"
+  }
+}

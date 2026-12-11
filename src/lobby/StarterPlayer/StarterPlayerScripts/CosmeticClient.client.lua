@@ -22,6 +22,11 @@ local function isAccentPart(p)
 end
 
 local function applySkinToModel(model, skinId)
+	-- High-poly PBR models (with SurfaceAppearance) use dedicated 3D models from HorrorGame.WeaponSkins
+	-- swapped directly by WeaponDisplayService & WeaponController, so never overwrite PBR SurfaceAppearances!
+	if model:GetAttribute("_TLNHighPolySkin") == true or model:FindFirstChildWhichIsA("SurfaceAppearance", true) then
+		return
+	end
 	local skin = Catalog.get("WeaponSkins", skinId)
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") and d.Transparency < 0.95 then
@@ -79,4 +84,13 @@ if player.Character then hookCharacter(player.Character) end
 
 player:GetAttributeChangedSignal("Cosmetic_WeaponSkin"):Connect(function()
 	refreshCharacterWeapons(player.Character)
+end)
+
+-- Live-refresh currently equipped firearm when any per-weapon high-poly 3D skin changes
+player.AttributeChanged:Connect(function(attr)
+	if attr:sub(1, 11) == "WeaponSkin_" then
+		if _G.RefreshEquippedWeaponSkin then
+			pcall(_G.RefreshEquippedWeaponSkin, attr:sub(12))
+		end
+	end
 end)

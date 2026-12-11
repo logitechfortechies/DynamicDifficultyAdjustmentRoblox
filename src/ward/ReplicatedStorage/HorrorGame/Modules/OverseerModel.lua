@@ -58,7 +58,6 @@ local function makeWedge(parent, name, props)
 	return p
 end
 
--- opts: { scale = 1, forViewport = false, shootable = false, baseCFrame = CFrame.new() }
 function M.build(opts)
 	opts = opts or {}
 	local S = opts.scale or 1
@@ -69,7 +68,6 @@ function M.build(opts)
 	local model = Instance.new("Model")
 	model.Name = forViewport and "BroadcasterPortrait" or "BroadcasterDrone"
 
-	-- Anchor root (center of head/torso junction; faces -Z forward)
 	local root = makePart(model, "Root", {
 		Size = Vector3.new(0.5, 0.5, 0.5) * S,
 		Transparency = 1,
@@ -78,7 +76,6 @@ function M.build(opts)
 	})
 	model.PrimaryPart = root
 
-	-- ----------------------------------------------------------- CRT TV HEAD
 	local crt = makePart(model, "CRTChassis", {
 		Size = Vector3.new(2.55, 2.25, 2.05) * S,
 		Color = C_IRON,
@@ -87,7 +84,6 @@ function M.build(opts)
 		TargetTag = tag,
 		CFrame = CFrame.new(0, 1.55 * S, 0),
 	})
-	-- Outer bezel frame + recessed dark CRT glass facing -Z
 	makePart(model, "CRTBezel", {
 		Size = Vector3.new(2.38, 2.04, 0.16) * S,
 		Color = C_BEZEL,
@@ -104,7 +100,6 @@ function M.build(opts)
 		TargetTag = tag,
 		CFrame = CFrame.new(0, 1.60 * S, -1.07 * S),
 	})
-	-- Little CRT tuning knobs on bottom-right bezel
 	for i = 0, 2 do
 		makePart(model, "Knob" .. i, {
 			Size = Vector3.new(0.14, 0.10, 0.12) * S,
@@ -114,8 +109,6 @@ function M.build(opts)
 		})
 	end
 
-	-- ----------------------------------------------------------- 3D HANNYA MASK ON CRT
-	-- Subtle crimson halo glow plate behind mask
 	local halo = makePart(model, "MaskHalo", {
 		Size = Vector3.new(1.38, 1.50, 0.06) * S,
 		Color = C_CRIMSON,
@@ -123,7 +116,6 @@ function M.build(opts)
 		Transparency = 0.42,
 		CFrame = CFrame.new(0, 1.60 * S, -1.12 * S),
 	})
-	-- Sculpted ivory Hannya face (upper brow + lower jaw + sculpted cheeks)
 	makePart(model, "MaskUpper", {
 		Size = Vector3.new(1.22, 0.96, 0.22) * S,
 		Color = C_IVORY,
@@ -140,7 +132,6 @@ function M.build(opts)
 		TargetTag = tag,
 		CFrame = CFrame.new(0, 1.24 * S, -1.18 * S),
 	})
-	-- Cheekbones & nose bridge
 	for _, side in ipairs({ -1, 1 }) do
 		makeWedge(model, side < 0 and "CheekL" or "CheekR", {
 			Size = Vector3.new(0.24, 0.42, 0.24) * S,
@@ -153,7 +144,6 @@ function M.build(opts)
 		Color = C_IVORY,
 		CFrame = CFrame.new(0, 1.56 * S, -1.32 * S) * CFrame.Angles(math.rad(-16), math.rad(180), 0),
 	})
-	-- Crack line across right brow + crimson forehead mark
 	makePart(model, "MaskCrack", {
 		Size = Vector3.new(0.05, 0.44, 0.06) * S,
 		Color = C_BEZEL,
@@ -166,7 +156,6 @@ function M.build(opts)
 		Material = Enum.Material.Neon,
 		CFrame = CFrame.new(0, 2.08 * S, -1.31 * S) * CFrame.Angles(0, 0, math.rad(45)),
 	})
-	-- Dark recessed eye sockets + glowing red optical scanner eyes
 	local eyes = {}
 	for _, side in ipairs({ -1, 1 }) do
 		makePart(model, side < 0 and "SocketL" or "SocketR", {
@@ -183,7 +172,6 @@ function M.build(opts)
 		})
 		table.insert(eyes, eye)
 	end
-	-- Grinning Hannya mouth (dark cavity + glowing crimson teeth/voice bar)
 	makePart(model, "MouthCavity", {
 		Size = Vector3.new(0.68, 0.24, 0.08) * S,
 		Color = C_GLASS,
@@ -196,7 +184,6 @@ function M.build(opts)
 		Material = Enum.Material.Neon,
 		CFrame = CFrame.new(0, 1.24 * S, -1.31 * S),
 	})
-	-- Twin crimson Hannya oni horns rising from mask brow
 	for _, side in ipairs({ -1, 1 }) do
 		makeWedge(model, side < 0 and "OniHornL" or "OniHornR", {
 			Size = Vector3.new(0.18, 0.62, 0.24) * S,
@@ -206,7 +193,6 @@ function M.build(opts)
 		})
 	end
 
-	-- ----------------------------------------------------------- TWIN PA MEGAPHONE HORNS
 	for _, side in ipairs({ -1, 1 }) do
 		local baseCF = CFrame.new(side * 1.18 * S, 2.98 * S, -0.05 * S)
 			* CFrame.Angles(math.rad(12), math.rad(side * -18), math.rad(side * -24))
@@ -247,7 +233,6 @@ function M.build(opts)
 		pl.Parent = screen
 	end
 
-	-- ----------------------------------------------------------- R6 CHASSIS, SHIMENAWA & OFUDA
 	makePart(model, "Torso", {
 		Size = Vector3.new(2.25, 2.2, 1.28) * S,
 		Color = C_IRON,
@@ -267,7 +252,6 @@ function M.build(opts)
 		})
 	end
 
-	-- Crimson shimenawa sacred rope coils
 	for _, row in ipairs({
 		{ y = 0.16,  rot = 6,  w = 4.25, t = 0.42 },
 		{ y = -0.34, rot = -7, w = 4.45, t = 0.46 },
@@ -281,7 +265,6 @@ function M.build(opts)
 		})
 	end
 
-	-- Paper ofuda talismans with 3D crimson seal stripes
 	for i, tSpec in ipairs({
 		{ x = -0.74, y = -1.12, rot = 8 },
 		{ x = 0.0,   y = -1.22, rot = 0 },
@@ -303,7 +286,6 @@ function M.build(opts)
 		})
 	end
 
-	-- World-only lower silhouette: tattered cloak, coax cables, orbiting chochin lanterns, spotlight
 	local lanterns = {}
 	if not forViewport then
 		for i = -2, 2 do
@@ -377,7 +359,6 @@ function M.build(opts)
 		sl.Parent = crt
 	end
 
-	-- Cache local offsets for fast rig pivoting
 	local partOffsets = {}
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") and d ~= root then

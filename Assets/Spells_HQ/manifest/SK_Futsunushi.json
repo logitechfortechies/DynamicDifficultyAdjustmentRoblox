@@ -1,0 +1,79 @@
+{
+  "name": "SK_Futsunushi",
+  "total_tris": 12346,
+  "max_part_tris": 4928,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Futsunushi_Asphalt": {
+      "group": "Asphalt",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 4928
+    },
+    "SK_Futsunushi_GoldGlow": {
+      "group": "GoldGlow",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 456
+    },
+    "SK_Futsunushi_ObsidianBlade": {
+      "group": "ObsidianBlade",
+      "mat": "ObsidianBlade",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 382
+    },
+    "SK_Futsunushi_GoldFittings": {
+      "group": "GoldFittings",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 952
+    },
+    "SK_Futsunushi_IronFittings": {
+      "group": "IronFittings",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 232
+    },
+    "SK_Futsunushi_CordWrap": {
+      "group": "CordWrap",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1188
+    },
+    "SK_Futsunushi_Rope": {
+      "group": "Rope",
+      "mat": "HempRope",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1584
+    },
+    "SK_Futsunushi_Shide": {
+      "group": "Shide",
+      "mat": "ShidePaper",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 80
+    },
+    "SK_Futsunushi_SacredOfuda": {
+      "group": "SacredOfuda",
+      "mat": "OfudaSacred",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 2544
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Futsunushi.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Futsunushi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Futsunushi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Futsunushi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Futsunushi_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Futsunushi.png"
+}

@@ -26,6 +26,34 @@ local remotes = ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForChild("R
 local fireWeaponEvent = remotes:WaitForChild("FireWeapon", 10)
 if not fireWeaponEvent then
 end
+-- (Dec 11 2026) The gun in your hands is built by the SERVER so everyone sees it
+-- (WeaponDisplayService); it used to exist on this client only. mountWeaponModel still shows our
+-- own copy the instant you press the key, and when the server's copy replicates (its EquipSeq
+-- matches) it takes over and ours goes (the adopt step below RefreshWeaponGrip).
+local equipWeaponEvent = nil
+local equipSeq, adoptSeq, adoptUntil, liveSeq, staleUntil = 0, nil, 0, nil, 0
+local equippedGripC0 = nil
+local weaponHidden = false
+local function equipRemote()
+	equipWeaponEvent = equipWeaponEvent or (remotes and remotes:FindFirstChild("EquipWeapon"))
+	return equipWeaponEvent
+end
+local function sendEquip(id)
+	equipSeq += 1
+	adoptSeq = id and equipSeq or nil
+	adoptUntil = os.clock() + 6
+	liveSeq = nil
+	staleUntil = os.clock() + 4
+	weaponHidden = false
+	local r = equipRemote()
+	if r then r:FireServer(id, equipSeq) end
+end
+local function setWeaponHidden(h)
+	if weaponHidden == h then return end
+	weaponHidden = h
+	local r = equipRemote()
+	if r then r:FireServer("hide", h) end
+end
 local equippedSlot = nil
 local equippedModel = nil
 local equippedHandle = nil
@@ -201,6 +229,7 @@ local function isWeaponActionBlocked()
 		or (character and character:GetAttribute("Downed") == true)
 		or _G.IS_KICKING == true
 		or _G.IS_MELEE == true -- mid melee swing / push (MeleeController)
+		or _G.MOUNTED_GUN ~= nil -- on a turret / door gun or flying (MountedGunClient, GunshipClient): hands are busy
 end
 local function syncWeaponDataFromRegistry(item)
 	if not isWeaponItem(item) then return end
@@ -230,8 +259,10 @@ local function destroyWeaponModel()
 	if char then
 		local hand = getRightHand(char)
 		if hand then
-			local motor = hand:FindFirstChild("WeaponGrip")
-			if motor then motor:Destroy() end
+			-- every grip: ours and the server's can both be there for a moment
+			for _, motor in ipairs(hand:GetChildren()) do
+				if motor.Name == "WeaponGrip" and motor:IsA("Motor6D") then motor:Destroy() end
+			end
 		end
 		for _, child in ipairs(char:GetChildren()) do
 			if child:GetAttribute("_TLNWeaponModel") == true then
@@ -271,7 +302,12 @@ local function mountWeaponModel(item)
 	local sourceModel = nil
 	local horrorGame = ReplicatedStorage:WaitForChild("HorrorGame", 10)
 	local folder = horrorGame:FindFirstChild("WeaponModel") or horrorGame:FindFirstChild("WeaponModels")
-	if folder and item.modelName then
+	local weaponId = item.weaponId or item.id
+	local okCos, cosCat = pcall(function() return require(horrorGame.Modules:FindFirstChild("CosmeticCatalog")) end)
+	if okCos and cosCat and cosCat.resolveWeaponSource and weaponId then
+		sourceModel = cosCat.resolveWeaponSource(player, weaponId, item.modelName)
+	end
+	if not sourceModel and folder and item.modelName then
 		sourceModel = folder:FindFirstChild(item.modelName)
 	end
 	local model, handle
@@ -315,6 +351,7 @@ local function mountWeaponModel(item)
 	handle.CanCollide = false
 	handle.Massless = true
 	model:SetAttribute("_TLNWeaponModel", true)
+	model:SetAttribute("_TLNLocalWeapon", true) -- our instant copy until the server's arrives
 	model.Parent = character
 	local motor = Instance.new("Motor6D")
 	motor.Name  = "WeaponGrip"
@@ -325,6 +362,16 @@ local function mountWeaponModel(item)
 	motor.Parent = hand
 	equippedModel  = model
 	equippedHandle = handle
+	equippedGripC0 = motor.C0
+	sendEquip(item.weaponId or item.id)
+end
+
+_G.RefreshEquippedWeaponSkin = function(changedWeaponId)
+	local _, item = getSelectedItem()
+	if not item or not isWeaponItem(item) or not equippedModel then return end
+	local wId = item.weaponId or item.id
+	if changedWeaponId and changedWeaponId ~= wId then return end
+	mountWeaponModel(item)
 end
 local function ensureAmmoFields(item)
 	item.magazineSize = math.max(1, tonumber(item.magazineSize) or 7)
@@ -380,6 +427,26 @@ local function autoAssignHotkey(inventorySlot)
 	end
 end
 local equipAnimTrack = nil
+-- stop and free the current gun's clips (switching straight from one gun to another never did,
+-- so the old clips piled up on the Animator)
+local function releaseTracks()
+	safeStop(aimTrack, 0.06)
+	safeStop(shootAimTrack, 0.03)
+	safeStop(reloadTrack, 0.03)
+	safeStop(pumpTrack, 0.03)
+	safeStop(startReloadTrack, 0.03)
+	safeStop(endReloadTrack, 0.03)
+	safeStop(equipAnimTrack, 0.05)
+	safeDestroy(aimTrack)
+	safeDestroy(shootAimTrack)
+	safeDestroy(reloadTrack)
+	safeDestroy(pumpTrack)
+	safeDestroy(startReloadTrack)
+	safeDestroy(endReloadTrack)
+	safeDestroy(equipAnimTrack)
+	aimTrack, shootAimTrack, reloadTrack, pumpTrack = nil, nil, nil, nil
+	startReloadTrack, endReloadTrack, equipAnimTrack = nil, nil, nil
+end
 local function equipSlot(slot)
 	if isWeaponActionBlocked() then return end
 	if isReloading then
@@ -421,13 +488,16 @@ local function equipSlot(slot)
 	end
 
 	autoAssignHotkey(slot)
+	releaseTracks()
 	mountWeaponModel(item)
 	updateHudFromEquipped()
 
 	local _equipSlot = slot
 	local _equipItem = item
-	task.spawn(function()
-		prewarmWeaponAnims(_equipItem)  
+	-- (Dec 11 2026) the clips load straight away and stream in; they used to wait for
+	-- PreloadAsync first, so right mouse did nothing for a moment after every equip
+	task.spawn(prewarmWeaponAnims, _equipItem)
+	task.spawn(function()  
 		if equippedSlot ~= _equipSlot then return end  
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -501,6 +571,7 @@ local function unequip()
 	endReloadTrack = nil
 	equipAnimTrack = nil
 	destroyWeaponModel()
+	sendEquip(nil)
 	clearHUD()
 end
 -- Lets inventory sync (PickupClient) put the gun away when the server removes
@@ -549,6 +620,53 @@ _G.RefreshWeaponGrip = function()
 	if not isWeaponItem(item) then return end
 	mountWeaponModel(item)
 end
+-- adopt step: the server's gun (WeaponDisplayService) replaces our instant copy as soon as both
+-- its model and its grip have replicated. An older server gun still in the hand after a fast swap
+-- is hidden here until the server takes it away. No server gun within 6 s (it isn't in the
+-- server's inventory): ours simply stays.
+RunService.Heartbeat:Connect(function()
+	local now = os.clock()
+	if not adoptSeq and now > staleUntil then return end
+	local char = player.Character
+	if not char then return end
+	local hand = getRightHand(char)
+	for _, c in ipairs(char:GetChildren()) do
+		if c:GetAttribute("_TLNServerWeapon") == true then
+			local seq = c:GetAttribute("EquipSeq")
+			if adoptSeq and seq == adoptSeq and hand then
+				local handle = c:FindFirstChild("Handle", true) or c:FindFirstChildWhichIsA("BasePart", true)
+				local srv = nil
+				if handle then
+					for _, m in ipairs(hand:GetChildren()) do
+						if m:IsA("Motor6D") and m.Name == "WeaponGrip" and m.Part1 == handle then srv = m break end
+					end
+				end
+				if srv then
+					liveSeq, adoptSeq = adoptSeq, nil
+					if equippedGripC0 then srv.C0 = equippedGripC0 end
+					for _, m in ipairs(hand:GetChildren()) do
+						if m ~= srv and m:IsA("Motor6D") and m.Name == "WeaponGrip" then m:Destroy() end
+					end
+					if equippedModel and equippedModel ~= c then equippedModel:Destroy() end
+					equippedModel, equippedHandle = c, handle
+					if weaponHidden then
+						for _, d in ipairs(c:GetDescendants()) do
+							if d:IsA("BasePart") then d.LocalTransparencyModifier = 1 end
+						end
+						local r = equipRemote()
+						if r then r:FireServer("hide", true) end
+					end
+				end
+			elseif seq ~= liveSeq and seq ~= adoptSeq and not c:GetAttribute("_StaleHidden") then
+				c:SetAttribute("_StaleHidden", true) -- local to this client
+				for _, d in ipairs(c:GetDescendants()) do
+					if d:IsA("BasePart") then d.LocalTransparencyModifier = 1 end
+				end
+			end
+		end
+	end
+	if adoptSeq and now > adoptUntil then adoptSeq = nil end
+end)
 local function getEquippedItem()
 	if not equippedSlot then return nil end
 	local item = (_G.INVENTORY or {})[equippedSlot]
@@ -581,9 +699,53 @@ local function getOrCreateMuzzle()
 	end
 	return muzzle
 end
+-- (Dec 11 2026) one light and one set of emitters per gun, reused shot after shot. Every shot used
+-- to build 3 ParticleEmitters, an Attachment and a shadow-casting PointLight and throw them away
+-- (48 emitters and 16 shadow lights a second from the SMG).
+local flashLightAtt, flashLight, flashToken = nil, nil, 0
+local function pulseFlashLight(muzzle)
+	-- Light the scene in front of the barrel, not the shooter: the flash light
+	-- sits 3 studs ahead of the muzzle (a light right at the gun blew the
+	-- player's own avatar out to pure white on every shot).
+	if not flashLightAtt or not flashLightAtt.Parent then
+		flashLightAtt = Instance.new("Attachment")
+		flashLightAtt.Name = "MuzzleFlashLight"
+		flashLightAtt.Parent = workspace.Terrain
+		flashLight = Instance.new("PointLight")
+		flashLight.Range = 12
+		flashLight.Color = Color3.fromRGB(255, 210, 120)
+		flashLight.Shadows = true
+		flashLight.Enabled = false
+		flashLight.Parent = flashLightAtt
+	end
+	local cam = workspace.CurrentCamera
+	flashLightAtt.WorldPosition = muzzle.WorldPosition + (cam and cam.CFrame.LookVector or Vector3.zero) * 3
+	flashToken += 1
+	local my = flashToken
+	flashLight.Brightness = 1.8
+	flashLight.Enabled = true
+	task.spawn(function()
+		for i = 1, 5 do
+			task.wait(0.012)
+			if flashToken ~= my then return end
+			flashLight.Brightness = 1.8 * (1 - i / 5)
+		end
+		if flashToken == my then flashLight.Enabled = false end
+	end)
+end
 local function emitMuzzleFlash()
 	local muzzle = getOrCreateMuzzle()
 	if not muzzle then return end
+	-- found by name: a weak table keyed by the attachment lost them whenever Luau collected its
+	-- wrapper object (3 sets piled up on one muzzle in an 18-round burst)
+	local kf, ks, kp = muzzle:FindFirstChild("TLN_Flash"), muzzle:FindFirstChild("TLN_Smoke"), muzzle:FindFirstChild("TLN_Sparks")
+	if kf and ks and kp then
+		kf:Emit(10)
+		ks:Emit(5)
+		kp:Emit(8)
+		pulseFlashLight(muzzle)
+		return
+	end
 	local flash = Instance.new("ParticleEmitter")
 	flash.Texture      = "rbxasset://textures/particles/fire_main.dds"
 	flash.LightEmission = 1
@@ -655,35 +817,8 @@ local function emitMuzzleFlash()
 	})
 	sparks.Parent = muzzle
 	sparks:Emit(8)
-	local light = Instance.new("PointLight")
-	light.Brightness = 1.8
-	light.Range      = 12
-	light.Color      = Color3.fromRGB(255, 210, 120)
-	light.Shadows    = true
-	-- Light the scene in front of the barrel, not the shooter: the flash light
-	-- sits 3 studs ahead of the muzzle (a light right at the gun blew the
-	-- player's own avatar out to pure white on every shot).
-	local lightAtt = Instance.new("Attachment")
-	lightAtt.Name = "MuzzleFlashLight"
-	local cam = workspace.CurrentCamera
-	lightAtt.WorldPosition = muzzle.WorldPosition + (cam and cam.CFrame.LookVector or Vector3.zero) * 3
-	lightAtt.Parent = workspace.Terrain
-	light.Parent     = lightAtt
-	task.spawn(function()
-		local steps = 5
-		for i = 1, steps do
-			task.wait(0.012)
-			if light.Parent then
-				light.Brightness = 1.8 * (1 - i/steps)
-			end
-		end
-		lightAtt:Destroy()
-	end)
-	task.delay(0.40, function()
-		if flash.Parent  then flash:Destroy()  end
-		if smoke.Parent  then smoke:Destroy()  end
-		if sparks.Parent then sparks:Destroy() end
-	end)
+	flash.Name, smoke.Name, sparks.Name = "TLN_Flash", "TLN_Smoke", "TLN_Sparks" -- reused from now on
+	pulseFlashLight(muzzle)
 end
 -- On the Sanctuary range's firing line (RangeService sets InRange) guns are live
 -- and reloads are free; the magazines go back to what they held on the way in.
@@ -888,6 +1023,7 @@ _G.CancelReload = function()
 end
 _G.HideEquippedWeapon = function()
 	if not equippedModel then return end
+	setWeaponHidden(true) -- for everyone else too (WeaponDisplayService)
 	for _, obj in ipairs(equippedModel:GetDescendants()) do
 		if obj:IsA("BasePart") or obj:IsA("MeshPart") or obj:IsA("UnionOperation") then
 			obj.LocalTransparencyModifier = 1
@@ -897,6 +1033,7 @@ _G.HideEquippedWeapon = function()
 end
 _G.ShowEquippedWeapon = function()
 	if not equippedModel then return end
+	setWeaponHidden(false)
 	for _, obj in ipairs(equippedModel:GetDescendants()) do
 		if obj:IsA("BasePart") or obj:IsA("MeshPart") or obj:IsA("UnionOperation") then
 			obj.LocalTransparencyModifier = 0
@@ -961,6 +1098,16 @@ local SPREAD_CLASS = {
 }
 local BLOOM_RECOVER = 7 -- degrees per second
 local bloom = 0
+-- Camera recoil by class (Dec 11 2026): the share of the registry kick that moves the VIEW; the gun
+-- model takes the rest (WeaponJuice). Full auto used to throw the view ~5 deg a shot and climb ~9 deg
+-- a second on the M4. ADS and crouching steady it further (see shoot).
+local CAM_RECOIL = { pistol = 0.6, smg = 0.24, rifle = 0.26, shotgun = 0.5, sniper = 0.55 }
+-- sideways drift over a string of shots: a short pattern you can learn and pull against (x recoilYawMax)
+local YAW_PATTERN = { 0.35, 0.55, 0.3, -0.15, -0.45, -0.35, 0.05, 0.4 }
+local recoilShot, lastRecoilAt = 0, 0
+-- where a round really goes: from the gun line to the point under the crosshair (shared with
+-- CrosshairController, which marks a blocked gun)
+local AimLine = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("AimLine"))
 local function weaponClass(item)
 	if item.weaponClass and SPREAD_CLASS[item.weaponClass] then return item.weaponClass end
 	if item.scope == true then return "sniper" end
@@ -977,6 +1124,9 @@ local function currentSpreadDeg(item)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum and hum.MoveDirection.Magnitude > 0.1 then s *= ads and 1.3 or 1.5 end
 	if _G.IS_CROUCHING == true then s *= 0.75 end
+	-- (Dec 11 2026) a single-shot gun's own spread is part of the cone the crosshair shows (the server
+	-- used to add it on top, unseen)
+	if (tonumber(item.pellets) or 1) <= 1 then s += tonumber(item.spread) or 0 end
 	return s + bloom
 end
 local function coneDirection(dir, deg)
@@ -1072,7 +1222,13 @@ local function shoot()
 		autoAimActive = true
 		startAim()
 	end
-	lastShotAt = now
+	-- (Dec 11 2026) full auto keeps its real cadence: the leftover time carries over instead of
+	-- every shot waiting for the next frame (a 12/s gun fired 10/s at 60 fps)
+	if isHoldingFire and now - lastShotAt < cooldown * 1.5 then
+		lastShotAt += cooldown
+	else
+		lastShotAt = now
+	end
 	item.currentAmmo -= 1
 	local camera = workspace.CurrentCamera
 	if not camera then return end
@@ -1082,8 +1238,12 @@ local function shoot()
 
 	local camPos  = camera.CFrame.Position
 	-- hipfire strays, ADS is tight (see SPREAD_CLASS); every shot blooms the cone
-	local dir = coneDirection(camera.CFrame.LookVector, currentSpreadDeg(item))
-	local aimPoint = camPos + dir * range
+	local camDir = coneDirection(camera.CFrame.LookVector, currentSpreadDeg(item))
+	-- (Dec 11 2026) the round leaves from the gun, not the camera (AimLine), toward the point under the
+	-- crosshair, so it meets cover the gun is behind. What it hits on OUR screen goes with the shot
+	-- (WeaponServer favours the shooter) and the tracer flies there (WeaponJuice: LAST_SHOT_END).
+	local shotOrigin, dir, clientHit, aimPoint = AimLine.solve(player.Character, camera.CFrame, camDir, range)
+	_G.LAST_SHOT_END = clientHit and clientHit.Position or aimPoint
 	local cls = SPREAD_CLASS[weaponClass(item)]
 	bloom = math.min(cls.cap, bloom + cls.bloom)
 	fireWeaponEvent:FireServer({
@@ -1091,13 +1251,15 @@ local function shoot()
 		critChance     = tonumber(item.critChance) or 0,
 		damage         = tonumber(item.damage) or 20,
 		range          = range,
-		origin         = camPos,
+		origin         = shotOrigin,
 		direction      = dir,
 		aimPoint       = aimPoint,
 		hitMultipliers = item.hitMultipliers,
 		pellets        = tonumber(item.pellets) or 1,
 		spread         = tonumber(item.spread) or 0,
 		ragdollForce   = tonumber(item.ragdollForce) or 18,
+		hitPart        = clientHit and clientHit.Instance or nil,
+		hitPos         = clientHit and clientHit.Position or nil,
 	})
 	emitMuzzleFlash()
 	playOneShot(equippedHandle or player:WaitForChild("PlayerGui"), item.fireSoundId, 0.9)
@@ -1119,16 +1281,21 @@ local function shoot()
 		end
 	end
 	if _G.AddCameraRecoil then
-
 		local rPitch   = tonumber(item.recoilPitch)   or 0.55
 		local rYawMax  = tonumber(item.recoilYawMax)  or 0.45
 		local rRollMax = tonumber(item.recoilRollMax) or 0.12
 		local rBack    = tonumber(item.recoilBack)    or 0.03
+		local camK = CAM_RECOIL[weaponClass(item)] or 0.6
+		if _G.IS_ADS == true then camK *= 0.7 end
+		if _G.IS_CROUCHING == true then camK *= 0.85 end
+		recoilShot = (now - lastRecoilAt < 0.45) and recoilShot + 1 or 1
+		lastRecoilAt = now
+		local drift = YAW_PATTERN[(recoilShot - 1) % #YAW_PATTERN + 1] + (math.random() - 0.5) * 0.5
 		_G.AddCameraRecoil(
-			math.rad(rPitch * 0.60),
-			math.rad((math.random()-0.5) * rYawMax * 0.60),
-			math.rad((math.random()-0.5) * rRollMax * 0.60),
-			rBack * 0.60
+			math.rad(rPitch * camK),
+			math.rad(drift * rYawMax * camK),
+			math.rad((math.random() - 0.5) * rRollMax * camK),
+			rBack * camK
 		)
 	end
 

@@ -1,0 +1,79 @@
+{
+  "name": "SK_Kodama",
+  "total_tris": 7788,
+  "max_part_tris": 2600,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Kodama_Bark": {
+      "group": "Bark",
+      "mat": "CedarBark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 2600
+    },
+    "SK_Kodama_Stones": {
+      "group": "Stones",
+      "mat": "GraniteDark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 704
+    },
+    "SK_Kodama_Rope": {
+      "group": "Rope",
+      "mat": "HempRope",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1296
+    },
+    "SK_Kodama_Shide": {
+      "group": "Shide",
+      "mat": "ShidePaper",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 60
+    },
+    "SK_Kodama_Head": {
+      "group": "Head",
+      "mat": "GhostBirch",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1280
+    },
+    "SK_Kodama_Hollow": {
+      "group": "Hollow",
+      "mat": "HollowVoid",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 240
+    },
+    "SK_Kodama_Spirit": {
+      "group": "Spirit",
+      "mat": "GlowJade",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 240
+    },
+    "SK_Kodama_Leaves": {
+      "group": "Leaves",
+      "mat": "Moss",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 408
+    },
+    "SK_Kodama_Moss": {
+      "group": "Moss",
+      "mat": "Moss",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 960
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Kodama.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kodama_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kodama_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kodama_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kodama_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Kodama.png"
+}

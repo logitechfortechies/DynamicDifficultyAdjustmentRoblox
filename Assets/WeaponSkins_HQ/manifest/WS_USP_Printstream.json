@@ -1,0 +1,27 @@
+{
+  "id": "WS_USP_Printstream",
+  "weapon": "USP",
+  "rarity": "Restricted",
+  "glow_col": [
+    71,
+    234,
+    255
+  ],
+  "total_tris": 13612,
+  "max_part_tris": 8228,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_USP_Printstream_Body",
+    "WS_USP_Printstream_Details",
+    "WS_USP_Printstream_Glow"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_USP_Printstream.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_USP_Printstream.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_USP_Printstream_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_USP_Printstream_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_USP_Printstream_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_USP_Printstream_metal.png"
+  }
+}

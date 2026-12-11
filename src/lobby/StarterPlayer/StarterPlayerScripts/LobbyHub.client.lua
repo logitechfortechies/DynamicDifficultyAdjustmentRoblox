@@ -35,6 +35,8 @@ local okGP, GamepassConfig = pcall(require, Modules:WaitForChild("GamepassConfig
 local okProg, ProgMod = pcall(require, Modules:WaitForChild("Progression", 5))
 local okSell, SellPrices = pcall(require, Modules:WaitForChild("SellPrices", 5))
 local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
+local okArmUI, ArmoryUI = pcall(require, Modules:WaitForChild("ArmoryUI", 5))
+local okBoxUI, LootboxUI = pcall(require, Modules:WaitForChild("LootboxUI", 5))
 local Remotes = HG:WaitForChild("Remotes")
 local hubDeploy = Remotes:WaitForChild("HubDeploy", 30)
 local campRequest = Remotes:WaitForChild("CampRequest", 30)
@@ -207,10 +209,10 @@ frame(topBar, { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1),
 text(topBar, track("THE LAST NOOBIAN"), { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, sz = UDim2.fromOffset(330, 30), pos = UDim2.fromOffset(78, 22), z = 3 })
 text(topBar, track("SANCTUARY · SHIMOKAWA WARD"), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(330, 16), pos = UDim2.fromOffset(79, 54), z = 3 })
 
-local TABS = { "PLAY", "CHARACTER", "ARMORY", "SHOP", "TRADERS", "TASKS", "SANCTUARY", "SETTINGS" }
+local TABS = { "PLAY", "CHARACTER", "ARMORY", "CASES", "SHOP", "TRADERS", "TASKS", "SANCTUARY", "SETTINGS" }
 local tabButtons, tabFrames, current = {}, {}, nil
-local tabRow = frame(topBar, { Name = "Tabs", Position = UDim2.fromOffset(396, 0), Size = UDim2.fromOffset(1220, 92), BackgroundTransparency = 1, ZIndex = 3 })
-new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 20), VerticalAlignment = Enum.VerticalAlignment.Center,
+local tabRow = frame(topBar, { Name = "Tabs", Position = UDim2.fromOffset(384, 0), Size = UDim2.fromOffset(1260, 92), BackgroundTransparency = 1, ZIndex = 3 })
+new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 16), VerticalAlignment = Enum.VerticalAlignment.Center,
 	SortOrder = Enum.SortOrder.LayoutOrder })
 local function setTab(name) end -- forward
 for i, name in ipairs(TABS) do
@@ -685,127 +687,50 @@ allToStash.Activated:Connect(function()
 end)
 
 ---------------------------------------------------------------------------
--- ARMORY (Endgame Yen Sinks: Weapon Skins, Flashlight Lenses, Survivor Titles)
+-- ARMORY (3D High-Poly Weapon Skins + Lenses & Titles) & CASES (CS2 Reliquary Lootboxes)
 ---------------------------------------------------------------------------
 local AR = tabFrames.ARMORY
-local armoryHead = panel(AR, { Position = UDim2.fromOffset(40, 0), Size = UDim2.fromOffset(1840, 96), ZIndex = 2 })
-frame(armoryHead, { Size = UDim2.fromOffset(48, 3), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-text(armoryHead, track("ARMORY & VANITY"), { font = OSW(Enum.FontWeight.Bold), size = 34, color = C.BONE, sz = UDim2.fromOffset(600, 40), pos = UDim2.fromOffset(26, 14), z = 3 })
-text(armoryHead, "ENDGAME YEN UNLOCKS  \u{00B7}  SAVED PERMANENTLY ACROSS SANCTUARY & SHIMOKAWA WARD", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.DIM, sz = UDim2.fromOffset(920, 18), pos = UDim2.fromOffset(28, 60), z = 3 })
-local armoryEquippedL = text(armoryHead, "", { font = OSW(Enum.FontWeight.Medium), size = 18, color = C.AMBER, sz = UDim2.fromOffset(720, 32), pos = UDim2.fromOffset(1812, 32), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
-
-local cosState = { owned = {}, equipped = {} }
-local armoryScrollers = {}
-local armoryBusy = false
+local CS = tabFrames.CASES
+local armoryCtrl, lootboxCtrl = nil, nil
 
 local function refreshArmory()
-	if not (okCos and CosmeticCatalog) then return end
-	if cosmeticRemote then
-		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("get") end)
-		if ok and type(res) == "table" and type(res.data) == "table" then
-			cosState = res.data
-		end
-	end
-	local yenNow = tonumber(player:GetAttribute("Yen")) or 0
-	local eqSkin  = (cosState.equipped and cosState.equipped.WeaponSkins) or tostring(player:GetAttribute("Cosmetic_WeaponSkin") or "Standard")
-	local eqFlash = (cosState.equipped and cosState.equipped.FlashlightLenses) or tostring(player:GetAttribute("Cosmetic_Flashlight") or "White")
-	local eqTitle = (cosState.equipped and cosState.equipped.SurvivorTitles) or tostring(player:GetAttribute("Cosmetic_Title") or "Default")
-	local skD = CosmeticCatalog.get("WeaponSkins", eqSkin)
-	local flD = CosmeticCatalog.get("FlashlightLenses", eqFlash)
-	local tiD = CosmeticCatalog.get("SurvivorTitles", eqTitle)
-	armoryEquippedL.Text = ("SKIN: %s   \u{00B7}   LENS: %s   \u{00B7}   TITLE: %s"):format(
-		(skD and skD.name or "Issue Matte"):upper(),
-		(flD and flD.name or "Standard Halogen"):upper(),
-		(tiD and tiD.name or "Rank Title"):upper()
-	)
-
-	for _, cat in ipairs(CosmeticCatalog.CATEGORIES) do
-		local sc = armoryScrollers[cat]
-		if sc then
-			clear(sc)
-			local ownedCat = (cosState.owned and cosState.owned[cat]) or {}
-			local eqId = (cosState.equipped and cosState.equipped[cat]) or CosmeticCatalog.DEFAULTS[cat]
-			for idx, item in ipairs(CosmeticCatalog.ITEMS[cat]) do
-				local isFreeUnlock = item.freeAttr and player:GetAttribute(item.freeAttr) == true
-				local owned = (ownedCat[item.id] == true) or (item.price == 0) or isFreeUnlock
-				local equipped = (eqId == item.id)
-
-				local row = frame(sc, { Size = UDim2.new(1, -8, 0, 92), BackgroundColor3 = equipped and Color3.fromRGB(24, 24, 20) or C.PANEL, BackgroundTransparency = equipped and 0.12 or 0.3, LayoutOrder = idx, ZIndex = 4 })
-				MenuKit.stroke(row, equipped and C.AMBER or C.LINE, equipped and 0.25 or 0.8)
-				-- Swatch preview block
-				local sw = frame(row, { Size = UDim2.fromOffset(48, 68), Position = UDim2.fromOffset(12, 12), BackgroundColor3 = item.swatch or C.DIM, BackgroundTransparency = 0, ZIndex = 5 })
-				MenuKit.stroke(sw, equipped and C.AMBER or C.BONE, equipped and 0.1 or 0.65)
-				if cat == "FlashlightLenses" then
-					-- soft inner beam highlight
-					frame(sw, { Size = UDim2.fromOffset(22, 22), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, ZIndex = 6 })
-				elseif cat == "SurvivorTitles" then
-					text(sw, "T", { font = OSW(Enum.FontWeight.Bold), size = 26, color = C.INK, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 6 })
-				end
-
-				text(row, item.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 20, color = equipped and C.AMBER or C.BONE, sz = UDim2.fromOffset(330, 24), pos = UDim2.fromOffset(74, 12), z = 5 })
-				text(row, item.desc or "", { size = 13, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(330, 44), pos = UDim2.fromOffset(74, 38), z = 5 })
-
-				local btnLabel, isPrimary, canAfford = "", false, true
-				if equipped then
-					btnLabel = "\u{2713} EQUIPPED"
-				elseif owned then
-					btnLabel = "EQUIP"
-				else
-					btnLabel = SYM .. fmtYen(item.price)
-					isPrimary = true
-					canAfford = yenNow >= item.price
-				end
-				local btn = button(row, btnLabel, { primary = isPrimary and canAfford, sz = UDim2.fromOffset(132, 42), pos = UDim2.new(1, -144, 0.5, -21), size = 15, z = 6 })
-				if equipped then
-					btn.BackgroundColor3 = Color3.fromRGB(34, 58, 38)
-					btn.TextColor3 = C.GREEN
-					setDisabled(btn, true, false)
-				elseif not owned and not canAfford then
-					setDisabled(btn, true, false)
-				end
-				btn.Activated:Connect(function()
-					if armoryBusy or equipped or not cosmeticRemote then return end
-					if not owned and yenNow < item.price then
-						say(("Need %s%s to unlock %s."):format(SYM, fmtYen(item.price), item.name), C.RED)
-						return
-					end
-					armoryBusy = true
-					MenuKit.sound(MenuKit.SND.click, 0.3)
-					local act = owned and "equip" or "buy"
-					local ok, res = pcall(function() return cosmeticRemote:InvokeServer(act, cat, item.id) end)
-					armoryBusy = false
-					if ok and type(res) == "table" then
-						if res.data then cosState = res.data end
-						say(res.msg or (res.ok and "Updated!" or "Failed."), res.ok and C.AMBER or C.RED)
-						if res.ok and act == "buy" then MenuKit.sound(MenuKit.SND.craft, 0.4) end
-					end
-					task.defer(function()
-						refreshArmory()
-						refreshPlay()
-					end)
-				end)
-			end
-		end
+	if armoryCtrl then
+		local data = armoryCtrl.refresh()
+		if lootboxCtrl then lootboxCtrl.refresh(data) end
 	end
 end
 
-if okCos and CosmeticCatalog then
-	local colW = 596
-	local colGap = 26
-	for ci, cat in ipairs(CosmeticCatalog.CATEGORIES) do
-		local meta = CosmeticCatalog.CATEGORY_META[cat]
-		local cx = 40 + (ci - 1) * (colW + colGap)
-		local p = panel(AR, { Position = UDim2.fromOffset(cx, 118), Size = UDim2.fromOffset(colW, 682), ZIndex = 2 })
-		frame(p, { Size = UDim2.fromOffset(40, 2), Position = UDim2.fromOffset(0, 0), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-		text(p, track(meta.title), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(colW - 40, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
-		text(p, meta.sub, { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(colW - 40, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
-		armoryScrollers[cat] = scroller(p, 80, 586)
+local function refreshCases()
+	if armoryCtrl and lootboxCtrl then
+		local data = armoryCtrl.refresh()
+		lootboxCtrl.refresh(data)
+	elseif lootboxCtrl then
+		lootboxCtrl.refresh()
 	end
-	task.delay(1.5, refreshArmory)
-	player:GetAttributeChangedSignal("Yen"):Connect(function()
-		if isOpen and current == "ARMORY" then refreshArmory() end
-	end)
 end
+
+if okArmUI and ArmoryUI then
+	armoryCtrl = ArmoryUI.mount(AR, {
+		say = say,
+		openCases = function() setTab("CASES") end,
+		onRefreshPlay = refreshPlay,
+	})
+end
+
+if okBoxUI and LootboxUI then
+	lootboxCtrl = LootboxUI.mount(CS, {
+		say = say,
+		onCosmeticUpdate = function(data)
+			if armoryCtrl then armoryCtrl.refresh(data) end
+			refreshPlay()
+		end,
+	})
+end
+
+player:GetAttributeChangedSignal("Yen"):Connect(function()
+	if isOpen and current == "ARMORY" then refreshArmory()
+	elseif isOpen and current == "CASES" then refreshCases() end
+end)
 
 ---------------------------------------------------------------------------
 -- SHOP (Game Passes — Blender 3D icons + live Open Cloud / Marketplace prices)
@@ -1280,7 +1205,7 @@ end
 -- Tabs, open / close, camera
 ---------------------------------------------------------------------------
 local isOpen = false
-local REFRESH = { PLAY = refreshPlay, CHARACTER = refreshCharacter, ARMORY = refreshArmory, SHOP = refreshShop, TASKS = refreshTasks, SANCTUARY = refreshCamp }
+local REFRESH = { PLAY = refreshPlay, CHARACTER = refreshCharacter, ARMORY = refreshArmory, CASES = refreshCases, SHOP = refreshShop, TASKS = refreshTasks, SANCTUARY = refreshCamp }
 function setTab(name)
 	if name == "SETTINGS" then
 		if _G.OpenSettings then
@@ -1295,6 +1220,8 @@ function setTab(name)
 		tween(old.b, 0.15, { TextColor3 = C.DIM })
 		tween(old.bar, 0.15, { Size = UDim2.new(0, 0, 0, 3) })
 		tabFrames[current].Visible = false
+		if current == "ARMORY" and armoryCtrl then armoryCtrl.setVisible(false) end
+		if current == "CASES" and lootboxCtrl then lootboxCtrl.onHide() end
 	end
 	current = name
 	local t = tabButtons[name]
@@ -1309,6 +1236,7 @@ function setTab(name)
 		refreshViewport()
 		if stashRequest then stashRequest:FireServer({ action = "refresh" }) end
 	end
+	if name == "ARMORY" and armoryCtrl then armoryCtrl.setVisible(true) end
 	if REFRESH[name] then REFRESH[name]() end
 	MenuKit.sound(MenuKit.SND.click, 0.22)
 end
@@ -1434,6 +1362,8 @@ function closeHub()
 	if not isOpen then return end
 	isOpen = false
 	_G.HUB_OPEN = false
+	if armoryCtrl then armoryCtrl.setVisible(false) end
+	if lootboxCtrl then lootboxCtrl.onHide() end
 	task.defer(function()
 		if not isOpen then ProximityPromptService.Enabled = true end
 	end)
@@ -1454,6 +1384,8 @@ end
 _G.OpenLobbyHub = openHub
 _G.CloseLobbyHub = closeHub
 _G.IsLobbyHubOpen = function() return isOpen end
+_G.OpenLootbox = function() openHub("CASES") end
+_G.OpenArmory = function() openHub("ARMORY") end
 
 exploreBtn.Activated:Connect(closeHub)
 closeTopBtn.Activated:Connect(closeHub)

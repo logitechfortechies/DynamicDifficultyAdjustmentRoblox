@@ -1,0 +1,44 @@
+{
+  "name": "SK_Iwanami",
+  "total_tris": 5046,
+  "max_part_tris": 4224,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Iwanami_Asphalt": {
+      "group": "Asphalt",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 4224
+    },
+    "SK_Iwanami_Basalt": {
+      "group": "Basalt",
+      "mat": "Basalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 252
+    },
+    "SK_Iwanami_GraniteDark": {
+      "group": "GraniteDark",
+      "mat": "GraniteDark",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 390
+    },
+    "SK_Iwanami_Fissures": {
+      "group": "Fissures",
+      "mat": "GlowEarth",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 180
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Iwanami.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Iwanami_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Iwanami_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Iwanami_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Iwanami_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Iwanami.png"
+}

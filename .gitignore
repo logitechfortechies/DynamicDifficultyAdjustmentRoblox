@@ -24,6 +24,7 @@ desktop.ini
 *.md
 !/README.md
 *.docx
+*.pptx
 report_figures/
 *.zip
 

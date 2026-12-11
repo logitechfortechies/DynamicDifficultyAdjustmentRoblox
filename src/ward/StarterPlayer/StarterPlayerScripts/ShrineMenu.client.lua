@@ -24,6 +24,7 @@ local shrineRequest = HG:WaitForChild("Remotes"):WaitForChild("ShrineRequest")
 local spellRequest  = HG:WaitForChild("Remotes"):WaitForChild("SpellRequest", 15)
 local spellEquip    = HG:WaitForChild("Remotes"):WaitForChild("SpellEquip", 15)
 local SpellData     = require(Modules:WaitForChild("SpellData"))
+local SpellDemo     = require(Modules:WaitForChild("SpellDemoViewport"))
 
 local C = MenuKit.C
 local frame, text, new, tween = MenuKit.frame, MenuKit.text, MenuKit.new, MenuKit.tween
@@ -64,9 +65,33 @@ local listPanel = frame(root, { Position = UDim2.fromOffset(150, 170), Size = UD
 MenuKit.stroke(listPanel, C.LINE, 0.65)
 local list = frame(listPanel, { Position = UDim2.fromOffset(12, 66), Size = UDim2.new(1, -24, 1, -78), BackgroundTransparency = 1, ZIndex = 3 })
 new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
--- SPELLS tab (Nov 17 2026): the onmyodo spells are unsealed and levelled here too (SpellData)
-local spellList = frame(listPanel, { Position = UDim2.fromOffset(12, 66), Size = UDim2.new(1, -24, 1, -78), BackgroundTransparency = 1, ZIndex = 3, Visible = false })
+-- SPELLS tab (18 spells across Gogyo + Forbidden): scrollable list + element filter strip
+local elemFilter = "ALL"
+local filterBar = frame(listPanel, { Name = "ElemFilterBar", Position = UDim2.fromOffset(12, 62), Size = UDim2.new(1, -24, 0, 30), BackgroundTransparency = 1, ZIndex = 4, Visible = false })
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = filterBar })
+local filterBtns = {}
+local applySpellFilter
+for fi, el in ipairs(SpellData.ELEMENTS or { "ALL", "FIRE", "WOOD", "EARTH", "WATER", "METAL", "FORBIDDEN" }) do
+	local fb = MenuKit.button(filterBar, el, { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 13, color = el == "ALL" and C.AMBER or C.DIM,
+		bg = C.PANEL, bgT = el == "ALL" and 0.1 or 0.45, sz = UDim2.fromOffset(el == "FORBIDDEN" and 104 or (el == "ALL" and 56 or 78), 28), z = 5 })
+	fb.LayoutOrder = fi
+	local fst = MenuKit.stroke(fb, el == "ALL" and C.AMBER or C.LINE, el == "ALL" and 0.2 or 0.72)
+	fb.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.1) end)
+	fb.Activated:Connect(function()
+		MenuKit.sound(MenuKit.SND.click, 0.2)
+		elemFilter = el
+		if applySpellFilter then applySpellFilter() end
+	end)
+	filterBtns[el] = { btn = fb, stroke = fst }
+end
+
+local spellList = new("ScrollingFrame", {
+	Name = "SpellList", Position = UDim2.fromOffset(12, 100), Size = UDim2.new(1, -24, 1, -112),
+	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = C.AMBER,
+	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Visible = false, Parent = listPanel,
+})
 new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = spellList })
+new("UIPadding", { PaddingRight = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), Parent = spellList })
 local mode = "ofuda"
 local tabs = {}
 local function tabButton(i, label, key)
@@ -94,6 +119,31 @@ local bigGlyph = text(strip, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), 
 	sz = UDim2.fromOffset(150, 120), pos = UDim2.fromOffset(0, 130), x = Enum.TextXAlignment.Center, z = 4 })
 frame(strip, { Size = UDim2.fromOffset(4, 110), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 270),
 	BackgroundColor3 = Color3.fromRGB(26, 22, 20), BackgroundTransparency = 0.2, ZIndex = 4 })
+
+-- live 3D spell showcase viewport (shown in SPELLS tab instead of the flat ofuda paper strip)
+local spellDemoBox = frame(detail, { Name = "SpellDemoBox", Size = UDim2.fromOffset(288, 430), Position = UDim2.fromOffset(36, 36),
+	BackgroundColor3 = Color3.fromRGB(14, 16, 21), BackgroundTransparency = 0.08, ClipsDescendants = true, ZIndex = 3, Visible = false })
+local demoStroke = MenuKit.stroke(spellDemoBox, C.LINE, 0.45)
+local demoAccent = frame(spellDemoBox, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = C.AMBER, ZIndex = 6 })
+local demoStage = frame(spellDemoBox, { Size = UDim2.new(1, 0, 1, -34), Position = UDim2.fromOffset(0, 3), BackgroundTransparency = 1, ZIndex = 4 })
+local spellDemo = SpellDemo.create(demoStage)
+local demoBadge = text(spellDemoBox, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 15, color = C.AMBER,
+	sz = UDim2.fromOffset(180, 22), pos = UDim2.fromOffset(10, 10), z = 7 })
+text(spellDemoBox, "LIVE 3D DEMO", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 10, color = C.DIM,
+	sz = UDim2.fromOffset(92, 16), pos = UDim2.new(1, -10, 0, 12), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 7 })
+local demoFooter = frame(spellDemoBox, { Size = UDim2.new(1, 0, 0, 32), Position = UDim2.new(0, 0, 1, -32),
+	BackgroundColor3 = Color3.fromRGB(10, 12, 16), BackgroundTransparency = 0.15, ZIndex = 7 })
+frame(demoFooter, { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.65, ZIndex = 8 })
+text(demoFooter, "DRAG TO ORBIT 360\u{00B0}", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 10, color = C.DIM,
+	sz = UDim2.fromOffset(150, 32), pos = UDim2.fromOffset(10, 0), z = 8 })
+local demoReplayBtn = MenuKit.button(demoFooter, "REPLAY", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 13, color = C.BONE,
+	bg = Color3.fromRGB(34, 38, 46), bgT = 0.1, sz = UDim2.fromOffset(72, 22), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5), z = 8 })
+MenuKit.stroke(demoReplayBtn, C.LINE, 0.45)
+demoReplayBtn.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.12) end)
+demoReplayBtn.Activated:Connect(function()
+	MenuKit.sound(MenuKit.SND.click, 0.22)
+	spellDemo:replay()
+end)
 
 local dName = text(detail, "", { font = MenuKit.oswald(), size = 38, sz = UDim2.fromOffset(520, 48), pos = UDim2.fromOffset(240, 50), z = 3 })
 local dEffect = text(detail, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 22, color = C.AMBER, sz = UDim2.fromOffset(520, 28),
@@ -194,23 +244,72 @@ local function keyLabel(id)
 end
 for i, id in ipairs(SpellData.ORDER) do
 	local sp = SpellData.SPELLS[id]
-	local btn = MenuKit.button(spellList, "", { bg = C.PANEL, bgT = 0.3, sz = UDim2.new(1, 0, 0, 80), z = 3 })
+	local btn = MenuKit.button(spellList, "", { bg = C.PANEL, bgT = 0.3, sz = UDim2.new(1, 0, 0, 72), z = 3 })
 	btn.LayoutOrder = i
 	local st = MenuKit.stroke(btn, C.BONE, 0.85)
-	local tile = frame(btn, { Size = UDim2.fromOffset(44, 62), Position = UDim2.fromOffset(12, 9), BackgroundColor3 = PAPER, ZIndex = 4 })
-	text(tile, sp.glyph, { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 28, color = Color3.fromRGB(26, 22, 20), sz = UDim2.fromScale(1, 1),
+	local tile = frame(btn, { Size = UDim2.fromOffset(42, 56), Position = UDim2.fromOffset(10, 8), BackgroundColor3 = PAPER, ZIndex = 4 })
+	text(tile, sp.glyph, { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 26, color = Color3.fromRGB(26, 22, 20), sz = UDim2.fromScale(1, 1),
 		x = Enum.TextXAlignment.Center, z = 5 })
 	frame(tile, { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = sp.color, ZIndex = 5 })
-	text(btn, sp.name .. "   " .. sp.jp, { size = 22, sz = UDim2.fromOffset(460, 30), pos = UDim2.fromOffset(76, 10), z = 4 })
-	local sub = text(btn, "", { size = 16, color = C.DIM, sz = UDim2.fromOffset(460, 22), pos = UDim2.fromOffset(76, 44), z = 4 })
-	local lvl = text(btn, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 24, sz = UDim2.fromOffset(160, 30),
-		pos = UDim2.new(1, -20, 0.5, 0), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right, z = 4 })
+	text(btn, sp.name .. "   " .. sp.jp, { size = 21, sz = UDim2.fromOffset(410, 28), pos = UDim2.fromOffset(66, 8), z = 4 })
+	if sp.isNew then
+		local nb = frame(btn, { Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(466, 13), BackgroundColor3 = Color3.fromRGB(48, 36, 18), ZIndex = 5 })
+		MenuKit.stroke(nb, C.AMBER, 0.25)
+		text(nb, "NEW", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 10, color = C.AMBER, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 6 })
+	end
+	local sub = text(btn, "", { size = 15, color = C.DIM, sz = UDim2.fromOffset(450, 20), pos = UDim2.fromOffset(66, 40), z = 4 })
+	local lvl = text(btn, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(160, 28),
+		pos = UDim2.new(1, -18, 0.5, 0), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right, z = 4 })
 	btn.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.12) end)
 	btn.Activated:Connect(function()
 		if spellSel ~= i then MenuKit.sound(MenuKit.SND.click, 0.25) end
 		spellSel = i
 	end)
-	table.insert(spellRows, { btn = btn, stroke = st, lvl = lvl, id = id, sub = sub })
+	table.insert(spellRows, { btn = btn, stroke = st, lvl = lvl, id = id, sub = sub, elem = sp.element })
+end
+
+local function scrollToSpell(idx)
+	local visIdx = 0
+	for i, r in ipairs(spellRows) do
+		if r.btn.Visible then
+			visIdx += 1
+			if i == idx then
+				local rowY = (visIdx - 1) * 78
+				local curY = spellList.CanvasPosition.Y
+				local viewH = spellList.AbsoluteWindowSize.Y
+				if viewH > 10 then
+					if rowY < curY then
+						spellList.CanvasPosition = Vector2.new(0, rowY)
+					elseif rowY + 78 > curY + viewH then
+						spellList.CanvasPosition = Vector2.new(0, rowY + 78 - viewH)
+					end
+				end
+				break
+			end
+		end
+	end
+end
+
+applySpellFilter = function()
+	local firstVis = nil
+	local curStillVis = false
+	for el, f in pairs(filterBtns) do
+		local on = el == elemFilter
+		f.btn.TextColor3 = on and C.AMBER or C.DIM
+		f.btn.BackgroundTransparency = on and 0.1 or 0.45
+		f.stroke.Color = on and C.AMBER or C.LINE
+		f.stroke.Transparency = on and 0.2 or 0.72
+	end
+	for i, r in ipairs(spellRows) do
+		local show = (elemFilter == "ALL") or (r.elem == elemFilter)
+		r.btn.Visible = show
+		if show then
+			if not firstVis then firstVis = i end
+			if i == spellSel then curStillVis = true end
+		end
+	end
+	if not curStillVis and firstVis then spellSel = firstVis end
+	spellList.CanvasPosition = Vector2.new(0, 0)
 end
 
 local pipFrames = {}
@@ -233,9 +332,12 @@ end
 local function statsLine(id, st)
 	local parts = {}
 	if st.damage then table.insert(parts, ("Damage %d"):format(st.damage)) end
+	if st.blades then table.insert(parts, ("%d Blades"):format(st.blades)) end
 	if st.radius then table.insert(parts, ("Radius %.1f"):format(st.radius)) end
+	if st.length then table.insert(parts, ("Reach %d"):format(st.length)) end
+	if st.heal then table.insert(parts, ("Heals %d"):format(st.heal)) end
 	if st.lifetime then table.insert(parts, ("Lasts %.1fs"):format(st.lifetime)) end
-	if st.duration then table.insert(parts, ("Breath %.1fs"):format(st.duration)) end
+	if st.duration then table.insert(parts, ("Lasts %.1fs"):format(st.duration)) end
 	table.insert(parts, ("Cooldown %.1fs"):format(st.cooldown))
 	if st.kegare then table.insert(parts, ("%d Kegare"):format(st.kegare)) end
 	return table.concat(parts, "   \u{00B7}   ")
@@ -261,6 +363,10 @@ local function refreshSpells(yen)
 	local lv = SpellData.level(player, id)
 	sealGlyph.Text = sp.glyph
 	bigGlyph.Text = sp.glyph
+	demoAccent.BackgroundColor3 = sp.color or C.AMBER
+	demoBadge.Text = (sp.glyph or "") .. "   \u{00B7}   " .. (sp.element or "")
+	demoBadge.TextColor3 = sp.color or C.AMBER
+	spellDemo:setSpell(id)
 	dName.Text = sp.name .. "  " .. sp.jp
 	dEffect.Text = (sp.ultimate and "ULTIMATE  \u{00B7}  " or "") .. sp.element .. " SPELL  \u{00B7}  " .. keyLabel(id)
 	dLevel.Text = lv <= 0 and "SEALED - NOT YET LEARNED" or ("LEVEL %d OF %d"):format(lv, SpellData.MAX_LEVEL)
@@ -402,6 +508,9 @@ local function spellRite()
 		setStatus(level == 1 and ("The seal breaks. You know %s now."):format(sp.name) or ("The shrine accepts the offering. %s - level %d."):format(sp.name, level), C.GREEN)
 		strip.BackgroundColor3 = Color3.fromRGB(255, 240, 200)
 		tween(strip, 1.2, { BackgroundColor3 = PAPER })
+		demoStroke.Color = C.AMBER
+		tween(demoStroke, 1.2, { Color = C.LINE })
+		spellDemo:replay()
 		if _G.PushPickupFeed and (cost.kegare or 0) > 0 then
 			pcall(_G.PushPickupFeed, SpellData.KEGARE_ITEM, cost.kegare, { header = "OFFERED TO THE SHRINE", color = INK_RED })
 		end
@@ -439,6 +548,7 @@ local function setMode(m)
 	if mode == m then return end
 	mode = m
 	list.Visible = m == "ofuda"
+	filterBar.Visible = m == "spells"
 	spellList.Visible = m == "spells"
 	for key, t in pairs(tabs) do
 		t.btn.TextColor3 = key == m and C.BONE or C.DIM
@@ -446,10 +556,28 @@ local function setMode(m)
 	end
 	local reg = m == "spells" and kegReg or specReg
 	if reg then MenuKit.setIcon(specIcon, reg.icon) end
-	dDesc.TextSize = m == "spells" and 16 or 19
-	dDesc.Size = UDim2.fromOffset(520, m == "spells" and 116 or 150)
-	spellExtras.Visible = m == "spells"
-	footer.Text = m == "spells" and FOOT_SPELLS or FOOT_OFUDA
+	local isSpells = m == "spells"
+	strip.Visible = not isSpells
+	spellDemoBox.Visible = isSpells
+	spellDemo:setActive(open_ and isSpells)
+	local colX = isSpells and 344 or 240
+	local colW = isSpells and 426 or 520
+	dName.Position = UDim2.fromOffset(colX, isSpells and 40 or 50)
+	dName.Size = UDim2.fromOffset(colW, 48)
+	dEffect.Position = UDim2.fromOffset(colX, isSpells and 92 or 104)
+	dEffect.Size = UDim2.fromOffset(colW, 28)
+	dLevel.Position = UDim2.fromOffset(colX, isSpells and 128 or 144)
+	dLevel.Size = UDim2.fromOffset(colW, 18)
+	pips.Position = UDim2.fromOffset(colX, isSpells and 152 or 170)
+	dDesc.Position = UDim2.fromOffset(colX, isSpells and 182 or 210)
+	dDesc.TextSize = isSpells and 15 or 19
+	dDesc.Size = UDim2.fromOffset(colW, isSpells and 136 or 150)
+	spellExtras.Position = UDim2.fromOffset(colX, 326)
+	spellExtras.Size = UDim2.fromOffset(colW, 144)
+	comboTitle.Size = UDim2.fromOffset(colW, 16)
+	for _, cl in ipairs(comboLines) do cl.Size = UDim2.fromOffset(colW, 17) end
+	spellExtras.Visible = isSpells
+	footer.Text = isSpells and FOOT_SPELLS or FOOT_OFUDA
 	statusUntil = 0
 	MenuKit.sound(MenuKit.SND.click, 0.25)
 	refresh()
@@ -496,6 +624,7 @@ local altarPart = nil
 local function close()
 	if not open_ then return end
 	open_ = false
+	spellDemo:setActive(false)
 	gui.Enabled = false
 	MenuKit.blur("ShrineMenu", false)
 	MenuKit.popFocus("ShrineMenu")
@@ -515,6 +644,8 @@ local function open(part)
 	statusText.Text = ""
 	statusUntil = 0
 	refresh()
+	spellDemo:setActive(mode == "spells")
+	if mode == "spells" then spellDemo:replay() end
 	MenuKit.sound(MenuKit.SND.click, 0.3)
 end
 closeBtn.Activated:Connect(close)
@@ -534,10 +665,30 @@ UIS.InputBegan:Connect(function(input)
 	elseif k == Enum.KeyCode.Left or k == Enum.KeyCode.Right or k == Enum.KeyCode.ButtonL1 or k == Enum.KeyCode.ButtonR1 then
 		setMode(mode == "ofuda" and "spells" or "ofuda")
 	elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.W or k == Enum.KeyCode.DPadUp then
-		if mode == "spells" then spellSel = (spellSel - 2) % #spellRows + 1 else selected = (selected - 2) % #rows + 1 end
+		if mode == "spells" then
+			local vis = {}
+			for i, r in ipairs(spellRows) do if r.btn.Visible then table.insert(vis, i) end end
+			if #vis > 0 then
+				local p = table.find(vis, spellSel) or 1
+				spellSel = vis[(p - 2) % #vis + 1]
+				scrollToSpell(spellSel)
+			end
+		else
+			selected = (selected - 2) % #rows + 1
+		end
 		MenuKit.sound(MenuKit.SND.hover, 0.15)
 	elseif k == Enum.KeyCode.Down or k == Enum.KeyCode.S or k == Enum.KeyCode.DPadDown then
-		if mode == "spells" then spellSel = spellSel % #spellRows + 1 else selected = selected % #rows + 1 end
+		if mode == "spells" then
+			local vis = {}
+			for i, r in ipairs(spellRows) do if r.btn.Visible then table.insert(vis, i) end end
+			if #vis > 0 then
+				local p = table.find(vis, spellSel) or 1
+				spellSel = vis[p % #vis + 1]
+				scrollToSpell(spellSel)
+			end
+		else
+			selected = selected % #rows + 1
+		end
 		MenuKit.sound(MenuKit.SND.hover, 0.15)
 	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA then
 		rite()

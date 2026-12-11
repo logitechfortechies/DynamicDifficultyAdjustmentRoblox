@@ -539,25 +539,79 @@ define("HealAll", {"heal", "mend"}, ";heal - every survivor in the ward is patch
 	reply(count .. (count == 1 and " survivor patched" or " survivors patched"))
 end)
 
--- NEW FEATURE ADMIN COMMANDS (R6 Raid Boss, 3 Horror Interiors, Breakers, Armory Cosmetics, Squad Bonus)
-define("Boss", {"spawnboss", "oni", "shogun"}, ";boss [well] - awakens Kurogane no Oni (R6 Raid Boss) near you or at the Cursed Well", function(player, args)
+-- NEW FEATURE ADMIN COMMANDS (Dual R6 Raid Bosses, 3 Horror Interiors, Breakers, Armory Cosmetics, Squad Bonus)
+define("Boss", {"spawnboss", "oni", "shogun"}, ";boss [shogun|tengu|random] [well|altar] - awakens Kurogane no Oni or Yomi no Daitengu near you or at their shrine", function(player, args)
 	if type(_G.SpawnWardBoss) ~= "function" then reply("BossService is not active") return end
 	local root = characterRoot(player)
-	local pos = Vector3.new(-485, -22, 6)
-	if args[1] ~= "well" and root then
-		pos = root.Position + root.CFrame.LookVector * 26
+	local bossId = "Shogun"
+	local useLandmark = nil
+	for _, a in ipairs(args) do
+		local al = string.lower(a)
+		if al == "tengu" or al == "daitengu" or al == "storm" then
+			bossId = "Tengu"
+		elseif al == "shogun" or al == "oni" or al == "kurogane" then
+			bossId = "Shogun"
+		elseif al == "random" then
+			bossId = "Random"
+		elseif al == "well" or al == "altar" or al == "shrine" then
+			useLandmark = al
+		end
 	end
-	local ok = _G.SpawnWardBoss(pos, player.Name)
-	reply(ok == false and "Kurogane no Oni is already awakened!" or "Kurogane no Oni has awakened!")
+	local pos
+	if useLandmark == "well" then
+		pos = Vector3.new(-485, -22, 6)
+	elseif useLandmark == "altar" or useLandmark == "shrine" then
+		pos = Vector3.new(-183, 4, -56)
+	elseif root then
+		pos = root.Position + root.CFrame.LookVector * 28
+	else
+		pos = (bossId == "Tengu") and Vector3.new(-183, 4, -56) or Vector3.new(-485, -22, 6)
+	end
+	local ok, spawnedName = _G.SpawnWardBoss(pos, player.Name, bossId)
+	if ok == false then
+		reply("A Raid Boss is already awakened! Use ;killboss first.")
+	else
+		reply((spawnedName or bossId) .. " has awakened!")
+	end
 end)
 
-define("KillBoss", {"slayboss", "defeatboss"}, ";killboss - defeats active Kurogane no Oni (triggers drops, Yen/XP & Shogun Slayer title)", function()
-	local enemies = workspace:FindFirstChild("Enemies")
-	local boss = enemies and enemies:FindFirstChild("Boss_KuroganeNoOni")
+define("Tengu", {"daitengu", "stormboss"}, ";tengu [altar] - awakens Yomi no Daitengu (Storm Lord Raid Boss) near you or at Sakura Park Storm Altar", function(player, args)
+	if type(_G.SpawnWardBoss) ~= "function" then reply("BossService is not active") return end
+	local root = characterRoot(player)
+	local pos = Vector3.new(-183, 4, -56)
+	if args[1] ~= "altar" and root then
+		pos = root.Position + root.CFrame.LookVector * 28
+	end
+	local ok, spawnedName = _G.SpawnWardBoss(pos, player.Name, "Tengu")
+	reply(ok == false and "A Raid Boss is already awakened!" or ((spawnedName or "YOMI NO DAITENGU") .. " descends in thunder!"))
+end)
+
+define("KillBoss", {"slayboss", "defeatboss"}, ";killboss - defeats any active Raid Boss (triggers drops, Yen/XP & Slayer title)", function()
+	local boss = type(_G.GetActiveWardBoss) == "function" and _G.GetActiveWardBoss() or nil
+	if not (boss and boss.Parent) then
+		local enemies = workspace:FindFirstChild("Enemies")
+		if enemies then
+			for _, m in ipairs(enemies:GetChildren()) do
+				if m:GetAttribute("IsBoss") == true or m.Name == "Boss_KuroganeNoOni" or m.Name == "Boss_YomiTengu" then
+					boss = m
+					break
+				end
+			end
+		end
+	end
 	local hum = boss and boss:FindFirstChildOfClass("Humanoid")
-	if not hum or hum.Health <= 0 then reply("Kurogane no Oni is not active right now") return end
+	if not hum or hum.Health <= 0 then reply("No Raid Boss is active right now") return end
 	hum:TakeDamage(hum.MaxHealth + 9999)
-	reply("Kurogane no Oni vanquished!")
+	reply((boss.Name or "Raid Boss") .. " vanquished!")
+end)
+
+define("TpTengu", {"tpaltar", "stormaltar"}, ";tptengu - teleport to the Tengu Storm Altar in Kamikawa Sakura Park", function(player)
+	local char = player.Character
+	if not char then return end
+	local dest = Vector3.new(-183, 5, -54)
+	pcall(function() player:RequestStreamAroundAsync(dest, 2.5) end)
+	char:PivotTo(CFrame.lookAt(dest, Vector3.new(-183, 6, -72)))
+	reply("Teleported to Kamikawa Sakura Park — Tengu Storm Altar.")
 end)
 
 define("TpWell", {"well"}, ";tpwell - teleport to the Cursed Well in CastleCourtyard", function(player)
@@ -621,7 +675,7 @@ define("Lens", {"flashlight"}, ";lens <id> - equips a Flashlight Lens (White, Tu
 	reply(msg)
 end)
 
-define("Title", {"survivortitle"}, ";title <id> - equips a Survivor Title (Default, WardWalker, ShrineGuardian, DemonParrier, ShogunSlayer, LastNoobian)", function(player, args)
+define("Title", {"survivortitle"}, ";title <id> - equips a Survivor Title (Default, WardWalker, ShrineGuardian, DemonParrier, ShogunSlayer, TenguSlayer, LastNoobian)", function(player, args)
 	if type(_G.TLN_AdminCosmetic) ~= "function" then reply("CosmeticService not loaded") return end
 	local _, msg = _G.TLN_AdminCosmetic(player, "set", "SurvivorTitles", args[1] or "")
 	reply(msg)

@@ -21,12 +21,19 @@ local camera = workspace.CurrentCamera
 local CLASS = {
 	pistol   = { back = 0.16, up = 10, roll = 2.5, travel = 0.28, shell = true,  settle = 14, snap = 60 },
 	revolver = { back = 0.26, up = 16, roll = 4.0, travel = 0,    shell = false, settle = 11, snap = 50 },
-	smg      = { back = 0.07, up = 3.5, roll = 1.0, travel = 0.35, shell = true, settle = 20, snap = 90 },
-	rifle    = { back = 0.09, up = 4.5, roll = 1.2, travel = 0.30, shell = true, settle = 18, snap = 80 },
+	-- (Dec 11 2026) autos kick the gun a little harder: the camera now takes much less of the recoil
+	smg      = { back = 0.09, up = 5.0, roll = 1.2, travel = 0.35, shell = true, settle = 20, snap = 90 },
+	rifle    = { back = 0.11, up = 6.0, roll = 1.4, travel = 0.30, shell = true, settle = 18, snap = 80 },
 	shotgun  = { back = 0.34, up = 13, roll = 3.0, travel = 0,    shell = false, settle = 10, snap = 45 },
 	bolt     = { back = 0.30, up = 11, roll = 2.0, travel = 0,    shell = false, settle = 10, snap = 45 },
 }
+-- by weapon id first (Dec 11 2026): skin models are named after the skin (WS_Rifle_CedarStalker is
+-- the bolt-action hunting rifle, not an assault rifle)
+local CLASS_BY_ID = { Magnum44 = "revolver", Judge = "revolver", Shotgun = "shotgun", HuntingRifle = "bolt",
+	SMG = "smg", M4 = "rifle", Handgun = "pistol", USP = "pistol" }
 local function classOf(model, item)
+	local id = item and (item.weaponId or item.id)
+	if id and CLASS_BY_ID[id] then return CLASS_BY_ID[id] end
 	local n = (model and model.Name or ""):lower()
 	if n:find("magnum") or n:find("judge") or n:find("revolver") then return "revolver" end
 	if n:find("shotgun") then return "shotgun" end
@@ -38,12 +45,14 @@ local function classOf(model, item)
 end
 
 -- current weapon -------------------------------------------------------------
+-- (Dec 11 2026) the grip lives in the hand (WeaponController / WeaponDisplayService); this used to
+-- walk every descendant of the character (accessories, attachments...) every frame to find it
 local function gripMotor()
 	local char = player.Character
 	if not char then return nil end
-	for _, d in ipairs(char:GetDescendants()) do
-		if d:IsA("Motor6D") and d.Name == "WeaponGrip" and d.Part1 then return d end
-	end
+	local hand = char:FindFirstChild("Right Arm") or char:FindFirstChild("RightHand")
+	local d = hand and hand:FindFirstChild("WeaponGrip")
+	if d and d:IsA("Motor6D") and d.Part1 then return d end
 	return nil
 end
 local function equippedItem()
@@ -53,9 +62,15 @@ local function equippedItem()
 end
 
 -- moving parts: replace WeldConstraints with Welds we can drive (local copy only) ----------
-local prepared = setmetatable({}, { __mode = "k" })
+-- (Dec 11 2026) a plain table, pruned below. As a weak table keyed by the model it forgot a gun
+-- whenever Luau collected the model's wrapper object, and prepare() then ran again on the live gun:
+-- a second set of Juice welds fought the first, so the slide / bolt stuttered.
+local prepared = {}
 local function prepare(model, handle)
 	if prepared[model] then return prepared[model] end
+	for m in pairs(prepared) do
+		if not m.Parent then prepared[m] = nil end
+	end
 	local info = { welds = {} }
 	for _, part in ipairs({ "Slide", "Bolt", "Cylinder", "Hammer", "Pump" }) do
 		local p = model:FindFirstChild(part)
@@ -171,7 +186,12 @@ end
 -- tracer ----------------------------------------------------------------------
 local function tracer(handle, info)
 	local origin = handle.CFrame:PointToWorldSpace(info.muzzle)
-	local dir = camera.CFrame.LookVector
+	-- (Dec 11 2026) toward where the round landed (WeaponController: LAST_SHOT_END), not along the
+	-- camera: the muzzle sits off to the side of the view, so the old streak never met the hit
+	local target = _G.LAST_SHOT_END
+	local toTarget = typeof(target) == "Vector3" and (target - origin) or nil
+	local dir = (toTarget and toTarget.Magnitude > 1) and toTarget.Unit or camera.CFrame.LookVector
+	local maxTravel = toTarget and math.min(55, toTarget.Magnitude - 10) or 55
 	local streak = Instance.new("Part")
 	streak.Anchored = true; streak.CanCollide = false; streak.CanQuery = false; streak.CanTouch = false
 	streak.Material = Enum.Material.Neon
@@ -186,7 +206,7 @@ local function tracer(handle, info)
 		travelled += 420 * dt
 		streak.CFrame = CFrame.lookAt(origin + dir * (travelled + 2.5), origin + dir * (travelled + 10))
 		streak.Transparency = math.min(1, 0.15 + travelled / 60)
-		if travelled > 55 then conn:Disconnect(); streak:Destroy() end
+		if travelled > maxTravel then conn:Disconnect(); streak:Destroy() end
 	end)
 end
 

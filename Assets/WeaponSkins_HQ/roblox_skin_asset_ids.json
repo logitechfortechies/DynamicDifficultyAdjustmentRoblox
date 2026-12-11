@@ -1,0 +1,20 @@
+{
+  "creatorId": 487656533,
+  "universeId": 532668559,
+  "skins": {
+    "WS_Marakov_NightOps":   { "weapon": "Handgun",      "rarity": "MilSpec",    "model": 137630292177662, "icon": 120789536337204, "glow": [38, 255, 107] },
+    "WS_SMG_Hazard":         { "weapon": "SMG",          "rarity": "MilSpec",    "model": 130111162177126, "icon": 82671737278267,  "glow": [255, 184, 26] },
+    "WS_Judge_SakuraBrass":  { "weapon": "Judge",        "rarity": "MilSpec",    "model": 90274154825253,  "icon": 108833269069823, "glow": [255, 107, 173] },
+    "WS_Rifle_CedarStalker": { "weapon": "HuntingRifle", "rarity": "MilSpec",    "model": 72580223848381,  "icon": 78516806424494,  "glow": [255, 173, 56] },
+    "WS_USP_Printstream":    { "weapon": "USP",          "rarity": "Restricted", "model": 133239995232866, "icon": 97121313006008,  "glow": [71, 235, 255] },
+    "WS_Shotgun_Damascus":   { "weapon": "Shotgun",      "rarity": "Restricted", "model": 125372228798268, "icon": 87563966579039,  "glow": [115, 209, 255] },
+    "WS_M4_KitsuneAzure":    { "weapon": "M4",           "rarity": "Restricted", "model": 89986100126515,  "icon": 118107514847839, "glow": [51, 219, 255] },
+    "WS_Magnum_Raijin":      { "weapon": "Magnum44",     "rarity": "Classified", "model": 127798906446765, "icon": 96684884481657,  "glow": [56, 240, 255] },
+    "WS_SMG_YomiCrimson":    { "weapon": "SMG",          "rarity": "Classified", "model": 99344604105494,  "icon": 90846987136661,  "glow": [242, 46, 133] },
+    "WS_Rifle_HisameFrost":  { "weapon": "HuntingRifle", "rarity": "Classified", "model": 93773814124409,  "icon": 131972031706360, "glow": [122, 245, 255] },
+    "WS_Shotgun_Kagutsuchi": { "weapon": "Shotgun",      "rarity": "Covert",     "model": 100400869954242, "icon": 90855433152695,  "glow": [255, 97, 15] },
+    "WS_M4_OniShogun":       { "weapon": "M4",           "rarity": "Covert",     "model": 110423344711192, "icon": 120231714316585, "glow": [255, 41, 46] },
+    "WS_Magnum_Amaterasu":   { "weapon": "Magnum44",     "rarity": "Mythic",     "model": 124634370385965, "icon": 84481169755243,  "glow": [255, 219, 71] },
+    "WS_M4_Futsunushi":      { "weapon": "M4",           "rarity": "Mythic",     "model": 140733899484415, "icon": 125518685159349, "glow": [255, 214, 87] }
+  }
+}

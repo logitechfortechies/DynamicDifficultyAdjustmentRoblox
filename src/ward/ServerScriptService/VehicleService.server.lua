@@ -49,9 +49,10 @@ local PROMPTS = {
 	{ name = "RideL", text = "Ride", pos = Vector3.new(-5.3, 4.4, 0.6), seats = { "Passenger", "RearL", "RearR" } },
 	{ name = "RideR", text = "Ride", pos = Vector3.new(5.3, 4.4, 3.0), seats = { "RearR", "RearL", "Passenger" } },
 	{ name = "RideBack", text = "Ride in the back", pos = Vector3.new(1.6, 4.2, 10.8), seats = { "BenchL1", "BenchR1", "BenchL2", "BenchR2" } },
-	{ name = "Hatch", text = "Man the hatch", pos = Vector3.new(-1.8, 4.2, 10.8), seats = { "Gunner" } },
+	{ name = "Hatch", text = "Man the gun", pos = Vector3.new(-1.8, 4.2, 10.8), seats = { "Gunner" } },
 }
-local EXITS = { L = Vector3.new(-7.2, 0, 0.8), R = Vector3.new(7.2, 0, 0.8), Rear = Vector3.new(0, 0, 13.4) }
+local EXITS = { L = Vector3.new(-7.2, 0, 0.8), R = Vector3.new(7.2, 0, 0.8), Rear = Vector3.new(0, 0, 13.4), Front = Vector3.new(0, 0, -12.8) }
+local Safety = require(game:GetService("ServerStorage"):WaitForChild("VehicleSafety"))
 
 local function setGroup(char, group)
 	for _, d in ipairs(char:GetDescendants()) do
@@ -172,12 +173,21 @@ local function build(spawnPart)
 				d.CanCollide = false
 				d.CanTouch = false
 			end
-			if moving and d == parentModel.PrimaryPart then
+			local weldTo = d:GetAttribute("WeldTo") -- a seat riding on a moving part (the turret gunner, Dec 11)
+			local weldModel = weldTo and m:FindFirstChild(weldTo)
+			if weldModel and weldModel.PrimaryPart then
+				weld(weldModel.PrimaryPart, d)
+			elseif moving and d == parentModel.PrimaryPart then
+				-- a part that moves inside another (TurretGun inside TurretYaw: attribute ParentPart)
+				local p0 = ch
+				local pp = parentModel:GetAttribute("ParentPart")
+				local pm = pp and m:FindFirstChild(pp)
+				if pm and pm.PrimaryPart then p0 = pm.PrimaryPart end
 				local mo = Instance.new("Motor6D")
 				mo.Name = "Motor_" .. parentModel.Name
-				mo.Part0 = ch
+				mo.Part0 = p0
 				mo.Part1 = d
-				mo.C0 = ch.CFrame:ToObjectSpace(d.CFrame)
+				mo.C0 = p0.CFrame:ToObjectSpace(d.CFrame)
 				mo.C1 = CFrame.new()
 				mo.Parent = ch
 			elseif moving then
@@ -227,14 +237,15 @@ local function build(spawnPart)
 	return m
 end
 
-local function exitPoint(m, seat)
+-- Dec 11: the exit used to be one fixed spot per seat, so a vehicle parked against a wall
+-- (or in a horde) put you inside the wall / the crowd and you were stuck. VehicleSafety
+-- picks a clear, standable spot: your side first, then the others, then the roof.
+local function exitPoint(m, seat, char)
 	local ch = m.Chassis
 	local frame = ch.CFrame * ch:GetAttribute("ChToVeh")
 	local side = seat.Name == "DriveSeat" and "R" or (seat.Name:match("Bench") or seat.Name == "Gunner") and "Rear"
 		or (seat.CFrame.Position - frame.Position):Dot(frame.RightVector) > 0 and "R" or "L"
-	local p = frame * EXITS[side]
-	local up = Vector3.new(0, 1, 0)
-	return CFrame.lookAt(p + up * 3.2, p + up * 3.2 + frame.LookVector * Vector3.new(1, 0, 1))
+	return (Safety.exitCFrame(m, frame, seat, char, EXITS, side))
 end
 
 local function setup(m, spawnPart)
@@ -273,13 +284,16 @@ local function setup(m, spawnPart)
 				local char = last and last.Parent
 				last = nil
 				if char and char.Parent then
-					setGroup(char, "Default")
 					char:SetAttribute("InVehicle", nil)
 					local r = char:FindFirstChild("HumanoidRootPart")
-					if r then
+					if r and m.Parent then
+						-- stay non-colliding with the vehicle until standing clear of it
 						task.defer(function()
-							if r.Parent then char:PivotTo(exitPoint(m, seat)) end
+							if r.Parent and m.Parent then Safety.place(char, exitPoint(m, seat, char)) end
+							task.delay(0.35, function() if char.Parent then setGroup(char, "Default") end end)
 						end)
+					else
+						setGroup(char, "Default")
 					end
 				end
 				if seat == driveSeat then
@@ -397,11 +411,52 @@ task.spawn(function()
 	end
 end)
 
+-- Dec 11 watchdog: nobody stays stuck. A character marked InVehicle (or still in the Riders
+-- collision group) without a seat is cleaned up; one standing inside a vehicle's colliders
+-- after getting out is moved to a clear spot beside it.
+local colParams = OverlapParams.new()
+colParams.FilterType = Enum.RaycastFilterType.Include
+local function watchdog()
+	local cols = {}
+	for m in pairs(live) do
+		local c = m:FindFirstChild("Colliders")
+		if c then table.insert(cols, c) end
+	end
+	colParams.FilterDescendantsInstances = cols
+	for _, p in ipairs(Players:GetPlayers()) do
+		local char = p.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local r = char and char:FindFirstChild("HumanoidRootPart")
+		if hum and r and not hum.SeatPart then
+			if char:GetAttribute("InVehicle") then char:SetAttribute("InVehicle", nil) end
+			if r.CollisionGroup == "Riders" then setGroup(char, "Default") end
+			if #cols > 0 then
+				local inside = workspace:GetPartBoundsInBox(r.CFrame, Vector3.new(1.6, 4.4, 1.6), colParams)
+				local hit = inside[1]
+				local m = hit and hit:FindFirstAncestorOfClass("Model")
+				while m and m.Parent ~= folder do m = m:FindFirstAncestorOfClass("Model") end
+				if m and m:FindFirstChild("Chassis") then
+					local ch = m.Chassis
+					local frame = ch.CFrame * ch:GetAttribute("ChToVeh")
+					local side = (r.Position - frame.Position):Dot(frame.RightVector) > 0 and "R" or "L"
+					Safety.place(char, (Safety.exitCFrame(m, frame, m.Seats.DriveSeat, char, EXITS, side)))
+				end
+			end
+		end
+	end
+end
+
 -- upkeep: park, right, respawn, engine noise / pitch
 local accNoise = 0
+local accWatch = 0
 while true do
 	local dt = task.wait(0.25)
 	accNoise += dt
+	accWatch += dt
+	if accWatch >= 1 then
+		accWatch = 0
+		pcall(watchdog)
+	end
 	for m, st in pairs(live) do
 		local ch = m:FindFirstChild("Chassis")
 		if not m.Parent or not ch then

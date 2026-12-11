@@ -701,6 +701,121 @@ end
 FX.denied = function(d)
 	showToast(d.why or "Can't cast that now.", RED)
 end
+FX.mist = function(d)
+	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.8, 1, d.radius * 1.8), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.5, 0)) })
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	pe.Color = ColorSequence.new(Color3.fromRGB(205, 232, 248), d.color)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 5), NumberSequenceKeypoint.new(1, 9) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(1.5, 2.5)
+	pe.Speed = NumberRange.new(1, 3)
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.Rate = 48
+	pe.Parent = holder
+	ring(d.pos, d.color, d.radius, 0.7)
+	sound(S.SOUNDS.ward, d.pos, 0.7, 0.65)
+	task.delay(math.max(0.5, (d.t or 6) - 0.5), function() pe.Enabled = false; Debris:AddItem(holder, 2.8) end)
+end
+FX.hail = function(d)
+	ring(d.pos, d.color, d.radius, 0.6)
+	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.6, 1, d.radius * 1.6), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 16, 0)) })
+	local pe = emitter(holder, d.color, { Rate = 110, Speed = NumberRange.new(28, 42), Lifetime = NumberRange.new(0.45, 0.65),
+		Size = NumberSequence.new(0.9, 0.2), EmissionDirection = Enum.NormalId.Bottom, Shape = Enum.ParticleEmitterShape.Box, SpreadAngle = Vector2.new(8, 8) })
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sound(S.SOUNDS.cast, d.pos, 0.8, 1.55)
+	task.delay(d.t or 3.2, function() pe.Enabled = false; Debris:AddItem(holder, 1.2) end)
+end
+FX.mirror = function(d)
+	ring(d.pos, d.color, d.radius, 0.85)
+	flash(d.pos + Vector3.new(0, 0.8, 0), d.color, d.radius * 0.6, 0.45)
+	sound(S.SOUNDS.ward, d.pos, 0.85, 1.1)
+end
+FX.serpent = function(d)
+	ring(d.pos, d.color, 6, 0.5)
+	sound(S.SOUNDS.beam, d.pos, 0.9, 1.15)
+	shake(d.pos, 0.6, 0.45)
+end
+FX.blades = function(d)
+	local from = d.from
+	sound(S.SOUNDS.cast, from, 0.85, 1.65)
+	local src = Assets:FindFirstChild("SK_Yaiba")
+	for _, dst in ipairs(d.targets or {}) do
+		local dist = (dst - from).Magnitude
+		local t = math.clamp(dist / 130, 0.06, 0.45)
+		local p = anchoredPart({ Size = Vector3.new(0.18, 0.18, 2.2), Material = Enum.Material.Neon, Color = d.color, CFrame = CFrame.lookAt(from, dst) })
+		local bModel = src and src:Clone()
+		if bModel then bModel:ScaleTo(0.45); bModel:PivotTo(CFrame.lookAt(from, dst)); bModel.Parent = localFx end
+		TweenService:Create(p, TweenInfo.new(t, Enum.EasingStyle.Linear), { CFrame = CFrame.lookAt(dst, dst + (dst - from)) }):Play()
+		task.spawn(function()
+			local t0 = os.clock()
+			while os.clock() - t0 < t do
+				local a = math.clamp((os.clock() - t0) / t, 0, 1)
+				if bModel and bModel.Parent then bModel:PivotTo(CFrame.lookAt(from:Lerp(dst, a), dst)) end
+				RunService.RenderStepped:Wait()
+			end
+			if bModel and bModel.Parent then bModel:Destroy() end
+			flash(dst, d.color, 2.2, 0.18)
+		end)
+		Debris:AddItem(p, t + 0.08)
+	end
+end
+FX.lightning = function(d)
+	local pts = d.points or {}
+	if #pts < 2 then return end
+	sound(S.SOUNDS.burst, pts[2], 1, 1.45)
+	shake(pts[2], 0.85, 0.4)
+	for i = 1, #pts - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local segs = 5
+		local prev = a
+		for k = 1, segs do
+			local frac = k / segs
+			local nxt = a:Lerp(b, frac) + (k < segs and Vector3.new((math.random() - 0.5) * 2.2, (math.random() - 0.5) * 1.4, (math.random() - 0.5) * 2.2) or Vector3.zero)
+			local len = (nxt - prev).Magnitude
+			local bolt = anchoredPart({ Size = Vector3.new(0.28, 0.28, len), Material = Enum.Material.Neon, Color = d.color, CFrame = CFrame.lookAt((prev + nxt) / 2, nxt) })
+			TweenService:Create(bolt, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1, Size = Vector3.new(0.05, 0.05, len) }):Play()
+			Debris:AddItem(bolt, 0.36)
+			prev = nxt
+		end
+		flash(b, d.color, 5.5, 0.28)
+	end
+end
+FX.chains = function(d)
+	ring(d.pos, d.color, d.radius, 0.55)
+	flash(d.pos + Vector3.new(0, 1.2, 0), d.color, d.radius * 0.55, 0.35)
+	sound(S.SOUNDS.ward, d.pos, 0.9, 0.45)
+	shake(d.pos, 0.45, 0.3)
+end
+FX.greatsword = function(d)
+	ring(d.pos, d.color, d.radius * 1.15, 0.65)
+	flash(d.pos + Vector3.new(0, 2.5, 0), d.color, d.radius * 0.9, 0.4)
+	dust(CFrame.new(d.pos + Vector3.new(0, 0.6, 0)), Vector3.new(d.radius, 1.2, d.radius), 55)
+	sound(S.SOUNDS.burst, d.pos, 1, 0.38)
+	shake(d.pos, 1.2, 0.65)
+end
+FX.yomi = function(d)
+	if d.phase == "arm" then
+		ring(d.pos, d.color, d.radius, 1.0)
+		sound(S.SOUNDS.ward, d.pos, 0.8, 0.36)
+	else
+		flash(d.pos + Vector3.new(0, 2, 0), d.color, d.radius * 1.45, 0.45)
+		ring(d.pos, d.color, d.radius * 1.3, 0.7)
+		local holder = anchoredPart({ Size = Vector3.one * 0.3, Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.5, 0)) })
+		emitter(holder, d.color, { Speed = NumberRange.new(14, 34), Size = NumberSequence.new(3.0, 0.2), Lifetime = NumberRange.new(0.4, 0.9) }):Emit(60)
+		Debris:AddItem(holder, 1.4)
+		sound(S.SOUNDS.burst, d.pos, 1, 0.42)
+		shake(d.pos, 1.35, 0.7)
+	end
+end
+FX.crow = function(d)
+	flash(d.pos, d.color, 3.2, 0.25)
+	sound(S.SOUNDS.cast, d.pos, 0.8, 1.3)
+end
+FX.crowHit = function(d)
+	flash(d.pos, d.color, 3.5, 0.2)
+	sound(S.SOUNDS.cast, d.pos, 0.55, 1.65)
+end
 
 fxRemote.OnClientEvent:Connect(function(kind, data)
 	local f = FX[kind]

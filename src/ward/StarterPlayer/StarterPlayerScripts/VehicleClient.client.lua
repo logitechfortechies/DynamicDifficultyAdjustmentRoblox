@@ -128,7 +128,29 @@ RunService.PreSimulation:Connect(function(dt)
 	if not m or m.Parent ~= folder then return end
 	local c = info(m)
 	if not c then return end
+	if char:GetAttribute("Downed") == true then
+		drive(c, math.min(dt, 1 / 20), 0, 0) -- a downed driver has no control: the HMV rolls to a stop
+		return
+	end
 	drive(c, math.min(dt, 1 / 20), seat.ThrottleFloat, seat.SteerFloat)
+end)
+
+-- Dec 11: no "Ride" / "Drive" prompts while you're already in a seat (local only)
+local promptsHidden = false
+local function setPrompts(hidden)
+	if hidden == promptsHidden then return end
+	promptsHidden = hidden
+	for _, pr in ipairs(folder:GetDescendants()) do
+		if pr:IsA("ProximityPrompt") then pr.Enabled = not hidden end
+	end
+end
+RunService.Heartbeat:Connect(function()
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	setPrompts(hum ~= nil and hum.SeatPart ~= nil)
+end)
+folder.DescendantAdded:Connect(function(d)
+	if promptsHidden and d:IsA("ProximityPrompt") then d.Enabled = false end
 end)
 
 ---------------------------------------------------------------------------

@@ -280,8 +280,7 @@ local function useItem(slotIdx)
 
     local char = player.Character
     local humanoid = char and char:FindFirstChildOfClass("Humanoid")
-    if not humanoid or humanoid.Health <= 0 then return false end
-    if char:GetAttribute("Downed") == true or player:GetAttribute("Downed") == true then return false end
+    if not humanoid then return false end
     if humanoid.Health >= humanoid.MaxHealth then
         return false
     end

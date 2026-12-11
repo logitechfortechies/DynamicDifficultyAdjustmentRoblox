@@ -160,6 +160,8 @@ local adsAlpha     = 0
 -- only touch FieldOfView while zoomed so cutscenes / inspect can use it too
 local baseFov      = camera.FieldOfView
 local fovOwned     = false
+local pitchMinNow  = CFG.PitchMin -- vehicles let you look further down (vehicle camera below)
+local lastMouseLook = 0
 
 _G.TriggerCameraShake = function(mag, dur)
 	if _G.TLN_SETTINGS and _G.TLN_SETTINGS.CameraShake == false then return end -- Settings: camera shake off
@@ -222,12 +224,14 @@ end
 
 UserInputService.InputChanged:Connect(function(inp)
     if inp.UserInputType == Enum.UserInputType.MouseMovement then
+        if _G.WEAPON_WHEEL_OPEN == true then return end -- picking on the weapon wheel (WeaponWheel): the view holds still
         if isCursorUnlocked and not isRightMouseCamera and _G.IS_AIMING ~= true then return end
         -- slower turning while zoomed in, so the sight doesn't fly off the target
         local adsSens = (_G.IS_ADS == true) and (1 / math.max(1, _G.ADS_ZOOM or 1)) ^ 0.7 or 1
         yaw       = yaw - inp.Delta.X * CFG.Sensitivity * adsSens * (_G.TLN_SETTINGS and _G.TLN_SETTINGS.Sensitivity or 1)
-        pitch     = math.clamp(pitch - inp.Delta.Y * CFG.Sensitivity * adsSens * (_G.TLN_SETTINGS and _G.TLN_SETTINGS.Sensitivity or 1) * ((_G.TLN_SETTINGS and _G.TLN_SETTINGS.InvertY) and -1 or 1), CFG.PitchMin, CFG.PitchMax)
+        pitch     = math.clamp(pitch - inp.Delta.Y * CFG.Sensitivity * adsSens * (_G.TLN_SETTINGS and _G.TLN_SETTINGS.Sensitivity or 1) * ((_G.TLN_SETTINGS and _G.TLN_SETTINGS.InvertY) and -1 or 1), pitchMinNow, CFG.PitchMax)
         swayAccum = swayAccum + inp.Delta.X
+        lastMouseLook = os.clock()
     end
 end)
 
@@ -265,8 +269,8 @@ end)
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local function getCamPos(pivot, desired)
-    rayParams.FilterDescendantsInstances = {character}
+local function getCamPos(pivot, desired, ignore)
+    rayParams.FilterDescendantsInstances = ignore or {character}
     local dir = desired - pivot
     local mag = dir.Magnitude
     if mag < 0.01 then return desired end
@@ -303,6 +307,46 @@ RunService:BindToRenderStep("RECameraNearFade", Enum.RenderPriority.Camera.Value
     nearFaded = now
 end)
 
+-- Camera steadiness (Dec 11 2026)
+-- * steps, stairs and kerbs popped the camera up by the full step height in one frame: the
+--   pivot's height now eases while you're on the ground (a jump or a fall is followed 1:1,
+--   and it never trails more than 1.2 studs)
+-- * a wall pulled the camera in and it snapped back out the frame the wall cleared, popping on
+--   every pillar and doorframe: it still snaps in at once (never clips) but eases back out
+local camRootY, camDistNow = nil, nil
+local function smoothedRootY(dt, y)
+    if camRootY == nil or humanoid.FloorMaterial == Enum.Material.Air or math.abs(y - camRootY) > 6 then
+        camRootY = y
+    else
+        camRootY = math.clamp(camRootY + (y - camRootY) * math.min(1, dt * 14), y - 1.2, y + 1.2)
+    end
+    return camRootY
+end
+local function easeCollision(dt, pivot, desired, final)
+    local full = (desired - pivot).Magnitude
+    if full < 0.01 then camDistNow = nil return final end
+    local want = (final - pivot).Magnitude
+    if camDistNow == nil or want <= camDistNow then
+        camDistNow = want
+    else
+        camDistNow = math.min(want, camDistNow + (want - camDistNow) * math.min(1, dt * 9))
+    end
+    return pivot + (desired - pivot) / full * camDistNow
+end
+local bodyResp = 35
+-- * backed against a wall the camera ends up in your back: your character fades out the closer it
+--   gets (the gun you hold stays) so you can still see what you aim at
+local selfFade = 0
+local function fadeSelf(a)
+    if math.abs(a - selfFade) < 0.02 and not (a == 0 and selfFade ~= 0) then return end
+    selfFade = a
+    for _, d in ipairs(character:GetDescendants()) do
+        if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d:FindFirstAncestorOfClass("Model") == character then
+            d.LocalTransparencyModifier = a
+        end
+    end
+end
+
 local function setBodyYaw(targetYaw, alpha)
     -- an action that faces something (harvesting a body) overrides the camera yaw
     if type(_G.FACE_YAW) == "number" then targetYaw = _G.FACE_YAW end
@@ -316,10 +360,75 @@ local function setBodyYaw(targetYaw, alpha)
     bodyOrientation.CFrame = CFrame.Angles(0, bodyYaw, 0)
 end
 
+-- Vehicle camera (Dec 11 2026) ---------------------------------------------
+-- Seated in anything under workspace.Vehicles (HMV, gunship) the camera orbits the vehicle
+-- instead of your shoulder: far enough back to see it whole, never inside it, and anomalies
+-- climbing on it don't push the lens in. Model attributes tune it: CamDist (studs back),
+-- CamHeight (orbit centre above the vehicle's ground point), CamPitch (resting pitch, deg).
+-- Drivers / pilots: after 1.2 s without mouse look the camera swings back behind the vehicle
+-- while it moves. Passengers and gunners aiming a gun get a shoulder camera over their head.
+-- The body is never turned in a seat: the character is welded to the vehicle, so the turn
+-- used to steer the whole HMV towards the camera.
+local VEH_PITCH_MIN = math.rad(-70)
+local function vehicleSeat()
+    local s = humanoid.SeatPart
+    local seats = s and s.Parent
+    local m = seats and seats.Parent
+    if m and seats.Name == "Seats" and m.Parent and m.Parent.Name == "Vehicles" then return s, m end
+    return nil
+end
+local function vehFrame(m)
+    local ch = m:FindFirstChild("Chassis")
+    if not ch then return m:GetPivot() end
+    local toVeh = ch:GetAttribute("ChToVeh")
+    return typeof(toVeh) == "CFrame" and ch.CFrame * toVeh or ch.CFrame
+end
+local function angleLerp(a, b, t)
+    local d = (b - a + math.pi) % (math.pi * 2) - math.pi
+    return a + d * t
+end
+local function isDriverRole(seat)
+    local r = seat:GetAttribute("Role")
+    return r == "drive" or r == "pilot"
+end
+local function vehicleRecenter(dt, seat, m)
+    if not isDriverRole(seat) or os.clock() - lastMouseLook < 1.2 then return end
+    local ch = m:FindFirstChild("Chassis") or m.PrimaryPart
+    local v = ch and ch.AssemblyLinearVelocity or Vector3.zero
+    if Vector3.new(v.X, 0, v.Z).Magnitude < 6 then return end
+    local fwd = vehFrame(m).LookVector
+    fwd = Vector3.new(fwd.X, 0, fwd.Z)
+    if fwd.Magnitude < 0.05 then return end
+    yaw = angleLerp(yaw, math.atan2(-fwd.X, -fwd.Z), math.min(1, dt * 2.2))
+    local restPitch = math.rad(m:GetAttribute("CamPitch") or -12)
+    pitch = pitch + (restPitch - pitch) * math.min(1, dt * 1.6)
+end
+local vehIgnore = {}
+local function vehicleCamPos(seat, m, rootPos, camRot, shoulderX, pullbackZ)
+    vehIgnore[1] = character
+    vehIgnore[2] = m
+    vehIgnore[3] = workspace:FindFirstChild("Enemies") or character
+    local pivot, desired
+    local seatDist = seat:GetAttribute("CamDist")
+    if seatDist then
+        -- a seat with its own camera (turret / door gun): over the gun, centred on the seat
+        pivot = seat.Position + Vector3.new(0, seat:GetAttribute("CamHeight") or 4, 0)
+        desired = pivot + camRot:VectorToWorldSpace(Vector3.new(seat:GetAttribute("CamSide") or 0, 0, seatDist))
+    elseif not isDriverRole(seat) and (_G.IS_AIMING == true or _G.IS_ADS == true) then
+        pivot = rootPos + Vector3.new(0, CFG.HeightY + 0.6, 0)
+        desired = pivot + camRot:VectorToWorldSpace(Vector3.new(shoulderX, 0.4, pullbackZ))
+    else
+        pivot = vehFrame(m).Position + Vector3.new(0, m:GetAttribute("CamHeight") or 6, 0)
+        desired = pivot + camRot:VectorToWorldSpace(Vector3.new(0, 0, m:GetAttribute("CamDist") or 16))
+    end
+    return pivot, desired, getCamPos(pivot, desired, vehIgnore)
+end
+
 RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, function(dt)
     if not rootPart or not rootPart.Parent then return end
 
     local rootPos  = rootPart.Position
+    local vSeat, vModel = vehicleSeat()
     local w = UserInputService:IsKeyDown(Enum.KeyCode.W)
     local s = UserInputService:IsKeyDown(Enum.KeyCode.S)
     local a = UserInputService:IsKeyDown(Enum.KeyCode.A)
@@ -368,9 +477,12 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     recoilYawVel *= math.exp(-dt * 14)
     recoilRollVel *= math.exp(-dt * 14)
     recoilBackVel *= math.exp(-dt * 14)
-    recoilYaw = (recoilYaw + recoilYawVel) * math.exp(-dt * 11)
-    recoilRoll = (recoilRoll + recoilRollVel) * math.exp(-dt * 12)
-    recoilBack = (recoilBack + recoilBackVel) * math.exp(-dt * 16)
+    -- (Dec 11 2026) the yaw / roll / push-back kicks were added once per FRAME, so at 144 fps
+    -- every shot shook the camera 2.4x harder than at 60; now scaled to 60 fps whatever the rate
+    local k60 = dt * 60
+    recoilYaw = (recoilYaw + recoilYawVel * k60) * math.exp(-dt * 11)
+    recoilRoll = (recoilRoll + recoilRollVel * k60) * math.exp(-dt * 12)
+    recoilBack = (recoilBack + recoilBackVel * k60) * math.exp(-dt * 16)
 
     applyCurrentMoveSpeed()
     if _G.SPRINT_BLOCKED and isSprinting then
@@ -382,8 +494,13 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     end
     _G.IS_SPRINTING = isSprinting
 	_G.IS_CROUCHING = isCrouching
+    local wantResp = (_G.IS_AIMING == true) and 60 or 35
+    if wantResp ~= bodyResp then bodyResp = wantResp; bodyOrientation.Responsiveness = wantResp end
 
-    if isMoving then
+    if vSeat then
+        -- in a vehicle: leave the body and the humanoid alone (see the vehicle camera notes)
+        bodyOrientation.Enabled = false
+    elseif isMoving then
         local worldDir
         if math.abs(ix) > 0 or math.abs(iz) > 0 then
             local v = Vector3.new(ix, 0, iz)
@@ -403,7 +520,8 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
                 local targetMoveYaw = math.atan2(-worldDir.X, -worldDir.Z)
                 setBodyYaw(targetMoveYaw, math.min(dt * 14, 1))
             else
-                setBodyYaw(yaw, math.min(dt * 8, 1))
+                -- aiming: the body (and the gun) follow the crosshair twice as tightly
+                setBodyYaw(yaw, math.min(dt * (_G.IS_AIMING == true and 16 or 8), 1))
             end
         else
             humanoid:Move(Vector3.zero, false)
@@ -415,7 +533,7 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
         elseif type(_G.FACE_YAW) == "number" then
             setBodyYaw(_G.FACE_YAW, math.min(dt * 12, 1)) -- facing something (harvesting a body)
         elseif _G.IS_AIMING == true then
-            setBodyYaw(yaw, math.min(dt * 10, 1))
+            setBodyYaw(yaw, math.min(dt * 18, 1))
         else
             bodyOrientation.Enabled = false
         end
@@ -448,10 +566,19 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     local shoulderX = normalShoulderX + (aimShoulderX - normalShoulderX) * adsAlpha
     local pullbackZ = normalPullbackZ + (aimPullbackZ  - normalPullbackZ) * adsAlpha
 
-    local camRot  = CFrame.Angles(0, yaw + recoilYaw, 0) * CFrame.Angles(math.clamp(pitch + recoilPitch, CFG.PitchMin, CFG.PitchMax), 0, 0)
-    local pivot   = rootPos + Vector3.new(0, CFG.HeightY + crouchOffset, 0)
-    local desired = pivot + camRot:VectorToWorldSpace(Vector3.new(shoulderX, 0, pullbackZ))
-    local final   = getCamPos(pivot, desired)
+    local pitchMin = vSeat and VEH_PITCH_MIN or CFG.PitchMin
+    pitchMinNow = pitchMin
+    if vSeat then vehicleRecenter(dt, vSeat, vModel) else pitch = math.max(pitch, CFG.PitchMin) end
+    local camRot  = CFrame.Angles(0, yaw + recoilYaw, 0) * CFrame.Angles(math.clamp(pitch + recoilPitch, pitchMin, CFG.PitchMax), 0, 0)
+    local pivot, desired, final
+    if vSeat then
+        pivot, desired, final = vehicleCamPos(vSeat, vModel, rootPos, camRot, shoulderX, pullbackZ)
+    else
+        pivot   = Vector3.new(rootPos.X, smoothedRootY(dt, rootPos.Y) + CFG.HeightY + crouchOffset, rootPos.Z)
+        desired = pivot + camRot:VectorToWorldSpace(Vector3.new(shoulderX, 0, pullbackZ))
+        final   = easeCollision(dt, pivot, desired, getCamPos(pivot, desired))
+    end
+    fadeSelf(vSeat and 0 or math.clamp((2.6 - (final - pivot).Magnitude) / 1.6, 0, 0.8))
     local fwd     = camRot:VectorToWorldSpace(Vector3.new(0, 0, -1))
 
     camera.CFrame = CFrame.new(final, final + fwd)
@@ -466,6 +593,7 @@ humanoid.Died:Connect(function()
     RunService:UnbindFromRenderStep("RECamera")
     RunService:UnbindFromRenderStep("RECameraNearFade")
     for p in pairs(nearFaded) do if p.Parent then p.LocalTransparencyModifier = 0 end end
+    fadeSelf(0)
     ContextActionService:UnbindAction("ToggleAlt")
     if mouseLockConn then mouseLockConn:Disconnect(); mouseLockConn = nil end
     -- Roblox's Shift Lock off again, so the default camera of the death screen has a free cursor

@@ -38,8 +38,6 @@ function NavHelper.initCollisionGroups()
 	local function noCollide(a, b)
 		pcall(function() PhysicsService:CollisionGroupSetCollidable(a, b, false) end)
 	end
-	-- NPCs flow past each other in doorways/alleys without hard capsule logjams;
-	-- all groups remain collidable with "Default" (buildings, cars, roads, players).
 	noCollide(NavHelper.GROUPS.ENEMY, NavHelper.GROUPS.ENEMY)
 	noCollide(NavHelper.GROUPS.ENEMY, NavHelper.GROUPS.HORDE)
 	noCollide(NavHelper.GROUPS.HORDE, NavHelper.GROUPS.HORDE)
@@ -82,7 +80,6 @@ local function buildWorldRayParams(extraExclude)
 	return params
 end
 
--- Drops a position onto the nearest solid walkable floor below it (skipping characters & invisible walls).
 function NavHelper.snapToGround(pos, extraExclude, upCast, downCast)
 	local params = buildWorldRayParams(extraExclude)
 	local up = upCast or 4.5
@@ -95,8 +92,6 @@ function NavHelper.snapToGround(pos, extraExclude, upCast, downCast)
 	return nil
 end
 
--- True ONLY if a 3-lane (left/center/right) x 2-height (waist + shin) sweep between
--- fromPos and toPos hits zero solid world obstacles (cars, walls, fences, railings, curbs).
 function NavHelper.hasDirectClearance(fromPos, toPos, agentRadius, maxDy, extraExclude)
 	local dy = math.abs(toPos.Y - fromPos.Y)
 	if dy > (maxDy or 2.6) then return false end
@@ -110,7 +105,6 @@ function NavHelper.hasDirectClearance(fromPos, toPos, agentRadius, maxDy, extraE
 	local halfW = math.clamp((agentRadius or 2.0) * 0.72, 0.9, 2.8)
 	local params = buildWorldRayParams(extraExclude)
 
-	-- Sweep slightly shorter than full distance so standing right next to a player doesn't graze wall behind them
 	local checkLen = math.max(0.5, dist - 1.2)
 	local vec = dir * checkLen
 
@@ -129,8 +123,6 @@ function NavHelper.hasDirectClearance(fromPos, toPos, agentRadius, maxDy, extraE
 	return true
 end
 
--- Picks the first waypoint in `wps` that lies meaningfully ahead of `rootPos` so
--- async repaths never yank the NPC backwards toward an already-passed node.
 function NavHelper.pickForwardWaypoint(wps, rootPos, minAhead)
 	if not wps or #wps == 0 then return nil, 1 end
 	local thresh = minAhead or 2.2
@@ -147,7 +139,6 @@ function NavHelper.pickForwardWaypoint(wps, rootPos, minAhead)
 	return wps[bestIdx], bestIdx
 end
 
--- Picks a clear lateral sidestep point around a snagged bumper/pole/corner.
 function NavHelper.pickSidestep(rootPos, goalPos, stepDist, extraExclude)
 	local dist = stepDist or 5.5
 	local flat = Vector3.new(goalPos.X - rootPos.X, 0, goalPos.Z - rootPos.Z)
@@ -155,7 +146,6 @@ function NavHelper.pickSidestep(rootPos, goalPos, stepDist, extraExclude)
 	local right = Vector3.new(-fwd.Z, 0, fwd.X)
 	local params = buildWorldRayParams(extraExclude)
 
-	-- Probe right, left, back-right, back-left and choose the lane with the most open room
 	local candidates = {
 		(right * 0.85 + fwd * 0.52).Unit,
 		(-right * 0.85 + fwd * 0.52).Unit,
@@ -177,7 +167,6 @@ function NavHelper.pickSidestep(rootPos, goalPos, stepDist, extraExclude)
 	return floored or target
 end
 
--- Global async ComputeAsync concurrency cap so 25+ horde zombies never stall server frames.
 local MAX_ACTIVE_COMPUTES = 6
 local _activeComputes = 0
 
@@ -185,9 +174,6 @@ function NavHelper.isBusy()
 	return _activeComputes >= MAX_ACTIVE_COMPUTES
 end
 
--- Computes a path asynchronously on a worker thread.
--- Returns true if the request was accepted (callback will be invoked), false if over budget.
--- callback(waypointsOrNil, usedDest, pathStatus)
 function NavHelper.computeAsync(fromPos, toPos, opts, callback)
 	if _activeComputes >= MAX_ACTIVE_COMPUTES then
 		return false
@@ -222,8 +208,6 @@ function NavHelper.computeAsync(fromPos, toPos, opts, callback)
 
 			wps, usedDest, status = tryGoal(startPos, snappedTo)
 
-			-- If target is standing on a parked car roof, curb lip, or tight wall corner,
-			-- probe 4 perimeter spots around the target (starting toward the NPC) so we still route right up to them!
 			if not wps and opts.tryPerimeter ~= false then
 				local flat = Vector3.new(startPos.X - toPos.X, 0, startPos.Z - toPos.Z)
 				local backDir = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, 1)

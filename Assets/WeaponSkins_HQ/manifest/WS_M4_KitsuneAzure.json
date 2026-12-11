@@ -1,0 +1,29 @@
+{
+  "id": "WS_M4_KitsuneAzure",
+  "weapon": "M4",
+  "rarity": "Restricted",
+  "glow_col": [
+    51,
+    219,
+    255
+  ],
+  "total_tris": 30612,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_M4_KitsuneAzure_Body",
+    "WS_M4_KitsuneAzure_Details",
+    "WS_M4_KitsuneAzure_Glow",
+    "Lens",
+    "WS_M4_KitsuneAzure_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_M4_KitsuneAzure.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_M4_KitsuneAzure.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_KitsuneAzure_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_KitsuneAzure_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_KitsuneAzure_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_KitsuneAzure_metal.png"
+  }
+}

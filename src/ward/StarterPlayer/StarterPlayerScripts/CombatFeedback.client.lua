@@ -89,8 +89,7 @@ local function damageNumber(pos, amount, kind)
 	lbl.TextSize = kind == "kill" and 30 or kind == "crit" and 26 or 20
 	lbl.TextColor3 = kind == "kill" and C.KILL or kind == "crit" and C.CRIT or C.HIT
 	lbl.TextStrokeTransparency = 0.35; lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
-	local shown = math.max(1, math.floor((tonumber(amount) or 0) + 0.5))
-	lbl.Text = kind == "kill" and ("KILL  " .. tostring(shown)) or tostring(shown)
+	lbl.Text = kind == "kill" and ("KILL  " .. tostring(amount)) or tostring(amount)
 	lbl.Parent = bb
 	local life = kind == "kill" and 1.0 or 0.75
 	TweenService:Create(bb, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, 2.4, 0) }):Play()

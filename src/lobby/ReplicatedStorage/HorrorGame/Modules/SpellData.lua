@@ -38,7 +38,16 @@ S.MAX_LEVEL = 5
 S.DEFAULT_LOADOUT = { "Kitsunebi", "Ibara", "Kekkai" }
 S.LOADOUT = S.DEFAULT_LOADOUT
 S.ULTIMATE = "Kagutsuchi"
-S.ORDER = { "Kitsunebi", "Onibi", "Ibara", "Kodama", "Kekkai", "Ishigaki", "Iwanami", "Kagutsuchi" }
+S.ORDER = {
+	"Kitsunebi", "Onibi", "Ibara", "Kodama", "Kekkai", "Ishigaki", "Iwanami", "Kagutsuchi",
+	-- Water (4)
+	"Kiri", "Hisame", "Suikyo", "Mizuchi",
+	-- Metal (4)
+	"Yaiba", "Inazuma", "Kanashibari", "Futsunushi",
+	-- Forbidden (2)
+	"YomiBaku", "Shikigami",
+}
+S.ELEMENTS = { "ALL", "FIRE", "WOOD", "EARTH", "WATER", "METAL", "FORBIDDEN" }
 
 -- base numbers are level 1; `per` is added for every level above 1 (fractions on damage are %)
 S.SPELLS = {
@@ -107,6 +116,92 @@ S.SPELLS = {
 		costs = { { kegare = 100, yen = 1500, specimens = 1 }, { kegare = 140, yen = 2000 }, { kegare = 180, yen = 2800 },
 			{ kegare = 240, yen = 3600, specimens = 1 }, { kegare = 300, yen = 5000, specimens = 2 } },
 	},
+	-- NEW WATER SPELLS (4)
+	Kiri = {
+		name = "KIRI", jp = "霧", glyph = "霧", element = "WATER", start = 0, isNew = true,
+		cooldown = 20, range = 65, radius = 12, lifetime = 7, damage = 14, slow = 45,
+		per = { radius = 0.8, lifetime = 0.8, cooldown = -1.2, damage = 0.15 },
+		color = Color3.fromRGB(135, 206, 235),
+		desc = "An iron shrine censer billows sacred mist that conceals survivors, douses anomalies in water and slows their advance.",
+		costs = { { kegare = 50, yen = 700 }, { kegare = 75, yen = 1000 }, { kegare = 110, yen = 1400 }, { kegare = 150, yen = 2000 }, { kegare = 200, yen = 2800 } },
+	},
+	Hisame = {
+		name = "HISAME", jp = "氷雨", glyph = "氷", element = "WATER", start = 0, isNew = true,
+		cooldown = 16, range = 80, radius = 10, duration = 3.5, damage = 24, slow = 55,
+		per = { damage = 0.18, radius = 0.6, cooldown = -1.0, duration = 0.4 },
+		color = Color3.fromRGB(120, 224, 255),
+		desc = "Freezing rain of razor ice needles lances down on the street, shredding and chilling every anomaly beneath.",
+		costs = { { kegare = 55, yen = 800 }, { kegare = 80, yen = 1100 }, { kegare = 115, yen = 1500 }, { kegare = 155, yen = 2100 }, { kegare = 210, yen = 2900 } },
+	},
+	Suikyo = {
+		name = "SUIKYO", jp = "水鏡", glyph = "鏡", element = "WATER", start = 0, isNew = true,
+		cooldown = 24, range = 55, radius = 9, lifetime = 9, damage = 32, heal = 16, force = 28,
+		per = { heal = 4, damage = 0.16, lifetime = 1.0, cooldown = -1.5 },
+		color = Color3.fromRGB(95, 230, 220),
+		desc = "A silver shrine mirror pools on the ground. It mends nearby survivors and erupts in a cleansing wave against encroaching anomalies.",
+		costs = { { kegare = 60, yen = 900 }, { kegare = 85, yen = 1200 }, { kegare = 120, yen = 1600 }, { kegare = 165, yen = 2200 }, { kegare = 220, yen = 3000 } },
+	},
+	Mizuchi = {
+		name = "MIZUCHI", jp = "蛟", glyph = "蛟", element = "WATER", start = 0, isNew = true,
+		cooldown = 20, range = 42, length = 34, width = 9, damage = 46, force = 32,
+		per = { damage = 0.18, length = 3, cooldown = -1.2 },
+		color = Color3.fromRGB(68, 178, 255),
+		desc = "Summon a horned river serpent that surges straight down the road, sweeping anomalies off their feet and soaking them.",
+		costs = { { kegare = 65, yen = 1000 }, { kegare = 90, yen = 1350 }, { kegare = 130, yen = 1800 }, { kegare = 175, yen = 2500 }, { kegare = 230, yen = 3400 } },
+	},
+	-- NEW METAL SPELLS (4)
+	Yaiba = {
+		name = "YAIBA", jp = "刃", glyph = "刃", element = "METAL", start = 0, isNew = true,
+		cooldown = 10, range = 85, blades = 5, damage = 28,
+		per = { damage = 0.16, blades = 1, cooldown = -0.6 },
+		color = Color3.fromRGB(210, 220, 235),
+		desc = "Loose a razor fan of forged steel kunai that pierce straight through a crowd of anomalies at rifle velocity.",
+		costs = { { kegare = 45, yen = 650 }, { kegare = 70, yen = 950 }, { kegare = 105, yen = 1350 }, { kegare = 145, yen = 1900 }, { kegare = 195, yen = 2600 } },
+	},
+	Inazuma = {
+		name = "INAZUMA", jp = "稲妻", glyph = "雷", element = "METAL", start = 0, isNew = true,
+		cooldown = 16, range = 80, radius = 16, damage = 50, hits = 4,
+		per = { damage = 0.18, hits = 1, radius = 1.5, cooldown = -1.0 },
+		color = Color3.fromRGB(140, 228, 255),
+		desc = "Drive a brass lightning talisman into the ground to call a thunderstrike that arcs between nearby anomalies.",
+		costs = { { kegare = 60, yen = 900 }, { kegare = 85, yen = 1250 }, { kegare = 125, yen = 1700 }, { kegare = 170, yen = 2300 }, { kegare = 225, yen = 3200 } },
+	},
+	Kanashibari = {
+		name = "KANASHIBARI", jp = "金縛り", glyph = "縛", element = "METAL", start = 0, isNew = true,
+		cooldown = 22, range = 70, radius = 8, damage = 26, lifetime = 6,
+		per = { lifetime = 0.7, radius = 0.6, damage = 0.15, cooldown = -1.2 },
+		color = Color3.fromRGB(224, 188, 108),
+		desc = "Slam blessed iron shackles over the target area, chaining anomalies immobile and leaving them vulnerable to heavy strikes.",
+		costs = { { kegare = 60, yen = 850 }, { kegare = 85, yen = 1200 }, { kegare = 120, yen = 1650 }, { kegare = 165, yen = 2250 }, { kegare = 220, yen = 3100 } },
+	},
+	Futsunushi = {
+		name = "FUTSUNUSHI", jp = "布都御魂", glyph = "剣", element = "METAL", start = 0, isNew = true,
+		cooldown = 28, range = 75, radius = 12, damage = 86, force = 36,
+		per = { damage = 0.18, radius = 0.8, cooldown = -1.6 },
+		color = Color3.fromRGB(245, 218, 130),
+		desc = "Drop a colossal shrine greatsword from the heavens, cleaving the asphalt and launching anomalies with a golden shockwave.",
+		costs = { { kegare = 80, yen = 1300, specimens = 1 }, { kegare = 115, yen = 1800 }, { kegare = 155, yen = 2400 },
+			{ kegare = 205, yen = 3200, specimens = 1 }, { kegare = 270, yen = 4200, specimens = 1 } },
+	},
+	-- NEW FORBIDDEN SPELLS (2)
+	YomiBaku = {
+		name = "YOMIBAKU", jp = "黄泉爆", glyph = "呪", element = "FORBIDDEN", start = 0, isNew = true,
+		cooldown = 26, range = 70, radius = 13, damage = 105, force = 40,
+		per = { damage = 0.2, radius = 0.8, cooldown = -1.5 },
+		color = Color3.fromRGB(204, 88, 255),
+		desc = "Forbidden rite. Etch an underworld seal that implodes after a heartbeat, obliterating anomalies caught inside.",
+		costs = { { kegare = 90, yen = 1500, specimens = 1 }, { kegare = 125, yen = 2000 }, { kegare = 165, yen = 2700 },
+			{ kegare = 220, yen = 3500, specimens = 1 }, { kegare = 285, yen = 4800, specimens = 2 } },
+	},
+	Shikigami = {
+		name = "SHIKIGAMI", jp = "式神", glyph = "鴉", element = "FORBIDDEN", start = 0, isNew = true,
+		cooldown = 18, range = 80, life = 11, speed = 44, seek = 55, damage = 26, hits = 6, heal = 6,
+		per = { damage = 0.16, hits = 1, life = 1.2, cooldown = -1.0 },
+		color = Color3.fromRGB(232, 74, 104),
+		desc = "Forbidden rite. Release a razor-winged origami crow that hunts down anomalies from above and siphons vitality back to you.",
+		costs = { { kegare = 85, yen = 1400, specimens = 1 }, { kegare = 120, yen = 1900 }, { kegare = 160, yen = 2500 },
+			{ kegare = 210, yen = 3300, specimens = 1 }, { kegare = 275, yen = 4500, specimens = 2 } },
+	},
 }
 
 -- the numbers a spell has at a level (fractional `per` on damage/pyre multiply, the rest add)
@@ -174,6 +269,7 @@ function S.describeNext(id, level)
 	add("duration", "Breath", "%.1f", "s")
 	add("life", "Lives", "%.1f", "s")
 	add("hits", "Leaps", "%d")
+	add("blades", "Blades", "%d")
 	add("heal", "Heals", "%d", "/s")
 	add("lure", "Lure", "%d")
 	add("length", "Reach", "%d")
@@ -206,11 +302,34 @@ S.COMBOS = {
 		desc = "Kodama + any fire: the spirit carries the flame, and whatever claws at it burns." },
 	GhostRound = { name = "GHOST ROUND", a = "Onibi", b = "GUN", secret = true, color = Color3.fromRGB(170, 225, 255),
 		desc = "Secret. Shoot your own Onibi: it bursts into a storm of foxfire." },
+	-- NEW GOGYO & FORBIDDEN COMBOS (8)
+	Scald = { name = "SCALD", a = "Kiri", b = "Kitsunebi", anyWater = true, anyFire = true, bonus = 55, color = Color3.fromRGB(255, 190, 145),
+		desc = "Any Water + any Fire. Flashing steam erupts across soaked anomalies for heavy burst damage." },
+	Electrolysis = { name = "ELECTROLYSIS", a = "Inazuma", b = "Kiri", anyWater = true, bonus = 65, color = Color3.fromRGB(130, 240, 255),
+		desc = "Inazuma + any Water. Lightning surges through soaked targets, arcing twice as far." },
+	Frostbind = { name = "FROSTBIND", a = "Hisame", b = "Ibara", bonus = 50, color = Color3.fromRGB(140, 232, 255),
+		desc = "Hisame + Ibara. Thorn vines freeze brittle and shatter across pinned anomalies." },
+	LightningRod = { name = "LIGHTNING ROD", a = "Kanashibari", b = "Inazuma", bonus = 80, color = Color3.fromRGB(255, 230, 130),
+		desc = "Kanashibari + Inazuma. Iron chains conduct a double-voltage thunderbolt straight through bound anomalies." },
+	BladeStorm = { name = "BLADE STORM", a = "Kekkai", b = "Yaiba", bonus = 45, color = Color3.fromRGB(220, 232, 248),
+		desc = "Yaiba inside Kekkai. Forged kunai ricochet along the rope, slicing everything at the edge." },
+	MoltenSteel = { name = "MOLTEN STEEL", a = "Futsunushi", b = "Kitsunebi", anyFire = true, bonus = 75, color = Color3.fromRGB(255, 165, 70),
+		desc = "Futsunushi + any Fire. The fallen blade superheats, blasting an incandescent fire ring." },
+	SoulEruption = { name = "SOUL ERUPTION", a = "YomiBaku", b = "Kanashibari", bonus = 90, color = Color3.fromRGB(220, 105, 255),
+		desc = "YomiBaku on chained or pinned anomalies triggers a second underworld shockwave." },
+	CursedFlock = { name = "CURSED FLOCK", a = "Shikigami", b = "Onibi", anyFire = true, bonus = 45, color = Color3.fromRGB(255, 110, 150),
+		desc = "Shikigami + any Fire. The origami crow ignites with ghostfire, searing every target it dives." },
 }
-S.COMBO_ORDER = { "Wildfire", "Pyre", "Magma", "Impale", "Landslide", "StoneCircle", "SacredFlame", "Sanctuary", "Lantern", "GhostRound" }
+S.COMBO_ORDER = {
+	"Wildfire", "Pyre", "Magma", "Impale", "Landslide", "StoneCircle", "SacredFlame", "Sanctuary", "Lantern", "GhostRound",
+	"Scald", "Electrolysis", "Frostbind", "LightningRod", "BladeStorm", "MoltenSteel", "SoulEruption", "CursedFlock",
+}
 S.GUN = { name = "GUN", glyph = "銃", color = Color3.fromRGB(220, 220, 220) } -- the banner icon for gun combos
--- fire spells (combos marked anyFire accept any of them in the fire role)
+-- elemental sets (combos marked anyFire / anyWater accept any spell in that role)
 S.FIRE = { Kitsunebi = true, Onibi = true, Kagutsuchi = true }
+S.WATER = { Kiri = true, Hisame = true, Suikyo = true, Mizuchi = true }
+S.METAL = { Yaiba = true, Inazuma = true, Kanashibari = true, Futsunushi = true }
+S.FORBIDDEN = { YomiBaku = true, Shikigami = true }
 local function nameOf(id) return (S.SPELLS[id] and S.SPELLS[id].name) or (id == "GUN" and "GUN") or tostring(id) end
 -- the combos a spell takes part in, in COMBO_ORDER: { key, name, partner = "IBARA", desc, secret }
 function S.combosFor(id)
@@ -218,10 +337,10 @@ function S.combosFor(id)
 	for _, key in ipairs(S.COMBO_ORDER) do
 		local c = S.COMBOS[key]
 		local partner
-		if c.a == id then
-			partner = c.anyFire and "ANY FIRE SPELL" or nameOf(c.b)
-		elseif c.b == id or (c.anyFire and S.FIRE[id] and S.FIRE[c.b]) then
-			partner = nameOf(c.a)
+		if c.a == id or (c.anyWater and S.WATER[id] and S.WATER[c.a]) then
+			partner = c.anyFire and "ANY FIRE SPELL" or (c.anyWater and S.WATER[c.b] and "ANY WATER SPELL" or nameOf(c.b))
+		elseif c.b == id or (c.anyFire and S.FIRE[id] and S.FIRE[c.b]) or (c.anyWater and S.WATER[id] and S.WATER[c.b]) then
+			partner = (c.anyWater and S.WATER[c.a]) and "ANY WATER SPELL" or nameOf(c.a)
 		end
 		if partner then table.insert(out, { key = key, name = c.name, partner = partner, desc = c.desc, secret = c.secret }) end
 	end

@@ -113,7 +113,6 @@ end
 
 local tracks = {}
 for key, def in pairs(TRACK_DEFS) do
-	-- In Lobby we only need Sanctuary music + soft shrine wind
 	if isLobby and key ~= "wind" and key ~= "sanctuary" then
 		continue
 	end
@@ -139,7 +138,6 @@ SoundService.ChildAdded:Connect(function(child)
 	end
 end)
 
--- One-shot subtle event stinger helper
 local function playStinger(soundId, vol, speed)
 	if isLobby then return end
 	local s = Instance.new("Sound")
@@ -154,7 +152,6 @@ local function playStinger(soundId, vol, speed)
 	task.delay(6, function() if s.Parent then s:Destroy() end end)
 end
 
--- Cache WardInteriors bounding boxes once (static geometry)
 local interiorBoxes = {}
 local function refreshInteriors()
 	table.clear(interiorBoxes)
@@ -188,7 +185,6 @@ local function isExtractionHot()
 	if not ep then return false end
 	for _, c in ipairs(ep:GetChildren()) do
 		local st = tostring(c:GetAttribute("State") or "")
-		-- Fixed: ExtractionService uses "Calling" and "Boarding" (also keep "Called"/"Inbound" for compatibility)
 		if st == "Calling" or st == "Called" or st == "Inbound" or st == "Boarding" then
 			return true
 		end
@@ -227,7 +223,6 @@ local combatHoldUntil = 0
 local checkAccum = 0
 local wasExtractionHot = false
 
--- Listen to BossEvent & WardEvent for dynamic phase escalation and stingers
 if not isLobby and HG then
 	local remotes = HG:FindFirstChild("Remotes")
 	local bossRem = remotes and remotes:FindFirstChild("BossEvent")
@@ -257,7 +252,6 @@ _G.GetHorrorMusicState = function()
 	return currentState
 end
 
--- Live hot-swap helper for previewing uploaded custom OST IDs during Studio playtests
 _G.SetCustomOST = function(key, assetId, volume)
 	local t = tracks[key]
 	if not t then return false, "Unknown track key: " .. tostring(key) end
@@ -367,7 +361,6 @@ RunService.Heartbeat:Connect(function(dt)
 		setTargets(state, insideInt, blackout, combatIntensity)
 	end
 
-	-- Smooth volume & playback-speed crossfade; pause silent tracks so idle layers cost zero CPU
 	local lerpAlpha = math.clamp(dt * 1.8, 0, 1)
 	for _, t in pairs(tracks) do
 		local s = t.sound

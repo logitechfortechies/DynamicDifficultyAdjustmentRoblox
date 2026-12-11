@@ -1,0 +1,58 @@
+{
+  "name": "SK_Hisame",
+  "total_tris": 9604,
+  "max_part_tris": 5088,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Hisame_BronzeHalo": {
+      "group": "BronzeHalo",
+      "mat": "AntiqueBronze",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 928
+    },
+    "SK_Hisame_GoldRim": {
+      "group": "GoldRim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1216
+    },
+    "SK_Hisame_Cords": {
+      "group": "Cords",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 80
+    },
+    "SK_Hisame_FrostOfuda": {
+      "group": "FrostOfuda",
+      "mat": "OfudaFrost",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 5088
+    },
+    "SK_Hisame_BlackIce": {
+      "group": "BlackIce",
+      "mat": "BlackIce",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1252
+    },
+    "SK_Hisame_FrostGlow": {
+      "group": "FrostGlow",
+      "mat": "GlowFoxfire",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1040
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Hisame.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Hisame_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Hisame_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Hisame_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Hisame_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Hisame.png"
+}

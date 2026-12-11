@@ -49,6 +49,7 @@ local function blocked()
 		or _G.IS_GRABBED == true or _G.IS_KICKING == true or _G.HEAT_ACTION == true
 		or _G.MENU_OPEN == true or _G.HUB_OPEN == true or _G.INVENTORY_OPEN == true
 		or humanoid.FloorMaterial == Enum.Material.Air
+		or humanoid.Sit == true or humanoid.SeatPart ~= nil -- Space in a vehicle seat gets you out, never vaults (Dec 11)
 end
 
 local function findVault()
