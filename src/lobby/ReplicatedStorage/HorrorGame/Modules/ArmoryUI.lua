@@ -14,7 +14,9 @@ local MenuKit         = require(Mods:WaitForChild("MenuKit"))
 local WardInfo        = require(Mods:WaitForChild("WardInfo"))
 local CosmeticCatalog = require(Mods:WaitForChild("CosmeticCatalog"))
 local LootboxCatalog  = require(Mods:WaitForChild("LootboxCatalog"))
+local SpellData       = require(Mods:WaitForChild("SpellData"))
 local WeaponViewport  = require(Mods:WaitForChild("WeaponSkinViewport"))
+local SpellViewport   = require(Mods:WaitForChild("SpellDemoViewport"))
 
 local C = table.clone(MenuKit.C)
 C.AMBER = Color3.fromRGB(192, 44, 40)
@@ -39,10 +41,12 @@ function M.mount(parentFrame, callbacks)
 	local onRefreshPlay = callbacks.onRefreshPlay or function() end
 
 	local cosmeticRemote = Remotes:WaitForChild("CosmeticRemote", 15)
-	local cosState = { owned = {}, equipped = {}, weaponEquipped = {} }
+	local cosState = { owned = {}, equipped = {}, weaponEquipped = {}, spellEquipped = {} }
 	local subTab = "skins"
 	local selWeaponId = CosmeticCatalog.WEAPONS[1].id
 	local selSkinId = "Standard"
+	local selSpellId = SpellData.ORDER[1] or "Kitsunebi"
+	local selSpellSkinId = "Default"
 	local busy = false
 	local tabVisible = false
 
@@ -72,12 +76,13 @@ function M.mount(parentFrame, callbacks)
 
 	local head = panel(parentFrame, UDim2.fromOffset(40, 0), UDim2.fromOffset(1840, 92), 2)
 	frame(head, { Size = UDim2.fromOffset(48, 3), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-	text(head, track("ARMORY & WEAPON SKINS"), { font = OSW(Enum.FontWeight.Bold), size = 32, color = C.BONE, sz = UDim2.fromOffset(520, 38), pos = UDim2.fromOffset(26, 12), z = 3 })
-	text(head, "HIGH-POLY 3D WEAPON FINISHES  \u{00B7}  SAVED PERMANENTLY ACROSS SANCTUARY & SHIMOKAWA WARD", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(720, 16), pos = UDim2.fromOffset(28, 56), z = 3 })
+	text(head, track("ARMORY & SKINS"), { font = OSW(Enum.FontWeight.Bold), size = 32, color = C.BONE, sz = UDim2.fromOffset(420, 38), pos = UDim2.fromOffset(26, 12), z = 3 })
+	text(head, "HIGH-POLY 3D WEAPON FINISHES & SPELL VFX/SFX SKINS  \u{00B7}  SAVED PERMANENTLY", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(680, 16), pos = UDim2.fromOffset(28, 56), z = 3 })
 
-	local btnSubSkins = makeBtn(head, "WEAPON SKINS (3D)", UDim2.fromOffset(1020, 22), UDim2.fromOffset(240, 48), Color3.fromRGB(154, 30, 28), C.BONE, 4)
-	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1274, 22), UDim2.fromOffset(240, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
-	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN RELIQUARY CASES", UDim2.fromOffset(1536, 22), UDim2.fromOffset(280, 48), Color3.fromRGB(64, 48, 16), GOLD, 4)
+	local btnSubSkins = makeBtn(head, "WEAPON SKINS (3D)", UDim2.fromOffset(770, 22), UDim2.fromOffset(220, 48), Color3.fromRGB(154, 30, 28), C.BONE, 4)
+	local btnSubSpells = makeBtn(head, "SPELL SKINS (3D)", UDim2.fromOffset(1002, 22), UDim2.fromOffset(220, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
+	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1234, 22), UDim2.fromOffset(220, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
+	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN RELIQUARY CASES", UDim2.fromOffset(1476, 22), UDim2.fromOffset(340, 48), Color3.fromRGB(64, 48, 16), GOLD, 4)
 	stGotoCases.Color = GOLD
 
 	-- VIEW 1: 3D WEAPON SKINS
@@ -116,7 +121,46 @@ function M.mount(parentFrame, callbacks)
 	})
 	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = skinScroll })
 
-	-- VIEW 2: FLASHLIGHT LENSES & SURVIVOR TITLES
+	-- VIEW 2: 3D SPELL VFX & SFX SKINS
+	local spellSkinsView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
+
+	local spCol = panel(spellSkinsView, UDim2.fromOffset(0, 0), UDim2.fromOffset(390, 694), 2)
+	frame(spCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = Color3.fromRGB(92, 224, 255), ZIndex = 3 })
+	text(spCol, track("ONMYODO SPELLS (18)"), { font = OSW(Enum.FontWeight.Medium), size = 20, sz = UDim2.fromOffset(340, 26), pos = UDim2.fromOffset(20, 14), z = 3 })
+	local spScroll = new("ScrollingFrame", {
+		Position = UDim2.fromOffset(12, 50), Size = UDim2.fromOffset(366, 632), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 4, ScrollBarImageColor3 = C.LINE, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Parent = spCol,
+	})
+	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = spScroll })
+
+	local spStageCol = panel(spellSkinsView, UDim2.fromOffset(412, 0), UDim2.fromOffset(900, 694), 2)
+	local spStageBar = frame(spStageCol, { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = GOLD, ZIndex = 4 })
+	local spStageRarL = text(spStageCol, "", { font = GOT(Enum.FontWeight.Bold), size = 12, color = GOLD, sz = UDim2.fromOffset(600, 18), pos = UDim2.fromOffset(26, 18), z = 4 })
+	local spStageTitleL = text(spStageCol, "", { font = OSW(Enum.FontWeight.Bold), size = 38, color = C.BONE, sz = UDim2.fromOffset(640, 44), pos = UDim2.fromOffset(26, 36), z = 4 })
+	local spStageStatusL = text(spStageCol, "", { font = OSW(Enum.FontWeight.Bold), size = 18, color = C.GREEN, sz = UDim2.fromOffset(240, 28), pos = UDim2.fromOffset(874, 42), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
+
+	local spVpBox = frame(spStageCol, { Position = UDim2.fromOffset(26, 94), Size = UDim2.fromOffset(848, 430), BackgroundColor3 = Color3.fromRGB(10, 12, 17), BackgroundTransparency = 0.08, ClipsDescendants = true, ZIndex = 3 })
+	MenuKit.stroke(spVpBox, C.LINE, 0.55)
+	local spellVP = SpellViewport.create(spVpBox)
+	spellVP:setActive(false)
+	text(spVpBox, "DRAG TO ORBIT 360\u{00B0}  \u{00B7}  LIVE 3D SPELL VFX & SFX PREVIEW", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(460, 18), pos = UDim2.fromOffset(14, 404), z = 9 })
+	local spSfxBtn = makeBtn(spVpBox, "PREVIEW SFX + ANIM", UDim2.fromOffset(660, 388), UDim2.fromOffset(176, 32), Color3.fromRGB(48, 36, 18), GOLD, 10)
+	spSfxBtn.TextSize = 13
+
+	local spStageDescL = text(spStageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(848, 48), pos = UDim2.fromOffset(26, 538), z = 4 })
+	local spActionBtn, spActionStroke = makeBtn(spStageCol, "EQUIP SPELL SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(36, 108, 62), C.BONE, 5)
+	spActionBtn.TextSize = 24
+
+	local spSkinCol = panel(spellSkinsView, UDim2.fromOffset(1334, 0), UDim2.fromOffset(506, 694), 2)
+	frame(spSkinCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = GOLD, ZIndex = 3 })
+	local spSkinColTitle = text(spSkinCol, track("SPELL VFX SKINS"), { font = OSW(Enum.FontWeight.Medium), size = 20, sz = UDim2.fromOffset(460, 26), pos = UDim2.fromOffset(20, 14), z = 3 })
+	local spSkinScroll = new("ScrollingFrame", {
+		Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(478, 632), BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 4, ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Parent = spSkinCol,
+	})
+	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = spSkinScroll })
+
+	-- VIEW 3: FLASHLIGHT LENSES & SURVIVOR TITLES
 	local vanityView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
 	local vanityScrollers = {}
 	for vi, cat in ipairs({ "FlashlightLenses", "SurvivorTitles" }) do
@@ -137,6 +181,140 @@ function M.mount(parentFrame, callbacks)
 		local weq = cosState.weaponEquipped
 		if weq and weq[weaponId] then return weq[weaponId] end
 		return tostring(player:GetAttribute("WeaponSkin_" .. weaponId) or "Standard")
+	end
+
+	local function equippedSpellSkinFor(spellId)
+		local seq = cosState.spellEquipped
+		if seq and seq[spellId] then return seq[spellId] end
+		return tostring(player:GetAttribute("SpellSkin_" .. spellId) or "Default")
+	end
+
+	local function playSpellPreviewSound(skinId)
+		local sk = CosmeticCatalog.getSpellSkin and CosmeticCatalog.getSpellSkin(skinId) or nil
+		local sid = (sk and sk.soundPack and sk.soundPack.cast) or (SpellData.SOUNDS and SpellData.SOUNDS.cast) or "rbxassetid://186311262"
+		local pitch = (sk and sk.soundPack and sk.soundPack.pitch) or 1.0
+		MenuKit.sound(sid, 0.48, pitch)
+		if sk and sk.soundPack and sk.soundPack.burst and sk.soundPack.burst ~= sid then
+			task.delay(0.28, function() MenuKit.sound(sk.soundPack.burst, 0.4, pitch * 0.96) end)
+		end
+	end
+
+	local function refreshSpellSkinsView()
+		local ownedSkins = (cosState.owned and cosState.owned.SpellSkins) or {}
+
+		clear(spScroll)
+		for idx, spId in ipairs(SpellData.ORDER) do
+			local sp = SpellData.SPELLS[spId]
+			if sp then
+				local on = spId == selSpellId
+				local eqId = equippedSpellSkinFor(spId)
+				local eqMeta = CosmeticCatalog.get("SpellSkins", eqId)
+				local rm = eqMeta and eqMeta.rarity and LootboxCatalog.getRarity(eqMeta.rarity) or nil
+				local skinsCount = #(CosmeticCatalog.skinsForSpell(spId)) - 1
+				local b = new("TextButton", {
+					Text = "", AutoButtonColor = false, LayoutOrder = idx, Size = UDim2.new(1, -6, 0, 68),
+					BackgroundColor3 = on and Color3.fromRGB(28, 30, 38) or C.PANEL, BackgroundTransparency = on and 0.05 or 0.35, BorderSizePixel = 0, ZIndex = 4, Parent = spScroll,
+				})
+				MenuKit.stroke(b, on and (sp.color or C.AMBER) or C.LINE, on and 0.15 or 0.78)
+				frame(b, { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = rm and rm.color or (sp.color or C.DIM), ZIndex = 5 })
+				local gTile = frame(b, { Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(44, 44), BackgroundColor3 = Color3.fromRGB(16, 18, 26), ZIndex = 5 })
+				MenuKit.stroke(gTile, sp.color or C.LINE, 0.45)
+				text(gTile, sp.glyph or "", { font = GOT(Enum.FontWeight.Bold), size = 24, color = sp.color or C.BONE, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 6 })
+				text(b, sp.name:upper() .. "  " .. (sp.jp or ""), { font = OSW(Enum.FontWeight.Medium), size = 19, color = on and C.BONE or C.SOFT, sz = UDim2.fromOffset(290, 24), pos = UDim2.fromOffset(66, 9), z = 5 })
+				local subLbl = eqId == "Default" and (sp.element .. (skinsCount > 0 and ("  ·  " .. skinsCount .. " SKIN" .. (skinsCount > 1 and "S" or "")) or "  ·  TRADITIONAL")) or ("EQUIPPED: " .. (eqMeta and eqMeta.name:upper() or eqId))
+				text(b, subLbl, { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm and rm.color or C.DIM, sz = UDim2.fromOffset(290, 16), pos = UDim2.fromOffset(66, 38), z = 5 })
+				b.Activated:Connect(function()
+					MenuKit.sound(MenuKit.SND.click, 0.22)
+					selSpellId = spId
+					selSpellSkinId = equippedSpellSkinFor(spId)
+					refreshSpellSkinsView()
+				end)
+			end
+		end
+
+		local sp = SpellData.SPELLS[selSpellId] or { name = selSpellId, element = "ONMYO", glyph = "\u{970A}", color = C.AMBER }
+		spSkinColTitle.Text = track(sp.name:upper() .. " VFX & SFX SKINS")
+		local list = CosmeticCatalog.skinsForSpell(selSpellId)
+		local foundSel = false
+		for _, s in ipairs(list) do if s.id == selSpellSkinId then foundSel = true break end end
+		if not foundSel then selSpellSkinId = "Default" end
+
+		local curEq = equippedSpellSkinFor(selSpellId)
+		clear(spSkinScroll)
+		for idx, sk in ipairs(list) do
+			local on = sk.id == selSpellSkinId
+			local isEq = sk.id == curEq
+			local isOwned = (sk.id == "Default") or (ownedSkins[sk.id] == true)
+			local rm = sk.rarity and LootboxCatalog.getRarity(sk.rarity) or nil
+			local accent = (sk.primary) or (rm and rm.color) or (sp.color) or C.LINE
+			local secCol = (sk.secondary) or Color3.fromRGB(22, 24, 34)
+
+			local b = new("TextButton", {
+				Text = "", AutoButtonColor = false, LayoutOrder = idx, Size = UDim2.new(1, -6, 0, 108),
+				BackgroundColor3 = on and (rm and rm.bg or Color3.fromRGB(30, 32, 40)) or C.PANEL,
+				BackgroundTransparency = on and 0.1 or 0.32, BorderSizePixel = 0, ZIndex = 4, Parent = spSkinScroll,
+			})
+			MenuKit.stroke(b, on and accent or C.LINE, on and 0.1 or 0.78)
+			frame(b, { Size = UDim2.new(0, 5, 1, 0), BackgroundColor3 = rm and rm.color or accent, ZIndex = 5 })
+
+			local thumb = frame(b, { Position = UDim2.fromOffset(14, 12), Size = UDim2.fromOffset(108, 84), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.08, ZIndex = 5 })
+			MenuKit.stroke(thumb, accent, 0.4)
+			new("UIGradient", {
+				Parent = thumb, Rotation = 135,
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, secCol:Lerp(Color3.fromRGB(10, 12, 18), 0.35)),
+					ColorSequenceKeypoint.new(1, accent:Lerp(Color3.fromRGB(12, 14, 22), 0.25)),
+				}),
+			})
+			text(thumb, sp.glyph or "", { font = GOT(Enum.FontWeight.Bold), size = 40, color = sk.core or Color3.new(1, 1, 1), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 6 })
+
+			text(b, rm and rm.name or "TRADITIONAL RITE", { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm and rm.color or C.DIM, sz = UDim2.fromOffset(315, 14), pos = UDim2.fromOffset(136, 14), z = 5 })
+			text(b, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 21, color = C.BONE, sz = UDim2.fromOffset(315, 26), pos = UDim2.fromOffset(136, 30), z = 5 })
+			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or "LOCKED  \u{00B7}  ONMYO GRIMOIRE CASE")
+			local stCol = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
+			text(b, stText, { font = GOT(Enum.FontWeight.Bold), size = 11, color = stCol, sz = UDim2.fromOffset(315, 16), pos = UDim2.fromOffset(136, 66), z = 5 })
+
+			b.Activated:Connect(function()
+				MenuKit.sound(MenuKit.SND.click, 0.22)
+				selSpellSkinId = sk.id
+				refreshSpellSkinsView()
+				playSpellPreviewSound(sk.id)
+			end)
+		end
+
+		local curSk = CosmeticCatalog.get("SpellSkins", selSpellSkinId) or CosmeticCatalog.get("SpellSkins", "Default")
+		local rm = curSk and curSk.rarity and LootboxCatalog.getRarity(curSk.rarity) or nil
+		local accent = (curSk and curSk.primary) or (rm and rm.color) or (sp.color) or C.LINE
+		local isEq = selSpellSkinId == curEq
+		local isOwned = (selSpellSkinId == "Default") or (ownedSkins[selSpellSkinId] == true)
+
+		spStageBar.BackgroundColor3 = rm and rm.color or accent
+		spStageRarL.Text = (sp.name:upper() .. " · " .. sp.element) .. "   \u{00B7}   " .. (rm and rm.name or "TRADITIONAL RITE")
+		spStageRarL.TextColor3 = rm and rm.color or accent
+		spStageTitleL.Text = track((curSk and curSk.name or "Traditional Rite"):upper())
+		spStageDescL.Text = (curSk and curSk.desc) or ""
+		spStageStatusL.Text = isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "GRIMOIRE CASE")
+		spStageStatusL.TextColor3 = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
+
+		if isEq then
+			spActionBtn.Text = "\u{2713}  CURRENTLY EQUIPPED ON " .. sp.name:upper()
+			spActionBtn.BackgroundColor3 = Color3.fromRGB(30, 56, 38)
+			spActionBtn.TextColor3 = C.GREEN
+			spActionStroke.Color = C.GREEN
+		elseif isOwned then
+			spActionBtn.Text = "EQUIP ON " .. sp.name:upper()
+			spActionBtn.BackgroundColor3 = Color3.fromRGB(36, 114, 64)
+			spActionBtn.TextColor3 = C.BONE
+			spActionStroke.Color = C.GREEN
+		else
+			spActionBtn.Text = "\u{2605}  UNBOX IN ONMYO GRIMOIRE CASE"
+			spActionBtn.BackgroundColor3 = Color3.fromRGB(154, 30, 28)
+			spActionBtn.TextColor3 = GOLD
+			spActionStroke.Color = GOLD
+		end
+
+		spellVP:setSpell(selSpellId, selSpellSkinId)
+		spellVP:setActive(tabVisible and subTab == "spells")
 	end
 
 	local function refreshSkinsView()
@@ -320,19 +498,56 @@ function M.mount(parentFrame, callbacks)
 		onRefreshPlay()
 	end)
 
+	spSfxBtn.Activated:Connect(function()
+		spellVP:replay()
+		playSpellPreviewSound(selSpellSkinId)
+	end)
+
+	spActionBtn.Activated:Connect(function()
+		if busy then return end
+		local ownedSkins = (cosState.owned and cosState.owned.SpellSkins) or {}
+		local isOwned = (selSpellSkinId == "Default") or (ownedSkins[selSpellSkinId] == true)
+		local isEq = selSpellSkinId == equippedSpellSkinFor(selSpellId)
+		if isEq then return end
+		if not isOwned then
+			MenuKit.sound(MenuKit.SND.click, 0.25)
+			openCases()
+			return
+		end
+		if not cosmeticRemote then return end
+		busy = true
+		MenuKit.sound(MenuKit.SND.craft, 0.35)
+		local ok, res = pcall(function() return cosmeticRemote:InvokeServer("equipSpellSkin", selSpellId, selSpellSkinId) end)
+		busy = false
+		if ok and type(res) == "table" then
+			if res.data then cosState = res.data end
+			say(res.msg or "Spell Skin equipped!", res.ok and C.GREEN or C.RED)
+		end
+		refreshSpellSkinsView()
+		playSpellPreviewSound(selSpellSkinId)
+		onRefreshPlay()
+	end)
+
 	local function setSubTab(t)
 		subTab = t
 		skinsView.Visible = t == "skins"
+		spellSkinsView.Visible = t == "spells"
 		vanityView.Visible = t == "vanity"
 		btnSubSkins.BackgroundColor3 = t == "skins" and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 46)
 		btnSubSkins.TextColor3 = t == "skins" and C.BONE or C.SOFT
+		btnSubSpells.BackgroundColor3 = t == "spells" and Color3.fromRGB(32, 92, 134) or Color3.fromRGB(36, 38, 46)
+		btnSubSpells.TextColor3 = t == "spells" and C.BONE or C.SOFT
 		btnSubVanity.BackgroundColor3 = t == "vanity" and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 46)
 		btnSubVanity.TextColor3 = t == "vanity" and C.BONE or C.SOFT
 		weaponVP:setActive(tabVisible and t == "skins")
-		if t == "skins" then refreshSkinsView() else refreshVanityView() end
+		spellVP:setActive(tabVisible and t == "spells")
+		if t == "skins" then refreshSkinsView()
+		elseif t == "spells" then refreshSpellSkinsView()
+		else refreshVanityView() end
 	end
 
 	btnSubSkins.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("skins") end)
+	btnSubSpells.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("spells") end)
 	btnSubVanity.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("vanity") end)
 	btnGotoCases.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.25); openCases() end)
 
@@ -346,12 +561,15 @@ function M.mount(parentFrame, callbacks)
 				cosState = res.data
 			end
 		end
-		if subTab == "skins" then refreshSkinsView() else refreshVanityView() end
+		if subTab == "skins" then refreshSkinsView()
+		elseif subTab == "spells" then refreshSpellSkinsView()
+		else refreshVanityView() end
 		return cosState
 	end
 	function ctrl.setVisible(on)
 		tabVisible = on
 		weaponVP:setActive(on and subTab == "skins")
+		spellVP:setActive(on and subTab == "spells")
 	end
 	function ctrl.getState()
 		return cosState

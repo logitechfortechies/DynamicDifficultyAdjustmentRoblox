@@ -23,8 +23,11 @@ local ItemRegistry  = require(Modules:WaitForChild("ItemRegistry"))
 local shrineRequest = HG:WaitForChild("Remotes"):WaitForChild("ShrineRequest")
 local spellRequest  = HG:WaitForChild("Remotes"):WaitForChild("SpellRequest", 15)
 local spellEquip    = HG:WaitForChild("Remotes"):WaitForChild("SpellEquip", 15)
+local cosmeticRemote = HG:WaitForChild("Remotes"):WaitForChild("CosmeticRemote", 10)
 local SpellData     = require(Modules:WaitForChild("SpellData"))
 local SpellDemo     = require(Modules:WaitForChild("SpellDemoViewport"))
+local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
+local okLb, LootboxCatalog = pcall(require, Modules:WaitForChild("LootboxCatalog", 5))
 
 local C = MenuKit.C
 local frame, text, new, tween = MenuKit.frame, MenuKit.text, MenuKit.new, MenuKit.tween
@@ -121,7 +124,7 @@ frame(strip, { Size = UDim2.fromOffset(4, 110), AnchorPoint = Vector2.new(0.5, 0
 	BackgroundColor3 = Color3.fromRGB(26, 22, 20), BackgroundTransparency = 0.2, ZIndex = 4 })
 
 -- live 3D spell showcase viewport (shown in SPELLS tab instead of the flat ofuda paper strip)
-local spellDemoBox = frame(detail, { Name = "SpellDemoBox", Size = UDim2.fromOffset(288, 430), Position = UDim2.fromOffset(36, 36),
+local spellDemoBox = frame(detail, { Name = "SpellDemoBox", Size = UDim2.fromOffset(288, 378), Position = UDim2.fromOffset(36, 36),
 	BackgroundColor3 = Color3.fromRGB(14, 16, 21), BackgroundTransparency = 0.08, ClipsDescendants = true, ZIndex = 3, Visible = false })
 local demoStroke = MenuKit.stroke(spellDemoBox, C.LINE, 0.45)
 local demoAccent = frame(spellDemoBox, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = C.AMBER, ZIndex = 6 })
@@ -144,6 +147,29 @@ demoReplayBtn.Activated:Connect(function()
 	MenuKit.sound(MenuKit.SND.click, 0.22)
 	spellDemo:replay()
 end)
+
+-- Spell VFX & SFX Skin selector strip right beneath the 3D demo
+local ownedSpellSkins = {}
+local previewSkinBySpell = {}
+local spellSkinBox = frame(detail, { Name = "SpellSkinBox", Size = UDim2.fromOffset(288, 56), Position = UDim2.fromOffset(36, 420),
+	BackgroundColor3 = Color3.fromRGB(14, 16, 22), BackgroundTransparency = 0.1, ZIndex = 4, Visible = false })
+local skinBoxStroke = MenuKit.stroke(spellSkinBox, C.LINE, 0.5)
+text(spellSkinBox, "VFX / SFX SKIN", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 9, color = C.DIM,
+	sz = UDim2.fromOffset(110, 14), pos = UDim2.fromOffset(8, 4), z = 5 })
+local skinRarL = text(spellSkinBox, "TRADITIONAL", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 9, color = C.SOFT,
+	sz = UDim2.fromOffset(160, 14), pos = UDim2.new(1, -8, 0, 4), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 5 })
+local skinPrevBtn = MenuKit.button(spellSkinBox, "<", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 16, color = C.BONE,
+	bg = Color3.fromRGB(28, 30, 38), bgT = 0.1, sz = UDim2.fromOffset(26, 28), pos = UDim2.fromOffset(6, 22), z = 6 })
+MenuKit.stroke(skinPrevBtn, C.LINE, 0.55)
+local skinActionBtn = MenuKit.button(spellSkinBox, "Traditional Rite", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 13, color = C.BONE,
+	bg = Color3.fromRGB(28, 32, 40), bgT = 0.1, sz = UDim2.fromOffset(180, 28), pos = UDim2.fromOffset(36, 22), z = 6 })
+local skinActionStroke = MenuKit.stroke(skinActionBtn, C.LINE, 0.55)
+local skinSfxBtn = MenuKit.button(spellSkinBox, "SFX", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 12, color = C.AMBER,
+	bg = Color3.fromRGB(34, 32, 26), bgT = 0.1, sz = UDim2.fromOffset(32, 28), pos = UDim2.fromOffset(220, 22), z = 6 })
+MenuKit.stroke(skinSfxBtn, C.AMBER, 0.55)
+local skinNextBtn = MenuKit.button(spellSkinBox, ">", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 16, color = C.BONE,
+	bg = Color3.fromRGB(28, 30, 38), bgT = 0.1, sz = UDim2.fromOffset(26, 28), pos = UDim2.fromOffset(256, 22), z = 6 })
+MenuKit.stroke(skinNextBtn, C.LINE, 0.55)
 
 local dName = text(detail, "", { font = MenuKit.oswald(), size = 38, sz = UDim2.fromOffset(520, 48), pos = UDim2.fromOffset(240, 50), z = 3 })
 local dEffect = text(detail, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 22, color = C.AMBER, sz = UDim2.fromOffset(520, 28),
@@ -363,10 +389,45 @@ local function refreshSpells(yen)
 	local lv = SpellData.level(player, id)
 	sealGlyph.Text = sp.glyph
 	bigGlyph.Text = sp.glyph
-	demoAccent.BackgroundColor3 = sp.color or C.AMBER
+	-- Spell VFX / SFX Skin resolution & preview
+	local skinList = (okCos and CosmeticCatalog and CosmeticCatalog.skinsForSpell) and CosmeticCatalog.skinsForSpell(id) or { { id = "Default", name = "Traditional Rite" } }
+	local eqSkinId = tostring(player:GetAttribute("SpellSkin_" .. id) or "Default")
+	local prevSkinId = previewSkinBySpell[id] or eqSkinId
+	local curSk = skinList[1]
+	for _, s in ipairs(skinList) do
+		if s.id == prevSkinId then curSk = s break end
+	end
+	prevSkinId = curSk.id
+	previewSkinBySpell[id] = prevSkinId
+	local isSkinOwned = (prevSkinId == "Default") or (ownedSpellSkins[prevSkinId] == true) or (prevSkinId == eqSkinId)
+	local isSkinEq = (prevSkinId == eqSkinId)
+	local rm = (curSk.rarity and okLb and LootboxCatalog) and LootboxCatalog.getRarity(curSk.rarity) or nil
+	local skinAccent = (curSk.primary) or (sp.color) or C.AMBER
+	demoAccent.BackgroundColor3 = skinAccent
 	demoBadge.Text = (sp.glyph or "") .. "   \u{00B7}   " .. (sp.element or "")
-	demoBadge.TextColor3 = sp.color or C.AMBER
-	spellDemo:setSpell(id)
+	demoBadge.TextColor3 = skinAccent
+	spellDemo:setSpell(id, prevSkinId)
+	skinBoxStroke.Color = rm and rm.color or C.LINE
+	skinRarL.Text = rm and (rm.short .. "  (" .. #skinList .. ")") or ("DEFAULT  (" .. #skinList .. ")")
+	skinRarL.TextColor3 = rm and rm.color or C.DIM
+	skinPrevBtn.TextColor3 = #skinList > 1 and C.BONE or C.FAINT
+	skinNextBtn.TextColor3 = #skinList > 1 and C.BONE or C.FAINT
+	if isSkinEq then
+		skinActionBtn.Text = "\u{2713} " .. curSk.name
+		skinActionBtn.TextColor3 = C.GREEN
+		skinActionBtn.BackgroundColor3 = Color3.fromRGB(24, 46, 32)
+		skinActionStroke.Color = C.GREEN
+	elseif isSkinOwned then
+		skinActionBtn.Text = "EQUIP: " .. curSk.name
+		skinActionBtn.TextColor3 = C.BONE
+		skinActionBtn.BackgroundColor3 = Color3.fromRGB(32, 92, 54)
+		skinActionStroke.Color = C.GREEN
+	else
+		skinActionBtn.Text = "\u{1F512} " .. curSk.name
+		skinActionBtn.TextColor3 = rm and rm.color or C.DIM
+		skinActionBtn.BackgroundColor3 = Color3.fromRGB(34, 24, 28)
+		skinActionStroke.Color = rm and rm.color or C.LINE
+	end
 	dName.Text = sp.name .. "  " .. sp.jp
 	dEffect.Text = (sp.ultimate and "ULTIMATE  \u{00B7}  " or "") .. sp.element .. " SPELL  \u{00B7}  " .. keyLabel(id)
 	dLevel.Text = lv <= 0 and "SEALED - NOT YET LEARNED" or ("LEVEL %d OF %d"):format(lv, SpellData.MAX_LEVEL)
@@ -559,6 +620,7 @@ local function setMode(m)
 	local isSpells = m == "spells"
 	strip.Visible = not isSpells
 	spellDemoBox.Visible = isSpells
+	spellSkinBox.Visible = isSpells
 	spellDemo:setActive(open_ and isSpells)
 	local colX = isSpells and 344 or 240
 	local colW = isSpells and 426 or 520
@@ -617,6 +679,68 @@ local function rite()
 end
 riteBtn.Activated:Connect(rite)
 
+-- Spell Skin cycling, SFX preview & equip buttons
+local function playPreviewSfx(id, skinId)
+	local sk = (okCos and CosmeticCatalog and CosmeticCatalog.getSpellSkin) and CosmeticCatalog.getSpellSkin(skinId) or nil
+	local sid = (sk and sk.soundPack and sk.soundPack.cast) or (SpellData.SOUNDS and SpellData.SOUNDS.cast) or "rbxassetid://186311262"
+	local pitch = (sk and sk.soundPack and sk.soundPack.pitch) or 1.0
+	MenuKit.sound(sid, 0.42, pitch)
+end
+local function cycleSpellSkin(delta)
+	local r = spellRows[spellSel]
+	if not r or not (okCos and CosmeticCatalog and CosmeticCatalog.skinsForSpell) then return end
+	local skins = CosmeticCatalog.skinsForSpell(r.id)
+	if #skins <= 1 then MenuKit.sound(MenuKit.SND.click, 0.18, 0.7) return end
+	local curId = previewSkinBySpell[r.id] or tostring(player:GetAttribute("SpellSkin_" .. r.id) or "Default")
+	local idx = 1
+	for i, s in ipairs(skins) do if s.id == curId then idx = i break end end
+	idx = ((idx - 1 + delta) % #skins) + 1
+	previewSkinBySpell[r.id] = skins[idx].id
+	spellDemo:setSpell(r.id, skins[idx].id)
+	spellDemo:replay()
+	playPreviewSfx(r.id, skins[idx].id)
+	refresh()
+end
+skinPrevBtn.Activated:Connect(function() cycleSpellSkin(-1) end)
+skinNextBtn.Activated:Connect(function() cycleSpellSkin(1) end)
+skinSfxBtn.Activated:Connect(function()
+	local r = spellRows[spellSel]
+	if not r then return end
+	local curId = previewSkinBySpell[r.id] or tostring(player:GetAttribute("SpellSkin_" .. r.id) or "Default")
+	spellDemo:replay()
+	playPreviewSfx(r.id, curId)
+end)
+skinActionBtn.Activated:Connect(function()
+	local r = spellRows[spellSel]
+	if busy or not r or not cosmeticRemote then return end
+	local curId = previewSkinBySpell[r.id] or "Default"
+	local eqId = tostring(player:GetAttribute("SpellSkin_" .. r.id) or "Default")
+	if curId == eqId then
+		playPreviewSfx(r.id, curId)
+		spellDemo:replay()
+		return
+	end
+	if curId ~= "Default" and not ownedSpellSkins[curId] then
+		setStatus("Unbox this Spell Skin in the Onmyo Grimoire Case (Reliquary Cases)!", C.AMBER)
+		MenuKit.sound(MenuKit.SND.click, 0.25, 0.7)
+		return
+	end
+	busy = true
+	local ok, res = pcall(function() return cosmeticRemote:InvokeServer("equipSpellSkin", r.id, curId) end)
+	busy = false
+	if ok and type(res) == "table" and res.ok then
+		if res.data and res.data.owned and res.data.owned.SpellSkins then
+			ownedSpellSkins = res.data.owned.SpellSkins
+		end
+		playPreviewSfx(r.id, curId)
+		spellDemo:replay()
+		setStatus(res.msg or "Spell Skin equipped!", C.GREEN)
+	else
+		setStatus(ok and tostring(res and res.msg) or "Could not equip Spell Skin.", C.RED)
+	end
+	refresh()
+end)
+
 ---------------------------------------------------------------------------
 -- Open / close
 ---------------------------------------------------------------------------
@@ -643,6 +767,16 @@ local function open(part)
 	tween(listPanel, 0.3, { Position = UDim2.fromOffset(150, 170) }, Enum.EasingStyle.Quint)
 	statusText.Text = ""
 	statusUntil = 0
+	table.clear(previewSkinBySpell)
+	if cosmeticRemote then
+		task.spawn(function()
+			local ok, res = pcall(function() return cosmeticRemote:InvokeServer("get") end)
+			if ok and type(res) == "table" and type(res.data) == "table" and type(res.data.owned) == "table" then
+				ownedSpellSkins = res.data.owned.SpellSkins or {}
+				if open_ then refresh() end
+			end
+		end)
+	end
 	refresh()
 	spellDemo:setActive(mode == "spells")
 	if mode == "spells" then spellDemo:replay() end

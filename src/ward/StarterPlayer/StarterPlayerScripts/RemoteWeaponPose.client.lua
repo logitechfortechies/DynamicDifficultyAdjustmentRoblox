@@ -16,6 +16,11 @@ local player = Players.LocalPlayer
 local HG = ReplicatedStorage:WaitForChild("HorrorGame")
 local remotes = HG:WaitForChild("Remotes")
 local ItemRegistry = require(HG:WaitForChild("Modules"):WaitForChild("ItemRegistry"))
+local okCos, CosmeticCatalog = pcall(require, HG:WaitForChild("Modules"):WaitForChild("CosmeticCatalog", 5))
+local function gunFx(gun)
+	if not (gun and okCos and CosmeticCatalog and CosmeticCatalog.getWeaponFx) then return nil end
+	return CosmeticCatalog.getWeaponFx(gun:GetAttribute("WeaponSkinId"))
+end
 
 -- the same pose numbers as BodyIKController
 local NECK_BASE = CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
@@ -193,11 +198,13 @@ local function muzzleKit(gun)
 	return { att = att, flash = flash, smoke = smoke, light = light }
 end
 
-local function tracer(from, to)
+local function tracer(from, to, fx)
 	local seg = to - from
 	local len = seg.Magnitude
 	if len < 4 then return end
 	local dir = seg / len
+	local tw = (fx and fx.tracerWidth) or 0.06
+	local tLen = (fx and fx.tier == "Mythic") and 7 or 4
 	local streak = Instance.new("Part")
 	streak.Anchored = true
 	streak.CanCollide = false
@@ -205,10 +212,10 @@ local function tracer(from, to)
 	streak.CanTouch = false
 	streak.CastShadow = false
 	streak.Material = Enum.Material.Neon
-	streak.Color = Color3.fromRGB(255, 220, 150)
-	streak.Transparency = 0.2
-	streak.Size = Vector3.new(0.06, 0.06, 4)
-	streak.CFrame = CFrame.lookAt(from + dir * 2, from + dir * 4)
+	streak.Color = (fx and fx.primary) or Color3.fromRGB(255, 220, 150)
+	streak.Transparency = fx and 0.1 or 0.2
+	streak.Size = Vector3.new(tw, tw, tLen)
+	streak.CFrame = CFrame.lookAt(from + dir * (tLen * 0.5), from + dir * tLen)
 	streak.Parent = workspace
 	local t = 0
 	local conn
@@ -219,12 +226,12 @@ local function tracer(from, to)
 			streak:Destroy()
 			return
 		end
-		local head = math.min(len, t + 2)
-		streak.CFrame = CFrame.lookAt(from + dir * math.max(0, head - 4), from + dir * head)
+		local head = math.min(len, t + tLen * 0.5)
+		streak.CFrame = CFrame.lookAt(from + dir * math.max(0, head - tLen), from + dir * head)
 	end)
 end
 
-local function gunshot(gun, spec)
+local function gunshot(gun, spec, fx)
 	local sid = spec and spec.fireSoundId
 	if type(sid) ~= "string" or sid == "" or sid == "rbxassetid://0" then return end
 	local host = gun:FindFirstChild("Handle", true) or gun.PrimaryPart
@@ -238,14 +245,27 @@ local function gunshot(gun, spec)
 	s.Parent = host
 	s:Play()
 	Debris:AddItem(s, 3)
+	if fx and fx.shotSound then
+		local hs = Instance.new("Sound")
+		hs.SoundId = fx.shotSound
+		hs.Volume = (fx.shotVol or 0.3) * 0.85
+		hs.PlaybackSpeed = fx.shotPitch or 1.35
+		hs.RollOffMode = Enum.RollOffMode.InverseTapered
+		hs.RollOffMinDistance = 12
+		hs.RollOffMaxDistance = 260
+		hs.Parent = host
+		hs:Play()
+		Debris:AddItem(hs, 2.5)
+	end
 end
 
 local function onShot(char, weaponId, endPos)
 	local st = rigOf(char)
 	local gun = st and gunOf(char, st, true)
 	if not gun then return end
+	local fx = gunFx(gun)
 	local spec = type(weaponId) == "string" and ItemRegistry.get(weaponId) or nil
-	gunshot(gun, spec)
+	gunshot(gun, spec, fx)
 	st.fxUntil = os.clock() + 0.4 -- the arms come up for the shot
 	local auto = spec and spec.fireMode == "auto"
 	st.kickVel += auto and 2.6 or 5.2
@@ -253,13 +273,21 @@ local function onShot(char, weaponId, endPos)
 	local cam = workspace.CurrentCamera
 	local k = muzzleKit(gun)
 	if not k or not cam or (k.att.WorldPosition - cam.CFrame.Position).Magnitude > FX_RANGE then return end
-	k.flash:Emit(9)
+	if fx then
+		k.flash.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, fx.core or Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.35, fx.primary),
+			ColorSequenceKeypoint.new(1, fx.secondary or fx.primary),
+		})
+		k.light.Color = fx.primary
+	end
+	k.flash:Emit(fx and 12 or 9)
 	k.smoke:Emit(4)
 	local my = (k.att:GetAttribute("Shot") or 0) + 1
 	k.att:SetAttribute("Shot", my)
 	-- brightness carries the flash, not just Enabled: DistancePerfCuller may switch a light back on
 	-- (it isn't, for guns in player characters, but a light left on at 0 shows nothing either way)
-	k.light.Brightness = 1.6
+	k.light.Brightness = fx and 2.2 or 1.6
 	k.light.Enabled = true
 	task.delay(0.06, function()
 		if k.att:GetAttribute("Shot") == my and k.light.Parent then
@@ -267,7 +295,7 @@ local function onShot(char, weaponId, endPos)
 			k.light.Enabled = false
 		end
 	end)
-	if typeof(endPos) == "Vector3" then tracer(k.att.WorldPosition, endPos) end
+	if typeof(endPos) == "Vector3" then tracer(k.att.WorldPosition, endPos, fx) end
 end
 
 -- Studio QA only: a solo playtest has no other players, so a test can hand this script any R6 rig

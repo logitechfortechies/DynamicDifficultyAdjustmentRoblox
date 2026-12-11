@@ -10,6 +10,7 @@ local HG           = ReplicatedStorage:WaitForChild("HorrorGame")
 local WeaponModels = HG:FindFirstChild("WeaponModel") or HG:FindFirstChild("WeaponModels")
 local WeaponSkins  = HG:FindFirstChild("WeaponSkins")
 local ItemRegistry = require(HG:WaitForChild("Modules"):WaitForChild("ItemRegistry"))
+local okCos, CosmeticCatalog = pcall(require, HG:WaitForChild("Modules"):WaitForChild("CosmeticCatalog", 5))
 
 local M = {}
 
@@ -167,6 +168,9 @@ function M.create(parentFrame, opts)
 		self.autoSpinDelay = 0
 
 		local col = rarityColor or Color3.fromRGB(220, 180, 90)
+		local fx = skinModelName and okCos and CosmeticCatalog and CosmeticCatalog.getWeaponFx and CosmeticCatalog.getWeaponFx(skinModelName) or nil
+		vf.LightColor = fx and Color3.fromRGB(255, 252, 244):Lerp(fx.primary, fx.tier == "Mythic" and 0.28 or 0.16) or Color3.fromRGB(255, 252, 244)
+		self.ringBaseT = (fx and (fx.tier == "Mythic" or fx.tier == "Covert")) and 0.45 or 0.78
 		local cached = self.cache[key]
 		if cached then
 			cached.hero.Parent = world
@@ -282,7 +286,8 @@ function M.create(parentFrame, opts)
 			local pFrac = (self.t % 2.6) / 2.6
 			local rr = self.ringBaseR * (0.82 + pFrac * 0.35)
 			self.ringPart.Size = Vector3.new(0.025, rr * 2, rr * 2)
-			self.ringPart.Transparency = 0.78 + pFrac * 0.22
+			local baseT = self.ringBaseT or 0.78
+			self.ringPart.Transparency = baseT + pFrac * (1 - baseT)
 		end
 
 		local cp = math.cos(self.pitch)

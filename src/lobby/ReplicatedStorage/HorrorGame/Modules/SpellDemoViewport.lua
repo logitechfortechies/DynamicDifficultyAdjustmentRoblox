@@ -4,13 +4,17 @@
 -- Supports auto-turntable, drag-to-orbit 360°, per-spell live cast animations, and
 -- ViewportFrame-safe PBR material conversion (prevents dark black metal without IBL).
 
+local Players           = game:GetService("Players")
 local RunService        = game:GetService("RunService")
 local UIS               = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local HG          = ReplicatedStorage:WaitForChild("HorrorGame")
 local SpellAssets = HG:WaitForChild("SpellAssets")
-local SpellData   = require(HG:WaitForChild("Modules"):WaitForChild("SpellData"))
+local Modules     = HG:WaitForChild("Modules")
+local SpellData   = require(Modules:WaitForChild("SpellData"))
+local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
+local localPlayer = Players.LocalPlayer
 
 local M = {}
 
@@ -184,24 +188,42 @@ function M.create(parentFrame, opts)
 		self.t = 0
 	end
 
-	function self:setSpell(id)
-		if self.spellId == id and self.hero then return end
+	function self:setSpell(id, skinOverride)
+		local sk = nil
+		if okCos and CosmeticCatalog then
+			if skinOverride ~= nil then
+				if skinOverride ~= "" and skinOverride ~= "Default" then
+					sk = CosmeticCatalog.getSpellSkin and CosmeticCatalog.getSpellSkin(skinOverride) or CosmeticCatalog.get("SpellSkins", skinOverride)
+				end
+			elseif localPlayer and id and CosmeticCatalog.resolveSpellSkin then
+				sk = CosmeticCatalog.resolveSpellSkin(localPlayer, id)
+			end
+		end
+		local skinKey = (sk and sk.id) or "Default"
+		local cacheKey = tostring(id or "") .. ":" .. skinKey
+		if self.curKey == cacheKey and self.hero then return end
+		self.curKey = cacheKey
 		self.spellId = id
+		self.skinId = skinKey
 		clearStage()
 		self.t = 0
 		if not id then return end
 
 		local sp = SpellData.SPELLS[id]
 		local cfg = M.CONFIG[id] or { asset = "SK_Ofuda", anim = "float", pitch = 20, dist = 1.2, yOff = 0 }
-		local col = (sp and sp.color) or Color3.fromRGB(255, 196, 70)
+		local col = (sk and sk.primary) or (sp and sp.color) or Color3.fromRGB(255, 196, 70)
+		local col2 = (sk and sk.secondary) or col
+		local coreCol = (sk and sk.core) or Color3.fromRGB(225, 246, 255)
 		self.accentColor = col
+		self.ringBaseT = sk and 0.48 or 0.76
+		vf.LightColor = sk and Color3.fromRGB(255, 250, 240):Lerp(col, 0.34) or Color3.fromRGB(255, 250, 240)
 		self.animKind = cfg.anim
 		self.basePitch = math.rad(cfg.pitch or 20)
 		self.pitch = self.basePitch
 		self.yaw = math.rad(-28)
 		self.autoSpinDelay = 0
 
-		local cached = self.cache[id]
+		local cached = self.cache[cacheKey]
 		if cached then
 			cached.hero.Parent = world
 			cached.ped.Parent = world
@@ -224,7 +246,7 @@ function M.create(parentFrame, opts)
 		hero.Name = "HeroSpell"
 
 		if cfg.anim == "foxfire" then
-			-- Kitsunebi: blazing blue foxfire core orb + 2 orbiting SK_Ofuda talismans!
+			-- Kitsunebi: blazing foxfire core orb + 2 orbiting SK_Ofuda talismans!
 			local orb = makePart({
 				Name = "FoxfireOrb", Shape = Enum.PartType.Ball, Size = Vector3.one * 1.15,
 				Material = Enum.Material.Neon, Color = col, CFrame = CFrame.new(0, 1.35, 0),
@@ -232,7 +254,7 @@ function M.create(parentFrame, opts)
 			orb.Parent = hero
 			local inner = makePart({
 				Name = "FoxfireCore", Shape = Enum.PartType.Ball, Size = Vector3.one * 0.65,
-				Material = Enum.Material.Neon, Color = Color3.fromRGB(225, 246, 255), CFrame = CFrame.new(0, 1.35, 0),
+				Material = Enum.Material.Neon, Color = coreCol, CFrame = CFrame.new(0, 1.35, 0),
 			})
 			inner.Parent = hero
 			for k = 1, 2 do
@@ -248,7 +270,7 @@ function M.create(parentFrame, opts)
 			-- Kagutsuchi Ultimate: 3 orbiting sacred ofuda focusing a blazing flame river beam!
 			local core = makePart({
 				Name = "FlameCore", Shape = Enum.PartType.Ball, Size = Vector3.one * 1.1,
-				Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 210, 120), CFrame = CFrame.new(0, 1.5, 0.9),
+				Material = Enum.Material.Neon, Color = sk and coreCol or Color3.fromRGB(255, 210, 120), CFrame = CFrame.new(0, 1.5, 0.9),
 			})
 			core.Parent = hero
 			local beam = makePart({
@@ -259,7 +281,7 @@ function M.create(parentFrame, opts)
 			beam.Parent = hero
 			local outer = makePart({
 				Name = "FlameSheath", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4.4, 1.18, 1.18),
-				Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 96, 32), Transparency = 0.58,
+				Material = Enum.Material.Neon, Color = sk and col2 or Color3.fromRGB(255, 96, 32), Transparency = 0.58,
 				CFrame = CFrame.new(0, 1.5, -1.2) * CFrame.Angles(0, math.pi * 0.5, 0),
 			})
 			outer.Parent = hero
@@ -307,10 +329,23 @@ function M.create(parentFrame, opts)
 			hero.Parent = world
 		end
 
+		-- Apply Spell Skin colorway to 3D spell model Neon accents, seals & untextured surfaces
+		if sk then
+			for _, d in ipairs(hero:GetDescendants()) do
+				if d:IsA("BasePart") then
+					if d.Material == Enum.Material.Neon and d.Name ~= "FoxfireCore" and d.Name ~= "FlameCore" and d.Name ~= "FlameSheath" then
+						d.Color = col
+					elseif d:IsA("MeshPart") and not d:FindFirstChildOfClass("SurfaceAppearance") and d.Transparency < 0.95 then
+						d.Color = d.Color:Lerp(col2, 0.45)
+					end
+				elseif d:IsA("Decal") then
+					d.Color3 = col
+				end
+			end
+		end
+
 		-- Frame camera tightly to hero's bounding box
 		local cf, sz = hero:GetBoundingBox()
-		local centerOffset = Vector3.new(-cf.Position.X, -cf.Position.Y + sz.Y * 0.5, -cf.Position.Z)
-		-- Place bottom of hero cleanly at Y = 0
 		local minY = cf.Position.Y - sz.Y * 0.5
 		hero:PivotTo(hero:GetPivot() + Vector3.new(-cf.Position.X, -minY, -cf.Position.Z))
 		local cf2, sz2 = hero:GetBoundingBox()
@@ -349,7 +384,7 @@ function M.create(parentFrame, opts)
 
 		local savedAnim = {}
 		for _, ap in ipairs(self.animParts) do table.insert(savedAnim, ap) end
-		self.cache[id] = {
+		self.cache[cacheKey] = {
 			hero = hero, ped = ped, ring = ring,
 			heroRestCF = self.heroRestCF, heroHeight = self.heroHeight,
 			ringBaseR = self.ringBaseR, dist = self.dist, targetY = self.targetY,
@@ -378,7 +413,6 @@ function M.create(parentFrame, opts)
 		end
 
 		local t = self.t
-		-- Per-spell live cast animation loop (3.2s cycle for dramatic replay!)
 		local cyc = t % 3.2
 		if self.animKind == "erupt" then
 			local rise = math.clamp(cyc / 0.55, 0, 1)
@@ -401,7 +435,6 @@ function M.create(parentFrame, opts)
 			self.hero:PivotTo(self.heroRestCF * CFrame.Angles(0, t * 0.85, 0))
 		end
 
-		-- Secondary animated elements (orbiting ofuda, foxfire pulse, wave spikes, flame breath)
 		for _, ap in ipairs(self.animParts) do
 			if ap.kind == "orbit" then
 				local a = t * 2.4 + ap.phase
@@ -427,15 +460,14 @@ function M.create(parentFrame, opts)
 			end
 		end
 
-		-- Subtle expanding elemental floor pulse ring
 		if self.ringPart then
 			local pFrac = (t % 2.4) / 2.4
 			local rr = self.ringBaseR * (0.78 + pFrac * 0.45)
 			self.ringPart.Size = Vector3.new(0.03, rr * 2, rr * 2)
-			self.ringPart.Transparency = 0.76 + pFrac * 0.24
+			local baseT = self.ringBaseT or 0.76
+			self.ringPart.Transparency = baseT + pFrac * (1 - baseT)
 		end
 
-		-- Position orbiting camera cleanly around target center
 		local cp = math.cos(self.pitch)
 		local camOffset = Vector3.new(math.sin(self.yaw) * cp, math.sin(self.pitch), math.cos(self.yaw) * cp) * self.dist
 		local target = Vector3.new(0, self.targetY, 0)

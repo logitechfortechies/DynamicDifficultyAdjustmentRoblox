@@ -656,16 +656,22 @@ define("Breakers", {"power", "restorepower"}, ";breakers - activates all Interio
 	reply(n > 0 and ("Restored " .. n .. " interior emergency breaker(s)!") or "All emergency breakers are already active.")
 end)
 
-define("Cosmetics", {"unlockcosmetics"}, ";cosmetics [player] - unlocks all Armory Weapon Skins, Flashlight Lenses & Titles", function(player, args)
+define("Cosmetics", {"unlockcosmetics"}, ";cosmetics [player] - unlocks all Armory Weapon Skins, Spell Skins, Flashlight Lenses & Titles", function(player, args)
 	if type(_G.TLN_AdminCosmetic) ~= "function" then reply("CosmeticService not loaded") return end
 	local target = findPlayer(args[1]) or player
 	local _, msg = _G.TLN_AdminCosmetic(target, "unlockall")
 	reply(msg)
 end)
 
-define("Skin", {"weaponskin"}, ";skin <id> - equips a Weapon Skin (Standard, Kurogane, CrimsonKegare, ImperialGold, Damascus, OnmyoSeal)", function(player, args)
+define("Skin", {"weaponskin"}, ";skin <id> - equips a Weapon Skin (e.g. WS_M4_Futsunushi, WS_Magnum_Amaterasu, WS_M4_OniShogun)", function(player, args)
 	if type(_G.TLN_AdminCosmetic) ~= "function" then reply("CosmeticService not loaded") return end
 	local _, msg = _G.TLN_AdminCosmetic(player, "set", "WeaponSkins", args[1] or "")
+	reply(msg)
+end)
+
+define("SpellSkin", {"sskin"}, ";spellskin <id> - equips a Spell VFX/SFX Skin (e.g. SS_Kagutsuchi_VoidEclipse, SS_Futsunushi_Celestial, SS_YomiBaku_SolarNova, SS_Shikigami_AstralCrow)", function(player, args)
+	if type(_G.TLN_AdminCosmetic) ~= "function" then reply("CosmeticService not loaded") return end
+	local _, msg = _G.TLN_AdminCosmetic(player, "set", "SpellSkins", args[1] or "")
 	reply(msg)
 end)
 

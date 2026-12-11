@@ -1,4 +1,6 @@
 -- LootboxCatalog (shared, ReplicatedStorage.HorrorGame.Modules)
+-- CS2-style Reliquary Case definitions: Weapon Skins (¥25k / ¥65k) & Onmyo Spell VFX/SFX Skins (¥50k).
+
 local Catalog = {}
 
 Catalog.PITY_LIMIT = 20
@@ -6,16 +8,113 @@ Catalog.REEL_COUNT = 58
 Catalog.WIN_INDEX  = 46
 
 Catalog.RARITIES = {
-	MilSpec    = { id = "MilSpec",    name = "MIL-SPEC",           short = "MIL-SPEC",   order = 1, color = Color3.fromRGB(75, 105, 255),  bg = Color3.fromRGB(20, 28, 56), dupeYen = 800 },
-	Restricted = { id = "Restricted", name = "RESTRICTED",         short = "RESTRICTED", order = 2, color = Color3.fromRGB(136, 71, 255),  bg = Color3.fromRGB(34, 20, 58), dupeYen = 1800 },
-	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(211, 44, 230),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 3800 },
-	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(235, 75, 75),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 8000 },
-	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(255, 215, 0),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 16000 },
+	MilSpec    = { id = "MilSpec",    name = "MIL-SPEC",           short = "MIL-SPEC",   order = 1, color = Color3.fromRGB(75, 105, 255),  bg = Color3.fromRGB(20, 28, 56), dupeYen = 6500 },
+	Restricted = { id = "Restricted", name = "RESTRICTED",         short = "RESTRICTED", order = 2, color = Color3.fromRGB(136, 71, 255),  bg = Color3.fromRGB(34, 20, 58), dupeYen = 14000 },
+	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(211, 44, 230),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 26000 },
+	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(235, 75, 75),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 45000 },
+	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(255, 215, 0),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 85000 },
 }
 
 Catalog.RARITY_ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythic" }
-Catalog.CASES = {}
+
+Catalog.CASES = {
+	{
+		id = "ShimokawaCase",
+		category = "WeaponSkins",
+		name = "SHIMOKAWA RELIQUARY",
+		jp = "下川遺物箱",
+		price = 25000,
+		accent = Color3.fromRGB(218, 165, 76),
+		tag = "WEAPONS · 14 HIGH-POLY SKINS",
+		desc = "Sealed firearm reliquary with 14 bespoke high-poly 3D weapon skins — including 2 ★ Mythic aura models.",
+		odds = {
+			{ rarity = "MilSpec",    weight = 56.0 },
+			{ rarity = "Restricted", weight = 27.0 },
+			{ rarity = "Classified", weight = 12.5 },
+			{ rarity = "Covert",     weight = 4.0  },
+			{ rarity = "Mythic",     weight = 0.5  },
+		},
+		pool = {
+			MilSpec    = { "WS_Marakov_NightOps", "WS_SMG_Hazard", "WS_Judge_SakuraBrass", "WS_Rifle_CedarStalker" },
+			Restricted = { "WS_USP_Printstream", "WS_Shotgun_Damascus", "WS_M4_KitsuneAzure" },
+			Classified = { "WS_Magnum_Raijin", "WS_SMG_YomiCrimson", "WS_Rifle_HisameFrost" },
+			Covert     = { "WS_Shotgun_Kagutsuchi", "WS_M4_OniShogun" },
+			Mythic     = { "WS_Magnum_Amaterasu", "WS_M4_Futsunushi" },
+		},
+	},
+	{
+		id = "GrimoireCase",
+		category = "SpellSkins",
+		name = "ONMYO GRIMOIRE CASE",
+		jp = "陰陽霊装箱",
+		price = 50000,
+		accent = Color3.fromRGB(92, 224, 255),
+		tag = "SPELLS · 17 VFX & SFX SKINS",
+		desc = "Arcane shrine case containing 17 full visual & sound skins for Onmyodo spells — including 0.5% ★ Mythic & Forbidden skins.",
+		odds = {
+			{ rarity = "MilSpec",    weight = 49.0 },
+			{ rarity = "Restricted", weight = 28.5 },
+			{ rarity = "Classified", weight = 16.0 },
+			{ rarity = "Covert",     weight = 6.0  },
+			{ rarity = "Mythic",     weight = 0.5  },
+		},
+		pool = {
+			MilSpec    = { "SS_Kiri_BloodMist", "SS_Yaiba_NeonForge", "SS_Ishigaki_Obsidian", "SS_Kodama_AutumnGold" },
+			Restricted = { "SS_Kitsunebi_Soulfire", "SS_Ibara_BloodBriar", "SS_Hisame_BloodMoon" },
+			Classified = { "SS_Onibi_Sakura", "SS_Suikyo_Moonlight", "SS_Kanashibari_Hellfire" },
+			Covert     = { "SS_Kekkai_Imperial", "SS_Mizuchi_JadeDragon", "SS_Inazuma_VoidThunder" },
+			Mythic     = { "SS_Kagutsuchi_VoidEclipse", "SS_Futsunushi_Celestial", "SS_YomiBaku_SolarNova", "SS_Shikigami_AstralCrow" },
+		},
+	},
+	{
+		id = "OnmyoCase",
+		category = "WeaponSkins",
+		name = "CURSED ONMYO CASE",
+		jp = "陰陽呪箱",
+		price = 65000,
+		accent = Color3.fromRGB(211, 44, 230),
+		tag = "ELITE WEAPONS · RESTRICTED+",
+		desc = "High-roller firearm reliquary. Zero Mil-Spec drops — tripled Covert & ★ Mythic rates with elemental kill FX.",
+		odds = {
+			{ rarity = "Restricted", weight = 54.5 },
+			{ rarity = "Classified", weight = 31.5 },
+			{ rarity = "Covert",     weight = 12.5 },
+			{ rarity = "Mythic",     weight = 1.5  },
+		},
+		pool = {
+			Restricted = { "WS_USP_Printstream", "WS_Shotgun_Damascus", "WS_M4_KitsuneAzure" },
+			Classified = { "WS_Magnum_Raijin", "WS_SMG_YomiCrimson", "WS_Rifle_HisameFrost" },
+			Covert     = { "WS_Shotgun_Kagutsuchi", "WS_M4_OniShogun" },
+			Mythic     = { "WS_Magnum_Amaterasu", "WS_M4_Futsunushi" },
+		},
+	},
+}
+
 Catalog.BY_ID = {}
-function Catalog.getCase(id) return Catalog.BY_ID[id] end
-function Catalog.getRarity(id) return Catalog.RARITIES[id] or Catalog.RARITIES.MilSpec end
+for _, c in ipairs(Catalog.CASES) do
+	Catalog.BY_ID[c.id] = c
+end
+
+function Catalog.getCase(id)
+	return Catalog.BY_ID[id]
+end
+
+function Catalog.getRarity(id)
+	return Catalog.RARITIES[id] or Catalog.RARITIES.MilSpec
+end
+
+function Catalog.allItemsInCase(caseDef)
+	local out = {}
+	local cat = caseDef.category or "WeaponSkins"
+	for _, rKey in ipairs(Catalog.RARITY_ORDER) do
+		local list = caseDef.pool[rKey]
+		if list then
+			for _, skinId in ipairs(list) do
+				table.insert(out, { skinId = skinId, rarity = rKey, category = cat })
+			end
+		end
+	end
+	return out
+end
+
 return Catalog

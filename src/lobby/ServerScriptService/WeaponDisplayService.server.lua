@@ -110,6 +110,72 @@ local function build(player, id, seq)
 	model:SetAttribute("WeaponId", id)
 	model:SetAttribute("WeaponSkinId", skinId)
 	model:SetAttribute("EquipSeq", seq)
+	-- Living elemental aura on Mythic / Covert / Classified / signature weapon skins (server-built -> squad sees it!)
+	local auraNodes = {}
+	local wfx = okCos and CosmeticCatalog and CosmeticCatalog.getWeaponFx and CosmeticCatalog.getWeaponFx(skinId) or nil
+	if wfx then
+		local att = Instance.new("Attachment")
+		att.Name = "MythicAura"
+		att.Position = Vector3.new(0, 0.14, -0.45)
+		att.Parent = handle
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "SkinParticles"
+		pe.Texture = "rbxassetid://6101261905"
+		pe.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, wfx.core or Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.45, wfx.primary),
+			ColorSequenceKeypoint.new(1, wfx.secondary or wfx.primary),
+		})
+		local isTop = (wfx.tier == "Mythic" or wfx.tier == "Covert")
+		pe.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, isTop and 0.24 or 0.15),
+			NumberSequenceKeypoint.new(0.55, isTop and 0.12 or 0.08),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		pe.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.12),
+			NumberSequenceKeypoint.new(0.7, 0.55),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		pe.Lifetime = NumberRange.new(0.42, 0.92)
+		pe.Rate = wfx.auraRate or 14
+		pe.Speed = NumberRange.new(0.4, isTop and 1.8 or 1.1)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Drag = 2.4
+		pe.LightEmission = 1
+		pe.LightInfluence = 0
+		pe.ZOffset = 0.2
+		pe.Parent = att
+		table.insert(auraNodes, pe)
+		if isTop then
+			local halo = Instance.new("ParticleEmitter")
+			halo.Name = "SkinHalo"
+			halo.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			halo.Color = ColorSequence.new(wfx.core or Color3.new(1, 1, 1), wfx.primary)
+			halo.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, wfx.tier == "Mythic" and 0.34 or 0.24),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			halo.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
+			halo.Lifetime = NumberRange.new(0.5, 1.05)
+			halo.Rate = wfx.tier == "Mythic" and 14 or 8
+			halo.Speed = NumberRange.new(0.2, 0.9)
+			halo.SpreadAngle = Vector2.new(180, 180)
+			halo.Acceleration = Vector3.new(0, 1.6, 0)
+			halo.LightEmission = 1
+			halo.LightInfluence = 0
+			halo.Parent = att
+			table.insert(auraNodes, halo)
+			local pl = Instance.new("PointLight")
+			pl.Name = "SkinLight"
+			pl.Color = wfx.primary
+			pl.Brightness = wfx.tier == "Mythic" and 1.35 or 0.85
+			pl.Range = wfx.tier == "Mythic" and 8.5 or 5.5
+			pl.Shadows = false
+			pl.Parent = att
+			table.insert(auraNodes, pl)
+		end
+	end
 	model.Parent = char
 	local motor = Instance.new("Motor6D")
 	motor.Name = "WeaponGrip"
@@ -118,7 +184,7 @@ local function build(player, id, seq)
 	motor.C0 = c0
 	motor.C1 = CFrame.new()
 	motor.Parent = hand
-	return { id = id, seq = seq, skinId = skinId, model = model, motor = motor, hidden = false }
+	return { id = id, seq = seq, skinId = skinId, model = model, motor = motor, hidden = false, auraNodes = auraNodes }
 end
 
 local function apply(player)
@@ -145,6 +211,11 @@ equipRemote.OnServerEvent:Connect(function(player, id, arg)
 		if cur and cur.model.Parent and type(arg) == "boolean" and cur.hidden ~= arg then
 			cur.hidden = arg
 			cur.model:SetAttribute("Hidden", arg)
+			if cur.auraNodes then
+				for _, node in ipairs(cur.auraNodes) do
+					if node and node.Parent then node.Enabled = not arg end
+				end
+			end
 		end
 		return
 	end

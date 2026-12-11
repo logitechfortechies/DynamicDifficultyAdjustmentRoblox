@@ -11,7 +11,8 @@ local RunService        = game:GetService("RunService")
 local HG      = ReplicatedStorage:WaitForChild("HorrorGame")
 local Modules = HG:WaitForChild("Modules")
 local Remotes = HG:WaitForChild("Remotes")
-local Catalog = require(Modules:WaitForChild("CosmeticCatalog"))
+local Catalog   = require(Modules:WaitForChild("CosmeticCatalog"))
+local SpellData = require(Modules:WaitForChild("SpellData"))
 
 local remote = Remotes:FindFirstChild("CosmeticRemote")
 if not remote then
@@ -38,7 +39,11 @@ local function defaultProfile()
 	for _, w in ipairs(Catalog.WEAPONS or {}) do
 		weaponEquipped[w.id] = "Standard"
 	end
-	return { owned = owned, equipped = equipped, weaponEquipped = weaponEquipped, dirty = false }
+	local spellEquipped = {}
+	for _, spId in ipairs(SpellData.ORDER or {}) do
+		spellEquipped[spId] = "Default"
+	end
+	return { owned = owned, equipped = equipped, weaponEquipped = weaponEquipped, spellEquipped = spellEquipped, dirty = false }
 end
 
 local function normalize(raw)
@@ -74,6 +79,17 @@ local function normalize(raw)
 			end
 		end
 	end
+	if type(raw.spellEquipped) == "table" then
+		for _, spId in ipairs(SpellData.ORDER or {}) do
+			local skId = raw.spellEquipped[spId]
+			if type(skId) == "string" and skId ~= "Default" and p.owned.SpellSkins and p.owned.SpellSkins[skId] then
+				local item = Catalog.get("SpellSkins", skId)
+				if item and item.spell == spId then
+					p.spellEquipped[spId] = skId
+				end
+			end
+		end
+	end
 	return p
 end
 
@@ -100,6 +116,9 @@ local function publish(player)
 	player:SetAttribute("Cosmetic_TitleLabel", titleDef and (titleDef.label or "") or "")
 	for _, w in ipairs(Catalog.WEAPONS or {}) do
 		player:SetAttribute("WeaponSkin_" .. w.id, (prof.weaponEquipped and prof.weaponEquipped[w.id]) or "Standard")
+	end
+	for _, spId in ipairs(SpellData.ORDER or {}) do
+		player:SetAttribute("SpellSkin_" .. spId, (prof.spellEquipped and prof.spellEquipped[spId]) or "Default")
 	end
 	applyFlashlightTint(player)
 end
@@ -135,7 +154,7 @@ local function saveProfile(player)
 	local prof = profiles[player]
 	if not prof or not prof.dirty or not store or player.UserId <= 0 then return end
 	prof.dirty = false
-	local ownedSnap, eqSnap, weqSnap = prof.owned, prof.equipped, prof.weaponEquipped
+	local ownedSnap, eqSnap, weqSnap, seqSnap = prof.owned, prof.equipped, prof.weaponEquipped, prof.spellEquipped
 	pcall(function()
 		store:UpdateAsync("u_" .. player.UserId, function(old)
 			local merged = normalize(old)
@@ -154,7 +173,15 @@ local function saveProfile(player)
 					merged.weaponEquipped[w.id] = sk
 				end
 			end
-			return { owned = merged.owned, equipped = merged.equipped, weaponEquipped = merged.weaponEquipped }
+			for _, spId in ipairs(SpellData.ORDER or {}) do
+				local sk = seqSnap and seqSnap[spId]
+				if sk == "Default" then
+					merged.spellEquipped[spId] = "Default"
+				elseif type(sk) == "string" and merged.owned.SpellSkins and merged.owned.SpellSkins[sk] then
+					merged.spellEquipped[spId] = sk
+				end
+			end
+			return { owned = merged.owned, equipped = merged.equipped, weaponEquipped = merged.weaponEquipped, spellEquipped = merged.spellEquipped }
 		end)
 	end)
 end
@@ -167,6 +194,10 @@ local function onPlayerAdded(player)
 		end)
 	end)
 	player:GetAttributeChangedSignal("UnlockedTitle_ShogunSlayer"):Connect(function()
+		grantFreeAttrUnlocks(player)
+		saveProfile(player)
+	end)
+	player:GetAttributeChangedSignal("UnlockedTitle_TenguSlayer"):Connect(function()
 		grantFreeAttrUnlocks(player)
 		saveProfile(player)
 	end)
@@ -207,7 +238,7 @@ local function deductYen(player, cost)
 end
 
 local function serialize(prof)
-	return { owned = prof.owned, equipped = prof.equipped, weaponEquipped = prof.weaponEquipped }
+	return { owned = prof.owned, equipped = prof.equipped, weaponEquipped = prof.weaponEquipped, spellEquipped = prof.spellEquipped }
 end
 
 remote.OnServerInvoke = function(player, action, category, itemId)
@@ -242,6 +273,33 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 			return { ok = false, msg = "Unbox this skin in Reliquary Cases first.", data = serialize(prof) }
 		end
 		prof.weaponEquipped[weaponId] = skinId
+		prof.dirty = true
+		publish(player)
+		task.spawn(saveProfile, player)
+		return { ok = true, msg = "Equipped " .. item.name .. "!", data = serialize(prof) }
+	end
+
+	-- Per-spell VFX & SFX skin equip: (action="equipSpellSkin", spellId, skinId)
+	if action == "equipSpellSkin" then
+		local spellId, skinId = tostring(category or ""), tostring(itemId or "Default")
+		if not SpellData.SPELLS[spellId] then
+			return { ok = false, msg = "Unknown spell.", data = serialize(prof) }
+		end
+		if skinId == "Default" then
+			prof.spellEquipped[spellId] = "Default"
+			prof.dirty = true
+			publish(player)
+			task.spawn(saveProfile, player)
+			return { ok = true, msg = "Restored Traditional Rite.", data = serialize(prof) }
+		end
+		local item = Catalog.get("SpellSkins", skinId)
+		if not item or item.spell ~= spellId then
+			return { ok = false, msg = "That skin does not fit this spell.", data = serialize(prof) }
+		end
+		if not prof.owned.SpellSkins[skinId] then
+			return { ok = false, msg = "Unbox this Spell Skin in Onmyo Grimoire Cases first.", data = serialize(prof) }
+		end
+		prof.spellEquipped[spellId] = skinId
 		prof.dirty = true
 		publish(player)
 		task.spawn(saveProfile, player)
@@ -318,6 +376,7 @@ _G.TLN_GrantCosmetic = function(player, category, itemId, autoEquip)
 		prof.owned[category][item.id] = true
 		if autoEquip then
 			if category == "WeaponSkins" and item.weapon then prof.weaponEquipped[item.weapon] = item.id
+			elseif category == "SpellSkins" and item.spell then prof.spellEquipped[item.spell] = item.id
 			else prof.equipped[category] = item.id end
 		end
 		prof.dirty = true
@@ -340,10 +399,11 @@ _G.TLN_AdminCosmetic = function(player, action, category, itemId)
 			end
 		end
 		player:SetAttribute("UnlockedTitle_ShogunSlayer", true)
+		player:SetAttribute("UnlockedTitle_TenguSlayer", true)
 		prof.dirty = true
 		publish(player)
 		task.spawn(saveProfile, player)
-		return true, ("Unlocked all %d Armory cosmetics (Skins, Lenses, Titles)!"):format(count)
+		return true, ("Unlocked all %d Armory cosmetics (Weapon Skins, Spell Skins, Lenses, Titles)!"):format(count)
 	elseif action == "set" then
 		local list = Catalog.ITEMS[category]
 		if not list then return false, "Unknown category." end
@@ -363,6 +423,8 @@ _G.TLN_AdminCosmetic = function(player, action, category, itemId)
 		prof.owned[category][found.id] = true
 		if category == "WeaponSkins" and found.weapon then
 			prof.weaponEquipped[found.weapon] = found.id
+		elseif category == "SpellSkins" and found.spell then
+			prof.spellEquipped[found.spell] = found.id
 		else
 			prof.equipped[category] = found.id
 		end

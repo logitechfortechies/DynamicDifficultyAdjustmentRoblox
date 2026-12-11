@@ -5,7 +5,9 @@ local Debris            = game:GetService("Debris")
 local TweenService      = game:GetService("TweenService")
 
 local player  = Players.LocalPlayer
-local remotes = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Remotes")
+local HG      = ReplicatedStorage:WaitForChild("HorrorGame")
+local remotes = HG:WaitForChild("Remotes")
+local okCos, CosmeticCatalog = pcall(require, HG:WaitForChild("Modules"):WaitForChild("CosmeticCatalog", 5))
 local hitEffectEvent = remotes:WaitForChild("HitEffect", 15)
 if not hitEffectEvent then warn("[HitEffectClient] HitEffect não encontrado"); return end
 
@@ -236,6 +238,54 @@ local function spawnBulletHole(hitPos, hitNormal, hitPart)
 	Debris:AddItem(hole, HOLE_LIVE + HOLE_FADE + 1)
 end
 
+local function spawnWeaponSkinImpact(pos, norm, skinId)
+	if not (skinId and okCos and CosmeticCatalog and CosmeticCatalog.getWeaponFx) then return end
+	local fx = CosmeticCatalog.getWeaponFx(skinId)
+	if not fx then return end
+	local safeNorm = (typeof(norm) == "Vector3" and norm.Magnitude > 0.01) and norm.Unit or Vector3.yAxis
+	local isTop = (fx.tier == "Mythic" or fx.tier == "Covert")
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true; anchor.CanCollide = false; anchor.CanQuery = false; anchor.CanTouch = false
+	anchor.CastShadow = false; anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.15, 0.15, 0.15)
+	anchor.CFrame = CFrame.lookAt(pos, pos + safeNorm)
+	anchor.Parent = workspace
+
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxassetid://6101261905"
+	pe.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, fx.core or Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(0.45, fx.primary),
+		ColorSequenceKeypoint.new(1, fx.secondary or fx.primary),
+	})
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, isTop and 0.42 or 0.28), NumberSequenceKeypoint.new(1, 0) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(0.18, isTop and 0.42 or 0.30)
+	pe.Speed = NumberRange.new(7, isTop and 22 or 14)
+	pe.SpreadAngle = Vector2.new(80, 80)
+	pe.Drag = 3.5; pe.LightEmission = 1; pe.Rate = 0; pe.Parent = anchor
+	pe:Emit(fx.tier == "Mythic" and 18 or (isTop and 14 or 9))
+
+	if isTop then
+		local flash = Instance.new("Part")
+		flash.Shape = Enum.PartType.Ball
+		flash.Anchored = true; flash.CanCollide = false; flash.CanQuery = false; flash.CanTouch = false; flash.CastShadow = false
+		flash.Material = Enum.Material.Neon; flash.Color = fx.core or fx.primary; flash.Transparency = 0.2
+		flash.Size = Vector3.one * (fx.tier == "Mythic" and 0.7 or 0.48)
+		flash.Position = pos; flash.Parent = workspace
+		TweenService:Create(flash, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.one * (fx.tier == "Mythic" and 2.1 or 1.4), Transparency = 1,
+		}):Play()
+		Debris:AddItem(flash, 0.22)
+
+		local pl = Instance.new("PointLight")
+		pl.Color = fx.primary; pl.Brightness = fx.tier == "Mythic" and 3.0 or 2.0
+		pl.Range = fx.tier == "Mythic" and 11 or 8; pl.Shadows = false; pl.Parent = anchor
+		TweenService:Create(pl, TweenInfo.new(0.22), { Brightness = 0 }):Play()
+	end
+	Debris:AddItem(anchor, 0.75)
+end
+
 hitEffectEvent.OnClientEvent:Connect(function(data)
 	if type(data) ~= "table" then return end
 	local pos  = data.position
@@ -249,5 +299,8 @@ hitEffectEvent.OnClientEvent:Connect(function(data)
 		spawnBloodDrops(pos, norm)
 	else
 		spawnBulletHole(pos, norm, data.hitPart)
+	end
+	if data.skinId then
+		spawnWeaponSkinImpact(pos, norm, data.skinId)
 	end
 end)

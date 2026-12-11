@@ -28,9 +28,9 @@ Players deploy from the **Sanctuary** (`The Last Noobian.rbxl`) into **Shimokawa
 
 ---
 
-## High-Poly Onmyodo Magic (18 Spells & 18 Combos)
+## High-Poly Onmyodo Magic (18 Spells, Full VFX/SFX & Spell Skins)
 
-Expanded from 8 to **18 Cycles-baked high-poly PBR spells** across Fire, Wood/Spirit, Earth, Water, Metal/Lightning, and Forbidden schools (`Kitsunebi`, `Onibi`, `Ibara`, `Kodama`, `Kekkai`, `Ishigaki`, `Iwanami`, `Kagutsuchi`, `Kiri`, `Hisame`, `Suikyo`, `Mizuchi`, `Yaiba`, `Inazuma`, `Kanashibari`, `Futsunushi`, `YomiBaku`, `Shikigami`) with **18 elemental & weapon combos**, Kegare cooldown haste, and a **live 3D animated spell demo viewport** inside the Purify Shrine (`SpellDemoViewport.lua`, `ShrineMenu.client.lua`).
+Expanded from 8 to **18 Cycles-baked high-poly PBR spells** across Fire, Wood/Spirit, Earth, Water, Metal/Lightning, and Forbidden schools (`Kitsunebi`, `Onibi`, `Ibara`, `Kodama`, `Kekkai`, `Ishigaki`, `Iwanami`, `Kagutsuchi`, `Kiri`, `Hisame`, `Suikyo`, `Mizuchi`, `Yaiba`, `Inazuma`, `Kanashibari`, `Futsunushi`, `YomiBaku`, `Shikigami`) with **18 elemental & weapon combos**, dedicated per-spell VFX and layered spatial SFX (`SpellService.server.lua`, `SpellClient.client.lua`), Kegare cooldown haste, and a **live 3D animated spell demo & Spell Skin switcher** inside the Purify Shrine (`SpellDemoViewport.lua`, `ShrineMenu.client.lua`).
 
 ![Reworked Base Spells Showcase](Assets/Spells_HQ/preview/sheet_01_reworked_base_7.png)
 ![New Water and Metal Spells Showcase](Assets/Spells_HQ/preview/sheet_02_new_water_metal_8.png)
@@ -38,10 +38,15 @@ Expanded from 8 to **18 Cycles-baked high-poly PBR spells** across Fire, Wood/Sp
 
 ---
 
-## High-Poly 3D Weapon Skins & Reliquary Lootbox
+## High-Poly 3D Weapon Skins, Spell Skins & Reliquary Lootbox
 
-- **14 Sculpted 3D Weapon Skins (`CosmeticCatalog.lua`, `WeaponSkinViewport.lua`):** Per-weapon high-poly PBR weapon skin models across the arsenal with interactive 3D Armory preview and live equipped model swapping across both places.
-- **CS2-Style Reliquary Lootbox (`LootboxService.server.lua`, `LootboxCatalog.lua`, `LootboxUI.lua`):** Weighted rarity case-opening reel with animated horizontal tape deceleration, rarity glow, pity tracking, duplicate Yen conversion, and unlockable weapon skins & forbidden spells.
+- **14 Sculpted 3D Weapon Skins with Mythic/Covert FX (`CosmeticCatalog.lua`, `WeaponDisplayService.server.lua`, `WeaponJuice.client.lua`, `RemoteWeaponPose.client.lua`, `HitEffectClient.client.lua`):** High-poly PBR firearm models featuring server-replicated elemental held-weapon auras, custom colored tracers, harmonic shot SFX layers, elemental impact sparks, and skyward Mythic/Covert kill finisher pillars (`★ Amaterasu Sovereign`, `★ Futsunushi Astral`, `Kagutsuchi Dragon`, `Oni Shogun`, and Classified/Restricted effects).
+- **17 Onmyo Spell VFX & SFX Skins (`CosmeticCatalog.lua`, `ArmoryUI.lua`, `ShrineMenu.client.lua`):** Transform both 3D spell colorways/particles/lighting and cast/impact audio, including `0.5%` Mythic & Forbidden spell overhauls (`★ Eclipse Supernova`, `★ Celestial Astral Blade`, `★ Amaterasu Nova`, `★ Astral Karasu`), previewable in live 3D inside the Armory and Purify Shrine.
+- **3 CS2-Style Reliquary Cases (`LootboxService.server.lua`, `LootboxCatalog.lua`, `LootboxUI.lua`):**
+  - **Shimokawa Reliquary (`¥25,000`):** 14 Weapon Skins (`0.5%` ★ Mythic).
+  - **Onmyo Grimoire Case (`¥50,000`):** 17 Spell VFX & SFX Skins (`0.5%` ★ Mythic / Forbidden).
+  - **Cursed Onmyo Case (`¥65,000`):** Elite Restricted+ Weapon Skins (`1.5%` ★ Mythic, zero Mil-Spec).
+  - Weighted CS2 horizontal tape deceleration, 20-open Covert/Mythic pity tracking, duplicate Yen refunds, and live 3D weapon & spell reveal modals with SFX preview.
 
 ![High-Poly Weapon Skins Showcase](Assets/WeaponSkins_HQ/preview/sheet_weapon_skins.png)
 

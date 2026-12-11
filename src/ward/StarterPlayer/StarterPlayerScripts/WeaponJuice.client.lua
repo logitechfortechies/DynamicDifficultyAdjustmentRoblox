@@ -16,6 +16,112 @@ local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local HG = ReplicatedStorage:WaitForChild("HorrorGame")
+local okCos, CosmeticCatalog = pcall(require, HG:WaitForChild("Modules"):WaitForChild("CosmeticCatalog", 5))
+
+local function activeWeaponFx(model)
+	if not (okCos and CosmeticCatalog and CosmeticCatalog.getWeaponFx) then return nil end
+	local sid = model and model:GetAttribute("WeaponSkinId")
+	if not sid or sid == "" then
+		local item = _G.EQUIPPED_WEAPON_SLOT and _G.INVENTORY and _G.INVENTORY[_G.EQUIPPED_WEAPON_SLOT]
+		local wid = item and (item.weaponId or item.id)
+		if wid then sid = player:GetAttribute("WeaponSkin_" .. wid) end
+	end
+	return CosmeticCatalog.getWeaponFx(sid)
+end
+
+local function spawnKillFinisher(pos, fx)
+	if typeof(pos) ~= "Vector3" or not fx then return end
+	local isMythic = fx.tier == "Mythic"
+	local pCol = fx.primary or Color3.fromRGB(255, 214, 72)
+	local sCol = fx.secondary or pCol
+	local cCol = fx.core or Color3.new(1, 1, 1)
+
+	-- Ground shock ring
+	local ring = Instance.new("Part")
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
+	ring.Material = Enum.Material.Neon; ring.Color = sCol; ring.Transparency = 0.2
+	ring.Size = Vector3.new(0.18, 1.8, 1.8)
+	ring.CFrame = CFrame.new(pos + Vector3.new(0, 0.25, 0)) * CFrame.Angles(0, 0, math.pi * 0.5)
+	ring.Parent = workspace
+	local maxR = fx.killPillar and (isMythic and 13 or 9.5) or 5.5
+	TweenService:Create(ring, TweenInfo.new(0.65, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.05, maxR, maxR), Transparency = 1,
+	}):Play()
+	Debris:AddItem(ring, 0.72)
+
+	-- Elemental kill burst sparks
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true; anchor.CanCollide = false; anchor.CanQuery = false; anchor.CanTouch = false
+	anchor.Transparency = 1; anchor.Size = Vector3.new(0.2, 0.2, 0.2); anchor.Position = pos + Vector3.new(0, 1.2, 0)
+	anchor.Parent = workspace
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxassetid://6101261905"
+	pe.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, cCol), ColorSequenceKeypoint.new(0.4, pCol), ColorSequenceKeypoint.new(1, sCol) })
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, isMythic and 0.65 or 0.42), NumberSequenceKeypoint.new(1, 0) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(0.45, 0.95)
+	pe.Speed = NumberRange.new(10, isMythic and 28 or 20)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Acceleration = Vector3.new(0, isMythic and 12 or 4, 0)
+	pe.Drag = 2.5
+	pe.LightEmission = 1; pe.Rate = 0; pe.Parent = anchor
+	pe:Emit(fx.killPillar and (isMythic and 32 or 22) or 14)
+
+	local pl = Instance.new("PointLight")
+	pl.Color = pCol; pl.Brightness = isMythic and 4.2 or 2.6; pl.Range = isMythic and 22 or 14; pl.Shadows = false
+	pl.Parent = anchor
+	TweenService:Create(pl, TweenInfo.new(0.65, Enum.EasingStyle.Quad), { Brightness = 0, Range = 2 }):Play()
+
+	if fx.killSound then
+		local snd = Instance.new("Sound")
+		snd.SoundId = fx.killSound; snd.Volume = isMythic and 0.75 or 0.55
+		snd.PlaybackSpeed = fx.killPitch or 1.15
+		snd.RollOffMode = Enum.RollOffMode.InverseTapered; snd.RollOffMaxDistance = 90
+		snd.Parent = anchor; snd:Play()
+	end
+	Debris:AddItem(anchor, 2.2)
+
+	-- Mythic / Covert Skyward Kill Pillar + Bright Core Beam!
+	if fx.killPillar then
+		local h = isMythic and 26 or 18
+		local w = isMythic and 3.4 or 2.2
+		local pillar = Instance.new("Part")
+		pillar.Shape = Enum.PartType.Cylinder
+		pillar.Anchored = true; pillar.CanCollide = false; pillar.CanQuery = false; pillar.CanTouch = false; pillar.CastShadow = false
+		pillar.Material = Enum.Material.Neon; pillar.Color = pCol; pillar.Transparency = 0.22
+		pillar.Size = Vector3.new(2, w, w)
+		pillar.CFrame = CFrame.new(pos + Vector3.new(0, 1, 0)) * CFrame.Angles(0, 0, math.pi * 0.5)
+		pillar.Parent = workspace
+		TweenService:Create(pillar, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Size = Vector3.new(h, w * 1.1, w * 1.1),
+			CFrame = CFrame.new(pos + Vector3.new(0, h * 0.5, 0)) * CFrame.Angles(0, 0, math.pi * 0.5),
+		}):Play()
+		task.delay(0.24, function()
+			if pillar.Parent then
+				TweenService:Create(pillar, TweenInfo.new(0.62, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+					Size = Vector3.new(h * 1.15, 0.1, 0.1), Transparency = 1,
+				}):Play()
+			end
+		end)
+		Debris:AddItem(pillar, 0.95)
+
+		if isMythic then
+			local core = Instance.new("Part")
+			core.Shape = Enum.PartType.Cylinder
+			core.Anchored = true; core.CanCollide = false; core.CanQuery = false; core.CanTouch = false; core.CastShadow = false
+			core.Material = Enum.Material.Neon; core.Color = cCol; core.Transparency = 0.08
+			core.Size = Vector3.new(h, w * 0.42, w * 0.42)
+			core.CFrame = CFrame.new(pos + Vector3.new(0, h * 0.5, 0)) * CFrame.Angles(0, 0, math.pi * 0.5)
+			core.Parent = workspace
+			TweenService:Create(core, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = Vector3.new(h * 1.2, 0.06, 0.06), Transparency = 1,
+			}):Play()
+			Debris:AddItem(core, 0.62)
+		end
+	end
+end
 
 -- class -> { kick back (studs), kick up (deg), slide travel (fraction of part length), shells, bolt }
 local CLASS = {
@@ -184,29 +290,77 @@ local function ejectShell(handle, info, cls)
 end
 
 -- tracer ----------------------------------------------------------------------
-local function tracer(handle, info)
+local function tracer(handle, info, fx)
 	local origin = handle.CFrame:PointToWorldSpace(info.muzzle)
 	-- (Dec 11 2026) toward where the round landed (WeaponController: LAST_SHOT_END), not along the
 	-- camera: the muzzle sits off to the side of the view, so the old streak never met the hit
 	local target = _G.LAST_SHOT_END
 	local toTarget = typeof(target) == "Vector3" and (target - origin) or nil
 	local dir = (toTarget and toTarget.Magnitude > 1) and toTarget.Unit or camera.CFrame.LookVector
-	local maxTravel = toTarget and math.min(55, toTarget.Magnitude - 10) or 55
+	local maxTravel = toTarget and math.min(68, toTarget.Magnitude - 6) or 60
+	local tw = (fx and fx.tracerWidth) or 0.05
+	local tLen = (fx and fx.tier == "Mythic") and 7.5 or (fx and 6.0 or 5.0)
 	local streak = Instance.new("Part")
 	streak.Anchored = true; streak.CanCollide = false; streak.CanQuery = false; streak.CanTouch = false
 	streak.Material = Enum.Material.Neon
-	streak.Color = Color3.fromRGB(255, 220, 150)
-	streak.Transparency = 0.15
+	streak.Color = (fx and fx.primary) or Color3.fromRGB(255, 220, 150)
+	streak.Transparency = fx and 0.08 or 0.15
 	streak.CastShadow = false
-	streak.Size = Vector3.new(0.05, 0.05, 5)
+	streak.Size = Vector3.new(tw, tw, tLen)
 	streak.Parent = workspace
+	local coreStreak = nil
+	if fx and (fx.tier == "Mythic" or fx.tier == "Covert") then
+		coreStreak = Instance.new("Part")
+		coreStreak.Anchored = true; coreStreak.CanCollide = false; coreStreak.CanQuery = false; coreStreak.CanTouch = false
+		coreStreak.Material = Enum.Material.Neon
+		coreStreak.Color = fx.core or Color3.new(1, 1, 1)
+		coreStreak.Transparency = 0.05
+		coreStreak.CastShadow = false
+		coreStreak.Size = Vector3.new(tw * 0.42, tw * 0.42, tLen * 1.05)
+		coreStreak.Parent = workspace
+		-- Elemental muzzle burst light + sparks
+		local ma = Instance.new("Part")
+		ma.Anchored = true; ma.CanCollide = false; ma.CanQuery = false; ma.CanTouch = false
+		ma.Transparency = 1; ma.Size = Vector3.new(0.1, 0.1, 0.1); ma.Position = origin; ma.Parent = workspace
+		local mp = Instance.new("ParticleEmitter")
+		mp.Texture = "rbxassetid://6101261905"
+		mp.Color = ColorSequence.new(fx.core or Color3.new(1, 1, 1), fx.primary)
+		mp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28), NumberSequenceKeypoint.new(1, 0) })
+		mp.Lifetime = NumberRange.new(0.08, 0.18); mp.Speed = NumberRange.new(6, 18); mp.SpreadAngle = Vector2.new(45, 45)
+		mp.LightEmission = 1; mp.Rate = 0; mp.Parent = ma; mp:Emit(fx.tier == "Mythic" and 10 or 6)
+		local ml = Instance.new("PointLight")
+		ml.Color = fx.primary; ml.Brightness = 2.4; ml.Range = 9; ml.Shadows = false; ml.Parent = ma
+		TweenService:Create(ml, TweenInfo.new(0.12), { Brightness = 0 }):Play()
+		Debris:AddItem(ma, 0.25)
+	end
+	if fx and fx.shotSound then
+		local snd = Instance.new("Sound")
+		snd.SoundId = fx.shotSound
+		snd.Volume = fx.shotVol or 0.30
+		snd.PlaybackSpeed = (fx.shotPitch or 1.35) * (0.95 + math.random() * 0.1)
+		snd.RollOffMode = Enum.RollOffMode.InverseTapered
+		snd.RollOffMaxDistance = 70
+		snd.Parent = handle
+		snd:Play()
+		Debris:AddItem(snd, 2.2)
+	end
 	local travelled = 0
 	local conn
 	conn = RunService.Heartbeat:Connect(function(dt)
-		travelled += 420 * dt
-		streak.CFrame = CFrame.lookAt(origin + dir * (travelled + 2.5), origin + dir * (travelled + 10))
-		streak.Transparency = math.min(1, 0.15 + travelled / 60)
-		if travelled > maxTravel then conn:Disconnect(); streak:Destroy() end
+		travelled += (fx and fx.tier == "Mythic" and 480 or 420) * dt
+		local jitter = (fx and fx.style == "thunder") and Vector3.new((math.random() - 0.5) * 0.18, (math.random() - 0.5) * 0.18, 0) or Vector3.zero
+		local cf = CFrame.lookAt(origin + dir * (travelled + tLen * 0.5) + jitter, origin + dir * (travelled + tLen + 4) + jitter)
+		streak.CFrame = cf
+		streak.Transparency = math.min(1, 0.1 + travelled / 65)
+		if coreStreak and coreStreak.Parent then
+			coreStreak.CFrame = cf
+			coreStreak.Transparency = math.min(1, 0.05 + travelled / 60)
+		end
+		if travelled > maxTravel then
+			conn:Disconnect()
+			streak:Destroy()
+			if coreStreak then coreStreak:Destroy() end
+		end
 	end)
 end
 
@@ -227,7 +381,7 @@ local function onShot()
 		cylTarget += 360 / chambers
 	end
 	if cls.shell then ejectShell(handle, info, cls) end
-	tracer(handle, info)
+	tracer(handle, info, activeWeaponFx(handle.Parent))
 end
 
 local ours
@@ -257,12 +411,18 @@ local remotes = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Remot
 local hitConfirm = remotes:WaitForChild("HitConfirm", 30)
 if hitConfirm then
 	hitConfirm.OnClientEvent:Connect(function(data)
-		if type(data) == "table" and data.kill and not _G.IS_ADS then   -- RECameraController owns the FOV while zoomed
-			local base = camera.FieldOfView
-			TweenService:Create(camera, TweenInfo.new(0.05, Enum.EasingStyle.Quad), { FieldOfView = base - 2.5 }):Play()
-			task.delay(0.06, function()
-				TweenService:Create(camera, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { FieldOfView = base }):Play()
-			end)
+		if type(data) == "table" and data.kill then
+			if not _G.IS_ADS then   -- RECameraController owns the FOV while zoomed
+				local base = camera.FieldOfView
+				TweenService:Create(camera, TweenInfo.new(0.05, Enum.EasingStyle.Quad), { FieldOfView = base - 2.5 }):Play()
+				task.delay(0.06, function()
+					TweenService:Create(camera, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { FieldOfView = base }):Play()
+				end)
+			end
+			local fx = activeWeaponFx(activeMotor and activeMotor.Part1 and activeMotor.Part1.Parent)
+			if fx and typeof(data.position) == "Vector3" then
+				spawnKillFinisher(data.position, fx)
+			end
 		end
 	end)
 end

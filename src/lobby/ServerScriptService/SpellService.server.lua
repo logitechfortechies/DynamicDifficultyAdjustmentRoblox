@@ -32,6 +32,7 @@ local function getRingZone()
 end
 
 local S = require(Modules:WaitForChild("SpellData"))
+local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
 local ServerInventory = require(Modules:WaitForChild("ServerInventory"))
 local Assets = HG:WaitForChild("SpellAssets")
 local hooks = ServerStorage:WaitForChild("GameHooks")
@@ -65,6 +66,95 @@ local fx = remote("SpellFx")
 local fxFolder = workspace:FindFirstChild("SpellFx") or Instance.new("Folder")
 fxFolder.Name = "SpellFx"
 fxFolder.Parent = workspace
+
+-- Resolve player's equipped Spell Skin (VFX palette + SFX pack) and apply glowing accents to 3D spell models
+local function attachSpellSkinToStats(player, id, st)
+	if not st then return st end
+	st.spellId = id
+	st.color2 = st.color
+	st.coreColor = Color3.fromRGB(245, 248, 255)
+	st.skinId = nil
+	st.style = nil
+	st.sfx = nil
+	if okCos and CosmeticCatalog and CosmeticCatalog.resolveSpellSkin then
+		local sk = CosmeticCatalog.resolveSpellSkin(player, id)
+		if sk then
+			st.color = sk.primary or st.color
+			st.color2 = sk.secondary or st.color
+			st.coreColor = sk.core or st.coreColor
+			st.skinId = sk.id
+			st.style = sk.style
+			st.sfx = sk.soundPack
+		end
+	end
+	return st
+end
+
+local function fxPack(sp, extra)
+	local t = extra or {}
+	if sp then
+		if t.color == nil then t.color = sp.color end
+		if t.color2 == nil then t.color2 = sp.color2 or sp.color end
+		if t.coreColor == nil then t.coreColor = sp.coreColor end
+		if t.skinId == nil then t.skinId = sp.skinId end
+		if t.style == nil then t.style = sp.style end
+		if t.sfx == nil then t.sfx = sp.sfx end
+		if t.id == nil then t.id = sp.spellId end
+	end
+	return t
+end
+
+local function styleSpellModel(model, sp, rate)
+	if not model or not sp then return end
+	local col = sp.color
+	local col2 = sp.color2 or col
+	local host = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+	if sp.skinId then
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") then
+				local isGlow = p.Material == Enum.Material.Neon or p.Name:lower():find("glow") or p.Name:lower():find("core") or p.Name:lower():find("eye") or p.Name:lower():find("blade") or p.Name:lower():find("gem")
+				if isGlow then
+					for _, sa in ipairs(p:GetChildren()) do
+						if sa:IsA("SurfaceAppearance") then sa:Destroy() end
+					end
+					if p:IsA("MeshPart") then pcall(function() p.TextureID = "" end) end
+					p.Material = Enum.Material.Neon
+					p.Color = col
+				elseif sp.style == "obsidian" or sp.style == "eclipse" or sp.style == "blood" or sp.style == "hellfire" then
+					p.Color = p.Color:Lerp(col2, 0.55)
+				else
+					p.Color = p.Color:Lerp(col, 0.35)
+				end
+			end
+		end
+	end
+	if host then
+		if not host:FindFirstChild("SpellSkinLight") then
+			local pl = Instance.new("PointLight")
+			pl.Name = "SpellSkinLight"
+			pl.Color = col
+			pl.Range = sp.skinId and 16 or 11
+			pl.Brightness = sp.skinId and 2.1 or 1.25
+			pl.Parent = host
+		end
+		if rate and rate > 0 and not host:FindFirstChild("SpellSkinAura") then
+			local pe = Instance.new("ParticleEmitter")
+			pe.Name = "SpellSkinAura"
+			pe.Texture = (sp.style == "sakura" or sp.style == "celestial" or sp.style == "autumn" or sp.style == "imperial" or sp.style == "solarnova")
+				and "rbxasset://textures/particles/sparkles_main.dds" or "rbxasset://textures/particles/fire_main.dds"
+			pe.Color = ColorSequence.new(sp.coreColor or Color3.new(1, 1, 1), col)
+			pe.LightEmission = 1
+			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(1, 0.08) })
+			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+			pe.Lifetime = NumberRange.new(0.45, 0.95)
+			pe.Rate = sp.skinId and math.floor(rate * 1.4) or rate
+			pe.Speed = NumberRange.new(1.5, 4.5)
+			pe.SpreadAngle = Vector2.new(60, 60)
+			pe.Acceleration = Vector3.new(0, 2.5, 0)
+			pe.Parent = host
+		end
+	end
+end
 
 local function now() return workspace:GetServerTimeNow() end
 local function flat(a, b) return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude end
@@ -529,7 +619,7 @@ SPELL.Kitsunebi = function(player, char, aimPos, sp)
 	sp = sp or S.stats("Kitsunebi", 1)
 	local origin, at, ground = aimImpact(char, aimPos, sp.range)
 	local travel = math.clamp((at - origin).Magnitude / sp.speed, 0.08, 1.4)
-	fx:FireAllClients("orb", { caster = player, from = origin, to = at, t = travel, color = sp.color })
+	fx:FireAllClients("orb", fxPack(sp, { caster = player, from = origin, to = at, t = travel }))
 	task.delay(travel, function()
 		for _, t in ipairs(enemies()) do
 			local d = ((bodyPos(t[1]) or t[3].Position) - at).Magnitude
@@ -539,7 +629,7 @@ SPELL.Kitsunebi = function(player, char, aimPos, sp)
 			end
 		end
 		addGroundFire(ground, sp.radius * 0.7, sp.groundTime, player, sp.color)
-		fx:FireAllClients("burst", { pos = at, radius = sp.radius, color = sp.color })
+		fx:FireAllClients("burst", fxPack(sp, { pos = at, radius = sp.radius }))
 		noise(at)
 		fireTouch(player, "Kitsunebi", at, sp.radius)
 	end)
@@ -560,6 +650,7 @@ SPELL.Ibara = function(player, char, aimPos, sp)
 		local m = Assets.SK_Ibara:Clone()
 		local s = 0.85 + math.random() * 0.45
 		m:PivotTo(CFrame.new(g) * CFrame.Angles(0, math.random() * math.pi * 2, 0))
+		styleSpellModel(m, sp, 6)
 		m:ScaleTo(0.05)
 		m.Parent = fxFolder
 		table.insert(z.models, { m = m, s = s })
@@ -578,7 +669,7 @@ SPELL.Ibara = function(player, char, aimPos, sp)
 		end
 	end
 	table.insert(vineZones, z)
-	fx:FireAllClients("vines", { pos = ground, radius = sp.radius, color = sp.color })
+	fx:FireAllClients("vines", fxPack(sp, { pos = ground, radius = sp.radius }))
 	noise(ground)
 end
 
@@ -589,6 +680,7 @@ SPELL.Kekkai = function(player, char, _, sp)
 	local m = Assets.SK_Shimenawa:Clone()
 	m:PivotTo(CFrame.new(g))
 	m:ScaleTo(sp.radius / 8)
+	styleSpellModel(m, sp, 10)
 	m.Parent = fxFolder
 	local dome = Instance.new("Part")
 	dome.Name = "KekkaiDome"
@@ -618,9 +710,9 @@ SPELL.Kekkai = function(player, char, _, sp)
 		o:ScaleTo(1.3)
 		o.Parent = m
 	end
-	local w = { pos = g, radius = sp.radius, untilT = now() + sp.lifetime, model = m, dome = dome, touched = {}, player = player }
+	local w = { pos = g, radius = sp.radius, untilT = now() + sp.lifetime, model = m, dome = dome, touched = {}, player = player, sp = sp }
 	table.insert(wards, w)
-	fx:FireAllClients("ward", { pos = g, radius = sp.radius, color = sp.color, t = sp.lifetime })
+	fx:FireAllClients("ward", fxPack(sp, { pos = g, radius = sp.radius, t = sp.lifetime }))
 	noise(g, S.NOISE * 0.6)
 	for _, l in ipairs(lures) do
 		if l.untilT > now() and flat(l.pos, g) <= sp.radius then sanctuary(player, w, l) break end
@@ -673,6 +765,7 @@ SPELL.Onibi = function(player, char, aimPos, sp)
 	ao.CFrame = CFrame.new()
 	ao.Parent = root
 	fireEmitter(root, sp.color, 45)
+	styleSpellModel(m, sp, 14)
 	local pl = Instance.new("PointLight")
 	pl.Color = sp.color
 	pl.Range = 14
@@ -682,7 +775,7 @@ SPELL.Onibi = function(player, char, aimPos, sp)
 	m.Parent = fxFolder
 	pcall(function() root:SetNetworkOwner(nil) end)
 	table.insert(wisps, { m = m, root = root, ap = ap, untilT = now() + sp.life, hits = 0, sp = sp, player = player, nextHit = 0, home = at })
-	fx:FireAllClients("wisp", { pos = start, color = sp.color })
+	fx:FireAllClients("wisp", fxPack(sp, { pos = start }))
 	noise(start, S.NOISE * 0.7)
 end
 
@@ -694,6 +787,7 @@ SPELL.Kodama = function(player, char, aimPos, sp)
 	local base = CFrame.lookAt(ground, (face - ground).Magnitude > 0.5 and face or ground + Vector3.new(0, 0, -1))
 	local m = Assets.SK_Kodama:Clone()
 	m:PivotTo(base * CFrame.new(0, -3.6, 0))
+	styleSpellModel(m, sp, 16)
 	m.Parent = fxFolder
 	task.spawn(function()
 		for k = 1, 8 do
@@ -704,7 +798,7 @@ SPELL.Kodama = function(player, char, aimPos, sp)
 	end)
 	local l = { pos = ground, untilT = now() + sp.lifetime, model = m, player = player, sp = sp }
 	table.insert(lures, l)
-	fx:FireAllClients("kodama", { pos = ground, color = sp.color, radius = sp.healRadius })
+	fx:FireAllClients("kodama", fxPack(sp, { pos = ground, radius = sp.healRadius }))
 	noise(ground, S.NOISE * 0.5)
 	for _, w in ipairs(wards) do
 		if w.untilT > now() and flat(w.pos, ground) <= w.radius then sanctuary(player, w, l) break end
@@ -729,6 +823,7 @@ SPELL.Ishigaki = function(player, char, aimPos, sp)
 	local csize = wallTpl.size - Vector3.new(0.3, 0.4, 0.8)
 	local m = Assets.SK_Ishigaki:Clone()
 	m:PivotTo(cf * CFrame.new(0, -6.8, 0))
+	styleSpellModel(m, sp, 10)
 	m.Parent = fxFolder
 	local w = { cf = ccf, size = csize, untilT = now() + sp.lifetime, model = m, player = player }
 	table.insert(walls, w)
@@ -757,7 +852,7 @@ SPELL.Ishigaki = function(player, char, aimPos, sp)
 		col.Parent = fxFolder
 		w.collider = col
 	end)
-	fx:FireAllClients("wall", { pos = ground, cf = cf, color = sp.color })
+	fx:FireAllClients("wall", fxPack(sp, { pos = ground, cf = cf }))
 	noise(ground, S.NOISE)
 end
 
@@ -785,7 +880,7 @@ SPELL.Iwanami = function(player, char, aimPos, sp)
 			end
 		end
 	end
-	fx:FireAllClients("spikes", { pos = base, dir = fwd, length = sp.length, color = sp.color })
+	fx:FireAllClients("spikes", fxPack(sp, { pos = base, dir = fwd, length = sp.length }))
 	noise(base, S.NOISE)
 	-- STONE CIRCLE: cast from inside your Kekkai
 	for _, w in ipairs(wards) do
@@ -841,10 +936,10 @@ SPELL.Kagutsuchi = function(player, char, aimPos, sp)
 	d = Vector3.new(d.X, math.clamp(d.Y, -0.35, 0.35), d.Z).Unit
 	channeling[player] = now() + sp.charge + sp.duration
 	player:SetAttribute("SpellChannel", channeling[player])
-	fx:FireAllClients("charge", { caster = player, t = sp.charge, color = sp.color })
+	fx:FireAllClients("charge", fxPack(sp, { caster = player, t = sp.charge }))
 	task.delay(sp.charge, function()
 		if not char.Parent or not hum or hum.Health <= 0 then channeling[player] = nil player:SetAttribute("SpellChannel", nil) return end
-		fx:FireAllClients("beam", { caster = player, dir = d, t = sp.duration, length = sp.length, width = sp.width, color = sp.color })
+		fx:FireAllClients("beam", fxPack(sp, { caster = player, dir = d, t = sp.duration, length = sp.length, width = sp.width }))
 		noise(head.Position, 140)
 		local pyred, banner = {}, false
 		local wp = RaycastParams.new()
@@ -869,7 +964,7 @@ SPELL.Kagutsuchi = function(player, char, aimPos, sp)
 						if wasBurning and not pyred[t[1]] then
 							pyred[t[1]] = true
 							hurt(t[1], t[2], sp.pyre, player, o, 60)
-							fx:FireAllClients("pyre", { pos = p, color = sp.color })
+							fx:FireAllClients("pyre", fxPack(sp, { pos = p }))
 							if not banner then banner = true comboBanner(player, "Pyre", p) end
 						end
 						if t[2].Health > 0 then ignite(t[1], player, S.SPELLS.Kitsunebi.burnDps, 3, sp.color) end
@@ -890,6 +985,7 @@ SPELL.Kiri = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_Kiri") and Assets.SK_Kiri:Clone()
 	if m then
 		m:PivotTo(CFrame.new(ground))
+		styleSpellModel(m, sp, 14)
 		m.Parent = fxFolder
 	end
 	local mz = { pos = ground, radius = sp.radius, untilT = now() + sp.lifetime, model = m, player = player, sp = sp }
@@ -900,14 +996,14 @@ SPELL.Kiri = function(player, char, aimPos, sp)
 			chill(t[1], t[2], sp.lifetime, sp.slow)
 		end
 	end
-	fx:FireAllClients("mist", { pos = ground, radius = sp.radius, color = sp.color, t = sp.lifetime })
+	fx:FireAllClients("mist", fxPack(sp, { pos = ground, radius = sp.radius, t = sp.lifetime }))
 	noise(ground, S.NOISE * 0.5)
 end
 
 SPELL.Hisame = function(player, char, aimPos, sp)
 	sp = sp or S.stats("Hisame", 1)
 	local _, _, ground = aimImpact(char, aimPos, sp.range)
-	fx:FireAllClients("hail", { pos = ground, radius = sp.radius, color = sp.color, t = sp.duration })
+	fx:FireAllClients("hail", fxPack(sp, { pos = ground, radius = sp.radius, t = sp.duration }))
 	noise(ground, S.NOISE * 0.8)
 	local frozeVines = false
 	for _, z in ipairs(vineZones) do
@@ -935,6 +1031,7 @@ SPELL.Hisame = function(player, char, aimPos, sp)
 					local p = ground + Vector3.new(math.cos(ang) * rr, 0, math.sin(ang) * rr)
 					local m = icSrc:Clone()
 					m:ScaleTo(0.45 + math.random() * 0.25)
+					styleSpellModel(m, sp, 0)
 					m:PivotTo(CFrame.new(p + Vector3.new(0, 14, 0)) * CFrame.Angles(math.rad(180), ang, 0))
 					m.Parent = fxFolder
 					task.spawn(function()
@@ -965,11 +1062,12 @@ SPELL.Suikyo = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_Suikyo") and Assets.SK_Suikyo:Clone()
 	if m then
 		m:PivotTo(CFrame.new(ground + Vector3.new(0, 0.1, 0)))
+		styleSpellModel(m, sp, 16)
 		m.Parent = fxFolder
 	end
 	local mz = { pos = ground, radius = sp.radius, untilT = now() + sp.lifetime, model = m, player = player, sp = sp, nextPulse = 0 }
 	table.insert(mirrorZones, mz)
-	fx:FireAllClients("mirror", { pos = ground, radius = sp.radius, color = sp.color, t = sp.lifetime })
+	fx:FireAllClients("mirror", fxPack(sp, { pos = ground, radius = sp.radius, t = sp.lifetime }))
 	noise(ground, S.NOISE * 0.5)
 end
 
@@ -983,9 +1081,10 @@ SPELL.Mizuchi = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_Mizuchi") and Assets.SK_Mizuchi:Clone()
 	if m then
 		m:PivotTo(CFrame.lookAt(start, start + fwd))
+		styleSpellModel(m, sp, 26)
 		m.Parent = fxFolder
 	end
-	fx:FireAllClients("serpent", { pos = start, dir = fwd, length = sp.length, color = sp.color })
+	fx:FireAllClients("serpent", fxPack(sp, { pos = start, dir = fwd, length = sp.length }))
 	noise(start, S.NOISE)
 	task.spawn(function()
 		local hitSet = {}
@@ -1059,7 +1158,7 @@ SPELL.Yaiba = function(player, char, aimPos, sp)
 			break
 		end
 	end
-	fx:FireAllClients("blades", { from = origin, targets = targets, color = sp.color })
+	fx:FireAllClients("blades", fxPack(sp, { from = origin, targets = targets }))
 	noise(origin, S.NOISE * 0.7)
 end
 
@@ -1069,6 +1168,7 @@ SPELL.Inazuma = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_Inazuma") and Assets.SK_Inazuma:Clone()
 	if m then
 		m:PivotTo(CFrame.new(ground))
+		styleSpellModel(m, sp, 18)
 		m.Parent = fxFolder
 		Debris:AddItem(m, 2.2)
 	end
@@ -1113,7 +1213,7 @@ SPELL.Inazuma = function(player, char, aimPos, sp)
 		curPos = bodyPos(best[1]) or best[3].Position
 		table.insert(pts, curPos)
 	end
-	fx:FireAllClients("lightning", { points = pts, color = sp.color })
+	fx:FireAllClients("lightning", fxPack(sp, { points = pts }))
 	noise(ground, S.NOISE * 1.2)
 end
 
@@ -1123,6 +1223,7 @@ SPELL.Kanashibari = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_Kanashibari") and Assets.SK_Kanashibari:Clone()
 	if m then
 		m:PivotTo(CFrame.new(ground))
+		styleSpellModel(m, sp, 14)
 		m.Parent = fxFolder
 	end
 	local cz = { pos = ground, radius = sp.radius, untilT = now() + sp.lifetime, model = m, player = player, sp = sp }
@@ -1134,7 +1235,7 @@ SPELL.Kanashibari = function(player, char, aimPos, sp)
 			t[1]:SetAttribute("ChainedUntil", cz.untilT)
 		end
 	end
-	fx:FireAllClients("chains", { pos = ground, radius = sp.radius, color = sp.color })
+	fx:FireAllClients("chains", fxPack(sp, { pos = ground, radius = sp.radius }))
 	noise(ground, S.NOISE * 0.85)
 end
 
@@ -1145,6 +1246,7 @@ SPELL.Futsunushi = function(player, char, aimPos, sp)
 	local base = CFrame.new(ground) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
 	if m then
 		m:PivotTo(base * CFrame.new(0, 26, 0))
+		styleSpellModel(m, sp, 22)
 		m.Parent = fxFolder
 	end
 	local sw = { pos = ground, radius = sp.radius, untilT = now() + 5.0, model = m, player = player }
@@ -1175,7 +1277,7 @@ SPELL.Futsunushi = function(player, char, aimPos, sp)
 				break
 			end
 		end
-		fx:FireAllClients("greatsword", { pos = ground, radius = sp.radius, color = sp.color })
+		fx:FireAllClients("greatsword", fxPack(sp, { pos = ground, radius = sp.radius }))
 		noise(ground, S.NOISE * 1.35)
 	end)
 end
@@ -1186,9 +1288,10 @@ SPELL.YomiBaku = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_YomiBaku") and Assets.SK_YomiBaku:Clone()
 	if m then
 		m:PivotTo(CFrame.new(ground + Vector3.new(0, 0.1, 0)))
+		styleSpellModel(m, sp, 22)
 		m.Parent = fxFolder
 	end
-	fx:FireAllClients("yomi", { pos = ground, radius = sp.radius, color = sp.color, phase = "arm" })
+	fx:FireAllClients("yomi", fxPack(sp, { pos = ground, radius = sp.radius, phase = "arm" }))
 	noise(ground, S.NOISE * 0.8)
 	task.delay(1.05, function()
 		local soulBonus = false
@@ -1206,7 +1309,7 @@ SPELL.YomiBaku = function(player, char, aimPos, sp)
 			end
 		end
 		if soulBonus then comboBanner(player, "SoulEruption", ground, "YomiBaku", "Kanashibari") end
-		fx:FireAllClients("yomi", { pos = ground, radius = sp.radius, color = sp.color, phase = "blast" })
+		fx:FireAllClients("yomi", fxPack(sp, { pos = ground, radius = sp.radius, phase = "blast" }))
 		noise(ground, S.NOISE * 1.5)
 		if m and m.Parent then Debris:AddItem(m, 0.6) end
 	end)
@@ -1219,13 +1322,14 @@ SPELL.Shikigami = function(player, char, aimPos, sp)
 	local m = Assets:FindFirstChild("SK_Shikigami") and Assets.SK_Shikigami:Clone()
 	if m then
 		m:PivotTo(CFrame.lookAt(start, aimPos))
+		styleSpellModel(m, sp, 18)
 		m.Parent = fxFolder
 	end
 	table.insert(crows, {
 		m = m, pos = start, untilT = now() + sp.life, hits = 0, sp = sp, player = player, nextHit = 0, fiery = false,
 		dir = (aimPos - start).Magnitude > 1 and (aimPos - start).Unit or char.HumanoidRootPart.CFrame.LookVector,
 	})
-	fx:FireAllClients("crow", { pos = start, color = sp.color })
+	fx:FireAllClients("crow", fxPack(sp, { pos = start }))
 	noise(start, S.NOISE * 0.6)
 end
 
@@ -1305,7 +1409,7 @@ task.spawn(function()
 						if not w.touched[e[1]] then
 							w.touched[e[1]] = true
 							if w.player.Parent then hurt(e[1], e[2], 6, w.player, w.pos, 10) end
-							fx:FireAllClients("wardHit", { pos = w.pos + dir * w.radius + Vector3.new(0, 2.5, 0), color = S.SPELLS.Kekkai.color })
+							fx:FireAllClients("wardHit", fxPack(w.sp, { pos = w.pos + dir * w.radius + Vector3.new(0, 2.5, 0), color = (w.sp and w.sp.color) or S.SPELLS.Kekkai.color }))
 						end
 					end
 				end
@@ -1402,6 +1506,7 @@ task.spawn(function()
 						w.hits += 1
 						hurt(best[1], best[2], w.sp.damage, w.player, w.root.Position, 16)
 						ignite(best[1], w.player, w.sp.burnDps or 8, w.sp.burnTime or 3, w.sp.color)
+						fx:FireAllClients("wispHit", fxPack(w.sp, { pos = w.root.Position }))
 						fireTouch(w.player, "Onibi", w.root.Position, 5)
 					end
 				end
@@ -1429,6 +1534,7 @@ task.spawn(function()
 				table.remove(mirrorZones, i)
 			elseif t >= mz.nextPulse then
 				mz.nextPulse = t + 1.4
+				fx:FireAllClients("mirrorPulse", fxPack(mz.sp, { pos = mz.pos, radius = mz.radius }))
 				for _, pl in ipairs(Players:GetPlayers()) do
 					local ch = pl.Character
 					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -1501,7 +1607,7 @@ task.spawn(function()
 					local ch = cr.player.Character
 					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
 					if hm and hm.Health > 0 then hm.Health = math.min(hm.MaxHealth, hm.Health + (cr.sp.heal or 6)) end
-					fx:FireAllClients("crowHit", { pos = cr.pos, color = cr.fiery and S.COMBOS.CursedFlock.color or cr.sp.color })
+					fx:FireAllClients("crowHit", fxPack(cr.sp, { pos = cr.pos, caster = cr.player, color = cr.fiery and S.COMBOS.CursedFlock.color or cr.sp.color }))
 				end
 			end
 		end
@@ -1576,7 +1682,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if t < r - 0.15 then return end
 	local lv = S.level(p, id)
 	if lv <= 0 then deny(p, ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name)) return end
-	local st = S.stats(id, lv)
+	local st = attachSpellSkinToStats(p, id, S.stats(id, lv))
 	if typeof(aimPos) ~= "Vector3" or aimPos ~= aimPos or (aimPos - char.Head.Position).Magnitude > 600 then
 		aimPos = char.Head.Position + char.HumanoidRootPart.CFrame.LookVector * 30
 	end
@@ -1592,7 +1698,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	end
 	local cdMult = p:GetAttribute("Pass_Onmyodo") == true and 0.85 or 1
 	setReady(p, id, t + st.cooldown * cdMult)
-	fx:FireAllClients("cast", { caster = p, id = id, color = sp.color })
+	fx:FireAllClients("cast", fxPack(st, { caster = p, id = id, element = sp.element }))
 	local ok, err = pcall(SPELL[id], p, char, aimPos, st)
 	if not ok then warn("[SpellService] " .. id .. ": " .. tostring(err)) end
 end)

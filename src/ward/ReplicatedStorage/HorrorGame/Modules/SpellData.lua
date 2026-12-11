@@ -353,10 +353,26 @@ function S.seen(player, key)
 end
 
 S.SOUNDS = {
-	cast = "rbxassetid://9114446852", -- Fire Whoosh 15 (Pro Sound Effects)
-	burst = "rbxassetid://9114446802", -- Fire Whoosh 13
-	beam = "rbxassetid://9114446277", -- Fire Whoosh 6
-	ward = "rbxassetid://186311262", -- the parry chime, pitched down
+	cast       = "rbxassetid://9114446852",      -- Fire Whoosh 15 (ProSoundEffects)
+	burst      = "rbxassetid://9114446802",      -- Fire Whoosh 13
+	beam       = "rbxassetid://9114446277",      -- Fire Whoosh 6
+	ward       = "rbxassetid://186311262",       -- Mystic Shrine Bell / Ward Chime
+	thunder    = "rbxassetid://9120386436",      -- Thunder Crack 1 (ProSoundEffects)
+	thunderLow = "rbxassetid://79476956608476",      -- Deep Thunder / Quake Boom
+	electric   = "rbxassetid://9116978711",      -- Electrical Surge Arc
+	blade      = "rbxassetid://9120972323",      -- Steel Blade Whoosh
+	bladeHeavy = "rbxassetid://9120972444",      -- Heavy Greatsword Swing
+	steelRing  = "rbxassetid://9120972321",      -- Metallic Steel Ring
+	celestial  = "rbxassetid://136408311261279", -- Resonant Celestial Sword Chime
+	chain      = "rbxassetid://96513227575454",  -- Iron Chain / Guard Clank
+	earthSlam  = "rbxassetid://9114589313",      -- Heavy Seismic Ground Slam
+	heavyThud  = "rbxassetid://79476956608476",  -- Deep Quake Impact
+	crack      = "rbxassetid://137212568357148", -- Crisp Ice / Bone / Stone Shatter
+	water      = "rbxassetid://9112854440",      -- Rushing Water / Mist Cascade
+	wind       = "rbxassetid://9114625552",      -- Spirit Gale / Eerie Wind
+	voidHum    = "rbxassetid://9114795437",      -- Underworld Forbidden Pulse
+	chime      = "rbxassetid://131598496122789", -- Purification / Sanctuary Chime
+	taiko      = "rbxassetid://1846266639",      -- Sacred Taiko War Drum
 }
 
 return S

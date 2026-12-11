@@ -81,8 +81,8 @@ end
 
 local function rollRarity(caseDef, forceHigh)
 	if forceHigh then
-		-- Pity trigger: 75% Covert, 25% Mythic ★
-		return (rng:NextNumber() < 0.25 and caseDef.pool.Mythic) and "Mythic" or "Covert"
+		-- Pity trigger: 92% Covert, 8% Mythic ★ (keeps 0.5% Mythic truly prestige while guaranteeing Covert at 20 opens)
+		return (rng:NextNumber() < 0.08 and caseDef.pool.Mythic) and "Mythic" or "Covert"
 	end
 	local total = 0
 	for _, o in ipairs(caseDef.odds) do total += o.weight end
@@ -106,21 +106,22 @@ end
 local function buildReel(caseDef, winRarity, winSkinId)
 	local count = LootboxCatalog.REEL_COUNT
 	local winIdx = LootboxCatalog.WIN_INDEX
+	local cat = caseDef.category or "WeaponSkins"
 	local reel = {}
 	for i = 1, count do
 		if i == winIdx then
-			reel[i] = { skinId = winSkinId, rarity = winRarity }
+			reel[i] = { skinId = winSkinId, rarity = winRarity, category = cat }
 		else
 			local rKey = rollRarity(caseDef, false)
 			local sId = pickFromPool(caseDef, rKey)
-			reel[i] = { skinId = sId, rarity = rKey }
+			reel[i] = { skinId = sId, rarity = rKey, category = cat }
 		end
 	end
-	-- Authentic CS2 near-miss tension on decoy slot adjacent to winner (~35% chance when winner isn't already Covert/Mythic)
+	-- Authentic CS2 near-miss tension on decoy slot adjacent to winner (~38% chance when winner isn't already Covert/Mythic)
 	if winRarity ~= "Covert" and winRarity ~= "Mythic" and rng:NextNumber() < 0.38 then
 		local adj = (rng:NextNumber() < 0.5) and (winIdx - 1) or (winIdx + 1)
 		local teaseR = (rng:NextNumber() < 0.35 and caseDef.pool.Mythic) and "Mythic" or "Covert"
-		reel[adj] = { skinId = pickFromPool(caseDef, teaseR), rarity = teaseR }
+		reel[adj] = { skinId = pickFromPool(caseDef, teaseR), rarity = teaseR, category = cat }
 	end
 	return reel
 end
@@ -171,9 +172,10 @@ remote.OnServerInvoke = function(player, action, caseId)
 	task.spawn(savePlayer, player)
 
 	-- Grant skin atomically into CosmeticService immediately (disconnect-safe!)
+	local cat = caseDef.category or "WeaponSkins"
 	local isNew, cosData = true, nil
 	if _G.TLN_GrantCosmetic then
-		local _, grantedNew, snap = _G.TLN_GrantCosmetic(player, "WeaponSkins", winSkinId, false)
+		local _, grantedNew, snap = _G.TLN_GrantCosmetic(player, cat, winSkinId, false)
 		isNew = grantedNew
 		cosData = snap
 	end
@@ -181,14 +183,14 @@ remote.OnServerInvoke = function(player, action, caseId)
 	local dupeYen = 0
 	if not isNew then
 		local rMeta = LootboxCatalog.getRarity(winRarity)
-		dupeYen = rMeta and rMeta.dupeYen or 1000
+		dupeYen = rMeta and rMeta.dupeYen or 6500
 		addYen(player, dupeYen)
 	end
 
 	local reel = buildReel(caseDef, winRarity, winSkinId)
-	local itemMeta = CosmeticCatalog.get("WeaponSkins", winSkinId)
-	print(("[LootboxService] %s unsealed %s -> [%s] %s (%s)"):format(
-		player.Name, caseDef.id, winRarity, itemMeta and itemMeta.name or winSkinId,
+	local itemMeta = CosmeticCatalog.get(cat, winSkinId)
+	print(("[LootboxService] %s unsealed %s (%s) -> [%s] %s (%s)"):format(
+		player.Name, caseDef.id, cat, winRarity, itemMeta and itemMeta.name or winSkinId,
 		isNew and "NEW" or ("DUPE +" .. dupeYen .. " Yen")
 	))
 
@@ -196,8 +198,9 @@ remote.OnServerInvoke = function(player, action, caseId)
 	return {
 		ok = true,
 		caseId = caseDef.id,
+		category = cat,
 		winIndex = LootboxCatalog.WIN_INDEX,
-		winner = { skinId = winSkinId, rarity = winRarity },
+		winner = { skinId = winSkinId, rarity = winRarity, category = cat },
 		isNew = isNew,
 		dupeYen = dupeYen,
 		reel = reel,
@@ -209,4 +212,4 @@ remote.OnServerInvoke = function(player, action, caseId)
 	}
 end
 
-print("[LootboxService] Active - 2 CS2 Reliquary Cases ready (Yen-backed, 20-open pity).")
+print("[LootboxService] Active - 3 CS2 Reliquary Cases ready (Weapons ¥25k/¥65k, Spells ¥50k, 0.5% Mythic).")

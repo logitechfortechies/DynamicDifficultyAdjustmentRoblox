@@ -7,12 +7,73 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Catalog = {}
 
-Catalog.CATEGORIES = { "WeaponSkins", "FlashlightLenses", "SurvivorTitles" }
+Catalog.CATEGORIES = { "WeaponSkins", "SpellSkins", "FlashlightLenses", "SurvivorTitles" }
 
 Catalog.CATEGORY_META = {
-	WeaponSkins      = { title = "WEAPON SKINS",      sub = "HIGH-POLY 3D CUSTOM FIREARM MODELS UNBOXED IN RELIQUARY CASES", attr = "Cosmetic_WeaponSkin" },
-	FlashlightLenses = { title = "FLASHLIGHT LENSES", sub = "TACTICAL BEAM FILTERS VISIBLE TO YOUR WHOLE SQUAD",             attr = "Cosmetic_Flashlight" },
-	SurvivorTitles   = { title = "SURVIVOR TITLES",   sub = "DISPLAYED ON YOUR SANCTUARY PROFILE & SQUAD TAG",               attr = "Cosmetic_Title" },
+	WeaponSkins      = { title = "WEAPON SKINS",      sub = "HIGH-POLY 3D CUSTOM FIREARM MODELS UNBOXED IN RELIQUARY CASES",        attr = "Cosmetic_WeaponSkin" },
+	SpellSkins       = { title = "SPELL SKINS",       sub = "CUSTOM ARCANE VFX & SFX FINISHES UNBOXED IN ONMYO GRIMOIRE CASES",       attr = "Cosmetic_SpellSkin" },
+	FlashlightLenses = { title = "FLASHLIGHT LENSES", sub = "TACTICAL BEAM FILTERS VISIBLE TO YOUR WHOLE SQUAD",                      attr = "Cosmetic_Flashlight" },
+	SurvivorTitles   = { title = "SURVIVOR TITLES",   sub = "DISPLAYED ON YOUR SANCTUARY PROFILE & SQUAD TAG",                        attr = "Cosmetic_Title" },
+}
+
+-- Elemental VFX & SFX signatures for Mythic, Covert, Classified & signature Restricted weapon skins
+Catalog.WEAPON_FX = {
+	WS_M4_Futsunushi = {
+		tier = "Mythic", style = "astral",
+		primary = Color3.fromRGB(122, 255, 224), secondary = Color3.fromRGB(255, 226, 118), core = Color3.fromRGB(255, 255, 255),
+		shotSound = "rbxassetid://136408311261279", shotPitch = 1.48, shotVol = 0.34,
+		killSound = "rbxassetid://186311262", killPitch = 1.35,
+		tracerWidth = 0.14, killPillar = true, auraRate = 22,
+	},
+	WS_Magnum_Amaterasu = {
+		tier = "Mythic", style = "solar",
+		primary = Color3.fromRGB(255, 214, 72), secondary = Color3.fromRGB(255, 134, 34), core = Color3.fromRGB(255, 252, 224),
+		shotSound = "rbxassetid://186311262", shotPitch = 1.62, shotVol = 0.38,
+		killSound = "rbxassetid://131598496122789", killPitch = 1.12,
+		tracerWidth = 0.16, killPillar = true, auraRate = 24,
+	},
+	WS_Shotgun_Kagutsuchi = {
+		tier = "Covert", style = "inferno",
+		primary = Color3.fromRGB(255, 96, 36), secondary = Color3.fromRGB(255, 206, 74), core = Color3.fromRGB(255, 240, 195),
+		shotSound = "rbxassetid://9114446852", shotPitch = 1.25, shotVol = 0.42,
+		killSound = "rbxassetid://9114446802", killPitch = 0.95,
+		tracerWidth = 0.11, killPillar = true, auraRate = 18,
+	},
+	WS_M4_OniShogun = {
+		tier = "Covert", style = "crimson",
+		primary = Color3.fromRGB(245, 44, 52), secondary = Color3.fromRGB(255, 198, 72), core = Color3.fromRGB(255, 225, 220),
+		shotSound = "rbxassetid://9120972321", shotPitch = 1.42, shotVol = 0.30,
+		killSound = "rbxassetid://9120972444", killPitch = 1.05,
+		tracerWidth = 0.11, killPillar = true, auraRate = 18,
+	},
+	WS_Magnum_Raijin = {
+		tier = "Classified", style = "thunder",
+		primary = Color3.fromRGB(88, 224, 255), secondary = Color3.fromRGB(165, 246, 255), core = Color3.fromRGB(240, 252, 255),
+		shotSound = "rbxassetid://9120386436", shotPitch = 1.55, shotVol = 0.34,
+		tracerWidth = 0.10, killPillar = false, auraRate = 14,
+	},
+	WS_SMG_YomiCrimson = {
+		tier = "Classified", style = "void",
+		primary = Color3.fromRGB(224, 52, 168), secondary = Color3.fromRGB(142, 42, 232), core = Color3.fromRGB(255, 205, 245),
+		shotSound = "rbxassetid://9120972323", shotPitch = 1.55, shotVol = 0.24,
+		tracerWidth = 0.08, killPillar = false, auraRate = 14,
+	},
+	WS_Rifle_HisameFrost = {
+		tier = "Classified", style = "frost",
+		primary = Color3.fromRGB(130, 236, 255), secondary = Color3.fromRGB(220, 250, 255), core = Color3.fromRGB(255, 255, 255),
+		shotSound = "rbxassetid://137212568357148", shotPitch = 1.65, shotVol = 0.30,
+		tracerWidth = 0.10, killPillar = false, auraRate = 14,
+	},
+	WS_M4_KitsuneAzure = {
+		tier = "Restricted", style = "foxfire",
+		primary = Color3.fromRGB(82, 198, 255), secondary = Color3.fromRGB(185, 238, 255), core = Color3.fromRGB(240, 250, 255),
+		tracerWidth = 0.07, killPillar = false, auraRate = 8,
+	},
+	WS_USP_Printstream = {
+		tier = "Restricted", style = "prism",
+		primary = Color3.fromRGB(238, 246, 255), secondary = Color3.fromRGB(115, 235, 255), core = Color3.fromRGB(255, 255, 255),
+		tracerWidth = 0.07, killPillar = false, auraRate = 6,
+	},
 }
 
 Catalog.WEAPONS = {
@@ -213,9 +274,280 @@ Catalog.ITEMS = {
 			rarity = "Mythic",
 			caseOnly = true,
 			price = 0,
-			desc = "Exceedingly Rare. Celestial white-gold & jade M4 armed with floating magatama fins, sacred ofuda, and a glowing astral bayonet.",
+			desc = "Exceedingly Rare. Celestial white-gold & jade M4 armed with floating magatama fins, sacred ofuda, astral aura, and starlight kill pillars.",
 			swatch = Color3.fromRGB(255, 215, 0),
 			icon = "rbxassetid://125518685159349",
+		},
+	},
+	SpellSkins = {
+		{
+			id = "Default",
+			name = "Traditional Rite",
+			spell = nil,
+			rarity = nil,
+			price = 0,
+			desc = "Original Shimokawa Onmyodo visual & audio manifestation.",
+			swatch = Color3.fromRGB(130, 138, 152),
+		},
+		-- MIL-SPEC (BLUE)
+		{
+			id = "SS_Kiri_BloodMist",
+			name = "Crimson Miasma",
+			spell = "Kiri",
+			rarity = "MilSpec",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(215, 42, 54),
+			secondary = Color3.fromRGB(110, 18, 28),
+			core = Color3.fromRGB(255, 165, 170),
+			style = "blood",
+			soundPack = { cast = "rbxassetid://9114446277", burst = "rbxassetid://186311262", pitch = 0.78 },
+			desc = "Transforms Kiri's mist censer into rolling scarlet battlefield miasma with haunting shrine chimes.",
+			swatch = Color3.fromRGB(215, 42, 54),
+		},
+		{
+			id = "SS_Yaiba_NeonForge",
+			name = "Plasma Edge",
+			spell = "Yaiba",
+			rarity = "MilSpec",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(72, 228, 255),
+			secondary = Color3.fromRGB(145, 82, 255),
+			core = Color3.fromRGB(240, 252, 255),
+			style = "plasma",
+			soundPack = { cast = "rbxassetid://9120972321", burst = "rbxassetid://9120386436", pitch = 1.45 },
+			desc = "Superheated cyan-violet kunai blades that streak with plasma ribbons and electric impact snaps.",
+			swatch = Color3.fromRGB(72, 228, 255),
+		},
+		{
+			id = "SS_Ishigaki_Obsidian",
+			name = "Kurogane Bastion",
+			spell = "Ishigaki",
+			rarity = "MilSpec",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(220, 56, 42),
+			secondary = Color3.fromRGB(36, 26, 32),
+			core = Color3.fromRGB(255, 150, 88),
+			style = "obsidian",
+			soundPack = { cast = "rbxassetid://9114589313", burst = "rbxassetid://79476956608476", pitch = 0.72 },
+			desc = "Raises a volcanic obsidian rampart laced with glowing crimson fissures and deep metallic tremors.",
+			swatch = Color3.fromRGB(220, 56, 42),
+		},
+		{
+			id = "SS_Kodama_AutumnGold",
+			name = "Gilded Shrine Spirit",
+			spell = "Kodama",
+			rarity = "MilSpec",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 198, 72),
+			secondary = Color3.fromRGB(235, 118, 42),
+			core = Color3.fromRGB(255, 245, 200),
+			style = "autumn",
+			soundPack = { cast = "rbxassetid://131598496122789", burst = "rbxassetid://186311262", pitch = 1.15 },
+			desc = "Bathes Kodama in warm golden autumn fireflies with radiant sanctuary bell chimes.",
+			swatch = Color3.fromRGB(255, 198, 72),
+		},
+		-- RESTRICTED (PURPLE)
+		{
+			id = "SS_Kitsunebi_Soulfire",
+			name = "Hitodama Soulfire",
+			spell = "Kitsunebi",
+			rarity = "Restricted",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(168, 92, 255),
+			secondary = Color3.fromRGB(76, 195, 255),
+			core = Color3.fromRGB(235, 224, 255),
+			style = "soulfire",
+			soundPack = { cast = "rbxassetid://9114446852", burst = "rbxassetid://186311262", pitch = 1.25 },
+			desc = "Spectral violet-blue ghostfire orb & burning ground paired with eerie bell-chime detonations.",
+			swatch = Color3.fromRGB(168, 92, 255),
+		},
+		{
+			id = "SS_Ibara_BloodBriar",
+			name = "Kegare Bloodbriar",
+			spell = "Ibara",
+			rarity = "Restricted",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(235, 38, 62),
+			secondary = Color3.fromRGB(72, 12, 24),
+			core = Color3.fromRGB(255, 150, 165),
+			style = "blood",
+			soundPack = { cast = "rbxassetid://137212568357148", burst = "rbxassetid://9114589313", pitch = 0.82 },
+			desc = "Erupts cursed crimson Kegare brambles drenched in glowing scarlet ichor and bone-snap audio.",
+			swatch = Color3.fromRGB(235, 38, 62),
+		},
+		{
+			id = "SS_Hisame_BloodMoon",
+			name = "Bloodmoon Hail",
+			spell = "Hisame",
+			rarity = "Restricted",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(245, 58, 94),
+			secondary = Color3.fromRGB(160, 24, 62),
+			core = Color3.fromRGB(255, 210, 224),
+			style = "bloodice",
+			soundPack = { cast = "rbxassetid://9120972321", burst = "rbxassetid://137212568357148", pitch = 1.48 },
+			desc = "Calls down razor scarlet ruby-crystal shards from an ominous crimson halo with glass-shatter chimes.",
+			swatch = Color3.fromRGB(245, 58, 94),
+		},
+		-- CLASSIFIED (PINK)
+		{
+			id = "SS_Onibi_Sakura",
+			name = "Sakura Spirit",
+			spell = "Onibi",
+			rarity = "Classified",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 134, 194),
+			secondary = Color3.fromRGB(255, 206, 232),
+			core = Color3.fromRGB(255, 246, 250),
+			style = "sakura",
+			soundPack = { cast = "rbxassetid://131598496122789", burst = "rbxassetid://186311262", pitch = 1.45 },
+			desc = "Luminous cherry-blossom wisp scattering glowing pink petals and shimmering koto chimes on every leap.",
+			swatch = Color3.fromRGB(255, 134, 194),
+		},
+		{
+			id = "SS_Suikyo_Moonlight",
+			name = "Tsukuyomi Mirror",
+			spell = "Suikyo",
+			rarity = "Classified",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(162, 178, 255),
+			secondary = Color3.fromRGB(98, 72, 235),
+			core = Color3.fromRGB(242, 246, 255),
+			style = "moonlight",
+			soundPack = { cast = "rbxassetid://186311262", burst = "rbxassetid://131598496122789", pitch = 1.32 },
+			desc = "Silver-indigo lunar mirror sanctuary radiating moonlight ripples and celestial chime harmonics.",
+			swatch = Color3.fromRGB(162, 178, 255),
+		},
+		{
+			id = "SS_Kanashibari_Hellfire",
+			name = "Infernal Shackles",
+			spell = "Kanashibari",
+			rarity = "Classified",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 92, 34),
+			secondary = Color3.fromRGB(255, 204, 72),
+			core = Color3.fromRGB(255, 242, 200),
+			style = "hellfire",
+			soundPack = { cast = "rbxassetid://96513227575454", burst = "rbxassetid://9114446802", pitch = 0.88 },
+			desc = "White-hot forged infernal chains wreathed in roaring flame sparks and heavy anvil-clash SFX.",
+			swatch = Color3.fromRGB(255, 92, 34),
+		},
+		-- COVERT (RED)
+		{
+			id = "SS_Kekkai_Imperial",
+			name = "Imperial Sanctum",
+			spell = "Kekkai",
+			rarity = "Covert",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 212, 74),
+			secondary = Color3.fromRGB(235, 58, 48),
+			core = Color3.fromRGB(255, 250, 224),
+			style = "imperial",
+			soundPack = { cast = "rbxassetid://186311262", burst = "rbxassetid://136408311261279", pitch = 0.92 },
+			desc = "24K gilded shrine barrier dome encircled by golden spirit sparks and grand temple-gong resonance.",
+			swatch = Color3.fromRGB(255, 212, 74),
+		},
+		{
+			id = "SS_Mizuchi_JadeDragon",
+			name = "Jade Celestial Dragon",
+			spell = "Mizuchi",
+			rarity = "Covert",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(64, 242, 168),
+			secondary = Color3.fromRGB(255, 222, 108),
+			core = Color3.fromRGB(232, 255, 246),
+			style = "jade",
+			soundPack = { cast = "rbxassetid://9114446277", burst = "rbxassetid://9114446802", pitch = 1.22 },
+			desc = "Luminous emerald-and-gold river dragon leaving jade mist vortexes and booming draconic cascade audio.",
+			swatch = Color3.fromRGB(64, 242, 168),
+		},
+		{
+			id = "SS_Inazuma_VoidThunder",
+			name = "Amatsumikaboshi Storm",
+			spell = "Inazuma",
+			rarity = "Covert",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(218, 68, 255),
+			secondary = Color3.fromRGB(255, 48, 92),
+			core = Color3.fromRGB(255, 232, 255),
+			style = "voidthunder",
+			soundPack = { cast = "rbxassetid://9120386436", burst = "rbxassetid://79476956608476", pitch = 0.85 },
+			desc = "Royal violet-crimson plasma lightning arcs accompanied by deep storm-drum thunderclaps.",
+			swatch = Color3.fromRGB(218, 68, 255),
+		},
+		-- EXCEEDINGLY RARE SPECIAL ITEM (GOLD ★ MYTHIC)
+		{
+			id = "SS_Kagutsuchi_VoidEclipse",
+			name = "★ Eclipse Supernova",
+			spell = "Kagutsuchi",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(168, 52, 255),
+			secondary = Color3.fromRGB(255, 212, 74),
+			core = Color3.fromRGB(255, 250, 235),
+			style = "eclipse",
+			soundPack = { cast = "rbxassetid://136408311261279", burst = "rbxassetid://79476956608476", pitch = 0.78 },
+			desc = "Exceedingly Rare. Replaces Kagutsuchi's breath with an obsidian-violet & gold eclipse beam, helical shock rings, and taiko thunder.",
+			swatch = Color3.fromRGB(255, 215, 0),
+		},
+		{
+			id = "SS_Futsunushi_Celestial",
+			name = "★ Celestial Astral Blade",
+			spell = "Futsunushi",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(122, 255, 224),
+			secondary = Color3.fromRGB(255, 224, 96),
+			core = Color3.fromRGB(255, 255, 255),
+			style = "celestial",
+			soundPack = { cast = "rbxassetid://136408311261279", burst = "rbxassetid://9114589313", pitch = 1.15 },
+			desc = "Exceedingly Rare. Calls a prismatic white-gold & jade starlight blade from a heavens portal with celestial sword-choir impact.",
+			swatch = Color3.fromRGB(255, 215, 0),
+		},
+		{
+			id = "SS_YomiBaku_SolarNova",
+			name = "★ Amaterasu Nova",
+			spell = "YomiBaku",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 214, 72),
+			secondary = Color3.fromRGB(255, 108, 34),
+			core = Color3.fromRGB(255, 255, 240),
+			style = "solarnova",
+			soundPack = { cast = "rbxassetid://186311262", burst = "rbxassetid://9114589313", pitch = 1.05 },
+			desc = "Exceedingly Rare. Turns YomiBaku into a blinding golden solar collapse with triple celestial shockwaves and divine taiko detonation.",
+			swatch = Color3.fromRGB(255, 215, 0),
+		},
+		{
+			id = "SS_Shikigami_AstralCrow",
+			name = "★ Astral Karasu",
+			spell = "Shikigami",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 218, 92),
+			secondary = Color3.fromRGB(168, 86, 255),
+			core = Color3.fromRGB(255, 252, 236),
+			style = "astralcrow",
+			soundPack = { cast = "rbxassetid://131598496122789", burst = "rbxassetid://186311262", pitch = 1.38 },
+			desc = "Exceedingly Rare Forbidden Skin. Summons a gilded starlight spirit crow radiating cosmic feathers, violet-gold siphon arcs, and sacred shrine bells.",
+			swatch = Color3.fromRGB(255, 215, 0),
 		},
 	},
 	FlashlightLenses = {
@@ -324,6 +656,7 @@ Catalog.ITEMS = {
 
 Catalog.DEFAULTS = {
 	WeaponSkins      = "Standard",
+	SpellSkins       = "Default",
 	FlashlightLenses = "White",
 	SurvivorTitles   = "Default",
 }
@@ -341,6 +674,11 @@ function Catalog.getWeapon(weaponId)
 	return Catalog.WEAPONS_BY_ID[weaponId]
 end
 
+function Catalog.getWeaponFx(skinId)
+	if type(skinId) ~= "string" or skinId == "" or skinId == "Standard" then return nil end
+	return Catalog.WEAPON_FX[skinId]
+end
+
 function Catalog.skinsForWeapon(weaponId)
 	local out = { Catalog.ITEMS.WeaponSkins[1] } -- Factory Issue first
 	for _, item in ipairs(Catalog.ITEMS.WeaponSkins) do
@@ -349,6 +687,34 @@ function Catalog.skinsForWeapon(weaponId)
 		end
 	end
 	return out
+end
+
+function Catalog.skinsForSpell(spellId)
+	local out = { Catalog.ITEMS.SpellSkins[1] } -- Traditional Rite first
+	for _, item in ipairs(Catalog.ITEMS.SpellSkins) do
+		if item.spell == spellId then
+			table.insert(out, item)
+		end
+	end
+	return out
+end
+
+function Catalog.getSpellSkin(skinId)
+	if type(skinId) ~= "string" or skinId == "" or skinId == "Default" then return nil end
+	return Catalog.get("SpellSkins", skinId)
+end
+
+function Catalog.resolveSpellSkin(player, spellId, overrideSkinId)
+	local skinId = overrideSkinId
+	if not skinId and player and spellId then
+		skinId = tostring(player:GetAttribute("SpellSkin_" .. spellId) or "Default")
+	end
+	if not skinId or skinId == "" or skinId == "Default" then return nil end
+	local sk = Catalog.get("SpellSkins", skinId)
+	if sk and (sk.spell == spellId or overrideSkinId ~= nil) then
+		return sk
+	end
+	return nil
 end
 
 -- Resolves the high-poly 3D weapon model (custom skin from HorrorGame.WeaponSkins, or base TLN_* model)

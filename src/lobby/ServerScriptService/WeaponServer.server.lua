@@ -242,6 +242,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	local stats = ItemRegistry.get(payload.weaponId)
 	if not stats or not stats.isWeapon then return end
 	if ServerInventory.GetTotalQuantity(player, payload.weaponId) < 1 then return end
+	local skinId = tostring(player:GetAttribute("WeaponSkin_" .. payload.weaponId) or "Standard")
 
 	-- the player's gunsmith tune-ups (WeaponUpgrades) on top of the stock stats
 	local tuned  = WeaponUpgrades.forPlayer(player, payload.weaponId, stats)
@@ -340,6 +341,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				normal     = hitNormal,
 				isHumanoid = false,
 				hitPart    = hitPart,
+				skinId     = skinId,
 			})
 			local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
 			local ev = gh and gh:FindFirstChild("SpellShot")
@@ -353,7 +355,14 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				normal     = hitNormal,
 				isHumanoid = false,
 				hitPart    = hitPart,
+				skinId     = skinId,
 			})
+			-- walls, buildings, explosive barrels: DestructionService (GameHooks.WorldShot)
+			if not rangeOnly then
+				local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
+				local ws = gh and gh:FindFirstChild("WorldShot")
+				if ws then ws:Fire(player, hitPart, hitPos, hitNormal, damage) end
+			end
 			continue
 		end
 		if enemyModel:GetAttribute("Ally") == true then continue end
@@ -372,6 +381,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 			normal     = hitNormal,
 			isHumanoid = true,
 			hitPart    = hitPart,
+			skinId     = skinId,
 		})
 
 		-- Team system removed: all players can damage each other (hostile).
