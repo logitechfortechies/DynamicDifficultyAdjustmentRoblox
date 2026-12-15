@@ -39,11 +39,13 @@ if not broadcastRem then return end
 local player = Players.LocalPlayer
 local pg     = player:WaitForChild("PlayerGui")
 
-local CRIMSON = Color3.fromRGB(228, 42, 38)
-local AMBER   = C.AMBER
-local GREEN   = C.GREEN
-local CYAN    = C.CYAN
-local INK     = Color3.fromRGB(9, 8, 11)
+local CRIMSON     = Color3.fromRGB(228, 42, 38)
+local ORACLE_CYAN = Color3.fromRGB(88, 228, 246)
+local ORACLE_GOLD = Color3.fromRGB(238, 198, 108)
+local AMBER       = C.AMBER
+local GREEN       = C.GREEN
+local CYAN        = C.CYAN
+local INK         = Color3.fromRGB(9, 8, 11)
 
 -- ------------------------------------------------------------------ AUDIO PIPELINE
 local ttsContainer = Instance.new("Folder")
@@ -51,9 +53,19 @@ ttsContainer.Name = "TLN_OverseerVoice"
 ttsContainer.Parent = SoundService
 
 local ttsNode = nil
+local oracleTtsNode = nil
 local ttsReady = false
+local oracleTtsReady = false
 
 do
+	local function wire(a, b)
+		local w = Instance.new("Wire")
+		w.SourceInstance = a
+		w.TargetInstance = b
+		w.Parent = ttsContainer
+	end
+
+	-- Voice 1: SIGNAL 121.5 — THE BROADCASTER (gritty deep PA pirate radio)
 	local ok = pcall(function()
 		local tts = Instance.new("AudioTextToSpeech")
 		tts.Name = "BroadcasterTTS"
@@ -88,12 +100,6 @@ do
 		out.Name = "BroadcasterOut"
 		out.Parent = ttsContainer
 
-		local function wire(a, b)
-			local w = Instance.new("Wire")
-			w.SourceInstance = a
-			w.TargetInstance = b
-			w.Parent = ttsContainer
-		end
 		wire(tts, eq)
 		wire(eq, dist)
 		wire(dist, echo)
@@ -103,6 +109,45 @@ do
 		ttsReady = true
 	end)
 	if not ok then ttsReady = false end
+
+	-- Voice 2: 88.8 MHz — ORACLE KAGURA (serene, clear shrine spirit timbre)
+	local okO = pcall(function()
+		local oTts = Instance.new("AudioTextToSpeech")
+		oTts.Name = "OracleKaguraTTS"
+		oTts.VoiceId = "3"
+		oTts.Pitch = 2.0
+		oTts.Speed = 0.96
+		oTts.AutoLocalize = true
+		oTts.Volume = 1.0
+		oTts.Parent = ttsContainer
+
+		local oEq = Instance.new("AudioEqualizer")
+		oEq.Name = "ShrineClarityEQ"
+		oEq.LowGain = -6
+		oEq.MidGain = 3
+		oEq.HighGain = 4
+		oEq.Parent = ttsContainer
+
+		local oEcho = Instance.new("AudioEcho")
+		oEcho.Name = "ShrineHallEcho"
+		oEcho.DelayTime = 0.19
+		oEcho.Feedback = 0.22
+		oEcho.WetLevel = -12
+		oEcho.DryLevel = 0
+		oEcho.Parent = ttsContainer
+
+		local oOut = Instance.new("AudioDeviceOutput")
+		oOut.Name = "OracleOut"
+		oOut.Parent = ttsContainer
+
+		wire(oTts, oEq)
+		wire(oEq, oEcho)
+		wire(oEcho, oOut)
+
+		oracleTtsNode = oTts
+		oracleTtsReady = true
+	end)
+	if not okO then oracleTtsReady = false end
 end
 
 local function masterScale()
@@ -110,26 +155,58 @@ local function masterScale()
 	return (g and g:IsA("SoundGroup")) and g.Volume or 1
 end
 
-local function playRadioSquelch(isOverseer)
+local function isNarratorMuted()
+	if _G.TLN_SETTINGS and _G.TLN_SETTINGS.MuteNarrator == true then return true end
+	return player:GetAttribute("MuteNarrator") == true
+end
+
+local function getNarratorMode()
+	if _G.TLN_SETTINGS and type(_G.TLN_SETTINGS.NarratorMode) == "number" then
+		return math.clamp(math.floor(_G.TLN_SETTINGS.NarratorMode), 0, 2)
+	end
+	return math.clamp(math.floor(tonumber(player:GetAttribute("NarratorMode")) or 0), 0, 2)
+end
+
+local function stopAllNarratorVoices()
+	pcall(function() if ttsNode then ttsNode:Pause() end end)
+	pcall(function() if oracleTtsNode then oracleTtsNode:Pause() end end)
+end
+
+local function playRadioSquelch(kind)
+	if isNarratorMuted() and (kind == "overseer" or kind == "oracle") then return end
 	local s = Instance.new("Sound")
-	s.SoundId = MenuKit.SND.click
-	s.PlaybackSpeed = isOverseer and 0.42 or 0.92
-	s.Volume = (isOverseer and 0.24 or 0.15) * masterScale()
+	if kind == "oracle" then
+		s.SoundId = "rbxassetid://186311262"
+		s.PlaybackSpeed = 1.18
+		s.Volume = 0.14 * masterScale()
+	else
+		s.SoundId = MenuKit.SND.click
+		s.PlaybackSpeed = (kind == "overseer") and 0.42 or 0.92
+		s.Volume = ((kind == "overseer") and 0.24 or 0.15) * masterScale()
+	end
 	s.Parent = SoundService
 	s:Play()
 	s.Ended:Once(function() s:Destroy() end)
-	task.delay(2, function() if s.Parent then s:Destroy() end end)
+	task.delay(2.5, function() if s.Parent then s:Destroy() end end)
 end
 
-local function speakVoice(text)
-	if not ttsReady or not ttsNode then return end
+local function speakVoice(text, narratorKind)
+	if isNarratorMuted() then
+		stopAllNarratorVoices()
+		return
+	end
+	local useOracle = narratorKind == "oracle" and oracleTtsReady and oracleTtsNode
+	local node = useOracle and oracleTtsNode or (ttsReady and ttsNode or nil)
+	if not node then return end
 	task.spawn(function()
 		pcall(function()
-			ttsNode:Pause()
-			ttsNode.Volume = math.clamp(0.95 * masterScale(), 0, 2)
-			ttsNode.Text = string.sub(tostring(text or ""), 1, 290)
-			ttsNode:LoadAsync()
-			ttsNode:Play()
+			stopAllNarratorVoices()
+			if isNarratorMuted() then return end
+			node.Volume = math.clamp((useOracle and 1.05 or 0.95) * masterScale(), 0, 2)
+			node.Text = string.sub(tostring(text or ""), 1, 290)
+			node:LoadAsync()
+			if isNarratorMuted() then return end
+			node:Play()
 		end)
 	end)
 end
@@ -192,6 +269,13 @@ local portraitRig = OverseerModel.build({
 	baseCFrame = CFrame.new(0, 0, 0),
 })
 portraitRig.model.Parent = worldModel
+
+-- Second Narrator 3D portrait rig: 88.8 MHz ORACLE KAGURA (Sanctuary Shrine Spirit)
+local oraclePortraitRig = OverseerModel.buildOracle and OverseerModel.buildOracle({
+	scale = 1.0,
+	forViewport = true,
+	baseCFrame = CFrame.new(0, 0, 0),
+}) or nil
 
 -- Real Raijin 1-1 gunship portrait (cloned from ReplicatedStorage.HorrorGame.Vehicles: TLN_Kestrel + TLN_ESSS)
 -- Used for Capt. Arai (Command Net), Raijin 1-1, Kestrel 2, and any off-map command radio fallback.
@@ -390,13 +474,24 @@ end
 
 local function showPortrait(kind, callsign, accentCol)
 	portraitRig.model.Parent = nil
+	if oraclePortraitRig and oraclePortraitRig.model then oraclePortraitRig.model.Parent = nil end
 	if raijinRig and raijinRig.model then raijinRig.model.Parent = nil end
 	if activeNpcModel then activeNpcModel.Parent = nil; activeNpcModel = nil end
 
 	vpStroke.Color = accentCol or CRIMSON
-	if kind == "overseer" then
+	if kind == "oracle" and oraclePortraitRig then
+		activePortraitKind = "oracle"
+		oraclePortraitRig.model.Parent = worldModel
+		vpWrap.BackgroundColor3 = Color3.fromRGB(10, 18, 22)
+		vp.Ambient = Color3.fromRGB(115, 148, 158)
+		vp.LightColor = Color3.fromRGB(224, 250, 255)
+		vp.LightDirection = Vector3.new(-0.32, -0.35, 0.85)
+		vpCam.FieldOfView = 35
+		vpCam.CFrame = CFrame.lookAt(Vector3.new(0.42, 1.88, -6.35), Vector3.new(0, 1.56, 0))
+	elseif kind == "overseer" then
 		activePortraitKind = "overseer"
 		portraitRig.model.Parent = worldModel
+		vpWrap.BackgroundColor3 = Color3.fromRGB(16, 10, 12)
 		vp.Ambient = Color3.fromRGB(110, 82, 86)
 		vp.LightColor = Color3.fromRGB(255, 195, 185)
 		vp.LightDirection = Vector3.new(-0.35, -0.35, 0.85)
@@ -404,6 +499,7 @@ local function showPortrait(kind, callsign, accentCol)
 		vpCam.CFrame = CFrame.lookAt(Vector3.new(0.45, 1.85, -6.2), Vector3.new(0, 1.55, 0))
 	elseif kind == "air" then
 		activePortraitKind = "air"
+		vpWrap.BackgroundColor3 = Color3.fromRGB(12, 16, 18)
 		local rig = ensureRaijinPortrait()
 		if rig and rig.model then
 			rig.model.Parent = worldModel
@@ -414,6 +510,7 @@ local function showPortrait(kind, callsign, accentCol)
 			vpCam.CFrame = CFrame.lookAt(Vector3.new(33, 18.5, -44), Vector3.new(0, 9.2, -5.5))
 		end
 	else
+		vpWrap.BackgroundColor3 = Color3.fromRGB(14, 14, 16)
 		local npc = callsign and buildNpcPortrait(callsign) or nil
 		if npc then
 			activePortraitKind = "npc"
@@ -489,14 +586,61 @@ local bodyLbl = MenuKit.text(card, "", {
 	sz = UDim2.new(1, -122, 0, 52),
 })
 
-local footerLbl = MenuKit.text(card, "[I] REQUEST 121.5 WARD INTEL", {
+local footerLbl = MenuKit.text(card, "[I] REQUEST WARD INTEL", {
 	font = MenuKit.oswald(Enum.FontWeight.Medium),
 	size = 10,
 	color = C.DIM,
 	x = Enum.TextXAlignment.Right,
-	pos = UDim2.new(1, -190, 1, -16),
-	sz = UDim2.fromOffset(180, 14),
+	pos = UDim2.new(1, -218, 1, -16),
+	sz = UDim2.fromOffset(172, 14),
 })
+
+-- Quick one-click Voice Mute toggle right on the radio card (synced with Settings > AUDIO > Mute Narrator Voice)
+local muteBtn = Instance.new("TextButton")
+muteBtn.Name = "NarratorMuteBtn"
+muteBtn.AnchorPoint = Vector2.new(1, 1)
+muteBtn.Position = UDim2.new(1, -6, 1, -3)
+muteBtn.Size = UDim2.fromOffset(36, 16)
+muteBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
+muteBtn.BackgroundTransparency = 0.15
+muteBtn.BorderSizePixel = 0
+muteBtn.AutoButtonColor = false
+muteBtn.Font = Enum.Font.GothamBold
+muteBtn.TextSize = 9
+muteBtn.TextColor3 = C.SOFT
+muteBtn.Text = "SFX"
+muteBtn.ZIndex = 6
+muteBtn.Parent = card
+MenuKit.stroke(muteBtn, C.LINE, 0.55, 1)
+
+local function refreshMuteBtn()
+	local muted = isNarratorMuted()
+	muteBtn.Text = muted and "MUTED" or "VOICE"
+	muteBtn.TextColor3 = muted and CRIMSON or ORACLE_CYAN
+	muteBtn.BackgroundColor3 = muted and Color3.fromRGB(36, 14, 16) or Color3.fromRGB(14, 24, 28)
+end
+refreshMuteBtn()
+
+muteBtn.Activated:Connect(function()
+	local nextMuted = not isNarratorMuted()
+	if nextMuted then stopAllNarratorVoices() end
+	if type(_G.SetNarratorMuted) == "function" then
+		pcall(_G.SetNarratorMuted, nextMuted)
+	else
+		player:SetAttribute("MuteNarrator", nextMuted)
+		if _G.TLN_SETTINGS then _G.TLN_SETTINGS.MuteNarrator = nextMuted end
+	end
+	refreshMuteBtn()
+end)
+
+_G.TLN_OnNarratorSettingsChanged = function(muted, _mode)
+	if muted then stopAllNarratorVoices() end
+	refreshMuteBtn()
+end
+player:GetAttributeChangedSignal("MuteNarrator"):Connect(function()
+	if isNarratorMuted() then stopAllNarratorVoices() end
+	refreshMuteBtn()
+end)
 
 -- ------------------------------------------------------------------ ZERO-TOUCH BILLBOARD HIJACK
 local hijackFrames = {}
@@ -569,6 +713,8 @@ local MOOD_COLOR = {
 	alert   = Color3.fromRGB(255, 76, 46),
 	amused  = AMBER,
 	annoyed = Color3.fromRGB(215, 34, 68),
+	oracle  = ORACLE_CYAN,
+	blessing = ORACLE_GOLD,
 	jgsdf   = AMBER,
 	medic   = GREEN,
 	ward    = CYAN,
@@ -583,30 +729,37 @@ local function pumpQueue()
 			local item = table.remove(queue, 1)
 			currentGen += 1
 			local myGen = currentGen
-			local isOv = item.source ~= "ally" and item.source ~= "air"
-			activeItemIsOverseer = isOv
+			local narratorKind = (item.narrator == "oracle" or item.source == "oracle") and "oracle"
+				or ((item.source == "ally" or item.source == "air") and item.source or "overseer")
+			local isNarrator = (narratorKind == "overseer" or narratorKind == "oracle")
+			activeItemIsOverseer = isNarrator
 
-			local col = item.color or MOOD_COLOR[item.mood] or CRIMSON
+			local col = item.color or MOOD_COLOR[item.mood] or (narratorKind == "oracle" and ORACLE_CYAN or CRIMSON)
 			cardStroke.Color = col
 			accentBar.BackgroundColor3 = col
 			headerLbl.TextColor3 = col
 			recDot.BackgroundColor3 = col
 			for _, b in ipairs(eqBars) do b.BackgroundColor3 = col end
 
-			headerLbl.Text = item.banner or "121.5 MHz · THE BROADCASTER"
-			jpLbl.Text = item.jp or "放送主"
-			footerLbl.Text = isOv and "[I] REQUEST 121.5 WARD INTEL" or "SQUAD RADIO NET · LIVE"
+			headerLbl.Text = item.banner or (narratorKind == "oracle" and "88.8 MHz · ORACLE KAGURA" or "121.5 MHz · THE BROADCASTER")
+			jpLbl.Text = item.jp or (narratorKind == "oracle" and "神託 · 神楽" or "放送主")
+			footerLbl.Text = isNarrator and "[I] REQUEST WARD INTEL" or "SQUAD RADIO NET · LIVE"
 			bodyLbl.Text = ""
 
-			showPortrait(isOv and "overseer" or (item.source == "air" and "air" or "npc"), item.callsign, col)
+			showPortrait(narratorKind == "ally" and "npc" or narratorKind, item.callsign, col)
 			card.Visible = true
+			refreshMuteBtn()
 
 			MenuKit.tween(card, 0.24, { Position = UDim2.new(0, 24, 0.42, 0) }, Enum.EasingStyle.Quint)
-			playRadioSquelch(isOv)
-			if isOv then
+			playRadioSquelch(narratorKind)
+			if narratorKind == "overseer" then
 				portraitRig:flashGlitch(0.24)
 				setBillboardHijack(true, "放送主 · 121.5 MHz", item.text)
-				if item.tts ~= false then speakVoice(item.text) end
+				if item.tts ~= false then speakVoice(item.text, "overseer") end
+			elseif narratorKind == "oracle" then
+				if oraclePortraitRig then oraclePortraitRig:flashGlitch(0.28) end
+				setBillboardHijack(false)
+				if item.tts ~= false then speakVoice(item.text, "oracle") end
 			else
 				setBillboardHijack(false)
 			end
@@ -639,15 +792,26 @@ end
 
 local function enqueue(payload)
 	if not payload or type(payload.text) ~= "string" or payload.text == "" then return end
-	local isOv = payload.source ~= "ally" and payload.source ~= "air"
-	if isOv then
+	local narratorKind = (payload.narrator == "oracle" or payload.source == "oracle") and "oracle"
+		or ((payload.source == "ally" or payload.source == "air") and payload.source or "overseer")
+	local isNarrator = (narratorKind == "overseer" or narratorKind == "oracle")
+
+	-- Respect user's Narrator Channel preference (0 = Dual, 1 = Signal 121.5 Only, 2 = Oracle Kagura Only)
+	-- Campaign/urgent forced lines (payload.force == true) always show so mission beats are never lost.
+	if isNarrator and payload.force ~= true then
+		local mode = getNarratorMode()
+		if mode == 1 and narratorKind == "oracle" then return end
+		if mode == 2 and narratorKind == "overseer" then return end
+	end
+
+	if isNarrator then
 		if activeSpeaking and not activeItemIsOverseer then
 			table.clear(queue)
 			table.insert(queue, payload)
 			currentGen += 1
 			return
 		end
-		if #queue >= 2 then table.remove(queue, 1) end
+		if #queue >= 3 then table.remove(queue, 1) end
 		table.insert(queue, payload)
 	else
 		if activeItemIsOverseer or #queue >= 1 then return end
@@ -722,63 +886,163 @@ if hintRem then
 	end)
 end
 
--- ------------------------------------------------------------------ PASSIVE BOSS COMMENTARY
+-- ------------------------------------------------------------------ PASSIVE BOSS COMMENTARY (SHOGUN + TENGU · DUAL NARRATORS)
 if bossRem then
 	local bossLast = 0
 	local bossRng = Random.new()
-	local BOSS_LINES = {
-		Spawn = {
-			"Ah — Kurogane no Oni is awake. Go on, try pressing F when that blade drops. I dare you.",
-			"The Cursed Shogun of Shimokawa has entered the broadcast! Do try not to become two halves of a survivor.",
-			"Oh splendid — Kurogane's out of the well. Keep your distance when the floor glows red.",
+	local lastBossIsTengu = false
+	local SHOGUN_LINES = {
+		overseer = {
+			Spawn = {
+				"Ah — Kurogane no Oni is awake. Go on, try pressing F when that blade drops. I dare you.",
+				"The Cursed Shogun of Shimokawa has entered the broadcast! Do try not to become two halves of a survivor.",
+				"Oh splendid — Kurogane's out of the well. Keep your distance when the floor glows red.",
+			},
+			Phase2 = {
+				"Phase two. Oh, you really made him angry now — don't step in the red ring.",
+				"Kegare unleashed! Faster swings, bigger slams — this is the part where my ratings double.",
+				"Half health and furious. Hope your parry timing is sharper than his odachi.",
+			},
+			Parried = {
+				"Wait — did %s just parry a twelve-foot cursed Shogun? Alright. Clip that.",
+				"%s just deflected a cursed odachi! My producers are losing their minds!",
+				"Clean parry, %s! Hit him while he's staggered — don't just stand there admiring it!",
+			},
+			Defeated = {
+				"Well. There goes my star attraction. Grab his specimens before the rest of the ward notices.",
+				"Kurogane no Oni, vanquished on live television. Enjoy the yen — you actually earned that one.",
+				"You actually felled the Shogun?! Fine. Take his specimens and get off my street.",
+			},
 		},
-		Phase2 = {
-			"Phase two. Oh, you really made him angry now — don't step in the red ring.",
-			"Kegare unleashed! Faster swings, bigger slams — this is the part where my ratings double.",
-			"Half health and furious. Hope your parry timing is sharper than his odachi.",
-		},
-		Parried = {
-			"Wait — did %s just parry a twelve-foot cursed Shogun? Alright. Clip that.",
-			"%s just deflected a cursed odachi! My producers are losing their minds!",
-			"Clean parry, %s! Hit him while he's staggered — don't just stand there admiring it!",
-		},
-		Defeated = {
-			"Well. There goes my star attraction. Grab his specimens before the rest of the ward notices.",
-			"Kurogane no Oni, vanquished on live television. Enjoy the yen — you actually earned that one.",
-			"You actually felled the Shogun?! Fine. Take his specimens and get off my street.",
+		oracle = {
+			Spawn = {
+				"Steel your breath — Kurogane no Oni rises from the well. Watch his shoulder and parry on the crimson flash.",
+				"The Cursed Shogun walks again. Keep moving beyond his red slam circle, and strike true when he opens.",
+			},
+			Phase2 = {
+				"His Kegare seal has shattered! He strikes faster now — save your stamina and watch the ground beneath you.",
+				"Kurogane enters his wrathful phase. Stay calm, time your parries, and let Onmyodo fire break his guard.",
+			},
+			Parried = {
+				"Magnificent steel, %s! His stance is broken — pour everything into him now!",
+				"A true counter-strike by %s! The Shogun staggers — press the advantage!",
+			},
+			Defeated = {
+				"The Cursed Shogun returns to silence. Gather his purified Kegare and breathe easy, traveler.",
+				"Well fought. The castle well quiets beneath your blade — the Sanctuary honors your victory.",
+			},
 		},
 	}
-	local function bpick(key)
-		local list = BOSS_LINES[key]
+	local TENGU_LINES = {
+		overseer = {
+			Spawn = {
+				"Oh wonderful — somebody rang the Storm Bell. Say hello to Yomi no Daitengu, everybody!",
+				"Yomi no Daitengu just dropped out of the thunderclouds! Hope your umbrella stops lightning!",
+				"Black wings over Sakura Park! Don't stand still — the Storm Lord loves a slow target.",
+			},
+			Phase2 = {
+				"Tempest unleashed! Sky's lighting up cyan — run when the ground glows beneath your boots!",
+				"Phase two on the Daitengu! Gale winds, chain lightning, zero mercy — peak broadcast television!",
+			},
+			Parried = {
+				"%s just parried a lightning-fast Tengu dash?! Okay, now you're just showing off!",
+				"Deflected the Storm Lord mid-lunge, %s! Break his wings while he's dizzy!",
+			},
+			Defeated = {
+				"You grounded Yomi no Daitengu?! Fine — the clouds are clearing, go collect your yen.",
+				"Storm Lord down in Sakura Park. Honestly, I'm starting to feel bad for my anomalies.",
+			},
+		},
+		oracle = {
+			Spawn = {
+				"Heed the thunder — Yomi no Daitengu descends upon Sakura Park. Watch the cyan circles before lightning falls!",
+				"The Storm Lord answers the ancient bell. Brace against his gale gusts and parry his lunging slash.",
+			},
+			Phase2 = {
+				"The tempest reaches its zenith! Keep sprinting when the sky cracks cyan, and strike between his dashes!",
+				"Yomi's storm intensifies. Stay together, channel your wards, and endure the lightning!",
+			},
+			Parried = {
+				"Brilliant timing, %s! Even the wind-blade yields to a steady hand — strike now!",
+				"%s broke the Daitengu's momentum! Seize this opening before he takes flight again!",
+			},
+			Defeated = {
+				"The thunder yields and the blossoms settle. Yomi no Daitengu is purified — well done.",
+				"The storm breaks over Shimokawa. Claim the altar's relics with the Shrine's gratitude.",
+			},
+		},
+	}
+	local function pickBossNarrator()
+		local mode = getNarratorMode()
+		if mode == 1 then return "overseer" end
+		if mode == 2 then return "oracle" end
+		return (bossRng:NextInteger(1, 2) == 1) and "overseer" or "oracle"
+	end
+	local function bpick(isTengu, narr, key)
+		local bank = isTengu and TENGU_LINES or SHOGUN_LINES
+		local list = bank[narr][key]
 		return list[bossRng:NextInteger(1, #list)]
 	end
 	bossRem.OnClientEvent:Connect(function(action, data)
 		if player:GetAttribute("InGame") ~= true then return end
 		local now = os.clock()
-		if now - bossLast < 4 then return end
+		if now - bossLast < 3.6 then return end
+		if type(data) == "table" then
+			local bid = tostring(data.bossId or data.name or "")
+			if bid:lower():find("tengu") then lastBossIsTengu = true
+			elseif bid:lower():find("shogun") or bid:lower():find("kurogane") then lastBossIsTengu = false end
+		end
+		local narr = pickBossNarrator()
+		local isO = (narr == "oracle")
+		local prefix = isO and "88.8 · " or "121.5 · "
+		local mood = isO and "oracle" or "alert"
 		if action == "Spawn" then
 			bossLast = now
-			enqueue({ text = bpick("Spawn"), banner = "121.5 · SHOGUN AWAKENED", mood = "alert", dur = 5.4 })
+			enqueue({
+				narrator = narr,
+				text = bpick(lastBossIsTengu, narr, "Spawn"),
+				banner = prefix .. (lastBossIsTengu and "STORM LORD DESCENDS" or "SHOGUN AWAKENED"),
+				mood = mood,
+				dur = 5.4,
+			})
 		elseif action == "Phase" and data and data.phase == 2 then
 			bossLast = now
-			enqueue({ text = bpick("Phase2"), banner = "121.5 · KEGARE UNLEASHED", mood = "alert", dur = 5.0 })
+			enqueue({
+				narrator = narr,
+				text = bpick(lastBossIsTengu, narr, "Phase2"),
+				banner = prefix .. (lastBossIsTengu and "TEMPEST UNLEASHED" or "KEGARE UNLEASHED"),
+				mood = isO and "blessing" or "alert",
+				dur = 5.0,
+			})
 		elseif action == "Parried" then
 			bossLast = now
 			local by = (data and data.by) or player.DisplayName
-			enqueue({ text = bpick("Parried"):format(tostring(by)), banner = "121.5 · IMPRESSIVE", mood = "amused", dur = 4.8 })
+			enqueue({
+				narrator = narr,
+				text = bpick(lastBossIsTengu, narr, "Parried"):format(tostring(by)),
+				banner = prefix .. (isO and "BLADE DEFLECTED" or "IMPRESSIVE"),
+				mood = isO and "blessing" or "amused",
+				dur = 4.6,
+			})
 		elseif action == "Defeated" then
 			bossLast = now
-			enqueue({ text = bpick("Defeated"), banner = "121.5 · BROADCAST INTERRUPTED", mood = "annoyed", dur = 5.4 })
+			enqueue({
+				narrator = narr,
+				text = bpick(lastBossIsTengu, narr, "Defeated"),
+				banner = prefix .. (isO and "CURSE PURIFIED" or "BROADCAST INTERRUPTED"),
+				mood = isO and "blessing" or "annoyed",
+				dur = 5.4,
+			})
 		end
 	end)
 end
 
--- [I] hotkey: ask Signal 121.5 for a live Objective & Ward Status Check
+-- [I] hotkey: ask Signal 121.5 / Oracle Kagura for a live Objective & Ward Status Check
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp or input.KeyCode ~= Enum.KeyCode.I then return end
 	if player:GetAttribute("InGame") ~= true then return end
 	if HudLayout.hidden() then return end
-	if queryRem then queryRem:FireServer("status") end
+	if queryRem then queryRem:FireServer("status", getNarratorMode()) end
 end)
 
 -- ------------------------------------------------------------------ PORTRAIT & EQUALIZER ANIMATION
@@ -796,6 +1060,12 @@ RunService.RenderStepped:Connect(function(dt)
 		local bob   = math.sin(t * 1.8) * 0.09
 		portraitRig:pivot(CFrame.new(0, bob, 0) * CFrame.Angles(pitch, yaw, 0))
 		portraitRig:setSpeaking(talking, t)
+	elseif activePortraitKind == "oracle" and oraclePortraitRig then
+		local yaw   = math.sin(t * 0.95) * 0.18
+		local pitch = math.sin(t * 1.45) * 0.05 + (talking and math.sin(t * 7) * 0.025 or 0)
+		local bob   = math.sin(t * 1.35) * 0.11
+		oraclePortraitRig:pivot(CFrame.new(0, bob, 0) * CFrame.Angles(pitch, yaw, 0))
+		oraclePortraitRig:setSpeaking(talking, t)
 	elseif activePortraitKind == "air" and raijinRig then
 		raijinSpinPhase = (raijinSpinPhase + (dt or 0.016)) % 1000
 		for _, g in ipairs(raijinRig.spin) do

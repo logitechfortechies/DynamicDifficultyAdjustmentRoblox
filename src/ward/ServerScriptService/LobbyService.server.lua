@@ -117,6 +117,12 @@ if ROLE == "Match" then
 			MATCH_MODE = m
 			print("[LobbyService] Server mode: " .. m)
 		end
+		if MATCH_MODE == "Campaign" then
+			local ch = tonumber(data and data.chapter) or (RunService:IsStudio() and tonumber(workspace:GetAttribute("QA_CampaignChapter"))) or 1
+			local _, clamped = PlaceConfig.getChapter(ch)
+			workspace:SetAttribute("Campaign_Chapter", clamped)
+			print("[LobbyService] Campaign chapter: " .. tostring(clamped))
+		end
 	end
 	local survivalSpawn = workspace:FindFirstChild("SurvivalSpawn") or workspace:WaitForChild("MainSpawn")
 	local slots = {}   -- player -> landing slot (1..SLOTS), given out each time they are placed
@@ -196,6 +202,12 @@ if ROLE == "Match" then
 	local function dropOff(player)
 		local drop = workspace:FindFirstChild("DropConvoy")
 		if not drop then return end
+		-- In Campaign mode the squad arrives via Kestrel 2 assault helicopter (HeliDeployClient),
+		-- so remove the ground drop-off Humvee so both vehicles never overlap.
+		if MATCH_MODE == "Campaign" then
+			drop:Destroy()
+			return
+		end
 		local last = drop:GetAttribute("DepartAt")
 		local t = workspace:GetServerTimeNow()
 		if last == nil or (t - last > HUMVEE_AWAY and not someoneAtSpawn(player, 80)) then

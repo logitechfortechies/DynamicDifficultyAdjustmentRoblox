@@ -862,4 +862,3 @@ end)
 
 local died = HG.Remotes:FindFirstChild("PlayerDied")
 if died then died.OnClientEvent:Connect(close) end
-

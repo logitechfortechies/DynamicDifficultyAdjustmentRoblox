@@ -151,7 +151,8 @@ end)
 local zombies = RS:FindFirstChild("ZombieWaveSystemV1") and RS.ZombieWaveSystemV1:FindFirstChild("Zombies")
 local uniques = ServerStorage:FindFirstChild("RangeAnomalies")
 local LOOKS = {
-	SparShambler = { "Anom_Salaryman", "Anom_Clerk", "Anom_Police", "Anom_Nurse", "Anom_Worker", "Anom_Doctor", "Anom_Maid" },
+	-- Dec 14 2026: Neon's UGC catalog anomalies only (the old generic Anom_* were removed from the lobby)
+	SparShambler = { "Anom_Worker", "Anom_Doctor", "Anom_Maid", "Anom_Elder", "Anom_Soldier" },
 	SparRunner = { "Anom_Runner" },
 	SparBrute = { "Anom_Brute" },
 }
@@ -159,10 +160,10 @@ local function template(kind)
 	local list = LOOKS[kind]
 	for _ = 1, 6 do
 		local n = list[math.random(#list)]
-		local t = (zombies and zombies:FindFirstChild(n)) or (uniques and uniques:FindFirstChild(n))
+		local t = (uniques and uniques:FindFirstChild(n)) or (zombies and zombies:FindFirstChild(n))
 		if t then return t end
 	end
-	return zombies and zombies:FindFirstChild("Anom_Salaryman")
+	return uniques and uniques:FindFirstChild("Anom_Worker")
 end
 
 local mode = nil -- the last console choice (for the automatic rematch)

@@ -348,6 +348,8 @@ function M.create(parentFrame, opts)
 
 		-- Frame camera tightly to hero's bounding box
 		local cf, sz = hero:GetBoundingBox()
+		local centerOffset = Vector3.new(-cf.Position.X, -cf.Position.Y + sz.Y * 0.5, -cf.Position.Z)
+		-- Place bottom of hero cleanly at Y = 0
 		local minY = cf.Position.Y - sz.Y * 0.5
 		hero:PivotTo(hero:GetPivot() + Vector3.new(-cf.Position.X, -minY, -cf.Position.Z))
 		local cf2, sz2 = hero:GetBoundingBox()
@@ -415,6 +417,7 @@ function M.create(parentFrame, opts)
 		end
 
 		local t = self.t
+		-- Per-spell live cast animation loop (3.2s cycle for dramatic replay!)
 		local cyc = t % 3.2
 		if self.animKind == "erupt" then
 			local rise = math.clamp(cyc / 0.55, 0, 1)
@@ -437,6 +440,7 @@ function M.create(parentFrame, opts)
 			self.hero:PivotTo(self.heroRestCF * CFrame.Angles(0, t * 0.85, 0))
 		end
 
+		-- Secondary animated elements (orbiting ofuda, foxfire pulse, wave spikes, flame breath)
 		for _, ap in ipairs(self.animParts) do
 			if ap.kind == "orbit" then
 				local a = t * 2.4 + ap.phase
@@ -462,6 +466,7 @@ function M.create(parentFrame, opts)
 			end
 		end
 
+		-- Subtle expanding elemental floor pulse ring
 		if self.ringPart then
 			local pFrac = (t % 2.4) / 2.4
 			local rr = self.ringBaseR * (0.78 + pFrac * 0.45)
@@ -470,6 +475,7 @@ function M.create(parentFrame, opts)
 			self.ringPart.Transparency = baseT + pFrac * (1 - baseT)
 		end
 
+		-- Position orbiting camera cleanly around target center
 		local cp = math.cos(self.pitch)
 		local camOffset = Vector3.new(math.sin(self.yaw) * cp, math.sin(self.pitch), math.cos(self.yaw) * cp) * self.dist
 		local target = Vector3.new(0, self.targetY, 0)
@@ -487,4 +493,3 @@ function M.create(parentFrame, opts)
 end
 
 return M
-

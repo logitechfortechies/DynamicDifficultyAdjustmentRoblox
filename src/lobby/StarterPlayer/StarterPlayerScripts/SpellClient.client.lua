@@ -554,7 +554,6 @@ FX.cast = function(d)
 		if elSfx.sub then sound(elSfx.sub, head.Position, 0.45, elSfx.subPitch or 1, head) end
 	end
 	if root then
-		-- Arcane ground cast sigil + hand spark burst visible to the whole squad!
 		ring(root.Position - Vector3.new(0, 2.7, 0), col, d.skinId and 4.8 or 3.6, 0.36)
 		sparkBurst(root.Position + root.CFrame.LookVector * 1.8 + Vector3.new(0, 0.8, 0), col, col2, d.skinId and 20 or 12, 12, 0.38)
 	end
@@ -694,7 +693,6 @@ FX.beam = function(d)
 	playSkinOr(head.Position, S.SOUNDS.beam, 1.1, 0.85, head, d.sfx, "burst")
 	sound(S.SOUNDS.thunderLow, head.Position, 0.85, 0.88, head)
 	task.delay(1.15, function() if head.Parent then sound(S.SOUNDS.beam, head.Position, 1.0, 0.75, head) end end)
-	-- Pulse shock rings traveling down the beam every 0.35s!
 	task.spawn(function()
 		local rT0 = os.clock()
 		while os.clock() - rT0 < (d.t - 0.2) and head.Parent do
@@ -896,7 +894,6 @@ end
 FX.hail = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
 	dualRing(d.pos, col, col2, d.radius, 0.65)
-	-- Overhead storm halo ring
 	ring(d.pos + Vector3.new(0, 15.5, 0), col, d.radius * 0.9, (d.t or 3.2))
 	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.6, 1, d.radius * 1.6), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 16, 0)) })
 	local pe = emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Rate = 135, Speed = NumberRange.new(30, 46), Lifetime = NumberRange.new(0.42, 0.62),
@@ -940,7 +937,6 @@ FX.serpent = function(d)
 	playSkinOr(d.pos, S.SOUNDS.water, 1.0, 0.95, nil, d.sfx, "cast")
 	sound(S.SOUNDS.beam, d.pos, 0.85, 1.2)
 	shake(d.pos, 0.68, 0.5)
-	-- Surging dragon wake rings & spray bursts marching down the road!
 	task.spawn(function()
 		for s = 1, 8 do
 			local p = d.pos + dir * (L * (s / 8))
@@ -1038,7 +1034,6 @@ FX.yomi = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(120, 32, 190)
 	if d.phase == "arm" then
 		dualRing(d.pos, col, col2, d.radius, 1.02)
-		-- Inward pulling forbidden energy wisps during 1s arming!
 		local holder = anchoredPart({ Size = Vector3.one * 0.4, Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.8, 0)) })
 		local pe = emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Rate = 90, Speed = NumberRange.new(-14, -8), Lifetime = NumberRange.new(0.45, 0.75), Size = NumberSequence.new(1.2, 0.15) })
 		Debris:AddItem(holder, 1.15)
@@ -1072,7 +1067,6 @@ FX.crowHit = function(d)
 	flash(d.pos, col, 3.8, 0.22)
 	sparkBurst(d.pos, col, col2, 16, 20, 0.4)
 	playSkinOr(d.pos, S.SOUNDS.blade, 0.65, 1.65, nil, d.sfx, "burst")
-	-- Glowing vitality siphon orb streaking back to caster!
 	local cRoot = casterRoot(d.caster)
 	if cRoot then
 		local orb = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.55, Material = Enum.Material.Neon, Color = col, CFrame = CFrame.new(d.pos) })
@@ -1137,7 +1131,6 @@ FX.cinematic = function(d)
 					local u = (os.clock() - t0) / dur
 					local env = math.sin(math.clamp(u, 0, 1) * math.pi) ^ 0.7
 					if rootJoint and r0 then
-						-- R6 RootJoint has Y pointing forward/Z pointing up; use local Z for R6, Y for R15
 						local upAxis = (rootJoint.Name == "RootJoint") and Vector3.new(0, 0, liftH * env) or Vector3.new(0, liftH * env, 0)
 						rootJoint.C0 = r0 * CFrame.new(upAxis)
 					end
@@ -1149,7 +1142,6 @@ FX.cinematic = function(d)
 							rSh.C0 = rs0 * CFrame.Angles(math.rad(30 * env), math.rad(55 * env), math.rad(88 * env))
 							lSh.C0 = ls0 * CFrame.Angles(math.rad(30 * env), math.rad(-55 * env), math.rad(-88 * env))
 						else
-							-- Wide forbidden domain / seal arm spread
 							rSh.C0 = rs0 * CFrame.Angles(math.rad(-20 * env), math.rad(-35 * env), math.rad(108 * env))
 							lSh.C0 = ls0 * CFrame.Angles(math.rad(-20 * env), math.rad(35 * env), math.rad(-108 * env))
 						end
@@ -1187,7 +1179,6 @@ FX.cinematic = function(d)
 		TweenService:Create(barTop, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 0, barH) }):Play()
 		TweenService:Create(barBot, TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 0, barH) }):Play()
 
-		-- Atmospheric ColorCorrection tint flash
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "SpellCineCC"
 		cc.TintColor = Color3.new(1, 1, 1):Lerp(col, isMythic and 0.42 or 0.24)
@@ -1197,7 +1188,6 @@ FX.cinematic = function(d)
 		cc.Parent = Lighting
 		Debris:AddItem(cc, dur + 0.5)
 
-		-- Dramatic Camera FOV pull-in during charge -> snap wide on release (respects ADS!)
 		local cam = workspace.CurrentCamera
 		if cam and not _G.IS_ADS then
 			local baseFov = cam.FieldOfView
@@ -1239,7 +1229,6 @@ FX.amaterasu = function(d)
 	local coreCol = d.coreColor or Color3.fromRGB(255, 255, 240)
 	local r = d.radius or 16
 	if d.phase == "charge" then
-		-- Sky Solar Halo + targeting seal + converging golden spears
 		dualRing(d.pos + Vector3.new(0, 24, 0), col, coreCol, r * 1.45, 1.0)
 		dualRing(d.pos, col, col2, r, 0.98)
 		flash(d.pos + Vector3.new(0, 24, 0), col, 22, 0.9)
@@ -1253,7 +1242,6 @@ FX.amaterasu = function(d)
 		playSkinOr(d.pos, S.SOUNDS.celestial, 1.15, 1.12, nil, d.sfx, "cast")
 		sound(S.SOUNDS.chime, d.pos, 0.9, 0.85)
 	else
-		-- Colossal 3-Layer Sunfire Heaven Pillar!
 		pillar(d.pos, col2, col, r * 1.15, 82, 1.15)
 		pillar(d.pos, col, coreCol, r * 0.62, 86, 0.95)
 		flash(d.pos + Vector3.new(0, 4, 0), coreCol, r * 1.9, 0.65)
@@ -1280,7 +1268,6 @@ FX.tsukuyomi = function(d)
 	local r = d.radius or 22
 	if d.phase == "open" then
 		local dur = d.duration or 4.2
-		-- Expanding crimson-indigo Blood-Moon Domain Dome!
 		local dome = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 3, Material = Enum.Material.ForceField, Color = col, Transparency = 0.25, CFrame = CFrame.new(d.pos) })
 		TweenService:Create(dome, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * (r * 2) }):Play()
 		local rim = anchoredPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 3, 3), Material = Enum.Material.Neon, Color = col2, Transparency = 0.25, CFrame = CFrame.new(d.pos + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, 0, math.pi * 0.5) })
@@ -1297,7 +1284,6 @@ FX.tsukuyomi = function(d)
 		end)
 	elseif d.phase == "slash" then
 		local pts = d.targets or {}
-		-- Always draw dramatic domain air-slashes plus direct slashes across every frozen target!
 		local drawPts = {}
 		for _, p in ipairs(pts) do table.insert(drawPts, p) end
 		for k = 1, math.max(3, 5 - #drawPts) do
@@ -1324,7 +1310,6 @@ FX.tsukuyomi = function(d)
 		playSkinOr(d.pos, S.SOUNDS.bladeHeavy, 0.95, 1.18 + math.random() * 0.25, nil, d.sfx, "burst")
 		sound(S.SOUNDS.blade, d.pos, 0.75, 1.45)
 	else
-		-- Domain Shatter Finale!
 		pillar(d.pos, col, coreCol, r * 0.55, 42, 0.75)
 		flash(d.pos + Vector3.new(0, 3, 0), coreCol, r * 1.5, 0.5)
 		dualRing(d.pos, col, col2, r * 1.45, 0.85)
@@ -1351,4 +1336,3 @@ player:GetAttributeChangedSignal("SpellChannel"):Connect(function()
 		pcall(_G.ShowEquippedWeapon)
 	end
 end)
-

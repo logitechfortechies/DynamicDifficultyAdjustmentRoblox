@@ -200,7 +200,7 @@ function M.create(parentFrame, opts)
 
 		local hero = prepareClone(src)
 		hero.Name = "HeroWeapon"
-		-- Rotate cleanly around world Y so weapon's upright side profile faces the +Z camera
+		-- Rotate so the weapon's side profile faces the initial camera cleanly
 		hero:PivotTo(CFrame.Angles(0, math.rad(90), 0))
 		hero.Parent = world
 

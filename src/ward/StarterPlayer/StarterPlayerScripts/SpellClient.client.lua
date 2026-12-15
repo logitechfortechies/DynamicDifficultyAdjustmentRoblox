@@ -1351,4 +1351,3 @@ player:GetAttributeChangedSignal("SpellChannel"):Connect(function()
 		pcall(_G.ShowEquippedWeapon)
 	end
 end)
-

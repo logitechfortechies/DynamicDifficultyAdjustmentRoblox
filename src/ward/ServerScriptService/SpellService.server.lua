@@ -1880,4 +1880,3 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.ORDER, ", ") .. "), loadout per player" .. (IN_LOBBY and ", sparring ring only" or ""))
-

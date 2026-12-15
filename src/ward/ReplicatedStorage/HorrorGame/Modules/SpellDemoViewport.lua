@@ -487,4 +487,3 @@ function M.create(parentFrame, opts)
 end
 
 return M
-

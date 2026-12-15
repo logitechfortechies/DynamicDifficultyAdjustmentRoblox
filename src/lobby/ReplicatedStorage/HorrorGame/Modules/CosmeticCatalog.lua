@@ -862,4 +862,3 @@ function Catalog.flashlightColor(id)
 end
 
 return Catalog
-

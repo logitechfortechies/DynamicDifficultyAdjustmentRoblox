@@ -1,7 +1,7 @@
 -- DistancePerfCuller (client, Lobby & Shimokawa Ward)
 -- Streaming-safe, event-driven distance culler for decorative world Lights, overhead power-line Beams,
 -- and distant ParticleEmitters. Eliminates hundreds of off-range GPU light/beam evaluations while
--- respecting SettingsController (DynamicLights, Particles, PerformanceMode, RenderDistance).
+-- respecting SettingsController (DynamicLights, Particles, PerformanceMode, ViewDistance).
 
 local Players    = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,16 +10,22 @@ local trackedLights = {}    -- [Light] = { host = BasePart, orig = bool }
 local trackedBeams  = {}    -- [Beam]  = { host = BasePart, orig = bool }
 local trackedParts  = {}    -- [ParticleEmitter] = { host = BasePart, orig = bool }
 
+local PROTECTED_FOLDERS = { "ExtractionPoints", "ExtractionSites", "Enemies", "Allies", "SpellFx", "Vehicles", "GunshipFX", "VehicleFX" }
+
 local function isProtected(inst)
+	-- Never cull character flashlights, weather under Camera, intro lights, spell/vehicle VFX, loot beacons, or extraction markers
+	local cam = workspace.CurrentCamera
+	if cam and inst:IsDescendantOf(cam) then return true end
 	local p = inst.Parent
 	if p and p.Name == "TLN_LootBeacon" then return true end
+	if inst:FindFirstAncestor("TLN_Intro") then return true end
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr.Character and inst:IsDescendantOf(plr.Character) then return true end
 	end
-	local ep = workspace:FindFirstChild("ExtractionPoints")
-	if ep and inst:IsDescendantOf(ep) then return true end
-	local en = workspace:FindFirstChild("Enemies")
-	if en and inst:IsDescendantOf(en) then return true end
+	for _, fname in ipairs(PROTECTED_FOLDERS) do
+		local f = workspace:FindFirstChild(fname)
+		if f and inst:IsDescendantOf(f) then return true end
+	end
 	return false
 end
 
@@ -84,7 +90,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local perfMode = s.PerformanceMode == true
 	local dynLightsOn = s.DynamicLights ~= false
 	local particlesOn = s.Particles ~= false
-	local rdScale = math.clamp((tonumber(s.RenderDistance) or 600) / 600, 0.55, 1.35)
+	local rdScale = math.clamp((tonumber(s.ViewDistance or s.RenderDistance) or 600) / 600, 0.55, 1.35)
 
 	local lightMaxSq = ((perfMode and 95 or 155) * rdScale) ^ 2
 	local beamMaxSq  = ((perfMode and 110 or 210) * rdScale) ^ 2

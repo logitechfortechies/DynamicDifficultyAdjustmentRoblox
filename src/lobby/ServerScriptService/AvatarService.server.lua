@@ -10,6 +10,8 @@
 --    outage) the player keeps the built-in survivor gear instead.
 --  * StarterPlayer.LoadCharacterAppearance doesn't apply to this custom
 --    StarterCharacter, which is why this script exists.
+--  * Strips heavy particles/lights/sounds and touch/collision from avatar
+--    accessories so flashy third-party UGC/limiteds cannot degrade FPS.
 
 local Players = game:GetService("Players")
 
@@ -44,6 +46,24 @@ local function stripGear(char)
 	end
 end
 
+-- Keep avatar accessories lightweight: strip particles/lights/sounds and disable physics touch/collision.
+local function sanitizeAccessories(char)
+	for _, obj in ipairs(char:GetChildren()) do
+		if obj:IsA("Accoutrement") then
+			for _, d in ipairs(obj:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+					d.CanTouch = false
+					d.Massless = true
+				elseif d:IsA("ParticleEmitter") or d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Sparkles")
+					or d:IsA("Light") or d:IsA("Sound") then
+					d:Destroy()
+				end
+			end
+		end
+	end
+end
+
 local function ensureFace(char)
 	local head = char:FindFirstChild("Head")
 	if head and not head:FindFirstChildOfClass("Decal") then
@@ -73,6 +93,7 @@ local function dress(player, char)
 	end
 	if char.Parent then
 		stripGear(char)
+		sanitizeAccessories(char)
 		ensureFace(char)
 	end
 end

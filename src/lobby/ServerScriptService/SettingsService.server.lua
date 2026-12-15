@@ -13,6 +13,8 @@ remote.Name = "SettingsRemote"; remote.Parent = remotes
 -- key = expected type, plus numeric range
 local SCHEMA = {
 	MasterVolume    = { "number", 0, 100 },
+	MuteNarrator    = { "boolean" },
+	NarratorMode    = { "number", 0, 2 },
 	FOV             = { "number", 40, 110 },
 	PullbackZ       = { "number", 2.0, 12.0 },
 	ShoulderX       = { "number", 0.0, 4.0 },

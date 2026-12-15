@@ -54,8 +54,8 @@ local BOSS_DEFS = {
 		walkP1 = 14.5,
 		walkP2 = 18.5,
 		jumpPower = 62,
-		yen = 3500,
-		xp = 600,
+		yen = 6500,
+		xp = 750,
 		titleAttr = "UnlockedTitle_ShogunSlayer",
 		titleName = "Shogun Slayer",
 		phaseText = "PHASE II — KEGARE UNLEASHED!",
@@ -75,8 +75,8 @@ local BOSS_DEFS = {
 		walkP1 = 17.5,
 		walkP2 = 22.0,
 		jumpPower = 74,
-		yen = 4200,
-		xp = 750,
+		yen = 8000,
+		xp = 900,
 		titleAttr = "UnlockedTitle_TenguSlayer",
 		titleName = "Storm Breaker",
 		phaseText = "PHASE II — TEMPEST OF YOMI UNLEASHED!",
@@ -248,8 +248,16 @@ local function resolveBossDef(bossId)
 	return BOSS_DEFS.Shogun
 end
 
-local function spawnBoss(spawnPos, triggerName, bossId)
-	if activeBoss and activeBoss.Parent then return false, activeBoss.Name end
+local function spawnBoss(spawnPos, triggerName, bossId, opts)
+	opts = type(opts) == "table" and opts or {}
+	if activeBoss and activeBoss.Parent then
+		if opts.force then
+			pcall(function() activeBoss:Destroy() end)
+			activeBoss = nil
+		else
+			return false, activeBoss.Name
+		end
+	end
 	local def = resolveBossDef(bossId)
 	local tpl = bossTemplates:FindFirstChild(def.templateName) or bossTemplates:FindFirstChild("Boss_KuroganeNoOni")
 	if not tpl then return false, "MissingTemplate" end
@@ -269,7 +277,8 @@ local function spawnBoss(spawnPos, triggerName, bossId)
 	end
 	local playerCount = math.max(1, deployed)
 	local ddaScale = (_G.TLN_DDA and _G.TLN_DDA.squadScale and _G.TLN_DDA.squadScale()) or 1
-	local maxHP = math.floor((def.baseHP + (playerCount - 1) * def.hpPerPlayer) * math.clamp(ddaScale, 0.75, 1.35) + 0.5)
+	local hpMult = tonumber(opts.hpMult) or 1
+	local maxHP = math.floor((def.baseHP + (playerCount - 1) * def.hpPerPlayer) * math.clamp(ddaScale, 0.75, 1.35) * hpMult + 0.5)
 	local hum = boss:FindFirstChildOfClass("Humanoid")
 	local hrp = boss:FindFirstChild("HumanoidRootPart")
 
@@ -763,7 +772,7 @@ local function spawnBoss(spawnPos, triggerName, bossId)
 			task.wait(0.14)
 		end
 	end)
-	return true, def.name
+	return true, def.name, boss, hum
 end
 
 -- Hook Trigger 1: Cursed Well Ritual ProximityPrompt in CastleCourtyard (KUROGANE NO ONI)
@@ -843,10 +852,12 @@ task.spawn(function()
 	end
 end)
 
--- Hook Trigger 3: Automatic Boss Awakening when an Extraction is called (randomly Shogun or Daitengu!)
+-- Hook Trigger 3: Automatic Boss Awakening when an Extraction is called (Survival only; Campaign spawns its own scripted Raid Bosses!)
 task.spawn(function()
+	local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
 	while not hasAutoSpawned do
 		task.wait(2.5)
+		if ws:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) == "Campaign" then continue end
 		local ep = ws:FindFirstChild("ExtractionPoints")
 		if ep and not (activeBoss and activeBoss.Parent) then
 			for _, pt in ipairs(ep:GetChildren()) do
@@ -863,5 +874,10 @@ task.spawn(function()
 end)
 
 _G.SpawnWardBoss = spawnBoss
+_G.TLN_SpawnCampaignBoss = function(bossId, pos, opts)
+	opts = type(opts) == "table" and opts or {}
+	opts.force = true
+	return spawnBoss(pos, "Campaign", bossId, opts)
+end
 _G.GetActiveWardBoss = function() return activeBoss end
 print("[BossService] Active — Kurogane no Oni (Castle Well) & Yomi no Daitengu (Sakura Park Storm Altar) ready.")

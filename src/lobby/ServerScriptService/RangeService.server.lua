@@ -38,7 +38,10 @@ end
 
 local MAX_NPCS     = 12
 local BUTTON_CD    = 0.6
-local BASIC        = { "Anom_Salaryman", "Anom_Clerk", "Anom_Police", "Anom_Nurse" }
+-- Dec 14 2026: Walker / Runner / Wave use Neon's UGC catalog anomalies (the old generic Anom_* and kit
+-- zombies were removed from the lobby)
+local BASIC        = { "Anom_Worker", "Anom_Doctor", "Anom_Maid", "Anom_Elder", "Anom_Soldier" }
+local RUNNERS      = { "Anom_Runner" }
 
 -- Unique anomalies (copied from the ward's templates). HP matches the ward's
 -- EnemyConfig types; at the fence they loop a clip, or repeat a one-shot.
@@ -176,14 +179,17 @@ local minX = mesh and (mesh.Position.X - mesh.Size.X / 2 + 3) or (zone.Position.
 local maxX = mesh and (mesh.Position.X + mesh.Size.X / 2 - 3) or (zone.Position.X + zone.Size.X / 2)
 
 local function basicSpec(runner)
-	local z = ReplicatedStorage:FindFirstChild("ZombieWaveSystemV1")
-	z = z and z:FindFirstChild("Zombies")
 	local list = {}
-	for _, n in ipairs(BASIC) do
-		local t = z and z:FindFirstChild(n)
+	for _, n in ipairs(runner and RUNNERS or BASIC) do
+		local t = uniqueFolder and uniqueFolder:FindFirstChild(n)
 		if t then table.insert(list, t) end
 	end
-	if #list == 0 and z and z:FindFirstChild("NormalZombie1") then table.insert(list, z.NormalZombie1) end
+	if #list == 0 and runner then
+		for _, n in ipairs(BASIC) do
+			local t = uniqueFolder and uniqueFolder:FindFirstChild(n)
+			if t then table.insert(list, t) end
+		end
+	end
 	if #list == 0 then return nil end
 	return {
 		template = list[math.random(1, #list)],

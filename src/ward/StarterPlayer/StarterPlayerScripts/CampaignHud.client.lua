@@ -146,12 +146,18 @@ workspace:GetAttributeChangedSignal("Campaign_Step"):Connect(function()
 	if s == lastStep then return end
 	lastStep = s
 	if player:GetAttribute("InGame") ~= true then return end
+	-- Suppress step-0 center banner while the Helicopter Deployment cinematic shows its own Operation Title Card
+	if s == 0 and _G.HELI_CINEMATIC then return end
 	local t = workspace:GetAttribute("Campaign_Title") or ""
 	if s == 0 then showBanner(t, workspace:GetAttribute("Campaign_Sub"))
 	elseif type(s) == "number" and s > 0 then showBanner("NEW OBJECTIVE", t) end
 end)
 workspace:GetAttributeChangedSignal("Campaign_Complete"):Connect(function()
-	if workspace:GetAttribute("Campaign_Complete") == true then showBanner("CHAPTER 01 COMPLETE", "Last Light") end
+	if workspace:GetAttribute("Campaign_Complete") == true then
+		local ch = tonumber(workspace:GetAttribute("Campaign_Chapter")) or 1
+		local chTitle = tostring(workspace:GetAttribute("Campaign_ChapterTitle") or "Last Light")
+		showBanner(("CHAPTER %02d COMPLETE"):format(ch), chTitle)
+	end
 end)
 
 local accum = 0
@@ -160,10 +166,12 @@ RunService.Heartbeat:Connect(function(dt)
 	if accum < 0.1 then return end
 	accum = 0
 	local campaign = workspace:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) == "Campaign"
-	local inWard = campaign and player:GetAttribute("InGame") == true and not _G.MENU_OPEN
+	local inWard = campaign and player:GetAttribute("InGame") == true and not _G.MENU_OPEN and not _G.HELI_CINEMATIC
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	scale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.6, 1.3)
 	local step = workspace:GetAttribute("Campaign_Step")
+	local ch = tonumber(workspace:GetAttribute("Campaign_Chapter")) or 1
+	local totalSteps = math.max(1, tonumber(workspace:GetAttribute("Campaign_TotalSteps")) or 8)
 	local evacOpen = false
 	local pts = workspace:FindFirstChild("ExtractionPoints")
 	if pts then
@@ -174,9 +182,9 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	-- once evac is open, ExtractionHud takes the corner back; the panel moves down
 	box.Position = evacOpen and UDim2.new(1, -24, 0, 134) or UDim2.new(1, -24, 0, 70)
-	box.Visible = inWard and root ~= nil and type(step) == "number"
+	box.Visible = inWard and root ~= nil and type(step) == "number" and step > 0
 	if box.Visible then
-		kicker.Text = step == 0 and "CHAPTER 01" or ("CHAPTER 01   \u{00B7}   OBJECTIVE %d / 8"):format(step)
+		kicker.Text = ("CHAPTER %02d   \u{00B7}   OBJECTIVE %d / %d"):format(ch, step, totalSteps)
 		title.Text = workspace:GetAttribute("Campaign_Title") or ""
 		local parts = {}
 		local target = workspace:GetAttribute("Campaign_Target")
@@ -202,8 +210,11 @@ RunService.Heartbeat:Connect(function(dt)
 		diamond.BackgroundColor3 = AMBER:Lerp(Color3.fromRGB(255, 236, 170), pulse * 0.5)
 	end
 	if not showWp then wpTarget = nil end
+	-- Hide legacy Campaign boss bar when BossClient's dedicated Raid Boss HUD is active (prevents duplicate bars!)
+	local raidBossHud = player.PlayerGui:FindFirstChild("BossHudGui")
+	local raidBossShowing = raidBossHud and raidBossHud:FindFirstChild("BossBar") and raidBossHud.BossBar.Visible
 	local bn = workspace:GetAttribute("Campaign_Boss")
-	local showBoss = inWard and type(bn) == "string" and bn ~= ""
+	local showBoss = inWard and not raidBossShowing and type(bn) == "string" and bn ~= ""
 	bossFrame.Visible = showBoss
 	if showBoss then
 		bossName.Text = bn

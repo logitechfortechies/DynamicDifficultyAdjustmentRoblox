@@ -191,6 +191,20 @@ for _, t in ipairs(CORE) do
 	pcall(function() StarterGui:SetCoreGuiEnabled(t, false) end)
 end
 
+-- Dec 14 2026: the cinematic intro (Raijin 1-1 over the cordon wall, then the logo) plays once per
+-- join before the title. It ends on black, which is where the title's own fade starts.
+do
+	local okIntro, Intro = pcall(function()
+		return require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("IntroCinematic", 10))
+	end)
+	if okIntro and Intro then
+		gui.Enabled = false
+		local okPlay, err = pcall(Intro.play)
+		if not okPlay then warn("IntroCinematic failed: " .. tostring(err)) end
+		gui.Enabled = true
+	end
+end
+
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name = "MenuGrade"
 grade.Saturation = -0.35

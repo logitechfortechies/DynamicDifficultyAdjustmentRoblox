@@ -67,11 +67,11 @@ local HINTS_WARD = {
 	"Need heavy firepower? Raijin Priority Strike owners can press [U] once per raid for a gunship sweep.",
 }
 local HINTS_CAMPAIGN = {
-	"CHAPTER 1: Start at the JGSDF Field Post in Hoshizora to read the last SITREP.",
-	"Starting the arcade generator lights up HOSHIZORA VISION — prepare to defend for 90 seconds.",
-	"Look for the \u{68EE} nameplate in Sakuragaoka Lane 2 to recover Dr. Mori's quarantine key.",
-	"Cross the Old Bridge carefully — anomalies ambush from both banks once you step onto the span.",
-	"The Oni of Shimokawa-jo guards the cursed castle well. Use courtyard braziers and barricades for cover.",
+	"CHAPTER 1 (LAST LIGHT): Insert aboard Kestrel 2, re-light HOSHIZORA VISION, and defeat Kurogane no Oni.",
+	"CHAPTER 2 (STORM OVER SAKURA PARK): Recover two Storm Resonators and ground Yomi no Daitengu beneath the thunder.",
+	"CHAPTER 3 (ECLIPSE OF SHIMOKAWA): Shatter Signal 121.5's three Hijack Relays and conquer the Dual Raid Boss Gauntlet.",
+	"Tune your Narrator Channel or mute narrator TTS anytime under Settings > AUDIO (or right on the radio HUD card).",
+	"Press [F] right before Kurogane no Oni or Yomi no Daitengu strikes to stagger them for massive damage.",
 }
 
 local function trackText(s)
@@ -87,7 +87,10 @@ local function buildLoading(title, kicker, note)
 	new("UIGradient", { Parent = black, Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(22, 24, 28), Color3.fromRGB(6, 7, 9)) })
 
 	-- Subtle atmospheric Ward backdrop photo + heavy dark veil (cohesive with start LoadingScreen)
-	local isCampaign = type(title) == "string" and (title:upper():find("LIGHT") or (type(note) == "string" and note:upper():find("LIGHT")))
+	local upT = type(title) == "string" and title:upper() or ""
+	local upN = type(note) == "string" and note:upper() or ""
+	local upK = type(kicker) == "string" and kicker:upper() or ""
+	local isCampaign = upT:find("LIGHT") or upT:find("STORM") or upT:find("ECLIPSE") or upN:find("LIGHT") or upN:find("STORM") or upN:find("ECLIPSE") or upK:find("CHAPTER") or upK:find("KESTREL")
 	local isSanctuary = type(title) == "string" and title:upper():find("SANCTUARY") ~= nil
 	local shot = isCampaign and WARD_SHOTS[1] or WARD_SHOTS[math.random(1, #WARD_SHOTS)]
 	if not isSanctuary then
@@ -600,10 +603,14 @@ queueEvent.OnClientEvent:Connect(function(ev)
 	if type(ev) ~= "table" then return end
 	if ev.kind == "depart" then
 		local def = PlaceConfig.MODES[ev.mode] or {}
+		local chDef = (ev.mode == "Campaign" and PlaceConfig.getChapter) and PlaceConfig.getChapter(ev.chapter or 1) or nil
 		message = nil
 		local pads = workspace:FindFirstChild("Lobby") and workspace.Lobby:FindFirstChild("QueuePads")
 		local pad = pads and type(ev.pad) == "string" and pads:FindFirstChild(ev.pad)
-		if pad and pad:FindFirstChild("Vehicles") then
+		if chDef then
+			MenuKit.sound(MenuKit.SND.click, 0.35)
+			showLoading(def.map or "SHIMOKAWA WARD", "KESTREL 2   \u{00B7}   " .. chDef.tag .. " HELICOPTER INSERTION", chDef.title)
+		elseif pad and pad:FindFirstChild("Vehicles") then
 			convoyDeparture(pad, tonumber(ev.rollAt), def)
 		else
 			MenuKit.sound(MenuKit.SND.click, 0.35)

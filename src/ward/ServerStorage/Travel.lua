@@ -40,7 +40,7 @@ local function teleport(placeId, players, options)
 	return false, lastErr
 end
 
-function Travel.toMatch(players, mode)
+function Travel.toMatch(players, mode, extra)
 	local def = PlaceConfig.MODES[mode]
 	if not def or not def.enabled then return false, "That mode isn't open yet." end
 	if def.placeId == 0 then
@@ -55,7 +55,11 @@ function Travel.toMatch(players, mode)
 	-- the match place that has room for all of them (or starts a new one), so
 	-- squads share the ward with other squads and friends can join directly.
 	local options = Instance.new("TeleportOptions")
-	options:SetTeleportData({ from = "Lobby", mode = mode, squad = ids })
+	local tpData = { from = "Lobby", mode = mode, squad = ids }
+	if type(extra) == "table" and extra.chapter ~= nil then
+		tpData.chapter = math.clamp(math.floor(tonumber(extra.chapter) or 1), 1, 3)
+	end
+	options:SetTeleportData(tpData)
 	if def.private then
 		-- a reserved server for this squad only (Campaign): nobody else drops in
 		local okR, code = pcall(TeleportService.ReserveServer, TeleportService, def.placeId)

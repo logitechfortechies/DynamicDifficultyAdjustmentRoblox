@@ -345,7 +345,6 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 		return { ok = true, level = newLv, isNew = isNew, remaining = nextCount, msg = msg, data = serialize(prof) }
 	end
 
-	-- Per-weapon high-poly 3D skin equip: (action="equipWeaponSkin", weaponId, skinId)
 	if action == "equipWeaponSkin" then
 		local weaponId, skinId = tostring(category or ""), tostring(itemId or "Standard")
 		if not Catalog.getWeapon(weaponId) then
@@ -459,7 +458,6 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 	return { ok = false, msg = "Invalid action.", data = serialize(prof) }
 end
 
--- Server-to-server atomic cosmetic grant hook (used by LootboxService)
 _G.TLN_GrantCosmetic = function(player, category, itemId, autoEquip, stackable)
 	local prof = profiles[player]
 	if not prof then loadProfile(player); prof = profiles[player] end

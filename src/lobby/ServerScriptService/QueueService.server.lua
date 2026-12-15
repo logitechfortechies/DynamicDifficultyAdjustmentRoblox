@@ -121,8 +121,9 @@ local function depart(pad)
 	pad.model:SetAttribute("DepartedAt", rollAt)
 	if pad.convoy then setBoarded(squad, true) end
 	publish(pad)
+	local ch = pad.mode == "Campaign" and (pad.chapter or (squad[1] and tonumber(squad[1]:GetAttribute("SelectedChapter"))) or 1) or nil
 	for _, p in ipairs(squad) do
-		queueEvent:FireClient(p, { kind = "depart", mode = pad.mode, pad = pad.model.Name, rollAt = rollAt })
+		queueEvent:FireClient(p, { kind = "depart", mode = pad.mode, chapter = ch, pad = pad.model.Name, rollAt = rollAt })
 	end
 	task.wait(pad.convoy and CONVOY_DELAY or DEPART_DELAY)
 	local still = {}
@@ -130,7 +131,7 @@ local function depart(pad)
 		if p.Parent and p:GetAttribute("Mode") == "Lobby" then table.insert(still, p) end
 	end
 	local ok, message = false, "Nobody is left in the squad."
-	if #still > 0 then ok, message = Travel.toMatch(still, pad.mode) end
+	if #still > 0 then ok, message = Travel.toMatch(still, pad.mode, ch and { chapter = ch } or nil) end
 	if ok then
 		print(("[QueueService] %d player(s) left for %s"):format(#still, pad.mode))
 		-- they're on their way; the convoy is out of sight by now
@@ -249,7 +250,7 @@ if not hubDeploy then
 	hubDeploy.Parent = HG.Remotes
 end
 local lastDeploy = {}
-hubDeploy.OnServerEvent:Connect(function(player, mode)
+hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
 	if type(mode) ~= "string" then return end
 	if os.clock() - (lastDeploy[player] or 0) < 2 then return end
 	lastDeploy[player] = os.clock()
@@ -258,8 +259,16 @@ hubDeploy.OnServerEvent:Connect(function(player, mode)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 then return end
+	local ch = math.clamp(math.floor(tonumber(chapterNum) or 1), 1, 3)
+	if mode == "Campaign" then
+		player:SetAttribute("SelectedChapter", ch)
+	end
 	for _, pad in pairs(pads) do
 		if pad.mode == mode and pad.state ~= "Departing" and pad.state ~= "Locked" then
+			if mode == "Campaign" then
+				pad.chapter = ch
+				pad.model:SetAttribute("Chapter", ch)
+			end
 			local spot
 			if pad.zone then
 				local z = pad.zone

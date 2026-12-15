@@ -39,6 +39,8 @@ local CAM_DEFAULTS = {
 
 local DEFAULTS = {
 	MasterVolume    = 100,
+	MuteNarrator    = false,
+	NarratorMode    = 0, -- 0 = Dual (121.5 + Oracle Kagura), 1 = Signal 121.5 Only, 2 = Oracle Kagura Only
 	FOV             = 70,
 	PullbackZ       = 5.4,
 	ShoulderX       = 1.6,
@@ -386,6 +388,11 @@ end)
 -- 7) Master Apply Function
 local function apply(changedKey)
 	master.Volume = S.MasterVolume / 100
+	player:SetAttribute("MuteNarrator", S.MuteNarrator == true)
+	player:SetAttribute("NarratorMode", math.clamp(math.floor(tonumber(S.NarratorMode) or 0), 0, 2))
+	if type(_G.TLN_OnNarratorSettingsChanged) == "function" then
+		pcall(_G.TLN_OnNarratorSettingsChanged, S.MuteNarrator == true, S.NarratorMode)
+	end
 
 	_G.CAM_CFG = _G.CAM_CFG or {}
 	_G.CAM_CFG.FOV       = S.FOV
@@ -490,6 +497,18 @@ local function refreshAllViews()
 	end
 end
 _G.__settingsRefresh = refreshAllViews
+_G.SetNarratorMuted = function(muted)
+	S.MuteNarrator = muted == true
+	apply("MuteNarrator")
+	refreshAllViews()
+	save()
+end
+_G.SetNarratorMode = function(modeIdx)
+	S.NarratorMode = math.clamp(math.floor(tonumber(modeIdx) or 0), 0, 2)
+	apply("NarratorMode")
+	refreshAllViews()
+	save()
+end
 
 -- Settings > CONTROLS: a changed key saves with the rest (SettingsService checks it)
 local bindsLoading = false
@@ -802,12 +821,95 @@ local function populateRESettings(scrollContainer, compact)
 		return btn
 	end
 
+	local function addCycle(key, labelText, hintText, options)
+		local hasHint = (not compact) and hintText and hintText ~= ""
+		local h = compact and 32 or (hasHint and 44 or 36)
+		local card = Instance.new("Frame")
+		card.Name = "Cycle_" .. key
+		card.Size = UDim2.new(1, 0, 0, h)
+		card.BackgroundColor3 = RE.CardBg
+		card.BorderColor3 = RE.CardBorder
+		card.BorderSizePixel = 1
+		card.LayoutOrder = nextOrder()
+		card.Parent = scrollContainer
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, compact and -138 or -184, 0, hasHint and 18 or h)
+		lbl.Position = UDim2.fromOffset(10, hasHint and 5 or 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.Code
+		lbl.TextSize = compact and 10 or 12
+		lbl.TextColor3 = RE.LabelText
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Text = labelText
+		lbl.Parent = card
+
+		if hasHint then
+			local hl = Instance.new("TextLabel")
+			hl.Size = UDim2.new(1, -190, 0, 14)
+			hl.Position = UDim2.fromOffset(10, 24)
+			hl.BackgroundTransparency = 1
+			hl.Font = Enum.Font.Code
+			hl.TextSize = 10
+			hl.TextColor3 = RE.HintText
+			hl.TextXAlignment = Enum.TextXAlignment.Left
+			hl.Text = hintText
+			hl.Parent = card
+		end
+
+		local btn = Instance.new("TextButton")
+		btn.Name = "Btn"
+		btn.AnchorPoint = Vector2.new(1, 0.5)
+		btn.Position = UDim2.new(1, -8, 0.5, 0)
+		btn.Size = UDim2.fromOffset(compact and 126 or 172, compact and 20 or 24)
+		btn.BorderSizePixel = 1
+		btn.AutoButtonColor = false
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = compact and 9 or 10
+		btn.BackgroundColor3 = RE.BtnBg
+		btn.BorderColor3 = RE.BtnBorder
+		btn.TextColor3 = RE.ValueText
+		btn.Parent = card
+
+		local function refresh()
+			local idx = math.clamp(math.floor(tonumber(S[key]) or 0), 0, #options - 1)
+			btn.Text = "◂  " .. tostring(options[idx + 1] or "") .. "  ▸"
+		end
+
+		btn.MouseEnter:Connect(function()
+			playUi(UI_HOVER_SOUND, 0.14)
+			btn.BackgroundColor3 = RE.BtnHoverBg
+			btn.BorderColor3 = RE.BtnHoverBdr
+		end)
+		btn.MouseLeave:Connect(function()
+			btn.BackgroundColor3 = RE.BtnBg
+			btn.BorderColor3 = RE.BtnBorder
+		end)
+		btn.Activated:Connect(function()
+			playUi(UI_CLICK_SOUND, 0.28)
+			local cur = math.clamp(math.floor(tonumber(S[key]) or 0), 0, #options - 1)
+			S[key] = (cur + 1) % #options
+			apply(key)
+			refreshAllViews()
+			save()
+		end)
+
+		table.insert(myRefreshers, refresh)
+		refresh()
+	end
+
 	-- === BUILD ALL SECTIONS ===
 	addSection("PERFORMANCE PRESET")
 	addToggle("PerformanceMode", "PERFORMANCE MODE (FPS BOOST)", "One-click max FPS: lowers shadows, rain, FX, lights & materials", true)
 
 	addSection("AUDIO")
 	addSlider("MasterVolume", "Master Volume", 0, 100, 1, "%d%%")
+	addToggle("MuteNarrator", "Mute Narrator Voice", "Silence Signal 121.5 & Oracle Kagura voice TTS (subtitles remain on)")
+	addCycle("NarratorMode", "Narrator Channel", "Choose Signal 121.5, Shrine Oracle Kagura, or Dual Banter", {
+		"DUAL (121.5 + KAGURA)",
+		"SIGNAL 121.5 ONLY",
+		"ORACLE KAGURA ONLY",
+	})
 
 	addSection("CAMERA")
 	addSlider("FOV",         "FOV",           40, 110, 1,    "%.0f")

@@ -294,6 +294,7 @@ end
 local P = tabFrames.PLAY
 local MODES = { "Survival", "Campaign" }
 local modeIndex = 1
+local selectedChapter = 1
 local briefCol = frame(P, { Position = UDim2.fromOffset(1220, 0), Size = UDim2.fromOffset(660, 856), BackgroundTransparency = 1, ZIndex = 2 })
 header(briefCol, "Raid brief", 0, 0, 400)
 local squadNote = text(briefCol, "", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.DIM, sz = UDim2.fromOffset(300, 22), pos = UDim2.fromOffset(660, 0),
@@ -327,6 +328,15 @@ local modeLine = text(card, "", { font = OSW(), size = 14, color = C.DIM, sz = U
 local nextMode = button(card, ">", { sz = UDim2.fromOffset(46, 46), pos = UDim2.fromOffset(596, 102), size = 22, z = 6 })
 local modeSurvPill = button(briefCol, "Survival", { sz = UDim2.fromOffset(132, 26), pos = UDim2.fromOffset(148, -2), size = 13, z = 6 })
 local modeCampPill = button(briefCol, "Campaign", { sz = UDim2.fromOffset(132, 26), pos = UDim2.fromOffset(286, -2), size = 13, z = 6 })
+
+-- 3-Chapter selector strip (shown on the Raid Brief card when Campaign is selected!)
+local chStrip = frame(card, { Name = "ChapterStrip", Position = UDim2.fromOffset(22, 62), Size = UDim2.fromOffset(556, 32), BackgroundTransparency = 1, Visible = false, ZIndex = 6 })
+local chPills = {}
+local CH_SHORT = { "CH 01 · LAST LIGHT", "CH 02 · STORM PARK", "CH 03 · ECLIPSE" }
+for ci = 1, 3 do
+	local pb = button(chStrip, CH_SHORT[ci], { sz = UDim2.fromOffset(178, 30), pos = UDim2.fromOffset((ci - 1) * 186, 0), size = 12, z = 7 })
+	chPills[ci] = pb
+end
 
 local function tile(parent, x, y, w, h, label)
 	local t = frame(parent, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = C.INK, BackgroundTransparency = 0.3, ZIndex = 3 })
@@ -398,23 +408,43 @@ local function modeKey() return MODES[modeIndex] end
 local function refreshPlay()
 	local key = modeKey()
 	local def = PlaceConfig.MODES[key] or {}
-	briefShot.Image = BRIEF_SHOTS[key] or BRIEF_SHOTS.Survival
-	kicker.Text = track((def.kicker or key):gsub("%s+", " "))
-	kickerBox.Size = UDim2.fromOffset(canvasX(kicker.TextBounds.X) + 18, 28)
-	modeTitle.Text = track(def.title or key:upper())
-	modeMap.Text = "Shimokawa Ward  \u{00B7}  sealed quarantine zone"
-	modeLine.Text = key == "Campaign" and "Story chapter  \u{00B7}  private squad  \u{00B7}  up to " .. (def.squadMax or 4)
-		or "Extraction  \u{00B7}  public server  \u{00B7}  up to " .. (PlaceConfig.MATCH_SERVER_SIZE or 12) .. " survivors"
-	tPressV.Text = "ADAPTS TO YOU"
-	tPressS.Text = "Grows the longer you last out there"
-	tTimeV.Text = "NIGHT"
-	tTimeS.Text = "The ward never sees the sun"
+	local isCamp = (key == "Campaign")
+	local chDef = (isCamp and PlaceConfig.getChapter) and PlaceConfig.getChapter(selectedChapter) or nil
+	chStrip.Visible = isCamp
+	if isCamp and chDef then
+		for ci = 1, 3 do
+			local pb = chPills[ci]
+			local active = (ci == selectedChapter)
+			local done = player:GetAttribute("Campaign" .. ci .. "Done") == true
+			pb.Text = CH_SHORT[ci] .. (done and "  ✓" or "")
+			pb.BackgroundColor3 = active and C.AMBER or BTN_BG
+			pb.TextColor3 = C.BONE
+		end
+		briefShot.Image = chDef.image or BRIEF_SHOTS.Campaign
+		kicker.Text = track((chDef.tag .. " · KESTREL 2 INSERTION"):gsub("%s+", " "))
+		kickerBox.Size = UDim2.fromOffset(canvasX(kicker.TextBounds.X) + 18, 28)
+		modeTitle.Text = track(chDef.title)
+		modeMap.Text = ("Boss: %s   \u{00B7}   Clear %s%s (+%s%s 1st)"):format(
+			chDef.boss, SYM, fmtYen(chDef.rewardYen), SYM, fmtYen(chDef.firstClearBonus))
+		modeLine.Text = "Helicopter insertion  \u{00B7}  private squad  \u{00B7}  up to " .. (def.squadMax or 4)
+	else
+		briefShot.Image = BRIEF_SHOTS[key] or BRIEF_SHOTS.Survival
+		kicker.Text = track((def.kicker or key):gsub("%s+", " "))
+		kickerBox.Size = UDim2.fromOffset(canvasX(kicker.TextBounds.X) + 18, 28)
+		modeTitle.Text = track(def.title or key:upper())
+		modeMap.Text = "Shimokawa Ward  \u{00B7}  sealed quarantine zone"
+		modeLine.Text = "Extraction  \u{00B7}  public server  \u{00B7}  up to " .. (PlaceConfig.MATCH_SERVER_SIZE or 12) .. " survivors"
+	end
+	tPressV.Text = isCamp and (chDef and chDef.boss or "RAID BOSS") or "ADAPTS TO YOU"
+	tPressS.Text = isCamp and "Scripted story boss showdown" or "Grows the longer you last out there"
+	tTimeV.Text = isCamp and (selectedChapter == 2 and "THUNDERSTORM" or (selectedChapter == 3 and "BLOOD MOON" or "NIGHT RAIN")) or "NIGHT"
+	tTimeS.Text = isCamp and "Kestrel 2 helicopter insertion" or "The ward never sees the sun"
 	local v = kitValue()
 	tKitV.Text = SYM .. fmtYen(v)
 	tKitS.Text = v > 0 and "at stake if you die" or "you carry nothing of value"
-	tServV.Text = key == "Campaign" and "PRIVATE" or "PUBLIC"
-	tServS.Text = key == "Campaign" and "Only your squad" or "Other survivors can join"
-	blurb.Text = def.blurb or ""
+	tServV.Text = isCamp and "PRIVATE" or "PUBLIC"
+	tServS.Text = isCamp and "Only your squad" or "Other survivors can join"
+	blurb.Text = (chDef and chDef.blurb) or def.blurb or ""
 	local queued = player:GetAttribute("QueuePad")
 	if queued then
 		deployBtn.Text = track("IN THE CONVOY")
@@ -425,9 +455,9 @@ local function refreshPlay()
 		setDisabled(deployBtn, true, true)
 		deployNote.Text = "Not open yet."
 	else
-		deployBtn.Text = "\u{2191}  " .. track("DEPLOY")
+		deployBtn.Text = isCamp and ("\u{2191}  " .. track(("DEPLOY CH %02d"):format(selectedChapter))) or ("\u{2191}  " .. track("DEPLOY"))
 		setDisabled(deployBtn, false, true)
-		deployNote.Text = key == "Campaign" and "Boards the campaign convoy in the market." or "Boards the army convoy on the north road."
+		deployNote.Text = isCamp and ("Deploys via Kestrel 2 helicopter into " .. (chDef and chDef.title or "Campaign") .. ".") or "Boards the army convoy on the north road."
 	end
 	-- left cards
 	local built, ready = 0, 0
@@ -522,6 +552,15 @@ end)
 modeSurvPill.Activated:Connect(function()
 	if modeIndex ~= 1 then MenuKit.sound(MenuKit.SND.click, 0.25); modeIndex = 1; refreshPlay() end
 end)
+for ci = 1, 3 do
+	chPills[ci].Activated:Connect(function()
+		if selectedChapter ~= ci then
+			MenuKit.sound(MenuKit.SND.click, 0.25)
+			selectedChapter = ci
+			refreshPlay()
+		end
+	end)
+end
 modeCampPill.Activated:Connect(function()
 	if modeIndex ~= 2 then MenuKit.sound(MenuKit.SND.click, 0.25); modeIndex = 2; refreshPlay() end
 end)
@@ -545,7 +584,7 @@ local function closeHub() end -- forward
 deployBtn.Activated:Connect(function()
 	if deployBtn:GetAttribute("Disabled") or not hubDeploy then return end
 	MenuKit.sound(MenuKit.SND.click, 0.35)
-	hubDeploy:FireServer(modeKey())
+	hubDeploy:FireServer(modeKey(), selectedChapter)
 	closeHub()
 end)
 
@@ -928,50 +967,51 @@ end
 local TA = tabFrames.TASKS
 local story = panel(TA, { Position = UDim2.fromOffset(40, 0), Size = UDim2.fromOffset(560, 800), ZIndex = 2 })
 frame(story, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-text(story, track("THE STORY"), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(500, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
-text(story, "SHIMOKAWA WARD, NOVEMBER", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(500, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
-local ch1StateLbl = nil
-local CHAPTERS = {
-	{ tag = "PROLOGUE", title = "The First Night", state = "SEEN", text = "23:41. The dead reach the relay gate, drawn by the generator. The ward goes dark." },
-	{ tag = "CHAPTER 1", title = "Last Light", state = "OPEN", text = "Someone is still broadcasting. Re-light HOSHIZORA VISION, find Dr. Mori, and follow her notes to the castle well." },
-	{ tag = "CHAPTER 2", title = "\u{2014}", state = "LOCKED", text = "Finish Last Light." },
-	{ tag = "CHAPTER 3", title = "\u{2014}", state = "LOCKED", text = "" },
+text(story, track("THE CAMPAIGN"), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(500, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
+text(story, "3-CHAPTER STORY · KESTREL 2 INSERTION · CLICK TO SELECT", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(510, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
+local taskChapterSel = 1
+local chCards = {} -- [1..3] -> { btn, stroke, stLbl, tagLbl }
+local STORY_ENTRIES = {
+	{ ch = 0, tag = "PROLOGUE", title = "The First Night", text = "23:41. The dead reach the relay gate, drawn by the generator. The ward goes dark." },
+	{ ch = 1, tag = "CHAPTER 01", title = PlaceConfig.CAMPAIGN_CHAPTERS[1].title, text = PlaceConfig.CAMPAIGN_CHAPTERS[1].blurb },
+	{ ch = 2, tag = "CHAPTER 02", title = PlaceConfig.CAMPAIGN_CHAPTERS[2].title, text = PlaceConfig.CAMPAIGN_CHAPTERS[2].blurb },
+	{ ch = 3, tag = "CHAPTER 03", title = PlaceConfig.CAMPAIGN_CHAPTERS[3].title, text = PlaceConfig.CAMPAIGN_CHAPTERS[3].blurb },
 }
-for i, ch in ipairs(CHAPTERS) do
-	local y = 84 + (i - 1) * 168
-	local c = frame(story, { Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(528, 156), BackgroundColor3 = C.PANEL,
-		BackgroundTransparency = ch.state == "LOCKED" and 0.6 or 0.25, ZIndex = 3 })
-	MenuKit.stroke(c, ch.state == "OPEN" and C.AMBER or C.LINE, ch.state == "OPEN" and 0.3 or 0.8)
-	text(c, track(ch.tag), { font = GOT(Enum.FontWeight.Bold), size = 12, color = ch.state == "OPEN" and C.AMBER or C.DIM, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(20, 18), z = 4 })
-	local stLbl = text(c, ch.state, { font = GOT(Enum.FontWeight.Bold), size = 12, color = ch.state == "SEEN" and C.GREEN or (ch.state == "OPEN" and C.AMBER or C.FAINT),
-		sz = UDim2.fromOffset(160, 16), pos = UDim2.fromOffset(508, 18), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
-	if i == 2 then ch1StateLbl = stLbl end
-	text(c, track(ch.title:upper()), { font = OSW(Enum.FontWeight.Bold), size = 30, color = ch.state == "LOCKED" and C.FAINT or C.BONE, sz = UDim2.fromOffset(480, 36), pos = UDim2.fromOffset(20, 40), z = 4 })
-	text(c, ch.text, { size = 15, color = ch.state == "LOCKED" and C.FAINT or C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(488, 60), pos = UDim2.fromOffset(20, 84), z = 4 })
+local refreshTasks -- forward
+for i, ent in ipairs(STORY_ENTRIES) do
+	local y = 84 + (i - 1) * 172
+	local isPlayable = ent.ch > 0
+	local c = new(isPlayable and "TextButton" or "Frame", {
+		Text = isPlayable and "" or nil,
+		AutoButtonColor = isPlayable and false or nil,
+		Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(528, 160),
+		BackgroundColor3 = C.PANEL, BackgroundTransparency = isPlayable and 0.26 or 0.45,
+		BorderSizePixel = 0, ZIndex = 3, Parent = story,
+	})
+	local st = MenuKit.stroke(c, isPlayable and C.AMBER or C.LINE, isPlayable and 0.45 or 0.8)
+	local tagLbl = text(c, track(ent.tag), { font = GOT(Enum.FontWeight.Bold), size = 12, color = isPlayable and C.AMBER or C.DIM, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(20, 16), z = 4 })
+	local stLbl = text(c, isPlayable and "OPEN" or "SEEN", { font = GOT(Enum.FontWeight.Bold), size = 12, color = isPlayable and C.AMBER or C.GREEN,
+		sz = UDim2.fromOffset(180, 16), pos = UDim2.fromOffset(508, 16), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
+	text(c, track(ent.title:upper()), { font = OSW(Enum.FontWeight.Bold), size = 28, color = C.BONE, sz = UDim2.fromOffset(490, 34), pos = UDim2.fromOffset(20, 36), z = 4 })
+	text(c, ent.text, { size = 14, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(488, 72), pos = UDim2.fromOffset(20, 74), z = 4 })
+	if isPlayable then
+		chCards[ent.ch] = { btn = c, stroke = st, stLbl = stLbl, tagLbl = tagLbl }
+		c.Activated:Connect(function()
+			MenuKit.sound(MenuKit.SND.click, 0.25)
+			taskChapterSel = ent.ch
+			selectedChapter = ent.ch
+			refreshTasks()
+		end)
+	end
 end
 local brief = panel(TA, { Position = UDim2.fromOffset(620, 0), Size = UDim2.fromOffset(720, 800), ZIndex = 2 })
 frame(brief, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-text(brief, track("CHAPTER 1 · LAST LIGHT"), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(660, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
-text(brief, "THE ROUTE - PRIVATE SQUAD, EVAC AT THE END", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(660, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
-local STEPS = {
-	"Read the SITREP at the field post on the Hoshizora crossing",
-	"Start the arcade generator - HOSHIZORA VISION goes on air",
-	"Hold the arcade for 90 seconds until Dr. Mori answers",
-	"Search Dr. Mori's house in Sakuragaoka for the quarantine key",
-	"Open the hospital's quarantine wing and find her notes",
-	"Cross the old bridge - both banks will come for you",
-	"Kill the Oni of Shimokawa-j\u{014D} at the castle plaza",
-	"Get back to the EVAC LZ for Kestrel 2",
-}
-for i, s in ipairs(STEPS) do
-	local y = 88 + (i - 1) * 66
-	local n = frame(brief, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(24, y), BackgroundColor3 = C.PANEL, ZIndex = 3 })
-	MenuKit.stroke(n, C.LINE, 0.6)
-	text(n, tostring(i), { font = OSW(Enum.FontWeight.Medium), size = 18, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 4 })
-	text(brief, s, { font = GOT(Enum.FontWeight.Medium), size = 17, color = C.SOFT, wrap = true, sz = UDim2.fromOffset(620, 40), pos = UDim2.fromOffset(76, y - 2), z = 3 })
-end
-local campaignBtn = button(brief, "Deploy to Last Light", { sz = UDim2.fromOffset(672, 64), pos = UDim2.fromOffset(24, 712), size = 22, z = 4 })
+local briefHeader = text(brief, track("CHAPTER 01 · LAST LIGHT"), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(660, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
+local briefSub = text(brief, "", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(670, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
+local briefStepsBox = frame(brief, { Position = UDim2.fromOffset(0, 78), Size = UDim2.fromOffset(720, 620), BackgroundTransparency = 1, ZIndex = 3 })
+local campaignBtn = button(brief, "Deploy to Chapter 01", { primary = true, sz = UDim2.fromOffset(672, 64), pos = UDim2.fromOffset(24, 712), size = 22, z = 4 })
 campaignBtn.Activated:Connect(function()
+	selectedChapter = taskChapterSel
 	modeIndex = 2
 	setTab("PLAY")
 end)
@@ -994,7 +1034,7 @@ filesBtn.Activated:Connect(function()
 		say("The file reader isn't ready.", C.RED)
 	end
 end)
-local function refreshTasks()
+function refreshTasks()
 	recRows["RAIDS"].Text = tostring(stat("Raids"))
 	recRows["EXTRACTS"].Text = tostring(stat("Extracts"))
 	recRows["DEATHS"].Text = tostring(stat("Deaths"))
@@ -1002,11 +1042,36 @@ local function refreshTasks()
 	recRows["FILES FOUND"].Text = tostring(tonumber(player:GetAttribute("FilesFound")) or 0)
 	local safes = player:GetAttribute("SafesOpened")
 	recRows["SAFES OPENED"].Text = tostring(type(safes) == "string" and safes ~= "" and #string.split(safes, ",") or 0)
-	if ch1StateLbl then
-		local done = player:GetAttribute("Campaign1Done") == true
-		ch1StateLbl.Text = done and "COMPLETED" or "OPEN"
-		ch1StateLbl.TextColor3 = done and C.GREEN or C.AMBER
+
+	for ci = 1, 3 do
+		local card = chCards[ci]
+		if card then
+			local done = player:GetAttribute("Campaign" .. ci .. "Done") == true
+			local sel = (ci == taskChapterSel)
+			card.stLbl.Text = done and "COMPLETED ✓" or "OPEN"
+			card.stLbl.TextColor3 = done and C.GREEN or C.AMBER
+			card.stroke.Color = sel and C.AMBER or C.LINE
+			card.stroke.Transparency = sel and 0.1 or 0.78
+			card.btn.BackgroundTransparency = sel and 0.14 or 0.34
+		end
 	end
+
+	local chDef = PlaceConfig.getChapter(taskChapterSel)
+	briefHeader.Text = track((chDef.tag .. " · " .. chDef.title):upper())
+	local doneCur = player:GetAttribute(chDef.doneAttr) == true
+	briefSub.Text = ("BOSS: %s   \u{00B7}   REWARD %s%s%s"):format(
+		chDef.boss, SYM, fmtYen(chDef.rewardYen),
+		doneCur and " (CLEARED)" or ("  +  " .. SYM .. fmtYen(chDef.firstClearBonus) .. " FIRST CLEAR"))
+	clear(briefStepsBox)
+	local stepGap = (#chDef.steps <= 6) and 82 or 66
+	for i, s in ipairs(chDef.steps) do
+		local y = 10 + (i - 1) * stepGap
+		local n = frame(briefStepsBox, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(24, y), BackgroundColor3 = C.PANEL, ZIndex = 4 })
+		MenuKit.stroke(n, C.AMBER, 0.55)
+		text(n, tostring(i), { font = OSW(Enum.FontWeight.Medium), size = 18, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 5 })
+		text(briefStepsBox, s, { font = GOT(Enum.FontWeight.Medium), size = 17, color = C.SOFT, wrap = true, sz = UDim2.fromOffset(620, 44), pos = UDim2.fromOffset(76, y - 2), z = 4 })
+	end
+	campaignBtn.Text = "\u{2191}  " .. track(("DEPLOY TO " .. chDef.title):upper())
 end
 
 ---------------------------------------------------------------------------
@@ -1612,7 +1677,7 @@ player.AttributeChanged:Connect(function(a)
 		if current == "SANCTUARY" then refreshCamp() elseif current == "PLAY" then refreshPlay() end
 	elseif a == "QueuePad" and current == "PLAY" then
 		refreshPlay()
-	elseif a:sub(1, 5) == "Stat_" or a == "Rank" or a == "RankXP" or a == "Contracts" or a == "Campaign1Done" then
+	elseif a:sub(1, 5) == "Stat_" or a == "Rank" or a == "RankXP" or a == "Contracts" or a == "Campaign1Done" or a == "Campaign2Done" or a == "Campaign3Done" then
 		if current == "PLAY" then refreshPlay() elseif current == "TASKS" then refreshTasks() end
 	elseif a:sub(1, 5) == "Pass_" then
 		if current == "SHOP" then refreshShop() elseif current == "PLAY" then refreshPlay() end

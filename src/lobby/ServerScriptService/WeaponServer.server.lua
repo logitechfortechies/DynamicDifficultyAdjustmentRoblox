@@ -357,12 +357,6 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				hitPart    = hitPart,
 				skinId     = skinId,
 			})
-			-- walls, buildings, explosive barrels: DestructionService (GameHooks.WorldShot)
-			if not rangeOnly then
-				local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
-				local ws = gh and gh:FindFirstChild("WorldShot")
-				if ws then ws:Fire(player, hitPart, hitPos, hitNormal, damage) end
-			end
 			continue
 		end
 		if enemyModel:GetAttribute("Ally") == true then continue end

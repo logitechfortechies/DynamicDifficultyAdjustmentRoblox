@@ -393,6 +393,8 @@ local function publish(player)
 	player:SetAttribute("OfferingDay", prof.daily.day)
 	player:SetAttribute("OfferingStreak", prof.daily.streak)
 	player:SetAttribute("Campaign1Done", prof.campaign1Done == true)
+	player:SetAttribute("Campaign2Done", prof.campaign2Done == true)
+	player:SetAttribute("Campaign3Done", prof.campaign3Done == true)
 	for _, k in ipairs(SanctuaryData.STATS) do player:SetAttribute("Stat_" .. k, prof.stats[k] or 0) end
 	for _, k in ipairs(SanctuaryData.ORDER) do
 		local lv = prof.camp[k] or 0
@@ -405,7 +407,7 @@ end
 
 local function loadProfile(player)
 	local prof = { yen = WardInfo.StartingYen, files = {}, safes = {}, ofuda = {}, upgrades = {}, spells = {}, loadout = {}, combos = {}, daily = { day = 0, streak = 0 },
-		stats = cleanStats(nil), camp = {}, claims = {}, prog = cleanProg(nil), campaign1Done = false, ext = {},
+		stats = cleanStats(nil), camp = {}, claims = {}, prog = cleanProg(nil), campaign1Done = false, campaign2Done = false, campaign3Done = false, ext = {},
 		canSave = false, dirty = false, ready = false }
 	if store and player.UserId > 0 then
 		local claimed, stored, failed = false, nil, true
@@ -454,6 +456,8 @@ local function loadProfile(player)
 			prof.claims = cleanClaims(stored.claims)
 			prof.prog = cleanProg(stored.prog)
 			prof.campaign1Done = stored.campaign1Done == true
+			prof.campaign2Done = stored.campaign2Done == true
+			prof.campaign3Done = stored.campaign3Done == true
 			prof.ext = cleanExt(stored.ext)
 		end
 		prof.canSave = claimed and not failed
@@ -472,7 +476,8 @@ local function saveProfile(player, release)
 	if not prof or not prof.canSave or not store then return end
 	local snap = { yen = prof.yen, files = table.clone(prof.files), safes = table.clone(prof.safes), ofuda = table.clone(prof.ofuda),
 		upgrades = copyUpgrades(prof.upgrades), spells = table.clone(prof.spells), loadout = table.clone(prof.loadout or {}), combos = table.clone(prof.combos or {}), daily = table.clone(prof.daily),
-		stats = table.clone(prof.stats), camp = table.clone(prof.camp), claims = table.clone(prof.claims), prog = copyProg(prof.prog), campaign1Done = prof.campaign1Done == true, ext = cleanExt(prof.ext) }
+		stats = table.clone(prof.stats), camp = table.clone(prof.camp), claims = table.clone(prof.claims), prog = copyProg(prof.prog),
+		campaign1Done = prof.campaign1Done == true, campaign2Done = prof.campaign2Done == true, campaign3Done = prof.campaign3Done == true, ext = cleanExt(prof.ext) }
 	prof.dirty = false
 	for attempt = 1, 3 do
 		local lost = false
@@ -484,7 +489,8 @@ local function saveProfile(player, release)
 				end
 				return { v = 1, yen = snap.yen, files = snap.files, safes = snap.safes, ofuda = snap.ofuda, upgrades = snap.upgrades,
 					spells = snap.spells, loadout = snap.loadout, combos = snap.combos, daily = snap.daily,
-					stats = snap.stats, camp = snap.camp, claims = snap.claims, prog = snap.prog, campaign1Done = snap.campaign1Done, ext = snap.ext, lock = (not release) and { job = game.JobId, t = os.time() } or nil }
+					stats = snap.stats, camp = snap.camp, claims = snap.claims, prog = snap.prog,
+					campaign1Done = snap.campaign1Done, campaign2Done = snap.campaign2Done, campaign3Done = snap.campaign3Done, ext = snap.ext, lock = (not release) and { job = game.JobId, t = os.time() } or nil }
 			end)
 		end)
 		if ok then
@@ -629,13 +635,18 @@ end)
 local campDoneHook = hooks:FindFirstChild("CampaignComplete") or Instance.new("BindableEvent")
 campDoneHook.Name = "CampaignComplete"
 campDoneHook.Parent = hooks
-campDoneHook.Event:Connect(function(player)
+campDoneHook.Event:Connect(function(player, chapterNum)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") then return end
 	local prof = profiles[player]
-	if prof and not prof.campaign1Done then
-		prof.campaign1Done = true
+	if not prof then return end
+	local ch = math.clamp(math.floor(tonumber(chapterNum) or 1), 1, 3)
+	local field = ("campaign%dDone"):format(ch)
+	local attr  = ("Campaign%dDone"):format(ch)
+	if not prof[field] then
+		prof[field] = true
 		prof.dirty = true
-		player:SetAttribute("Campaign1Done", true)
+		player:SetAttribute(attr, true)
+		saveSoon(player)
 	end
 end)
 
@@ -1363,4 +1374,3 @@ end
 local safeCount = 0
 for _ in pairs(Data.Safes) do safeCount += 1 end
 print(("[WardSecrets] Active - %d files, %d safes, %s"):format(#Data.Files, safeCount, store and "saving on" or "saving off"))
-

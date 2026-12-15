@@ -220,30 +220,37 @@ local function despawnDrone(sparkBurst)
 	end
 end
 
-local function manifestDroneNear(targetPos, lookPos, lifetime)
+local function manifestDroneNear(targetPos, lookPos, lifetime, kind)
 	if not targetPos then return end
+	local isOracle = (kind == "oracle")
 	local offsetDir = Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1))
 	if offsetDir.Magnitude < 0.1 then offsetDir = Vector3.new(1, 0, 0) end
 	local hoverPos = targetPos + offsetDir.Unit * rng:NextNumber(22, 34) + Vector3.new(0, 23, 0)
 	local cf = CFrame.lookAt(hoverPos, lookPos or targetPos)
 
 	if activeDrone and activeDrone.rig and activeDrone.rig.model.Parent then
-		activeDrone.anchor = hoverPos
-		activeDrone.lookTarget = lookPos or targetPos
-		activeDrone.expiresAt = os.clock() + (lifetime or DRONE_LIFETIME)
-		activeDrone.rig:flashGlitch(0.25)
-		return
+		if activeDrone.kind == (isOracle and "oracle" or "overseer") then
+			activeDrone.anchor = hoverPos
+			activeDrone.lookTarget = lookPos or targetPos
+			activeDrone.expiresAt = os.clock() + (lifetime or DRONE_LIFETIME)
+			activeDrone.rig:flashGlitch(0.25)
+			return
+		else
+			despawnDrone(false)
+		end
 	end
 
-	local rig = OverseerModel.build({
-		scale = 1.65,
+	local buildFn = (isOracle and OverseerModel.buildOracle) or OverseerModel.build
+	local rig = buildFn({
+		scale = isOracle and 1.45 or 1.65,
 		forViewport = false,
-		shootable = true,
+		shootable = not isOracle,
 		baseCFrame = cf,
 	})
 	rig.model.Parent = workspace
 	activeDrone = {
 		rig = rig,
+		kind = isOracle and "oracle" or "overseer",
 		anchor = hoverPos,
 		lookTarget = lookPos or targetPos,
 		expiresAt = os.clock() + (lifetime or DRONE_LIFETIME),
@@ -275,7 +282,8 @@ end)
 local function speak(opts)
 	local now = os.clock()
 	local urgent = opts.urgent == true
-	if not opts.targetPlayer then
+	local bypass = opts.bypassCooldown == true
+	if not bypass and not opts.targetPlayer then
 		if urgent then
 			if now - lastUrgent < URGENT_COOLDOWN then return false end
 			lastUrgent = now
@@ -286,13 +294,19 @@ local function speak(opts)
 	end
 	lastAnySpeech = now
 
+	local narr = opts.narrator or "overseer"
+	local isOracle = (narr == "oracle")
 	local payload = {
-		text   = opts.text,
-		jp     = opts.jp or "放送主 · 121.5",
-		banner = opts.banner or "SIGNAL 121.5 · WATCHING",
-		mood   = opts.mood or "smug",
-		dur    = opts.dur or math.clamp(2.8 + #opts.text * 0.048, 3.8, 7.6),
-		tts    = opts.tts ~= false,
+		narrator = narr,
+		source   = opts.source,
+		callsign = opts.callsign,
+		force    = opts.force == true,
+		text     = opts.text,
+		jp       = opts.jp or (isOracle and "神託 · 神楽" or "放送主 · 121.5"),
+		banner   = opts.banner or (isOracle and "88.8 MHz · ORACLE KAGURA" or "SIGNAL 121.5 · WATCHING"),
+		mood     = opts.mood or (isOracle and "oracle" or "smug"),
+		dur      = opts.dur or math.clamp(2.8 + #opts.text * 0.048, 3.8, 7.8),
+		tts      = opts.tts ~= false,
 	}
 
 	if opts.targetPlayer then
@@ -310,11 +324,11 @@ local function speak(opts)
 				center = squadCentroid()
 			end
 		end
-		if center then manifestDroneNear(center, center, DRONE_LIFETIME) end
+		if center then manifestDroneNear(center, center, DRONE_LIFETIME, isOracle and "oracle" or "overseer") end
 	end
 
 	if RunService:IsStudio() then
-		print(("[Overseer 121.5] (%s) %s"):format(payload.mood, payload.text))
+		print(("[%s] (%s) %s"):format(isOracle and "Oracle 88.8" or "Overseer 121.5", payload.mood, payload.text))
 	end
 	return true
 end
@@ -609,6 +623,174 @@ local LINES = {
 	},
 }
 
+-- Second Narrator: 88.8 MHz — ORACLE KAGURA (Sanctuary Shrine Spirit) --------
+local ORACLE_LINES = {
+	arrive = {
+		"May the Torii's lantern guide your steps through the rain, %s. I am Kagura — tuning in on eighty-eight point eight.",
+		"Welcome back to Shimokawa, %s. Pay no heed to the static on one-two-one; the Shrine watches over your path.",
+		"The mist thickens tonight, %s. Keep your blade steady and harvest Kegare before the fallen rise again.",
+		"Steady breathing, %s. Gather what you need, watch the alleys, and return whole to the Sanctuary.",
+	},
+	peak = {
+		"The corruption surges around you — hold your ground and watch each flank!",
+		"Darkness gathers on this street. Stay close to light, conserve your rounds, and endure.",
+		"I sense heavy Kegare converging nearby. Keep moving and let no anomaly surround you.",
+	},
+	relax = {
+		"The tide recedes for a breath. Tend your wounds, reload, and listen to the quiet rain.",
+		"A brief stillness falls over the ward. Check your supplies before the mist closes in again.",
+		"Peace returns to this block, if only for a moment. Use it wisely, traveler.",
+	},
+	hordeStart = {
+		"Many footsteps approach through the fog! Brace yourself — a horde is closing in!",
+		"The ward's dead are roused! Find high ground or a clean sightline and stand firm!",
+		"Steel your nerve — an anomaly swarm answers the noise from every street!",
+	},
+	hordeCleared = {
+		"The street is quiet once more. Well endured — draw their Kegare while the embers still glow.",
+		"Every shadow laid to rest. The Sanctuary's bell chimes in honor of your resolve.",
+		"Cleanly purified. Take a breath before pressing deeper into Shimokawa.",
+	},
+	blackout = {
+		"The city's grid has failed. Keep your lantern beam steady — darkness cannot hide them from your blade.",
+		"Power falls across Shimokawa. Stay calm; listen for scraping footsteps in the dark.",
+	},
+	fog = {
+		"Spirit-fog drifts through the alleys. Trust your ears over your eyes until the veil lifts.",
+		"A heavy mist blankets the ward. Keep your comrades within sight.",
+	},
+	bounty = {
+		"A cursed high-grade anomaly stalks nearby. Vanquish it to earn a rich purifying bounty.",
+		"I sense a powerful spirit-corrupted target on the avenue. Approach with caution — its reward is great.",
+	},
+	supply = {
+		"An emergency supply drop touches down under crimson flare. Reach it swiftly before the dead gather.",
+		"Supplies descend into the streets. Clear the perimeter before opening the crate.",
+	},
+	gunship = {
+		"Iron thunder sweeps the heavens — Raijin One-One clears the avenues above you!",
+		"The sky-chariot answers your call. Keep clear of the strike zone while the missiles fall.",
+	},
+	extraction = {
+		"The extraction beacon burns bright for %s! Hold the perimeter until Kestrel Two descends.",
+		"Hold fast, %s — the path home is opening. Defend the circle until the rotor blades arrive!",
+	},
+	extracted = {
+		"Safe return to the Sanctuary, %s — %d yen carried out of the mist. Rest beneath the Torii.",
+		"You endure yet again, %s, bringing %d yen back to the shrine grounds. Well done.",
+	},
+	died = {
+		"Your light fades from the ward, %s... yet the Sanctuary awaits your awakening. Rise again.",
+		"Rest now, %s. Even fallen lanterns are relit at the hill shrine.",
+	},
+	downed = {
+		"Hold on, %s! Do not surrender to the mist — signal your allies and keep breathing!",
+		"%s has fallen in the street! Someone reach them before the Kegare takes hold!",
+	},
+	revived = {
+		"Welcome back to the fight, %s. Breathe deep and mend your wounds.",
+		"Your pulse steadies, %s. The shrine's ward holds firm around you.",
+	},
+	multiKill = {
+		"Swift and decisive, %s — five shadows purified in a single breath!",
+		"Graceful steel, %s! The corruption recoils before your momentum!",
+	},
+	milestone20 = {
+		"Twenty anomalies laid to rest, %s. The ward grows lighter with every step you take.",
+	},
+	milestone40 = {
+		"Forty corrupted souls purified, %s! Even ancient spirits whisper your name tonight.",
+	},
+	lowHp = {
+		"Your strength wanes, %s! Use a green herb or injector at once — do not fall here.",
+		"Wounds run deep, %s. Step back behind cover and tend yourself with Q!",
+	},
+	clutchHeal = {
+		"Well mended, %s. Let the herb restore your resolve.",
+	},
+	highKegare = {
+		"Your vessel brims with raw Kegare, %s. Channel an Onmyodo spell or purify it at the Sanctuary.",
+	},
+	ambientIdle = {
+		"Remember: pressing F right before an enemy strikes opens them to a devastating counter-kick.",
+		"The Sanctuary's shrine keeper can bind Onmyodo spells and Ofuda charms from every specimen you extract.",
+		"Listen carefully near Shimokawa's old shrines — ancient bells still ward off the deepest shadows.",
+		"Press I at any time if you need bearings toward the nearest extraction point.",
+		"Kurogane guards the castle well, while the Storm Lord sleeps above Sakura Park. Prepare well before waking either.",
+	},
+	enemyTank = {
+		"A massive Brute treads nearby, %s! Aim high, keep room to dodge, and do not get cornered.",
+	},
+	enemyScreamer = {
+		"Silence that Screamer quickly, %s — its wail draws anomalies across three blocks!",
+	},
+	enemySpitter = {
+		"Watch the ground, %s — a corrosive Spitter lurks ahead. Keep moving sideways.",
+	},
+	enemyYomigaeri = {
+		"An unharvested corpse rises as a Yomigaeri near %s! Strike hard and drain its Kegare!",
+	},
+	alliesRallied = {
+		"Comrades answer the call! Stand shoulder to shoulder with the platoon, %s.",
+	},
+}
+
+-- Live Dual-Narrator Banter Exchanges (Signal 121.5 vs Oracle Kagura!) -------
+local DUAL_BANTER = {
+	{
+		a = { narr = "overseer", banner = "121.5 · OPEN CHANNEL", mood = "smug", text = "Honestly, this rainy street needs better lighting. Maybe a few more exploding barrels." },
+		b = { narr = "oracle",   banner = "88.8 · ORACLE KAGURA", mood = "oracle", text = "Please ignore him, traveler. He has been broadcasting from a rusted rooftop box since November." },
+	},
+	{
+		a = { narr = "oracle",   banner = "88.8 · ORACLE KAGURA", mood = "oracle", text = "Stay mindful of your footing in the alleys. Calm breath turns panic into precision." },
+		b = { narr = "overseer", banner = "121.5 · FREQUENCY HIJACK", mood = "annoyed", text = "Oh great, the haunted shrine fox is on my frequency again. Nobody watches meditation, Kagura!" },
+	},
+	{
+		a = { narr = "overseer", banner = "121.5 · RATINGS CHECK", mood = "amused", text = "Place your bets, Shimokawa — do they extract with full bags, or donate their boots to the pavement?" },
+		b = { narr = "oracle",   banner = "88.8 · ORACLE KAGURA", mood = "blessing", text = "They will return to the Sanctuary intact. Unlike your cathode-ray tubes when they shoot your drone." },
+	},
+	{
+		a = { narr = "oracle",   banner = "88.8 · ORACLE KAGURA", mood = "oracle", text = "Every fallen corpse you drain denies the ward another Yomigaeri. Hold E whenever the street is clear." },
+		b = { narr = "overseer", banner = "121.5 · SPONSOR MESSAGE", mood = "smug", text = "Hey! Stop giving away my best jump-scares! Let them forget to harvest — it's funnier!" },
+	},
+}
+
+local lastBanterAt = 0
+local function playExchange(lines)
+	if type(lines) ~= "table" or #lines == 0 then return end
+	task.spawn(function()
+		for i, entry in ipairs(lines) do
+			if i > 1 then
+				task.wait(entry.delay or 4.6)
+			end
+			if #deployedPlayers() == 0 and not entry.targetPlayer then break end
+			speak({
+				narrator       = entry.narrator or entry.narr or "overseer",
+				source         = entry.source,
+				callsign       = entry.callsign,
+				targetPlayer   = entry.targetPlayer,
+				text           = entry.text,
+				banner         = entry.banner,
+				jp             = entry.jp,
+				mood           = entry.mood,
+				dur            = entry.dur,
+				tts            = entry.tts,
+				urgent         = true,
+				bypassCooldown = true,
+				force          = entry.force == true,
+				showDrone      = entry.showDrone == true,
+				dronePos       = entry.dronePos,
+			})
+		end
+	end)
+end
+
+local lastAutoNarr = "oracle"
+local function pickAutoNarrator()
+	lastAutoNarr = (lastAutoNarr == "overseer") and "oracle" or "overseer"
+	return lastAutoNarr
+end
+
 -- Objective / Status Check Builder (Read-Only, Works on Adaptive & Fixed!) ---
 local function buildObjectiveReport(p, isManualQuery)
 	local char = p.Character
@@ -674,13 +856,54 @@ local function buildObjectiveReport(p, isManualQuery)
 	return table.concat(parts, " "), "作戦状況 · 121.5 INTEL"
 end
 
-queryRem.OnServerEvent:Connect(function(p)
+local function buildOracleObjectiveReport(p)
+	local char = p.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local name = p.DisplayName
+
+	if workspace:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) == "Campaign" then
+		local ch = tonumber(workspace:GetAttribute("Campaign_Chapter")) or 1
+		local title = workspace:GetAttribute("Campaign_Title") or "the ward relay"
+		local sub   = workspace:GetAttribute("Campaign_Sub") or ""
+		return ("Guidance for Chapter %d, %s: your next objective is %s. %s Walk steadily."):format(
+			ch, name, tostring(title), sub ~= "" and (tostring(sub) .. ".") or ""), "88.8 · SHRINE GUIDANCE"
+	end
+
+	local parts = { ("The Shrine sees your path, %s."):format(name) }
+	local endsAt = p:GetAttribute("RaidEndsAt")
+	local minLeft = type(endsAt) == "number" and math.max(0, math.floor((endsAt - workspace:GetServerTimeNow()) / 60 + 0.5)) or nil
+	if minLeft then
+		table.insert(parts, ("%d minutes remain before the ward purge."):format(minLeft))
+	end
+	local yen = carriedValue(p)
+	if yen >= 1500 then
+		table.insert(parts, ("You carry %d yen in supplies — consider extracting soon."):format(yen))
+	end
+	if root then
+		local exName, exDist, exPos = nearestExtraction(root.Position)
+		if exName and exPos then
+			table.insert(parts, ("Nearest extraction lies at %s, %d studs %s."):format(
+				exName, math.floor(exDist + 0.5), compassDir(root.Position, exPos)))
+		end
+	end
+	return table.concat(parts, " "), "88.8 · SHRINE INTEL"
+end
+
+queryRem.OnServerEvent:Connect(function(p, _kind, modePref)
 	if p:GetAttribute("InGame") ~= true then return end
 	local now = os.clock()
 	if now - (queryAt[p] or 0) < QUERY_COOLDOWN then return end
 	queryAt[p] = now
-	local text, banner = buildObjectiveReport(p, true)
-	speak({ targetPlayer = p, text = text, banner = banner, mood = "smug", urgent = true, showDrone = true })
+	local pref = tonumber(modePref)
+	local useOracle = (pref == 2) or (pref ~= 1 and (queryCount[p] or 0) % 2 == 1)
+	if useOracle then
+		queryCount[p] = (queryCount[p] or 0) + 1
+		local text, banner = buildOracleObjectiveReport(p)
+		speak({ narrator = "oracle", targetPlayer = p, text = text, banner = banner, mood = "oracle", urgent = true, showDrone = true })
+	else
+		local text, banner = buildObjectiveReport(p, true)
+		speak({ narrator = "overseer", targetPlayer = p, text = text, banner = banner, mood = "smug", urgent = true, showDrone = true })
+	end
 end)
 -- Active Living-Director Powers (Adaptive Servers Only!) ---------------------
 local function triggerOverseerWeather()
@@ -765,10 +988,19 @@ end
 workspace:GetAttributeChangedSignal("DirectorPhase"):Connect(function()
 	if #deployedPlayers() == 0 then return end
 	local ph = workspace:GetAttribute("DirectorPhase")
+	local narr = pickAutoNarrator()
 	if ph == "Peak" and rng:NextNumber() < 0.72 then
-		speak({ text = pick("peak", LINES.peak), banner = "121.5 · LIVE FEED · PEAK", mood = "alert", showDrone = true })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_peak", ORACLE_LINES.peak), banner = "88.8 · SURGE DETECTED", mood = "oracle", showDrone = true })
+		else
+			speak({ narrator = "overseer", text = pick("peak", LINES.peak), banner = "121.5 · LIVE FEED · PEAK", mood = "alert", showDrone = true })
+		end
 	elseif ph == "Relax" and rng:NextNumber() < 0.65 then
-		speak({ text = pick("relax", LINES.relax), banner = "121.5 · INTERMISSION", mood = "smug", showDrone = false })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_relax", ORACLE_LINES.relax), banner = "88.8 · CALM BEFORE STORM", mood = "blessing", showDrone = false })
+		else
+			speak({ narrator = "overseer", text = pick("relax", LINES.relax), banner = "121.5 · INTERMISSION", mood = "smug", showDrone = false })
+		end
 	end
 end)
 
@@ -776,12 +1008,21 @@ workspace:GetAttributeChangedSignal("HordeActive"):Connect(function()
 	if #deployedPlayers() == 0 then return end
 	local now = os.clock()
 	if now - lastHordeLine < 12 then return end
+	local narr = pickAutoNarrator()
 	if workspace:GetAttribute("HordeActive") == true then
 		lastHordeLine = now
-		speak({ text = pick("hStart", LINES.hordeStart), banner = "121.5 · HORDE INBOUND", mood = "alert", urgent = true, showDrone = true })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_hStart", ORACLE_LINES.hordeStart), banner = "88.8 · HORDE APPROACHING", mood = "oracle", urgent = true, showDrone = true })
+		else
+			speak({ narrator = "overseer", text = pick("hStart", LINES.hordeStart), banner = "121.5 · HORDE INBOUND", mood = "alert", urgent = true, showDrone = true })
+		end
 	else
 		lastHordeLine = now
-		speak({ text = pick("hClear", LINES.hordeCleared), banner = "121.5 · WAVE CLEARED", mood = "amused", urgent = false, showDrone = false })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_hClear", ORACLE_LINES.hordeCleared), banner = "88.8 · STREET PURIFIED", mood = "blessing", urgent = false, showDrone = false })
+		else
+			speak({ narrator = "overseer", text = pick("hClear", LINES.hordeCleared), banner = "121.5 · WAVE CLEARED", mood = "amused", urgent = false, showDrone = false })
+		end
 	end
 end)
 
@@ -789,14 +1030,31 @@ workspace:GetAttributeChangedSignal("WardEvent"):Connect(function()
 	local ev = workspace:GetAttribute("WardEvent")
 	if not ev or #deployedPlayers() == 0 then return end
 	local key = tostring(ev):upper()
+	local narr = pickAutoNarrator()
 	if key == "BLACKOUT" then
-		speak({ text = pick("blackout", LINES.blackout), banner = "121.5 · BLACKOUT", mood = "amused", urgent = true, showDrone = true })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_blackout", ORACLE_LINES.blackout), banner = "88.8 · WARD BLACKOUT", mood = "oracle", urgent = true, showDrone = true })
+		else
+			speak({ narrator = "overseer", text = pick("blackout", LINES.blackout), banner = "121.5 · BLACKOUT", mood = "amused", urgent = true, showDrone = true })
+		end
 	elseif key == "FOG" then
-		speak({ text = pick("fog", LINES.fog), banner = "121.5 · KEGARE FOG", mood = "smug", urgent = true, showDrone = true })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_fog", ORACLE_LINES.fog), banner = "88.8 · SPIRIT MIST", mood = "oracle", urgent = true, showDrone = true })
+		else
+			speak({ narrator = "overseer", text = pick("fog", LINES.fog), banner = "121.5 · KEGARE FOG", mood = "smug", urgent = true, showDrone = true })
+		end
 	elseif key == "BOUNTY" then
-		speak({ text = pick("bounty", LINES.bounty), banner = "121.5 · BOUNTY", mood = "alert", urgent = true, showDrone = true })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_bounty", ORACLE_LINES.bounty), banner = "88.8 · PURIFY BOUNTY", mood = "blessing", urgent = true, showDrone = true })
+		else
+			speak({ narrator = "overseer", text = pick("bounty", LINES.bounty), banner = "121.5 · BOUNTY", mood = "alert", urgent = true, showDrone = true })
+		end
 	elseif key == "SUPPLY" then
-		speak({ text = pick("supply", LINES.supply), banner = "121.5 · SUPPLY BAIT", mood = "smug", urgent = false, showDrone = false })
+		if narr == "oracle" then
+			speak({ narrator = "oracle", text = pick("o_supply", ORACLE_LINES.supply), banner = "88.8 · SUPPLY DROP", mood = "blessing", urgent = false, showDrone = false })
+		else
+			speak({ narrator = "overseer", text = pick("supply", LINES.supply), banner = "121.5 · SUPPLY BAIT", mood = "smug", urgent = false, showDrone = false })
+		end
 	end
 end)
 
@@ -860,14 +1118,29 @@ local function hookPlayer(p)
 			killState[p] = { lastKills = tonumber(p:GetAttribute("Kills")) or 0, streak = 0, streakAt = 0, nextMilestone = 20 }
 			task.delay(6.5, function()
 				if not p.Parent or p:GetAttribute("InGame") ~= true then return end
-				speak({
-					targetPlayer = p,
-					text = pickArrivalLine(p),
-					banner = "121.5 MHz · WELCOME TO SHIMOKAWA",
-					mood = "smug",
-					urgent = true,
-					showDrone = true,
-				})
+				if workspace:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) == "Campaign" then return end
+				local narr = pickAutoNarrator()
+				if narr == "oracle" then
+					speak({
+						narrator = "oracle",
+						targetPlayer = p,
+						text = (pick("o_arr", ORACLE_LINES.arrive)):format(p.DisplayName),
+						banner = "88.8 MHz · ORACLE KAGURA",
+						mood = "oracle",
+						urgent = true,
+						showDrone = true,
+					})
+				else
+					speak({
+						narrator = "overseer",
+						targetPlayer = p,
+						text = pickArrivalLine(p),
+						banner = "121.5 MHz · WELCOME TO SHIMOKAWA",
+						mood = "smug",
+						urgent = true,
+						showDrone = true,
+					})
+				end
 			end)
 		elseif p:GetAttribute("InGame") ~= true then
 			greeted[p], campTrack[p], wasDowned[p], wasLowHp[p] = nil, nil, nil, nil
@@ -1198,8 +1471,16 @@ task.spawn(function()
 		if canUseActivePowers() and now - lastWeatherAt >= WEATHER_COOLDOWN then
 			triggerOverseerWeather()
 		elseif now - lastAnySpeech >= IDLE_BANTER_AFTER and (workspace:GetAttribute("DirectorIntensity") or 0) < 25 then
-			if cnt == 1 and rng:NextNumber() < 0.35 then
+			if workspace:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) ~= "Campaign" and now - lastBanterAt >= 180 and rng:NextNumber() < 0.35 then
+				lastBanterAt = now
+				local pair = DUAL_BANTER[rng:NextInteger(1, #DUAL_BANTER)]
+				playExchange({
+					{ narr = pair.a.narr, banner = pair.a.banner, mood = pair.a.mood, text = pair.a.text, showDrone = false },
+					{ narr = pair.b.narr, banner = pair.b.banner, mood = pair.b.mood, text = pair.b.text, delay = 5.2, showDrone = false },
+				})
+			elseif cnt == 1 and rng:NextNumber() < 0.35 then
 				speak({
+					narrator = "overseer",
 					targetPlayer = list[1].player,
 					text = (pick("soloIdle", LINES.soloIdle)):format(list[1].player.DisplayName),
 					banner = "121.5 · NIGHT WATCH",
@@ -1207,12 +1488,24 @@ task.spawn(function()
 					showDrone = false,
 				})
 			else
-				speak({
-					text = pick("ambIdle", LINES.ambientIdle),
-					banner = "121.5 · OPEN CHANNEL",
-					mood = "smug",
-					showDrone = false,
-				})
+				local narr = pickAutoNarrator()
+				if narr == "oracle" then
+					speak({
+						narrator = "oracle",
+						text = pick("o_ambIdle", ORACLE_LINES.ambientIdle),
+						banner = "88.8 · SHRINE WHISPER",
+						mood = "oracle",
+						showDrone = false,
+					})
+				else
+					speak({
+						narrator = "overseer",
+						text = pick("ambIdle", LINES.ambientIdle),
+						banner = "121.5 · OPEN CHANNEL",
+						mood = "smug",
+						showDrone = false,
+					})
+				end
 			end
 		end
 	end
@@ -1282,16 +1575,44 @@ local function runQaAction(cmd, p)
 	elseif q == "yomigaeri" then
 		speak({ targetPlayer = target, text = (pick("e_Yomigaeri", LINES.enemyYomigaeri)):format(name), banner = "121.5 · YOMIGAERI RISING", mood = "alert", urgent = true, showDrone = true })
 		return true, "Yomigaeri intro fired"
+	elseif q == "oracle" then
+		if root then manifestDroneNear(root.Position, root.Position, 20, "oracle") end
+		speak({
+			narrator = "oracle",
+			text = (pick("o_arr", ORACLE_LINES.arrive)):format(name),
+			banner = "88.8 MHz · ORACLE KAGURA",
+			mood = "oracle",
+			urgent = true,
+			bypassCooldown = true,
+			showDrone = false,
+		})
+		return true, "Oracle Kagura manifested"
+	elseif q == "banter" then
+		local pair = DUAL_BANTER[rng:NextInteger(1, #DUAL_BANTER)]
+		playExchange({
+			{ narr = pair.a.narr, banner = pair.a.banner, mood = pair.a.mood, text = pair.a.text, force = true },
+			{ narr = pair.b.narr, banner = pair.b.banner, mood = pair.b.mood, text = pair.b.text, delay = 4.6, force = true },
+		})
+		return true, "Dual-narrator banter triggered"
 	elseif q == "rally" then
 		speak({ text = (pick("alliesR", LINES.alliesRallied)):format(name), banner = "121.5 · SQUAD REINFORCEMENTS", mood = "amused", urgent = true, showDrone = false })
 		return true, "Allied squad reaction fired"
 	end
-	return false, "Unknown cmd (status | weather | hostiles | ally | drone | shoot | killstreak | horde | idle | arrival | brute | screamer | spitter | yomigaeri | rally)"
+	return false, "Unknown cmd (status | weather | hostiles | ally | drone | oracle | banter | shoot | killstreak | horde | idle | arrival | brute | screamer | spitter | yomigaeri | rally)"
 end
 
-_G.TLN_Overseer = { speak = speak, test = runQaAction, lineCount = function()
+_G.TLN_NarratorSpeak = function(opts)
+	if type(opts) ~= "table" then return false end
+	opts.bypassCooldown = true
+	opts.urgent = true
+	return speak(opts)
+end
+_G.TLN_NarratorExchange = playExchange
+
+_G.TLN_Overseer = { speak = speak, exchange = playExchange, test = runQaAction, lineCount = function()
 	local n = 0
 	for _, list in pairs(LINES) do n += #list end
+	for _, list in pairs(ORACLE_LINES) do n += #list end
 	return n
 end }
 

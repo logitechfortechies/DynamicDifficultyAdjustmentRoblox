@@ -56,13 +56,89 @@ PlaceConfig.MODES = {
 		private  = true,
 		order    = 2,
 		map      = "SHIMOKAWA WARD",
-		kicker   = "CHAPTER 01   \u{00B7}   CAMPAIGN",
-		title    = "LAST LIGHT",
-		blurb    = "Someone is still broadcasting from the relay tower. Reach the JGSDF ward office, re-light the relay and follow the signal to whoever is left. Private server for your squad; evac comes at the end.",
+		kicker   = "3-CHAPTER STORY   \u{00B7}   CAMPAIGN",
+		title    = "SHIMOKAWA CAMPAIGN",
+		blurb    = "Insert via Kestrel 2 assault helicopter into a private squad server. Play through all three story chapters culminating in Raid Boss showdowns with Kurogane no Oni and Yomi no Daitengu.",
 		squadMax = 4,
 		countdown = 10, -- Nov 23: a faster first deploy
 	},
 }
+
+PlaceConfig.CAMPAIGN_CHAPTERS = {
+	[1] = {
+		id = 1,
+		tag = "CHAPTER 01",
+		title = "LAST LIGHT",
+		jp = "終灯",
+		subtitle = "THE WARD WENT DARK AT 02:40 — FOLLOW THE SIGNAL TO THE CURSED WELL",
+		boss = "KUROGANE NO ONI",
+		weather = "rain",
+		rewardYen = 12000,
+		firstClearBonus = 8000,
+		doneAttr = "Campaign1Done",
+		image = "rbxassetid://115262813170876",
+		blurb = "Insert into Hoshizora by Kestrel 2 helicopter, re-light HOSHIZORA VISION, recover Dr. Mori's quarantine notes, and vanquish Kurogane no Oni at Shimokawa Castle.",
+		steps = {
+			"Fast-rope from Kestrel 2 and read the JGSDF SITREP at Hoshizora Field Post",
+			"Start the Arcade Generator to broadcast on HOSHIZORA VISION",
+			"Hold the arcade for 90 seconds until Dr. Mori answers",
+			"Search Dr. Mori's house in Sakuragaoka for the quarantine key",
+			"Unseal Shimokawa General's quarantine wing and read her notes",
+			"Fight across the Old Bridge ambush into Old Town",
+			"Defeat KUROGANE NO ONI at Shimokawa Castle courtyard",
+			"Extract aboard Kestrel 2 at the EVAC LZ",
+		},
+	},
+	[2] = {
+		id = 2,
+		tag = "CHAPTER 02",
+		title = "STORM OVER SAKURA PARK",
+		jp = "桜公園の嵐",
+		subtitle = "A TEMPEST GATHERS ABOVE THE SHRINE — PURIFY THE STORM ALTAR",
+		boss = "YOMI NO DAITENGU",
+		weather = "heavystorm",
+		rewardYen = 18000,
+		firstClearBonus = 12000,
+		doneAttr = "Campaign2Done",
+		image = "rbxassetid://97556657607384",
+		blurb = "Drop through heavy lightning into Sakura Park, recover two shattered Storm Resonators across the ward, channel Oracle Kagura's seal, and ground Yomi no Daitengu.",
+		steps = {
+			"Insert through the thunderstorm and inspect Sakura Park's Storm Altar",
+			"Recover the North Storm Resonator along Kitamachi Road",
+			"Recover the South Storm Resonator in Minamimachi Plaza",
+			"Anchor the resonators and hold Sakura Park for 60 seconds while Kagura channels",
+			"Defeat YOMI NO DAITENGU beneath the tempest",
+			"Extract aboard Kestrel 2 as the storm breaks over the EVAC LZ",
+		},
+	},
+	[3] = {
+		id = 3,
+		tag = "CHAPTER 03",
+		title = "ECLIPSE OF SHIMOKAWA",
+		jp = "下川蝕",
+		subtitle = "SIGNAL 121.5 LOCKS THE WARD UNDER A BLOOD MOON — BREAK THE BROADCAST",
+		boss = "DAITENGU & KUROGANE",
+		weather = "kegaremist",
+		rewardYen = 30000,
+		firstClearBonus = 20000,
+		doneAttr = "Campaign3Done",
+		image = "rbxassetid://120461829482020",
+		blurb = "Hot-drop under a crimson Blood Moon, shatter Signal 121.5's three Hijack Relays, survive the Shrine Core hold, and conquer the Dual Raid Boss Gauntlet at Shimokawa Castle.",
+		steps = {
+			"Hot-drop under the Blood Moon and shatter Relay Alpha at Hospital Plaza",
+			"Destroy Relay Beta (Kitamachi) and Relay Gamma (South Shrine Walk)",
+			"Defend Sakura Park's Shrine Core for 75 seconds to break the Eclipse Lock",
+			"March across the Old Bridge into Shimokawa Castle courtyard",
+			"Conquer the Eclipse Gauntlet: Yomi no Daitengu & Kurogane no Oni",
+			"Sprint to the EVAC LZ for emergency Kestrel 2 extraction",
+		},
+	},
+}
+
+function PlaceConfig.getChapter(n)
+	local idx = math.clamp(math.floor(tonumber(n) or 1), 1, #PlaceConfig.CAMPAIGN_CHAPTERS)
+	return PlaceConfig.CAMPAIGN_CHAPTERS[idx], idx
+end
 
 -- the mode a match server is running, set server-wide by LobbyService from the
 -- first arrival's teleport data ("Survival" unless a Campaign squad arrives).

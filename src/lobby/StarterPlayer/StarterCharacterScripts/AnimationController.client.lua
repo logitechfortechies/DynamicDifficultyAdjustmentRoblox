@@ -8,9 +8,14 @@ local humanoid  = character:WaitForChild("Humanoid", 10)
 local animator  = humanoid:WaitForChild("Animator", 10)
 
 local function killAnimate()
+	-- (Dec 14 2026) only clear the tracks when a stray Animate was actually removed: the
+	-- delayed checks below used to stop every track a second after spawning, cutting off
+	-- an equip or idle that had just started
+	local found = false
 	for _, obj in ipairs(character:GetChildren()) do
-		if obj.Name == "Animate" then obj:Destroy() end
+		if obj.Name == "Animate" then obj:Destroy(); found = true end
 	end
+	if not found then return end
 	for _, t in ipairs(animator:GetPlayingAnimationTracks()) do
 		t:Stop(0)
 	end
@@ -72,6 +77,8 @@ local ANIM_IDS = {
 -- only a fallback if a clip is missing.
 local LocalAnimations = require(game:GetService("ReplicatedStorage")
 	:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("LocalAnimations"))
+local LocoBlend = require(game:GetService("ReplicatedStorage")
+	:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("LocoBlend"))
 
 local ANIM_CLIPS = {
 	idle            = "Player/Idle",
@@ -205,13 +212,17 @@ local BLEND_IN  = 0.22
 local BLEND_OUT = 0.25
 
 local currentTrack = nil
+local currentStride = false   -- is currentTrack a stepping (moving) clip?
 
-local function playAnim(track)
+local function playAnim(track, stride)
 	if not track then return end
-	if track == currentTrack and track.IsPlaying then return end
+	if track == currentTrack and track.IsPlaying then currentStride = stride; return end
 
 	local prev = currentTrack
+	-- stepping clip to stepping clip: the new one starts in step with the old one (LocoBlend)
+	local phase = (stride and currentStride) and LocoBlend.phase(prev) or nil
 	currentTrack = track
+	currentStride = stride
 
 	if prev and prev ~= track and prev.IsPlaying then
 		prev:Stop(BLEND_OUT)
@@ -231,7 +242,7 @@ local function playAnim(track)
 	end
 
 	if not track.IsPlaying then
-		track:Play(BLEND_IN)
+		LocoBlend.start(track, phase, BLEND_IN)
 	end
 end
 
@@ -261,18 +272,55 @@ end
 _G.PlayHealAnim   = function() playAction("heal")   end
 _G.PlayPickupAnim = function() playAction("pickup") end
 
+-- (Dec 14 2026) direction from where the body is actually going, not from the W/A/S/D keys:
+-- with a key held during a menu, a grab, a kick, a Heat Action (WalkSpeed 0) or against a
+-- wall, the old version kept playing the walk on a character standing still. Measured
+-- against the body, and a sector only changes once the direction is 10 degrees past its
+-- edge, so the clip can't flick back and forth while the body turns.
+local SECTORS = { [0] = "fwd", "fwdR", "right", "backR", "back", "backL", "left", "fwdL" }
+local curSector, stalledSince, stalled = nil, nil, false
+local pendSector, pendSince = nil, 0
 local function getMoveDir()
-	local w = UserInputService:IsKeyDown(Enum.KeyCode.W)
-	local s = UserInputService:IsKeyDown(Enum.KeyCode.S)
-	local a = UserInputService:IsKeyDown(Enum.KeyCode.A)
-	local d = UserInputService:IsKeyDown(Enum.KeyCode.D)
-	if not (w or s or a or d) then return "idle" end
-	local side = (a and not d) and "L" or ((d and not a) and "R" or nil)
-	if w and not s then return side and ("fwd" .. side) or "fwd" end
-	if s and not w then return side and ("back" .. side) or "back" end
-	if a and not d then return "left"  end
-	if d and not a then return "right" end
-	return "fwd"
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local md = humanoid.MoveDirection
+	if not root or md.Magnitude < 0.1 then
+		curSector, stalledSince, stalled = nil, nil, false
+		return "idle"
+	end
+	-- pushing but not getting anywhere (wall, menu, grab, WalkSpeed 0): stand once it has
+	-- lasted 0.15 s, and only walk again once really moving, so the jitter of a body pressed
+	-- against a wall can't flick between the walk and the idle
+	local v = root.AssemblyLinearVelocity
+	local speed = math.sqrt(v.X * v.X + v.Z * v.Z)
+	if stalled then
+		if speed < math.max(1.2, math.min(3, humanoid.WalkSpeed * 0.5)) then return "idle" end
+		stalled, stalledSince = false, nil
+	elseif speed < 1 then
+		stalledSince = stalledSince or os.clock()
+		if os.clock() - stalledSince > 0.15 then
+			stalled, curSector = true, nil
+			return "idle"
+		end
+	else
+		stalledSince = nil
+	end
+	local lv = root.CFrame:VectorToObjectSpace(md)
+	local ang = math.deg(math.atan2(lv.X, -lv.Z)) % 360   -- 0 = ahead, 90 = right
+	local sector = math.floor((ang + 22.5) / 45) % 8
+	if not curSector then
+		curSector, pendSector = sector, nil
+		return SECTORS[curSector]
+	end
+	local off = (ang - curSector * 45 + 180) % 360 - 180
+	if math.abs(off) <= 32.5 then
+		pendSector = nil
+		return SECTORS[curSector]
+	end
+	-- a new sector has to hold for 0.12 s: when the body swings round after a sprint the
+	-- direction sweeps through the sectors in between, and those shouldn't each get a clip
+	if pendSector ~= sector then pendSector, pendSince = sector, os.clock() end
+	if os.clock() - pendSince >= 0.12 then curSector, pendSector = sector, nil end
+	return SECTORS[curSector]
 end
 
 local function getWeaponItem()
@@ -411,8 +459,9 @@ local lastDir       = ""
 local lastCrouch    = false
 local lastSprinting = false
 local lastInjured   = false
+local strideRate    = 1
 
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dt)
 	if not humanoid or not humanoid.Parent then return end
 
 	local slot = _G.EQUIPPED_WEAPON_SLOT
@@ -438,7 +487,7 @@ RunService.Heartbeat:Connect(function()
 		lastCrouch    = crouching
 		lastSprinting = sprinting
 		lastInjured   = injured
-		playAnim(getTargetTrack(dir, sprinting, injured))
+		playAnim(getTargetTrack(dir, sprinting, injured), dir ~= "idle")
 	end
 
 	if currentTrack and currentTrack.IsPlaying and dir ~= "idle" then
@@ -446,8 +495,16 @@ RunService.Heartbeat:Connect(function()
 		local base = crouching and (speeds.AnimCrouchBase or 6)
 			or (sprinting and (speeds.AnimSprintBase or 19) or (speeds.AnimWalkBase or 13))
 		if base > 0 then
-			currentTrack:AdjustSpeed(humanoid.WalkSpeed / base)
+			-- (Dec 14 2026) legs cycle at the speed the body really moves (smoothed), not the
+			-- WalkSpeed it is allowed: no full-rate stepping against a wall or while slowing
+			local root = character:FindFirstChild("HumanoidRootPart")
+			local v = root and root.AssemblyLinearVelocity or Vector3.zero
+			local want = math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / base, 0.15, 1.8)
+			strideRate = strideRate + (want - strideRate) * math.min(dt * 10, 1)
+			currentTrack:AdjustSpeed(strideRate)
 		end
+	else
+		strideRate = 1
 	end
 end)
 
