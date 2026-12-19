@@ -7,25 +7,25 @@ if not PlaceConfig.isLobby() then return end
 local player = Players.LocalPlayer
 local pg = player:WaitForChild("PlayerGui")
 
-local RING_ONLY = { "MeleeHud", "ParryKeyHint", "ParryHUD", "RingHud" }
+local RING_ONLY = { "MeleeHud", "ParryKeyHint", "ParryHUD" }
 local COMBAT_ONLY = { "ThreatHud", "GrabEscapeGui" }
 
 local function apply()
-	local inRing = player:GetAttribute("InRing") == true
+	local inPvP = player:GetAttribute("InPvP") == true
 	local inRange = player:GetAttribute("InRange") == true
 	for _, n in ipairs(RING_ONLY) do
 		local g = pg:FindFirstChild(n)
-		if g and g:IsA("ScreenGui") then g.Enabled = inRing end
+		if g and g:IsA("ScreenGui") then g.Enabled = inPvP end
 	end
 	for _, n in ipairs(COMBAT_ONLY) do
 		local g = pg:FindFirstChild(n)
 		if g and g:IsA("ScreenGui") then g.Enabled = false end
 	end
 	local ch = pg:FindFirstChild("CrosshairGui")
-	if ch and ch:IsA("ScreenGui") then ch.Enabled = inRange or inRing end
+	if ch and ch:IsA("ScreenGui") then ch.Enabled = inRange or inPvP end
 end
 
-player:GetAttributeChangedSignal("InRing"):Connect(apply)
+player:GetAttributeChangedSignal("InPvP"):Connect(apply)
 player:GetAttributeChangedSignal("InRange"):Connect(apply)
 pg.ChildAdded:Connect(function() task.defer(apply) end)
 task.spawn(function()

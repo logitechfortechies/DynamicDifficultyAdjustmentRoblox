@@ -126,7 +126,7 @@ end
 
 local function applyFlashlightTint(player)
 	local char = player.Character
-	local torso = char and char:FindFirstChild("Torso")
+	local torso = char and (char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso"))
 	local att = torso and torso:FindFirstChild("FlashlightAttachment")
 	local light = att and att:FindFirstChild("Flashlight")
 	if light and light:IsA("SpotLight") then

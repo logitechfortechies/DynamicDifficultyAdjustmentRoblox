@@ -176,6 +176,8 @@ talkRemote.OnClientEvent:Connect(function(kind, p)
 					_G.OpenLobbyHub("PLAY")
 				elseif p.action == "shrine" and _G.OpenShrine then
 					_G.OpenShrine()
+				elseif p.action == "roulette" and _G.OpenPotionRoulette then
+					_G.OpenPotionRoulette()
 				end
 			end)
 		end

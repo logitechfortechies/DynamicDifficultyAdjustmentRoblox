@@ -1,0 +1,826 @@
+{
+  "Player/Charge Dash": {
+    "file": "R15_Player__Charge Dash.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Charge Dash.rbxm",
+    "bytes": 24919,
+    "keys": 17,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Charge Windup": {
+    "file": "R15_Player__Charge Windup.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Charge Windup.rbxm",
+    "bytes": 17738,
+    "keys": 19,
+    "loop": true,
+    "priority": "Action4"
+  },
+  "Player/Crouch (Idle)": {
+    "file": "R15_Player__Crouch (Idle).rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Crouch (Idle).rbxm",
+    "bytes": 59337,
+    "keys": 41,
+    "loop": true,
+    "priority": "Idle"
+  },
+  "Player/Crouch (Walk)": {
+    "file": "R15_Player__Crouch (Walk).rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Crouch (Walk).rbxm",
+    "bytes": 36553,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Crouch Walk Back": {
+    "file": "R15_Player__Crouch Walk Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Crouch Walk Back.rbxm",
+    "bytes": 36556,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Crouch Walk Left": {
+    "file": "R15_Player__Crouch Walk Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Crouch Walk Left.rbxm",
+    "bytes": 36614,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Crouch Walk Right": {
+    "file": "R15_Player__Crouch Walk Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Crouch Walk Right.rbxm",
+    "bytes": 36615,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Downed": {
+    "file": "R15_Player__Downed.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Downed.rbxm",
+    "bytes": 53594,
+    "keys": 37,
+    "loop": true,
+    "priority": "Action4"
+  },
+  "Player/Drive": {
+    "file": "R15_Player__Drive.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Drive.rbxm",
+    "bytes": 174049,
+    "keys": 121,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Drive Steer L": {
+    "file": "R15_Player__Drive Steer L.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Drive Steer L.rbxm",
+    "bytes": 3258,
+    "keys": 3,
+    "loop": true,
+    "priority": "Action2"
+  },
+  "Player/Drive Steer R": {
+    "file": "R15_Player__Drive Steer R.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Drive Steer R.rbxm",
+    "bytes": 3258,
+    "keys": 3,
+    "loop": true,
+    "priority": "Action2"
+  },
+  "Player/Fall": {
+    "file": "R15_Player__Fall.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Fall.rbxm",
+    "bytes": 14542,
+    "keys": 17,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Fight Stance": {
+    "file": "R15_Player__Fight Stance.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Fight Stance.rbxm",
+    "bytes": 30407,
+    "keys": 33,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Grab Escape": {
+    "file": "R15_Player__Grab Escape.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Grab Escape.rbxm",
+    "bytes": 49297,
+    "keys": 34,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Grab Hold": {
+    "file": "R15_Player__Grab Hold.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Grab Hold.rbxm",
+    "bytes": 28594,
+    "keys": 31,
+    "loop": true,
+    "priority": "Action3"
+  },
+  "Player/Grabbed Start": {
+    "file": "R15_Player__Grabbed Start.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Grabbed Start.rbxm",
+    "bytes": 22053,
+    "keys": 15,
+    "loop": false,
+    "priority": "Action3"
+  },
+  "Player/Grabbed Struggle": {
+    "file": "R15_Player__Grabbed Struggle.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Grabbed Struggle.rbxm",
+    "bytes": 40698,
+    "keys": 28,
+    "loop": true,
+    "priority": "Action3"
+  },
+  "Player/Gunner": {
+    "file": "R15_Player__Gunner.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Gunner.rbxm",
+    "bytes": 303110,
+    "keys": 211,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Harvest": {
+    "file": "R15_Player__Harvest.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Harvest.rbxm",
+    "bytes": 66501,
+    "keys": 46,
+    "loop": true,
+    "priority": "Action4"
+  },
+  "Player/Healing": {
+    "file": "R15_Player__Healing.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Healing.rbxm",
+    "bytes": 46692,
+    "keys": 51,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Heat Stomp": {
+    "file": "R15_Player__Heat Stomp.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Heat Stomp.rbxm",
+    "bytes": 52164,
+    "keys": 36,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Hit Flinch": {
+    "file": "R15_Player__Hit Flinch.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Hit Flinch.rbxm",
+    "bytes": 5428,
+    "keys": 13,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Player/Idle": {
+    "file": "R15_Player__Idle.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Idle.rbxm",
+    "bytes": 70800,
+    "keys": 49,
+    "loop": true,
+    "priority": "Idle"
+  },
+  "Player/Idle Hurt": {
+    "file": "R15_Player__Idle Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Idle Hurt.rbxm",
+    "bytes": 59333,
+    "keys": 41,
+    "loop": true,
+    "priority": "Idle"
+  },
+  "Player/Jump": {
+    "file": "R15_Player__Jump.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Jump.rbxm",
+    "bytes": 9598,
+    "keys": 11,
+    "loop": false,
+    "priority": "Action"
+  },
+  "Player/Kick": {
+    "file": "R15_Player__Kick.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Kick.rbxm",
+    "bytes": 32082,
+    "keys": 22,
+    "loop": false,
+    "priority": "Action3"
+  },
+  "Player/Kick Roundhouse": {
+    "file": "R15_Player__Kick Roundhouse.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Kick Roundhouse.rbxm",
+    "bytes": 33527,
+    "keys": 23,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Knife Heavy": {
+    "file": "R15_Player__Knife Heavy.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Knife Heavy.rbxm",
+    "bytes": 42127,
+    "keys": 29,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Land": {
+    "file": "R15_Player__Land.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Land.rbxm",
+    "bytes": 11246,
+    "keys": 13,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Player/Melee 1H Ready": {
+    "file": "R15_Player__Melee 1H Ready.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee 1H Ready.rbxm",
+    "bytes": 55749,
+    "keys": 61,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Melee 2H Light A": {
+    "file": "R15_Player__Melee 2H Light A.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee 2H Light A.rbxm",
+    "bytes": 15026,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Melee 2H Light B": {
+    "file": "R15_Player__Melee 2H Light B.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee 2H Light B.rbxm",
+    "bytes": 15026,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Melee 2H Ready": {
+    "file": "R15_Player__Melee 2H Ready.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee 2H Ready.rbxm",
+    "bytes": 55749,
+    "keys": 61,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Melee Heavy": {
+    "file": "R15_Player__Melee Heavy.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee Heavy.rbxm",
+    "bytes": 27691,
+    "keys": 30,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Melee Light A": {
+    "file": "R15_Player__Melee Light A.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee Light A.rbxm",
+    "bytes": 15023,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Melee Light B": {
+    "file": "R15_Player__Melee Light B.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Melee Light B.rbxm",
+    "bytes": 15023,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Parry": {
+    "file": "R15_Player__Parry.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Parry.rbxm",
+    "bytes": 24913,
+    "keys": 17,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Parry Counter": {
+    "file": "R15_Player__Parry Counter.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Parry Counter.rbxm",
+    "bytes": 27789,
+    "keys": 19,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Pickup": {
+    "file": "R15_Player__Pickup.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Pickup.rbxm",
+    "bytes": 24914,
+    "keys": 17,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Punch Cross": {
+    "file": "R15_Player__Punch Cross.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Punch Cross.rbxm",
+    "bytes": 13211,
+    "keys": 14,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Punch Hook": {
+    "file": "R15_Player__Punch Hook.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Punch Hook.rbxm",
+    "bytes": 13210,
+    "keys": 14,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Punch Jab": {
+    "file": "R15_Player__Punch Jab.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Punch Jab.rbxm",
+    "bytes": 11399,
+    "keys": 12,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Push": {
+    "file": "R15_Player__Push.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Push.rbxm",
+    "bytes": 17729,
+    "keys": 19,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Ride": {
+    "file": "R15_Player__Ride.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Ride.rbxm",
+    "bytes": 260088,
+    "keys": 181,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Ride Armed": {
+    "file": "R15_Player__Ride Armed.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Ride Armed.rbxm",
+    "bytes": 21140,
+    "keys": 25,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Player/Salute": {
+    "file": "R15_Player__Salute.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Salute.rbxm",
+    "bytes": 35831,
+    "keys": 39,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Sprint": {
+    "file": "R15_Player__Sprint.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Sprint.rbxm",
+    "bytes": 23640,
+    "keys": 16,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Sprint Hurt": {
+    "file": "R15_Player__Sprint Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Sprint Hurt.rbxm",
+    "bytes": 26513,
+    "keys": 18,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Stomp": {
+    "file": "R15_Player__Stomp.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Stomp.rbxm",
+    "bytes": 30649,
+    "keys": 21,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Talk Gesture": {
+    "file": "R15_Player__Talk Gesture.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Talk Gesture.rbxm",
+    "bytes": 66607,
+    "keys": 73,
+    "loop": true,
+    "priority": "Action2"
+  },
+  "Player/Throw": {
+    "file": "R15_Player__Throw.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Throw.rbxm",
+    "bytes": 21350,
+    "keys": 23,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Uppercut": {
+    "file": "R15_Player__Uppercut.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Uppercut.rbxm",
+    "bytes": 15923,
+    "keys": 17,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Vault": {
+    "file": "R15_Player__Vault.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Vault.rbxm",
+    "bytes": 27781,
+    "keys": 19,
+    "loop": false,
+    "priority": "Action4"
+  },
+  "Player/Walk Back": {
+    "file": "R15_Player__Walk Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Back.rbxm",
+    "bytes": 25077,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Back Left": {
+    "file": "R15_Player__Walk Back Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Back Left.rbxm",
+    "bytes": 25082,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Back Right": {
+    "file": "R15_Player__Walk Back Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Back Right.rbxm",
+    "bytes": 25083,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Forward": {
+    "file": "R15_Player__Walk Forward.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Forward.rbxm",
+    "bytes": 25080,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Forward Hurt": {
+    "file": "R15_Player__Walk Forward Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Forward Hurt.rbxm",
+    "bytes": 27953,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Forward Left": {
+    "file": "R15_Player__Walk Forward Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Forward Left.rbxm",
+    "bytes": 25085,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Forward Right": {
+    "file": "R15_Player__Walk Forward Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Forward Right.rbxm",
+    "bytes": 25086,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Hurt Back": {
+    "file": "R15_Player__Walk Hurt Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Hurt Back.rbxm",
+    "bytes": 27950,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Left": {
+    "file": "R15_Player__Walk Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Left.rbxm",
+    "bytes": 28003,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Left Hurt": {
+    "file": "R15_Player__Walk Left Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Left Hurt.rbxm",
+    "bytes": 30876,
+    "keys": 21,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Right": {
+    "file": "R15_Player__Walk Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Right.rbxm",
+    "bytes": 28004,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Player/Walk Right Hurt": {
+    "file": "R15_Player__Walk Right Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Player__Walk Right Hurt.rbxm",
+    "bytes": 30877,
+    "keys": 21,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Aim": {
+    "file": "R15_Weapon__Pistol Aim.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Aim.rbxm",
+    "bytes": 37645,
+    "keys": 41,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Weapon/Pistol Crouch Idle": {
+    "file": "R15_Weapon__Pistol Crouch Idle.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Crouch Idle.rbxm",
+    "bytes": 59342,
+    "keys": 41,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Crouch Walk": {
+    "file": "R15_Weapon__Pistol Crouch Walk.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Crouch Walk.rbxm",
+    "bytes": 36558,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Crouch Walk Back": {
+    "file": "R15_Weapon__Pistol Crouch Walk Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Crouch Walk Back.rbxm",
+    "bytes": 36563,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Crouch Walk Left": {
+    "file": "R15_Weapon__Pistol Crouch Walk Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Crouch Walk Left.rbxm",
+    "bytes": 36621,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Crouch Walk Right": {
+    "file": "R15_Weapon__Pistol Crouch Walk Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Crouch Walk Right.rbxm",
+    "bytes": 36622,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Equip": {
+    "file": "R15_Weapon__Pistol Equip.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Equip.rbxm",
+    "bytes": 14117,
+    "keys": 15,
+    "loop": false,
+    "priority": "Action3"
+  },
+  "Weapon/Pistol Idle": {
+    "file": "R15_Weapon__Pistol Idle.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Idle.rbxm",
+    "bytes": 59335,
+    "keys": 41,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Reload": {
+    "file": "R15_Weapon__Pistol Reload.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Reload.rbxm",
+    "bytes": 57558,
+    "keys": 63,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Pistol Shoot": {
+    "file": "R15_Weapon__Pistol Shoot.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Shoot.rbxm",
+    "bytes": 8687,
+    "keys": 9,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Pistol Sprint": {
+    "file": "R15_Weapon__Pistol Sprint.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Sprint.rbxm",
+    "bytes": 23647,
+    "keys": 16,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Walk Back": {
+    "file": "R15_Weapon__Pistol Walk Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Walk Back.rbxm",
+    "bytes": 25084,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Walk Forward": {
+    "file": "R15_Weapon__Pistol Walk Forward.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Walk Forward.rbxm",
+    "bytes": 25087,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Walk Hurt": {
+    "file": "R15_Weapon__Pistol Walk Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Walk Hurt.rbxm",
+    "bytes": 27952,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Walk Left": {
+    "file": "R15_Weapon__Pistol Walk Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Walk Left.rbxm",
+    "bytes": 28010,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Pistol Walk Right": {
+    "file": "R15_Weapon__Pistol Walk Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Pistol Walk Right.rbxm",
+    "bytes": 28011,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Revolver Close": {
+    "file": "R15_Weapon__Revolver Close.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Revolver Close.rbxm",
+    "bytes": 14119,
+    "keys": 15,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Revolver Load": {
+    "file": "R15_Weapon__Revolver Load.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Revolver Load.rbxm",
+    "bytes": 15023,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Revolver Open": {
+    "file": "R15_Weapon__Revolver Open.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Revolver Open.rbxm",
+    "bytes": 15023,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Rifle Aim": {
+    "file": "R15_Weapon__Rifle Aim.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Aim.rbxm",
+    "bytes": 37644,
+    "keys": 41,
+    "loop": true,
+    "priority": "Action"
+  },
+  "Weapon/Rifle Bolt": {
+    "file": "R15_Weapon__Rifle Bolt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Bolt.rbxm",
+    "bytes": 15020,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Rifle Crouch Idle": {
+    "file": "R15_Weapon__Rifle Crouch Idle.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Crouch Idle.rbxm",
+    "bytes": 88021,
+    "keys": 61,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Crouch Walk": {
+    "file": "R15_Weapon__Rifle Crouch Walk.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Crouch Walk.rbxm",
+    "bytes": 36557,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Crouch Walk Back": {
+    "file": "R15_Weapon__Rifle Crouch Walk Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Crouch Walk Back.rbxm",
+    "bytes": 36562,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Crouch Walk Left": {
+    "file": "R15_Weapon__Rifle Crouch Walk Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Crouch Walk Left.rbxm",
+    "bytes": 36620,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Crouch Walk Right": {
+    "file": "R15_Weapon__Rifle Crouch Walk Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Crouch Walk Right.rbxm",
+    "bytes": 36621,
+    "keys": 25,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Equip": {
+    "file": "R15_Weapon__Rifle Equip.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Equip.rbxm",
+    "bytes": 15021,
+    "keys": 16,
+    "loop": false,
+    "priority": "Action3"
+  },
+  "Weapon/Rifle Idle": {
+    "file": "R15_Weapon__Rifle Idle.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Idle.rbxm",
+    "bytes": 88014,
+    "keys": 61,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Reload": {
+    "file": "R15_Weapon__Rifle Reload.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Reload.rbxm",
+    "bytes": 91947,
+    "keys": 101,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Rifle Shoot": {
+    "file": "R15_Weapon__Rifle Shoot.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Shoot.rbxm",
+    "bytes": 7781,
+    "keys": 8,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Rifle Sprint": {
+    "file": "R15_Weapon__Rifle Sprint.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Sprint.rbxm",
+    "bytes": 23646,
+    "keys": 16,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Walk Back": {
+    "file": "R15_Weapon__Rifle Walk Back.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Walk Back.rbxm",
+    "bytes": 25083,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Walk Forward": {
+    "file": "R15_Weapon__Rifle Walk Forward.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Walk Forward.rbxm",
+    "bytes": 25086,
+    "keys": 17,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Walk Hurt": {
+    "file": "R15_Weapon__Rifle Walk Hurt.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Walk Hurt.rbxm",
+    "bytes": 27951,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Walk Left": {
+    "file": "R15_Weapon__Rifle Walk Left.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Walk Left.rbxm",
+    "bytes": 28009,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Rifle Walk Right": {
+    "file": "R15_Weapon__Rifle Walk Right.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Rifle Walk Right.rbxm",
+    "bytes": 28010,
+    "keys": 19,
+    "loop": true,
+    "priority": "Movement"
+  },
+  "Weapon/Shotgun Load Shell": {
+    "file": "R15_Weapon__Shotgun Load Shell.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Shotgun Load Shell.rbxm",
+    "bytes": 26793,
+    "keys": 29,
+    "loop": false,
+    "priority": "Action2"
+  },
+  "Weapon/Shotgun Pump": {
+    "file": "R15_Weapon__Shotgun Pump.rbxm",
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Shop\\R15_Anims\\R15_Weapon__Shotgun Pump.rbxm",
+    "bytes": 12307,
+    "keys": 13,
+    "loop": false,
+    "priority": "Action2"
+  }
+}

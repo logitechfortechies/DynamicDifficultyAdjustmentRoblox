@@ -115,9 +115,10 @@ local ANIM_PRIORITY = {
 }
 local ANIM_LOOPED = { heal = false, pickup = false }
 
+local rigType = humanoid.RigType
 local function loadTrack(id, priority, looped)
 	local anim  = Instance.new("Animation")
-	anim.AnimationId = LocalAnimations.resolve(id)
+	anim.AnimationId = LocalAnimations.resolve(id, rigType)
 	local track = animator:LoadAnimation(anim)
 	track.Priority = priority
 	track.Looped   = (looped ~= false)
@@ -126,7 +127,7 @@ end
 
 local tracks = {}
 for k, fallbackId in pairs(ANIM_IDS) do
-	local id     = LocalAnimations.get(ANIM_CLIPS[k]) or fallbackId
+	local id     = LocalAnimations.get(ANIM_CLIPS[k], rigType) or fallbackId
 	local pri    = ANIM_PRIORITY[k]    or Enum.AnimationPriority.Movement
 	local looped = ANIM_LOOPED[k]
 	tracks[k]    = loadTrack(id, pri, looped == nil and true or looped)
@@ -134,10 +135,10 @@ end
 
 -- Jump / fall overlay. These clips only drive the legs and torso, so whatever
 -- the arms are doing (holding a gun, aiming) carries on through the jump.
-local jumpTrack = loadTrack(LocalAnimations.get("Player/Jump") or "rbxassetid://0", Enum.AnimationPriority.Action, false)
-local fallTrack = loadTrack(LocalAnimations.get("Player/Fall") or "rbxassetid://0", Enum.AnimationPriority.Action, true)
+local jumpTrack = loadTrack(LocalAnimations.get("Player/Jump", rigType) or "rbxassetid://0", Enum.AnimationPriority.Action, false)
+local fallTrack = loadTrack(LocalAnimations.get("Player/Fall", rigType) or "rbxassetid://0", Enum.AnimationPriority.Action, true)
 -- landing from a real drop: knees give (legs + torso only)
-local landId = LocalAnimations.get("Player/Land")
+local landId = LocalAnimations.get("Player/Land", rigType)
 local landTrack = landId and loadTrack(landId, Enum.AnimationPriority.Action2, false) or nil
 local fallSince = nil
 humanoid.StateChanged:Connect(function(_, new)
@@ -164,7 +165,7 @@ end)
 
 -- hit flinch: torso + head jolt when you take a real hit (the arms keep
 -- whatever they hold, the clip has no arm poses)
-local flinchId = LocalAnimations.get("Player/Hit Flinch")
+local flinchId = LocalAnimations.get("Player/Hit Flinch", rigType)
 local flinchTrack = flinchId and loadTrack(flinchId, Enum.AnimationPriority.Action2, false) or nil
 local lastHealth, lastFlinch = humanoid.Health, 0
 humanoid.HealthChanged:Connect(function(h)

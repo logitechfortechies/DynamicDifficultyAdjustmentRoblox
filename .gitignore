@@ -31,3 +31,28 @@ report_figures/
 # Local API keys / secrets
 .env
 Tools/.env
+
+# Local personal files, temp captures, backups, and draft/debug renders
+*.xlsx
+Untitled.blend
+Captures/
+Assets/Backup/
+Assets/WeaponSkins_HQ/preview/
+Assets/Weapons_v3/preview/*_log*.txt
+Assets/Weapons_v3/preview/*.json
+Assets/Weapons_v3/preview/*_draft*
+Assets/Weapons_v3/preview/*_before*
+Assets/Weapons_v3/preview/unknown_tier_check.png
+Assets/Weapons_v3/preview/*_geo_*.png
+!Assets/Weapons_v3/preview/Magnum_geo_side.png
+!Assets/Weapons_v3/preview/Magnum_geo_left34.png
+!Assets/Weapons_v3/preview/Magnum_geo_right34.png
+Assets/Spells_HQ/preview/_kiri_check.png
+Assets/Spells_HQ/preview/SK_Izanagi.png
+Assets/Spells_HQ/preview/SK_Izanami.png
+Assets/Spells_HQ/preview/SK_Susanoo.png
+Assets/Spells_HQ/glow/*.fbm/
+Assets/Skins/icons/_check.png
+Tools/anim/*_out*.txt
+Tools/anim/*_log*.json
+Tools/anim/render_log.txt

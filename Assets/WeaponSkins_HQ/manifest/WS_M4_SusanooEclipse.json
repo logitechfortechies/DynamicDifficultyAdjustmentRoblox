@@ -1,0 +1,29 @@
+{
+  "id": "WS_M4_SusanooEclipse",
+  "weapon": "M4",
+  "rarity": "Sovereign",
+  "glow_col": [
+    96,
+    239,
+    255
+  ],
+  "total_tris": 31588,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_M4_SusanooEclipse_Body",
+    "WS_M4_SusanooEclipse_Details",
+    "WS_M4_SusanooEclipse_Glow",
+    "Lens",
+    "WS_M4_SusanooEclipse_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_M4_SusanooEclipse.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_M4_SusanooEclipse.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_SusanooEclipse_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_SusanooEclipse_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_SusanooEclipse_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_M4_SusanooEclipse_metal.png"
+  }
+}

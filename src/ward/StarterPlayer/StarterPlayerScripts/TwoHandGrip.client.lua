@@ -47,8 +47,14 @@ local function getBusyIds()
 	if busyIds then return busyIds end
 	busyIds = {}
 	for _, path in ipairs(BUSY_CLIPS) do
-		local ok, id = pcall(LocalAnimations.get, path)
-		if ok and id then busyIds[id] = true end
+		local ok, idR6, idR15 = pcall(function()
+			if LocalAnimations.getBoth then return LocalAnimations.getBoth(path) end
+			return LocalAnimations.get(path), nil
+		end)
+		if ok then
+			if idR6 then busyIds[idR6] = true end
+			if idR15 then busyIds[idR15] = true end
+		end
 	end
 	return busyIds
 end
@@ -66,7 +72,9 @@ local weaponInfo = setmetatable({}, { __mode = "k" }) -- weapon model -> { handl
 local function infoFor(model)
 	local info = weaponInfo[model]
 	if info ~= nil then return info or nil end
-	local key = model:GetAttribute("GunKit")
+	-- (Dec 17 2026) skinned guns (WS_*) carry no GunKit attribute: fall back to the server's WeaponId
+	-- ("Handgun", "M4"...), so a skin gets the same support hand as the stock gun
+	local key = model:GetAttribute("GunKit") or model:GetAttribute("WeaponId")
 	key = type(key) == "string" and key:gsub("^TLN_", "") or nil
 	local handle = model:FindFirstChild("Handle") or model.PrimaryPart
 	if not handle or not handle:IsA("BasePart") or (key and ONE_HANDED[key]) then weaponInfo[model] = false return nil end
@@ -114,7 +122,7 @@ local function heldWeapon(char)
 		if c:IsA("Model") and c.Name:sub(1, 4) == "TLN_" then return c end
 	end
 	-- allies carry theirs as "Gun" on the same WeaponGrip motor
-	local arm = char:FindFirstChild("Right Arm")
+	local arm = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	local grip = arm and arm:FindFirstChild("WeaponGrip")
 	local h = grip and grip.Part1
 	local m = h and h:FindFirstAncestorWhichIsA("Model")
@@ -203,6 +211,100 @@ local function solve(char, rec, info)
 	sh.Transform = CFrame.new(b * stretch) * rot
 end
 
+local function jointC0(j)
+	if j:IsA("Motor6D") then return j.C0 end
+	if j:IsA("AnimationConstraint") and j.Attachment0 then return j.Attachment0.CFrame end
+	return CFrame.identity
+end
+local function jointC1(j)
+	if j:IsA("Motor6D") then return j.C1 end
+	if j:IsA("AnimationConstraint") and j.Attachment1 then return j.Attachment1.CFrame end
+	return CFrame.identity
+end
+local function isAnimJoint(j)
+	return j ~= nil and (j:IsA("Motor6D") or (j:IsA("AnimationConstraint") and j.Attachment0 ~= nil and j.Attachment1 ~= nil))
+end
+
+-- (Dec 17 2026) exact R15 arm geometry: an R15 shoulder joint sits off the upper arm's axis (the elbow is
+-- below AND outside it) and the palm is a hand-length past the wrist. The old solve treated the arm as two
+-- straight bones from the shoulder and left the hand up to ~0.9 studs off the gun. Now: the wrist goes a
+-- hand-length short of the support point, the elbow angle comes from the real limb vectors (bisection),
+-- the arm is turned onto the target and swivelled so the elbow points down and out (POLE).
+local POLE = Vector3.new(-0.55, -0.78, 0.28).Unit
+local function rotBetween(a, b)
+	local c = a:Cross(b)
+	local dot = math.clamp(a:Dot(b), -1, 1)
+	if c.Magnitude < 1e-5 then
+		if dot > 0 then return CFrame.identity end
+		local ortho = math.abs(a.X) < 0.9 and Vector3.xAxis or Vector3.yAxis
+		return CFrame.fromAxisAngle(a:Cross(ortho).Unit, math.pi)
+	end
+	return CFrame.fromAxisAngle(c.Unit, math.acos(dot))
+end
+local function solveR15(char, rec, info)
+	local upperTorso = char:FindFirstChild("UpperTorso")
+	if not upperTorso then return end
+	local sh, el = rec.shoulder, rec.elbow
+	if not (sh and el) then return end
+
+	local target = info.support and info.support.Position or (info.handle.CFrame * info.offset).Position
+	local J = upperTorso.CFrame * jointC0(sh)
+	local u, E, l, hw = rec.u, rec.E, rec.l, rec.hw
+	local function wristFor(p)
+		local w = J:PointToObjectSpace(p)
+		if w.Magnitude < 1e-3 then return w end
+		return w - w.Unit * hw
+	end
+	local maxReach = (u.Magnitude + l.Magnitude) * 0.985
+	local want = wristFor(target)
+	if want.Magnitude > maxReach then
+		-- out of reach (the foregrip on a long barrel): slide the hold back toward the magwell
+		local near = (info.handle.CFrame * CFrame.new(0, 0.05, -0.42)).Position
+		for i = 1, 8 do
+			want = wristFor(target:Lerp(near, i / 8))
+			if want.Magnitude <= maxReach then break end
+		end
+	end
+	local d = want.Magnitude
+	if d < 0.25 then return end
+
+	local function reach(b)
+		return (u + E * (CFrame.Angles(b, 0, 0) * l)).Magnitude
+	end
+	local lo, hi = 0, math.rad(160)
+	if d >= reach(0) then
+		hi = 0
+	elseif d <= reach(hi) then
+		lo = hi
+	else
+		for _ = 1, 22 do
+			local mid = (lo + hi) * 0.5
+			if reach(mid) > d then lo = mid else hi = mid end
+		end
+	end
+	local beta = (lo + hi) * 0.5
+	local v = u + E * (CFrame.Angles(beta, 0, 0) * l)
+	local axis = want.Unit
+	local base = rotBetween(v.Unit, axis)
+	local best, bestDot, bestK = base, -math.huge, 0
+	for k = 0, 23 do
+		local r = CFrame.fromAxisAngle(axis, k * math.pi / 12) * base
+		local dot = (r * u).Unit:Dot(POLE)
+		if dot > bestDot then best, bestDot, bestK = r, dot, k end
+	end
+	for s = -2, 2 do
+		local r = CFrame.fromAxisAngle(axis, (bestK + s / 3) * math.pi / 12) * base
+		local dot = (r * u).Unit:Dot(POLE)
+		if dot > bestDot then best, bestDot = r, dot end
+	end
+
+	sh.Transform = best
+	el.Transform = CFrame.Angles(beta, 0, 0)
+	if rec.wrist then
+		rec.wrist.Transform = CFrame.Angles(-beta * 0.2, 0, 0)
+	end
+end
+
 local rigs = {}
 local alliesFolder = nil
 -- (Nov 28 2026) the support hand is a close-up detail: rigs further than this from the camera
@@ -225,31 +327,54 @@ RunService.PreSimulation:Connect(function()
 		if char.Parent and (pivot == nil or (pivot.Position - camPos).Magnitude <= GRIP_RANGE) then
 			local rec = cache[char]
 			if rec == nil then
-				local torso = char:FindFirstChild("Torso")
 				local hum = char:FindFirstChildOfClass("Humanoid")
-				local sh = torso and torso:FindFirstChild("Left Shoulder")
-				local rs = torso and torso:FindFirstChild("Right Shoulder")
-				local hrp = char:FindFirstChild("HumanoidRootPart")
-				local rj = hrp and hrp:FindFirstChild("RootJoint")
 				local an = hum and hum:FindFirstChildOfClass("Animator")
-				rec = (sh and an) and { shoulder = sh, animator = an, hum = hum, rj = rj, rs = rs } or false
+				local torso = char:FindFirstChild("Torso")
+				if torso then
+					local sh = torso:FindFirstChild("Left Shoulder")
+					local rs = torso:FindFirstChild("Right Shoulder")
+					local hrp = char:FindFirstChild("HumanoidRootPart")
+					local rj = hrp and hrp:FindFirstChild("RootJoint")
+					rec = (sh and an) and { isR15 = false, shoulder = sh, animator = an, hum = hum, rj = rj, rs = rs } or false
+				else
+					local lUA = char:FindFirstChild("LeftUpperArm")
+					local lLA = char:FindFirstChild("LeftLowerArm")
+					local lH  = char:FindFirstChild("LeftHand")
+					local sh = lUA and lUA:FindFirstChild("LeftShoulder")
+					local el = lLA and lLA:FindFirstChild("LeftElbow")
+					local wr = lH and lH:FindFirstChild("LeftWrist")
+					if isAnimJoint(sh) and isAnimJoint(el) and an then
+						-- limb vectors in joint frames: shoulder -> elbow (u, with the elbow frame's turn E),
+						-- elbow -> wrist (l), wrist -> palm (hw)
+						local ue = jointC1(sh):Inverse() * jointC0(el)
+						local hasWr = isAnimJoint(wr)
+						local l = hasWr and (jointC1(el):Inverse() * jointC0(wr)).Position or Vector3.new(0, -0.8, 0)
+						local hw = hasWr and (jointC1(wr).Position.Magnitude + 0.06) or 0.18
+						rec = { isR15 = true, shoulder = sh, elbow = el, wrist = hasWr and wr or nil,
+							animator = an, hum = hum, u = ue.Position, E = ue.Rotation, l = l, hw = hw }
+					else
+						rec = false
+					end
+				end
 				if rec then cache[char] = rec end
 			end
 			if rec and rec.hum.Health > 0 and char:GetAttribute("Downed") ~= true then
 				local w = heldWeapon(char)
 				local info = w and infoFor(w)
-				-- (Handles are invisible markers: a weapon counts as shown while a real part is)
 				local seat = rec.hum.SeatPart
 				local driving = seat ~= nil and seat:GetAttribute("Role") == "drive"
 				local hrp = char:FindFirstChild("HumanoidRootPart")
 				local sprinting = info and info.pistol and hrp and hrp.AssemblyLinearVelocity.Magnitude > SPRINT_SPEED
 				if info and not driving and not sprinting and info.vis.Parent and info.vis.Transparency < 1 and info.vis.LocalTransparencyModifier < 1 then
 					if not busyLeftHand(rec.animator, char) then
-						-- a gun held level is being aimed or fired: two hands, bladed stance
-						if not info.melee and not info.pistol and rec.rj and rec.rs and math.abs(info.handle.CFrame.LookVector.Y) < AIM_FLAT then
-							bladed(char, rec, info, rec.rj, rec.rs)
+						if rec.isR15 then
+							solveR15(char, rec, info)
+						else
+							if not info.melee and not info.pistol and rec.rj and rec.rs and math.abs(info.handle.CFrame.LookVector.Y) < AIM_FLAT then
+								bladed(char, rec, info, rec.rj, rec.rs)
+							end
+							solve(char, rec, info)
 						end
-						solve(char, rec, info)
 					end
 				end
 			end

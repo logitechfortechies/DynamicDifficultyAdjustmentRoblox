@@ -1,0 +1,20 @@
+{
+ "_note": "Dec 19 2026. Spell glow rebake (Tools\\ward_kit\\spell_glow.py): each spell's glow-role meshes (same names as the in-game SK_* parts, which were exported with no UVs and rendered as plain Neon) now have UVs, a colour map and a greyscale emissive mask. 'glow_model' = Model asset of the glow meshes only; per-part emissive tint + strength are in Assets\\Spells_HQ\\manifest\\<piece>_glow.json. NOT WIRED INTO STUDIO YET: next step is to swap each SpellAssets SK_* glow part for the new MeshPart (keep CFrame/Size/Transparency), add SurfaceAppearance ColorMap=color, EmissiveMaskContent=emit, EmissiveTint=manifest tint, Material not Neon. SK_Ofuda, SK_Ibara, SK_Shimenawa and SK_Ishigaki have no glow parts. SK_Amaterasu / SK_Tsukuyomi were remade from scratch (Tools\\ward_kit\\spell_kit_forbidden.py): 'hq_model' + 'tex' replace the old 40/53-primitive Neon models.",
+ "SK_Onibi":       {"glow_parts": ["SK_Onibi_Core", "SK_Onibi_Flame", "SK_Onibi_Embers"], "glow_model": 105532495583399, "color": 109582209083002, "emit": 81628619673723},
+ "SK_Kodama":      {"glow_parts": ["SK_Kodama_Spirit"], "glow_model": 85338453530267, "color": 109961035714820, "emit": 118664298318084},
+ "SK_Iwanami":     {"glow_parts": ["SK_Iwanami_Fissures"], "glow_model": 112624442103646, "color": 115493344495575, "emit": 105568938816451},
+ "SK_Kiri":        {"glow_parts": ["SK_Kiri_MistCore", "SK_Kiri_Mist"], "glow_model": 139199771151659, "color": 73594601605887, "emit": 81054904185203},
+ "SK_Hisame":      {"glow_parts": ["SK_Hisame_FrostGlow"], "glow_model": 125926358667198, "color": 113176610820953, "emit": 118283355368026},
+ "SK_Suikyo":      {"glow_parts": ["SK_Suikyo_WaterGlow", "SK_Suikyo_Splash"], "glow_model": 125272541060424, "color": 118675946125995, "emit": 135986354072506},
+ "SK_Mizuchi":     {"glow_parts": ["SK_Mizuchi_FoamCrests", "SK_Mizuchi_DragonEyes"], "glow_model": 78965726659965, "color": 138471047350404, "emit": 139417719486250},
+ "SK_Yaiba":       {"glow_parts": ["SK_Yaiba_GoldRunes"], "glow_model": 112438898299398, "color": 75880785484704, "emit": 132349627473699},
+ "SK_Inazuma":     {"glow_parts": ["SK_Inazuma_Lightning"], "glow_model": 94433192141374, "color": 115599111914343, "emit": 102083067349072},
+ "SK_Kanashibari": {"glow_parts": ["SK_Kanashibari_BindGlow"], "glow_model": 125333318356707, "color": 90836678093645, "emit": 92959148121507},
+ "SK_Futsunushi":  {"glow_parts": ["SK_Futsunushi_GoldGlow"], "glow_model": 123253132544194, "color": 88389129452410, "emit": 98322872665030},
+ "SK_YomiBaku":    {"glow_parts": ["SK_YomiBaku_VioletGlow"], "glow_model": 102944421175276, "color": 92548591004691, "emit": 118397379068906},
+ "SK_Shikigami":   {"glow_parts": ["SK_Shikigami_CrowEyes", "SK_Shikigami_InkTrails"], "glow_model": 80644471734017, "color": 74385664908857, "emit": 107671318728826},
+ "SK_Amaterasu":   {"remade": true, "hq_model": 112300374134417, "tex": {"color": 99482169504680, "normal": 131626667919158, "rough": 104844514943533, "metal": 138920241173539},
+                    "glow_parts": ["SK_Amaterasu_SunCore", "SK_Amaterasu_Corona"], "glow_model": 119259044681932, "color": 135328563007446, "emit": 87997598411238},
+ "SK_Tsukuyomi":   {"remade": true, "hq_model": 107370941047004, "tex": {"color": 104791481517788, "normal": 114088713622219, "rough": 95415163867555, "metal": 139399049698599},
+                    "glow_parts": ["SK_Tsukuyomi_MoonVeins", "SK_Tsukuyomi_TimeRunes"], "glow_model": 137530233607667, "color": 73123948359021, "emit": 73463059499025}
+}

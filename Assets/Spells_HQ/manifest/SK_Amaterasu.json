@@ -1,0 +1,58 @@
+{
+  "name": "SK_Amaterasu",
+  "total_tris": 13838,
+  "max_part_tris": 5152,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Amaterasu_Bronze": {
+      "group": "Bronze",
+      "mat": "MirrorBronze",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 5152
+    },
+    "SK_Amaterasu_MirrorFace": {
+      "group": "MirrorFace",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 784
+    },
+    "SK_Amaterasu_SunCore": {
+      "group": "SunCore",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 510
+    },
+    "SK_Amaterasu_Rays": {
+      "group": "Rays",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 928
+    },
+    "SK_Amaterasu_Halo": {
+      "group": "Halo",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 4224
+    },
+    "SK_Amaterasu_Corona": {
+      "group": "Corona",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 2240
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Amaterasu.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Amaterasu_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Amaterasu_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Amaterasu_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Amaterasu_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Amaterasu.png"
+}

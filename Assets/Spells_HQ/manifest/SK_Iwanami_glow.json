@@ -1,0 +1,25 @@
+{
+ "piece": "SK_Iwanami",
+ "glow_parts": [
+  "SK_Iwanami_Fissures"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Iwanami_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Iwanami_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Iwanami_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Iwanami_glow.png",
+ "parts": {
+  "SK_Iwanami_Fissures": {
+   "tint": [
+    0.96,
+    0.4,
+    0.08
+   ],
+   "kit_strength": 2.8,
+   "mat": "GlowEarth"
+  }
+ },
+ "tris": {
+  "SK_Iwanami_Fissures": 180
+ }
+}

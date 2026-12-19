@@ -76,9 +76,10 @@ local CLIPS = {
 	idle = "Zombie/Zombie Idle 2",
 	crawl = "Zombie/Crawler Crawl",
 	hit1 = "Zombie/Zombie Hit 1", hit2 = "Zombie/Zombie Hit 2", hit3 = "Zombie/Zombie Hit 3",
-	-- the Noobian (player clips)
-	pAim = "Weapon/Pistol Aim", pBack = "Weapon/Pistol Walk Back", sprint = "Player/Sprint", jump = "Player/Jump",
-	fall = "Player/Fall", vault = "Player/Vault", gunner = "Player/Gunner",
+	-- the survivor (R6 JGSDF soldier with TLN_M4 — uses the new Dec 17 Blender R6 rifle hold & movement clips)
+	rIdle = "Weapon/Rifle Idle", rAim = "Weapon/Rifle Aim", rBack = "Weapon/Rifle Walk Back",
+	rShoot = "Weapon/Rifle Shoot", rSprint = "Weapon/Rifle Sprint",
+	sprint = "Player/Sprint", jump = "Player/Jump", fall = "Player/Fall", vault = "Player/Vault", gunner = "Player/Gunner",
 }
 local WALKS = { "walk1", "walk2", "walk3", "walk4" }
 local HITS = { "hit1", "hit2", "hit3" }
@@ -739,9 +740,13 @@ function Intro._run(S, root)
 			w.Part1 = g.Handle
 			w.C0 = CFrame.new(0, -1.0, 0.1) * CFrame.Angles(math.rad(-81), math.rad(-4), 0)
 			w.Parent = arm
+			g:SetAttribute("GunKit", "TLN_M4")
+			g:SetAttribute("WeaponId", "M4")
 			g.Parent = noob.m
 			noob.gun = g
 			noob.muzzle = g:FindFirstChild("End")
+			noob.foregrip = g:FindFirstChild("Foregrip") or g:FindFirstChild("Handguard") or g:FindFirstChild("Handle")
+			noob.gripMotor = w
 		end
 		-- three of the dead that come over the top after him (in the horde list: they can be knocked)
 		for i = 1, 3 do
@@ -1445,6 +1450,52 @@ function Intro._run(S, root)
 		if t < T_CLIMB then return lerp(ROPE_LEN, 2.2, smooth((t - T_HANG - 0.1) / (T_CLIMB - T_HANG - 0.1))) end
 		return math.max(0, 2.2 - (t - T_CLIMB) * 4)
 	end
+	-- R6 base joint frames (matching RemoteWeaponPose / BodyIKController) for gentle rifle aim pitch
+	local NECK_BASE = CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)
+	local RS_BASE   = CFrame.new(1, 0.5, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0)
+	local LS_BASE   = CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+	local noobPitch = 0
+	-- Left-hand support lock onto the M4 foregrip (matching TwoHandGrip.solve) so the new R6 rifle animations stay locked two-handed while aiming/shooting!
+	local function lockLeftForegrip(torso, gun, foregrip)
+		local sh = torso:FindFirstChild("Left Shoulder")
+		if not (sh and sh:IsA("Motor6D")) then return end
+		local handle = gun and gun:FindFirstChild("Handle")
+		if not handle then return end
+		local target = (foregrip and foregrip ~= handle) and foregrip.Position or (handle.CFrame * CFrame.new(0, 0.05, -1.2)).Position
+		local J = torso.CFrame * sh.C0
+		local REACH = 2.0
+		if (target - J.Position).Magnitude > REACH then
+			local near = (handle.CFrame * CFrame.new(0, 0.05, -0.45)).Position
+			for i = 1, 8 do
+				local p = target:Lerp(near, i / 8)
+				if (p - J.Position).Magnitude <= REACH then target = p break end
+				if i == 8 then target = p end
+			end
+		end
+		local hand0 = sh.C1:Inverse() * Vector3.new(0, -1, 0)
+		local want = J:PointToObjectSpace(target)
+		if want.Magnitude < 0.2 then return end
+		local a, b = hand0.Unit, want.Unit
+		local axis = a:Cross(b)
+		local angle = math.acos(math.clamp(a:Dot(b), -1, 1))
+		local rot = axis.Magnitude > 1e-4 and CFrame.fromAxisAngle(axis.Unit, angle) or CFrame.identity
+		local stretch = math.clamp(want.Magnitude - hand0.Magnitude, 0, 0.45)
+		sh.Transform = CFrame.new(b * stretch) * rot
+	end
+	local function playShotOverlay(z)
+		local a = ANIM.rShoot
+		if not a then return end
+		local tr = z.tracks.rShoot
+		if not tr then
+			local ok, tTrack = pcall(function() return z.animator:LoadAnimation(a) end)
+			if not ok or not tTrack then return end
+			tr = tTrack
+			tr.Looped = false
+			tr.Priority = Enum.AnimationPriority.Action2
+			z.tracks.rShoot = tr
+		end
+		tr:Play(0.04, 1, 1.15)
+	end
 	local function updateNoob(dt)
 		if not noob then return end
 		local anchorW = (heliCF * CFrame.new(ROPE_ANCHOR)).Position
@@ -1458,22 +1509,28 @@ function Intro._run(S, root)
 		else
 			rope.Transparency = 1
 		end
-		local cf, clip, speed, fromStart = nil, "pAim", 1, false
+		local cf, clip, speed, fromStart = nil, "rAim", 1, false
 		local p, face
-		if t < 8.3 then
+		if t < 4.8 then
 			p = O + NOOB_A
 			face = O + Vector3.new(1, 0, 10)
+			clip = "rIdle" -- new Dec 17 Blender R6 two-handed rifle hold!
+		elseif t < 8.3 then
+			p = O + NOOB_A
+			face = S.aimAt or (O + Vector3.new(1, 0, 10))
+			clip = "rAim"
 		elseif t < 9.6 then
 			p = O + NOOB_A:Lerp(NOOB_B, smooth((t - 8.3) / 1.3))
-			face = O + Vector3.new(-1, 0, 8)
-			clip = "pBack"
+			face = S.aimAt or (O + Vector3.new(-1, 0, 8))
+			clip = "rBack" -- new Dec 17 Blender R6 rifle walk-back!
 		elseif t < T_RUN then
 			p = O + NOOB_B
-			face = (S.nearWalker and S.nearWalker.state == "wall") and S.nearWalker.hrp.Position or (O + Vector3.new(-4, 0, 3))
+			face = (S.nearWalker and S.nearWalker.state == "wall") and S.nearWalker.hrp.Position or (S.aimAt or (O + Vector3.new(-4, 0, 3)))
+			clip = "rAim"
 		elseif t < T_JUMP then
 			p = O + NOOB_B:Lerp(NOOB_J, (t - T_RUN) / (T_JUMP - T_RUN))
 			face = p + Vector3.new(-1, 0, -0.25)
-			clip, speed = "sprint", 1.2
+			clip, speed = "rSprint", 1.15 -- new R6 rifle sprint with M4!
 		elseif t < T_HANG then
 			local a = (t - T_JUMP) / (T_HANG - T_JUMP)
 			local hang = bottom - Vector3.new(0, 3.4, 0)
@@ -1497,27 +1554,50 @@ function Intro._run(S, root)
 		noob.hrp.CFrame = cf
 		S.noobX = noob.hrp.Position.X - O.X
 		play(noob, clip, speed, 0.15, fromStart)
-		-- our own arm work on top of the clips (the weapon clips expect the game's procedural aim):
-		-- rifle on the target, hands up on the rope, hands on the M134's spade grips
+		-- Let the new R6 rifle hold/walk/sprint animations drive his arms cleanly!
+		-- Apply gentle vertical aim pitch on C0 while engaging targets on the wall, and lock left hand to M4 foregrip
+		-- during aiming/shooting; keep pointArm only for rope-grabbing and M134 door-gun spade grips.
 		local torso = noob.m:FindFirstChild("Torso")
 		if torso then
-			local rT, lT
-			if t < T_RUN then
+			local neck = torso:FindFirstChild("Neck")
+			local rs = torso:FindFirstChild("Right Shoulder")
+			local ls = torso:FindFirstChild("Left Shoulder")
+			local wantPitch = 0
+			if t >= 4.8 and t < T_RUN then
 				local aim = S.aimAt or (O + Vector3.new(0, 6, 9))
-				local rs = torso.CFrame * CFrame.new(1, 0.5, 0)
-				rT = aim
-				lT = rs.Position + (aim - rs.Position).Unit * 2.6
-			elseif t >= T_JUMP and t < T_CLIMB then
+				local shPos = (torso.CFrame * CFrame.new(0, 0.6, 0)).Position
+				local dv = aim - shPos
+				local horiz = math.max(0.5, Vector3.new(dv.X, 0, dv.Z).Magnitude)
+				wantPitch = math.clamp(math.atan2(dv.Y, horiz), math.rad(-34), math.rad(16))
+			end
+			noobPitch += (wantPitch - noobPitch) * math.min(1, dt * 10)
+			if neck and neck:IsA("Motor6D") then
+				neck.C0 = NECK_BASE * CFrame.Angles(-math.clamp(noobPitch, math.rad(-22), math.rad(24)), 0, 0)
+			end
+			if rs and rs:IsA("Motor6D") then
+				rs.C0 = RS_BASE * CFrame.Angles(0, 0, noobPitch)
+			end
+			if ls and ls:IsA("Motor6D") then
+				ls.C0 = LS_BASE * CFrame.Angles(0, 0, -noobPitch)
+			end
+			local rT, lT
+			if t >= T_JUMP and t < T_CLIMB then
 				rT = bottom + Vector3.new(0, 2, 0)
 				lT = rT
+				S.arms = { mode = "point", torso = torso, r = rT, l = lT }
 			elseif t >= T_GUN and S.gunL then
 				local a, b = S.gunL * Vector3.new(-0.272, 0.48, 0.48), S.gunL * Vector3.new(0.272, 0.48, 0.48)
 				if (a - torso.Position):Dot(torso.CFrame.RightVector) > (b - torso.Position):Dot(torso.CFrame.RightVector) then rT, lT = a, b else rT, lT = b, a end
+				S.arms = { mode = "point", torso = torso, r = rT, l = lT }
+			elseif t < T_RUN and clip == "rAim" and noob.gun and not noob.gunHidden then
+				-- Two-hand rifle aim lock onto the M4 foregrip on top of Weapon/Rifle Aim & Rifle Shoot
+				S.arms = { mode = "foregrip", torso = torso, gun = noob.gun, foregrip = noob.foregrip }
+			else
+				-- Pure Blender R6 hold-dec17 animation (rIdle, rBack, rSprint) with zero override!
+				S.arms = nil
 			end
-			-- applied after the Animator (PreSimulation below), or the clip would win
-			S.arms = rT and { torso, rT, lT } or nil
 		end
-		-- the Makarov: shots at what comes over the top; put away once he runs for it
+		-- M4 Carbine: fire bursts down at the climbing horde, stow when jumping for the rope
 		if noob.gun and t >= T_JUMP and not noob.gunHidden then
 			noob.gunHidden = true
 			for _, gp in ipairs(noob.gun:GetDescendants()) do if gp:IsA("BasePart") then gp.Transparency = 1 end end
@@ -1526,6 +1606,7 @@ function Intro._run(S, root)
 		pflash.PointLight.Brightness = 0
 		if t > 4.9 and t < T_RUN and t >= (S.nextPistol or 0) and not skipping then
 			S.nextPistol = t + rr(0.32, 0.55)
+			playShotOverlay(noob)
 			local best, bd = nil, math.huge
 			for _, z in ipairs(rigs) do
 				local st = z.state
@@ -1696,8 +1777,12 @@ function Intro._run(S, root)
 		local a = S.arms
 		if not a or finished then return end
 		pcall(function()
-			pointArm(a[1], "Right Shoulder", a[2])
-			pointArm(a[1], "Left Shoulder", a[3])
+			if a.mode == "foregrip" then
+				lockLeftForegrip(a.torso, a.gun, a.foregrip)
+			elseif a.mode == "point" then
+				pointArm(a.torso, "Right Shoulder", a.r)
+				pointArm(a.torso, "Left Shoulder", a.l)
+			end
 		end)
 	end))
 	local broken = false

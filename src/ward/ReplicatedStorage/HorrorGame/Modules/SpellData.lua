@@ -382,26 +382,82 @@ function S.seen(player, key)
 end
 
 S.SOUNDS = {
-	cast       = "rbxassetid://9114446852",      -- Fire Whoosh 15 (ProSoundEffects)
-	burst      = "rbxassetid://9114446802",      -- Fire Whoosh 13
-	beam       = "rbxassetid://9114446277",      -- Fire Whoosh 6
-	ward       = "rbxassetid://186311262",       -- Mystic Shrine Bell / Ward Chime
-	thunder    = "rbxassetid://9120386436",      -- Thunder Crack 1 (ProSoundEffects)
-	thunderLow = "rbxassetid://79476956608476",      -- Deep Thunder / Quake Boom
-	electric   = "rbxassetid://9116978711",      -- Electrical Surge Arc
-	blade      = "rbxassetid://9120972323",      -- Steel Blade Whoosh
-	bladeHeavy = "rbxassetid://9120972444",      -- Heavy Greatsword Swing
-	steelRing  = "rbxassetid://9120972321",      -- Metallic Steel Ring
-	celestial  = "rbxassetid://136408311261279", -- Resonant Celestial Sword Chime
-	chain      = "rbxassetid://96513227575454",  -- Iron Chain / Guard Clank
-	earthSlam  = "rbxassetid://9114589313",      -- Heavy Seismic Ground Slam
-	heavyThud  = "rbxassetid://79476956608476",  -- Deep Quake Impact
-	crack      = "rbxassetid://137212568357148", -- Crisp Ice / Bone / Stone Shatter
-	water      = "rbxassetid://9112854440",      -- Rushing Water / Mist Cascade
-	wind       = "rbxassetid://9114625552",      -- Spirit Gale / Eerie Wind
-	voidHum    = "rbxassetid://9114795437",      -- Underworld Forbidden Pulse
-	chime      = "rbxassetid://131598496122789", -- Purification / Sanctuary Chime
-	taiko      = "rbxassetid://1846266639",      -- Sacred Taiko War Drum
+	cast        = "rbxassetid://9114446852",      -- Fire Whoosh 15 (0.83s, ProSoundEffects)
+	burst       = "rbxassetid://9114446802",      -- Fire Whoosh 13 (1.15s, ProSoundEffects)
+	firePass    = "rbxassetid://9114428740",      -- Fireball Pass By 1 (3.99s, ProSoundEffects)
+	beam        = "rbxassetid://9114446277",      -- Fire Whoosh 6 (1.50s, ProSoundEffects)
+	ward        = "rbxassetid://186311262",       -- Mystic Shrine Bell / Ward Chime (0.66s)
+	thunder     = "rbxassetid://9120386436",      -- Thunder Crack 1 (0.42s, ProSoundEffects)
+	thunderLow  = "rbxassetid://79476956608476",  -- Deep Thunder / Quake Boom (2.01s)
+	electric    = "rbxassetid://9126218650",      -- White Light Searing Burst (1.48s, ProSoundEffects)
+	blade       = "rbxassetid://9120972323",      -- Steel Blade Whoosh (0.60s, ProSoundEffects)
+	bladeHeavy  = "rbxassetid://9120972444",      -- Heavy Greatsword Swing (0.65s, ProSoundEffects)
+	steelRing   = "rbxassetid://9120972321",      -- Metallic Steel Ring (0.56s, ProSoundEffects)
+	celestial   = "rbxassetid://136408311261279", -- Resonant Celestial Sword Chime (2.04s)
+	chain       = "rbxassetid://96513227575454",  -- Iron Chain / Guard Clank (0.72s)
+	earthSlam   = "rbxassetid://9114589313",      -- Heavy Seismic Ground Slam (2.99s, ProSoundEffects)
+	heavyThud   = "rbxassetid://79476956608476",  -- Deep Quake Impact (2.01s)
+	crack       = "rbxassetid://137212568357148", -- Crisp Ice / Bone / Stone Shatter (0.42s)
+	iceFreeze   = "rbxassetid://9125611312",      -- Ice Freeze Liquid Nitrogen Crackle (6.31s, ProSoundEffects)
+	glassStress = "rbxassetid://9114617899",      -- Crystalline Glass Shatter Stress (2.01s, ProSoundEffects)
+	woodSnap    = "rbxassetid://9120801590",      -- Wood Break / Thorn Eruption (1.48s, ProSoundEffects)
+	water       = "rbxassetid://9119482201",      -- Splash Thunking Impact 5 (2.95s, ProSoundEffects)
+	waterSplash = "rbxassetid://9119481909",      -- Splash Thunking Impact 1 (2.30s, ProSoundEffects)
+	waterWave   = "rbxassetid://9116324604",      -- Huge Surging Water Wave Splash (5.37s, ProSoundEffects)
+	wind        = "rbxassetid://9120710054",      -- Whoosh Fast Swish By 1 (2.06s, ProSoundEffects)
+	whooshFast  = "rbxassetid://9120718294",      -- Whoosh Fast Swish By 4 (1.77s, ProSoundEffects)
+	voidHum     = "rbxassetid://9040280078",      -- Flashing Outburst Riser/Whoosh (6.06s, APMOfficial)
+	metalWarp   = "rbxassetid://9116878215",      -- Resonant Dark Metal Stress Boom (3.57s, ProSoundEffects)
+	chime       = "rbxassetid://131598496122789", -- Purification / Sanctuary Chime (0.45s)
+	shimmer     = "rbxassetid://1841209502",      -- Sacred Shimmer Resonance (6.09s, APMOfficial)
+	ghostSting  = "rbxassetid://9042321568",      -- Eerie Spirit Sting (5.25s, APMOfficial)
+	taiko       = "rbxassetid://9125484526",      -- Deep Reverberant Boom Impact (5.41s, ProSoundEffects)
 }
+
+-- 20 Uploaded Roblox-Safe Onmyodo Tarot Card Faces (Blender + Tarot Deck)
+S.CARD_IMAGES = {
+	Kitsunebi   = "rbxassetid://129829872592717",
+	Onibi       = "rbxassetid://89332142261131",
+	Kagutsuchi  = "rbxassetid://131762332435857",
+	Ibara       = "rbxassetid://99585259509492",
+	Kodama      = "rbxassetid://120925674360565",
+	Kekkai      = "rbxassetid://99798519694092",
+	Ishigaki    = "rbxassetid://70490912504951",
+	Iwanami     = "rbxassetid://106713885320455",
+	Kiri        = "rbxassetid://115217244987759",
+	Hisame      = "rbxassetid://105014729734277",
+	Suikyo      = "rbxassetid://88768135115811",
+	Mizuchi     = "rbxassetid://96849761459250",
+	Yaiba       = "rbxassetid://76057804589192",
+	Inazuma     = "rbxassetid://123363407019043",
+	Kanashibari = "rbxassetid://129750342833419",
+	Futsunushi  = "rbxassetid://89181667475883",
+	YomiBaku    = "rbxassetid://80457779281046",
+	Shikigami   = "rbxassetid://90994941196381",
+	Amaterasu   = "rbxassetid://76707392815796",
+	Tsukuyomi   = "rbxassetid://88738447203071",
+}
+
+-- Blender-authored R15 & R6 Spell Talisman Card-Throw Animations
+S.CARD_ANIMS = {
+	R15 = {
+		standard = "rbxassetid://75761124314720",
+		mythic   = "rbxassetid://138596257111725",
+	},
+	R6 = {
+		standard = "rbxassetid://124835672140729",
+		mythic   = "rbxassetid://116699891001525",
+	},
+}
+
+function S.cardImage(id)
+	return S.CARD_IMAGES[id]
+end
+
+function S.isMythicCard(id)
+	local sp = S.SPELLS[id]
+	if not sp then return false end
+	return sp.ultimate == true or sp.gachaRarity == "Mythic" or sp.gachaRarity == "Covert" or sp.element == "FORBIDDEN"
+end
 
 return S

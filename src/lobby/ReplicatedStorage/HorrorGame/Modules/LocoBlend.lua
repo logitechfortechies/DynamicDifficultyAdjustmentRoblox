@@ -3,7 +3,7 @@
 -- while the old one was mid-stride, so the crossfade averaged a left-foot-forward pose
 -- with a right-foot-forward pose and the legs folded to the middle for a moment.
 -- Every locomotion clip (player and weapon walk / sprint / crouch / hurt, which the ally
--- NPCs share) puts the left hip fully back at 25% of its cycle, so starting the new clip
+-- NPCs share) has the left foot forward at 25% of its cycle, so starting the new clip
 -- at the old clip's fraction of its cycle keeps the feet where they already are.
 -- Used by StarterCharacterScripts.AnimationController (players) and AllyService (allies).
 

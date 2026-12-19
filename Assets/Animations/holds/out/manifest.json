@@ -1,0 +1,302 @@
+[
+ {
+  "rig": "R15",
+  "key": "Player/Melee 1H Ready",
+  "file": "Player__Melee 1H Ready_R15.rbxm",
+  "keys": 61
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Aim",
+  "file": "Weapon__Pistol Aim_R15.rbxm",
+  "keys": 41
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Crouch Idle",
+  "file": "Weapon__Pistol Crouch Idle_R15.rbxm",
+  "keys": 41
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Crouch Walk",
+  "file": "Weapon__Pistol Crouch Walk_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Crouch Walk Back",
+  "file": "Weapon__Pistol Crouch Walk Back_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Crouch Walk Left",
+  "file": "Weapon__Pistol Crouch Walk Left_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Crouch Walk Right",
+  "file": "Weapon__Pistol Crouch Walk Right_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Idle",
+  "file": "Weapon__Pistol Idle_R15.rbxm",
+  "keys": 41
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Shoot",
+  "file": "Weapon__Pistol Shoot_R15.rbxm",
+  "keys": 9
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Walk Back",
+  "file": "Weapon__Pistol Walk Back_R15.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Walk Forward",
+  "file": "Weapon__Pistol Walk Forward_R15.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Walk Hurt",
+  "file": "Weapon__Pistol Walk Hurt_R15.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Walk Left",
+  "file": "Weapon__Pistol Walk Left_R15.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Pistol Walk Right",
+  "file": "Weapon__Pistol Walk Right_R15.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Aim",
+  "file": "Weapon__Rifle Aim_R15.rbxm",
+  "keys": 41
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Crouch Idle",
+  "file": "Weapon__Rifle Crouch Idle_R15.rbxm",
+  "keys": 61
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Crouch Walk",
+  "file": "Weapon__Rifle Crouch Walk_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Crouch Walk Back",
+  "file": "Weapon__Rifle Crouch Walk Back_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Crouch Walk Left",
+  "file": "Weapon__Rifle Crouch Walk Left_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Crouch Walk Right",
+  "file": "Weapon__Rifle Crouch Walk Right_R15.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Idle",
+  "file": "Weapon__Rifle Idle_R15.rbxm",
+  "keys": 61
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Shoot",
+  "file": "Weapon__Rifle Shoot_R15.rbxm",
+  "keys": 8
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Walk Back",
+  "file": "Weapon__Rifle Walk Back_R15.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Walk Forward",
+  "file": "Weapon__Rifle Walk Forward_R15.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Walk Hurt",
+  "file": "Weapon__Rifle Walk Hurt_R15.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Walk Left",
+  "file": "Weapon__Rifle Walk Left_R15.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R15",
+  "key": "Weapon/Rifle Walk Right",
+  "file": "Weapon__Rifle Walk Right_R15.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R6",
+  "key": "Player/Melee 1H Ready",
+  "file": "Player__Melee 1H Ready.rbxm",
+  "keys": 61
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Crouch Idle",
+  "file": "Weapon__Pistol Crouch Idle.rbxm",
+  "keys": 41
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Crouch Walk",
+  "file": "Weapon__Pistol Crouch Walk.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Crouch Walk Back",
+  "file": "Weapon__Pistol Crouch Walk Back.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Crouch Walk Left",
+  "file": "Weapon__Pistol Crouch Walk Left.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Crouch Walk Right",
+  "file": "Weapon__Pistol Crouch Walk Right.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Idle",
+  "file": "Weapon__Pistol Idle.rbxm",
+  "keys": 41
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Walk Back",
+  "file": "Weapon__Pistol Walk Back.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Walk Forward",
+  "file": "Weapon__Pistol Walk Forward.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Walk Hurt",
+  "file": "Weapon__Pistol Walk Hurt.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Walk Left",
+  "file": "Weapon__Pistol Walk Left.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Pistol Walk Right",
+  "file": "Weapon__Pistol Walk Right.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Crouch Idle",
+  "file": "Weapon__Rifle Crouch Idle.rbxm",
+  "keys": 61
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Crouch Walk",
+  "file": "Weapon__Rifle Crouch Walk.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Crouch Walk Back",
+  "file": "Weapon__Rifle Crouch Walk Back.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Crouch Walk Left",
+  "file": "Weapon__Rifle Crouch Walk Left.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Crouch Walk Right",
+  "file": "Weapon__Rifle Crouch Walk Right.rbxm",
+  "keys": 25
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Idle",
+  "file": "Weapon__Rifle Idle.rbxm",
+  "keys": 61
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Walk Back",
+  "file": "Weapon__Rifle Walk Back.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Walk Forward",
+  "file": "Weapon__Rifle Walk Forward.rbxm",
+  "keys": 17
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Walk Hurt",
+  "file": "Weapon__Rifle Walk Hurt.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Walk Left",
+  "file": "Weapon__Rifle Walk Left.rbxm",
+  "keys": 19
+ },
+ {
+  "rig": "R6",
+  "key": "Weapon/Rifle Walk Right",
+  "file": "Weapon__Rifle Walk Right.rbxm",
+  "keys": 19
+ }
+]

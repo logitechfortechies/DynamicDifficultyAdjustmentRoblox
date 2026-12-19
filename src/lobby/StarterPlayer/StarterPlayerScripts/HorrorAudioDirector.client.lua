@@ -1,15 +1,17 @@
 --!nocheck
--- HorrorAudioDirector (Unified Adaptive OST & Horror Soundscape — Lobby & Shimokawa Ward)
--- Dynamic 6-state Japanese survival-horror music director:
---   1. SANCTUARY  (Lobby)     : Calm Kamiyama Shrine safe-room theme + soft night breeze
---   2. EXPLORE    (Ward)      : Eerie Shimokawa night patrol + wind (+ blackout/interior claustrophobia)
---   3. COMBAT     (Ward)      : Driving tactical horror pulse reactive to nearby enemies, DirectorPhase & HordeActive
---   4. BOSS       (Ward)      : Dedicated Kurogane no Oni theme (escalates dynamically on Boss Phase 2!)
---   5. EXTRACTION (Ward)      : Urgent Final Evac theme (fixed to trigger immediately on State == "Calling"!)
---   6. STINGERS   (Ward)      : Subtle one-shot cues for Blackout, Boss Spawn/Phase 2/Defeated, Extraction Called
+-- HorrorAudioDirector (Unified Adaptive Japanese Wagakki OST & Horror Soundscape — Lobby & Shimokawa Ward)
+-- Pure Traditional Japanese Wagakki Orchestra (Edition B, 9 tracks):
+--   1. SANCTUARY  (Lobby)     : Kamiyama Shrine Calm (Shakuhachi, Koto, Shō, Orin) + soft night breeze
+--   2. GACHA      (Lobby)     : Onmyō Reliquary Shrine (Kagura-suzu, Koto, Ryūteki) on Hub CASES tab
+--   3. EXPLORE    (Ward)      : Shimokawa Yōkai Night Patrol (Shakuhachi, Biwa, Hichiriki) + wind
+--   4. INTERIOR   (Ward)      : Kaidan Blackout Dark Ambient (Shō clusters, Orin, Kokyū) for interiors/BLACKOUT
+--   5. COMBAT     (Ward)      : Hyakki Yagyō Horde/Combat (Jo-Ha-Kyū slow-to-fast Tsugaru/Taiko ramp)
+--   6. BOSS       (Ward)      : Dual Boss Themes — Kurogane Shōgun (Horagai/Ō-daiko) & Yomi no Daitengu (Ryūteki/Shime)
+--   7. EXTRACTION (Ward)      : Raijin 60s Exact Extraction Sprint (starts 0:00 on Calling/Inbound/Boarding)
+--   8. DOWNED     (Ward)      : Last Breath 20s Exact Bleed-Out Cue (starts 0:00 when character Downed == true)
 --
 -- Routes through SoundService.TLN_Master (respecting Settings Master Volume) and softly ducks
--- when Menus/Ops Hub or Signal 121.5 voice broadcasts are active.
+-- when Menus/Ops Hub (except Gacha CASES showcase) or Signal 121.5 voice broadcasts are active.
 
 local Players           = game:GetService("Players")
 local RunService        = game:GetService("RunService")
@@ -30,17 +32,19 @@ do
 end
 
 -- ============================================================================
--- CUSTOM RETRO JAPANESE OST SLOTS (Lyria 3.5 — Tools/generate_ost.py)
--- Paste uploaded rbxassetid://... IDs here after previewing audio/ost/*.mp3.
+-- PURE TRADITIONAL JAPANESE WAGAKKI OST (Edition B — audio/ost_japanese/*.mp3)
 -- Any empty slot automatically falls back to verified official Roblox audio.
 -- ============================================================================
 local CUSTOM_OST = {
-	sanctuary  = "", -- 01_kamiyama_sanctuary.mp3   (Lobby Safe Room)
-	explore    = "", -- 02_shimokawa_night_patrol.mp3 (Ward Explore / BuildUp)
-	combat     = "", -- 03_alley_contact_horde.mp3  (Ward Combat / Peak / Horde)
-	boss       = "", -- 04_kurogane_no_oni_boss.mp3 (Kurogane no Oni Boss)
-	extraction = "", -- 05_final_evac_raijin.mp3    (Final Evac / Extraction)
-	interior   = "", -- 06_ward_blackout_interior.mp3 (Ward Interiors & BLACKOUT)
+	sanctuary  = "rbxassetid://93542026760987",  -- 01_jp_kamiyama_shrine_calm.mp3       (Lobby Calm Sanctuary)
+	explore    = "rbxassetid://125545614325023", -- 02_jp_shimokawa_yokai_explore.mp3    (Ward Gameplay Explore)
+	combat     = "rbxassetid://113651097168909", -- 03_jp_horde_hyakki_yagyo.mp3         (Ward Horde / Combat Jo-Ha-Kyu)
+	gacha      = "rbxassetid://108963703169785", -- 04_jp_onmyo_shrine_gacha.mp3         (Lobby Onmyo Reliquary / CASES)
+	boss       = "rbxassetid://132921131234017", -- 05_jp_kurogane_shogun_boss.mp3       (Boss 1: Kurogane Shogun)
+	boss_tengu = "rbxassetid://128628819487897", -- 06_jp_daitengu_storm_boss.mp3        (Boss 2: Yomi no Daitengu)
+	extraction = "rbxassetid://123305745766135", -- 07_jp_raijin_extraction_60s.mp3      (60s Exact Extraction Sprint)
+	interior   = "rbxassetid://94709873493067",  -- 08_jp_kaidan_blackout_ambient.mp3    (Ward Interiors & BLACKOUT)
+	downed     = "rbxassetid://93869850303733",  -- 09_jp_downed_last_breath_20s.mp3     (20s Exact Downed Bleed-Out)
 }
 
 local function hasCustom(key)
@@ -52,52 +56,82 @@ local function pickId(customKey, fallbackId)
 	return hasCustom(customKey) and CUSTOM_OST[customKey] or fallbackId
 end
 
--- Verified official free Roblox Audio fallbacks + Custom OST overrides
 local TRACK_DEFS = {
 	wind = {
-		id    = "rbxassetid://9114625552", -- Gods Wind Spooky Eerie 3 (ProSoundEffects)
-		speed = 0.94,
-		vol   = isLobby and 0.11 or 0.18,
+		id     = "rbxassetid://9114625552", -- Gods Wind Spooky Eerie 3 (ProSoundEffects)
+		speed  = 0.94,
+		vol    = isLobby and 0.07 or 0.11,
+		looped = true,
 	},
 	sanctuary = {
-		id    = pickId("sanctuary", "rbxassetid://1840784329"), -- Custom Kamiyama Sanctuary / fallback: Far East (A) (APMOfficial)
-		speed = hasCustom("sanctuary") and 1.0 or 0.92,
-		vol   = hasCustom("sanctuary") and 0.30 or 0.18,
+		id     = pickId("sanctuary", "rbxassetid://1840784329"),
+		speed  = hasCustom("sanctuary") and 1.0 or 0.92,
+		vol    = hasCustom("sanctuary") and 0.34 or 0.18,
+		looped = true,
+	},
+	gacha = {
+		id     = pickId("gacha", "rbxassetid://1840784329"),
+		speed  = 1.0,
+		vol    = hasCustom("gacha") and 0.36 or 0.22,
+		looped = true,
 	},
 	explore = {
-		id    = pickId("explore", "rbxassetid://9112775175"), -- Custom Night Patrol / fallback: Eerie Ambience 1 (ProSoundEffects)
-		speed = hasCustom("explore") and 1.0 or 0.96,
-		vol   = hasCustom("explore") and 0.28 or 0.17,
+		id     = pickId("explore", "rbxassetid://9112775175"),
+		speed  = hasCustom("explore") and 1.0 or 0.96,
+		vol    = hasCustom("explore") and 0.32 or 0.17,
+		looped = true,
 	},
 	interior = {
-		id    = pickId("interior", "rbxassetid://9114795437"), -- Custom Blackout/Interior / fallback: Hell Entrance 5 (ProSoundEffects)
-		speed = hasCustom("interior") and 1.0 or 0.88,
-		vol   = hasCustom("interior") and 0.26 or 0.23,
+		id     = pickId("interior", "rbxassetid://9114795437"),
+		speed  = hasCustom("interior") and 1.0 or 0.88,
+		vol    = hasCustom("interior") and 0.32 or 0.23,
+		looped = true,
 	},
 	tension = {
-		id    = "rbxassetid://1843867314", -- Tension Repeat Drones 29 (APMOfficial)
-		speed = 1.0,
-		vol   = hasCustom("combat") and 0.08 or 0.24,
+		id     = "rbxassetid://1843867314", -- Fallback drone only when no custom combat track
+		speed  = 1.0,
+		vol    = hasCustom("combat") and 0 or 0.24,
+		looped = true,
 	},
 	combat = {
-		id    = pickId("combat", "rbxassetid://107651138576223"), -- Custom Alley Contact / fallback: Night Fight 1 (APMOfficial)
-		speed = 1.0,
-		vol   = hasCustom("combat") and 0.34 or 0.23,
+		id     = pickId("combat", "rbxassetid://107651138576223"),
+		speed  = 1.0,
+		vol    = hasCustom("combat") and 0.38 or 0.23,
+		looped = true,
 	},
 	boss = {
-		id    = pickId("boss", "rbxassetid://1841165092"), -- Custom Kurogane Boss / fallback: Prepare to Attack (a) (APMOfficial)
-		speed = 1.0,
-		vol   = hasCustom("boss") and 0.38 or 0.30,
+		id       = pickId("boss", "rbxassetid://1841165092"),
+		speed    = 1.0,
+		vol      = hasCustom("boss") and 0.42 or 0.30,
+		looped   = true,
+		fastFade = true,
+	},
+	boss_tengu = {
+		id       = pickId("boss_tengu", pickId("boss", "rbxassetid://1841165092")),
+		speed    = 1.0,
+		vol      = hasCustom("boss_tengu") and 0.42 or 0.30,
+		looped   = true,
+		fastFade = true,
 	},
 	extraction = {
-		id    = pickId("extraction", "rbxassetid://1841165092"), -- Custom Final Evac / fallback: Prepare to Attack (a) (APMOfficial)
-		speed = hasCustom("extraction") and 1.0 or 1.06,
-		vol   = hasCustom("extraction") and 0.36 or 0.28,
+		id       = pickId("extraction", "rbxassetid://1841165092"),
+		speed    = hasCustom("extraction") and 1.0 or 1.06,
+		vol      = hasCustom("extraction") and 0.42 or 0.28,
+		looped   = not hasCustom("extraction"),
+		fastFade = true,
+	},
+	downed = {
+		id       = pickId("downed", "rbxassetid://9114795437"),
+		speed    = 1.0,
+		vol      = hasCustom("downed") and 0.44 or 0.24,
+		looped   = not hasCustom("downed"),
+		fastFade = true,
 	},
 	drums = {
-		id    = "rbxassetid://1846266639", -- Drama Drum (APMOfficial)
-		speed = 1.0,
-		vol   = (hasCustom("boss") and hasCustom("extraction")) and 0.08 or 0.22,
+		id     = "rbxassetid://1846266639", -- Fallback drums only when no custom boss/extraction tracks
+		speed  = 1.0,
+		vol    = (hasCustom("boss") and hasCustom("extraction")) and 0 or 0.22,
+		looped = true,
 	},
 }
 
@@ -113,21 +147,36 @@ end
 
 local tracks = {}
 for key, def in pairs(TRACK_DEFS) do
-	if isLobby and key ~= "wind" and key ~= "sanctuary" then
+	if isLobby and key ~= "wind" and key ~= "sanctuary" and key ~= "gacha" then
 		continue
 	end
-	if not isLobby and key == "sanctuary" then
+	if not isLobby and (key == "sanctuary" or key == "gacha") then
 		continue
 	end
 	local s = Instance.new("Sound")
 	s.Name = "Track_" .. key
 	s.SoundId = def.id
-	s.Looped = true
+	s.Looped = def.looped ~= false
 	s.PlaybackSpeed = def.speed
 	s.Volume = 0
 	s.SoundGroup = getMasterGroup()
 	s.Parent = container
-	tracks[key] = { sound = s, base = def.vol, baseSpeed = def.speed, target = 0, targetSpeed = def.speed }
+	local entry = {
+		sound       = s,
+		base        = def.vol,
+		baseSpeed   = def.speed,
+		target      = 0,
+		targetSpeed = def.speed,
+		looped      = def.looped ~= false,
+		fastFade    = def.fastFade == true,
+		ended       = false,
+	}
+	if not entry.looped then
+		s.Ended:Connect(function()
+			entry.ended = true
+		end)
+	end
+	tracks[key] = entry
 end
 
 SoundService.ChildAdded:Connect(function(child)
@@ -137,6 +186,18 @@ SoundService.ChildAdded:Connect(function(child)
 		end
 	end
 end)
+
+local function restartTrack(key)
+	local t = tracks[key]
+	if not t then return end
+	t.ended = false
+	pcall(function()
+		t.sound.TimePosition = 0
+		if not t.sound.IsPlaying then
+			t.sound:Play()
+		end
+	end)
+end
 
 local function playStinger(soundId, vol, speed)
 	if isLobby then return end
@@ -218,10 +279,42 @@ local function isOverseerSpeaking()
 end
 
 local currentState = isLobby and "SANCTUARY" or "EXPLORE"
+local prevState = currentState
 local bossPhase = 1
+local activeBossId = "Shogun"
 local combatHoldUntil = 0
+local lastCombatAt = -999
 local checkAccum = 0
-local wasExtractionHot = false
+local wasHordeOn = false
+local downedCycleActive = false
+local bossCycleActive = false
+local extractionCycleActive = false
+
+local function detectBossId()
+	local attrId = workspace:GetAttribute("WardBossId")
+	if type(attrId) == "string" and attrId ~= "" then
+		return attrId
+	end
+	local enemies = workspace:FindFirstChild("Enemies")
+	if enemies then
+		for _, m in ipairs(enemies:GetChildren()) do
+			if m:IsA("Model") and m:GetAttribute("AIState") ~= "Dead" then
+				local bid = m:GetAttribute("BossId")
+				if type(bid) == "string" and bid ~= "" then
+					return bid
+				end
+				if m:GetAttribute("IsBoss") == true then
+					local nm = string.lower(m.Name)
+					if string.find(nm, "tengu", 1, true) then
+						return "Tengu"
+					end
+					return "Shogun"
+				end
+			end
+		end
+	end
+	return activeBossId
+end
 
 if not isLobby and HG then
 	local remotes = HG:FindFirstChild("Remotes")
@@ -230,19 +323,37 @@ if not isLobby and HG then
 		bossRem.OnClientEvent:Connect(function(action, data)
 			if action == "Spawn" then
 				bossPhase = 1
-				playStinger("rbxassetid://1846266639", 0.34, 0.72)
-			elseif action == "Phase" and data and data.phase == 2 then
-				bossPhase = 2
-				playStinger("rbxassetid://1846266639", 0.38, 0.90)
+				if data and type(data.bossId) == "string" and data.bossId ~= "" then
+					activeBossId = data.bossId
+				else
+					activeBossId = "Shogun"
+				end
+				bossCycleActive = true
+				restartTrack(activeBossId == "Tengu" and "boss_tengu" or "boss")
+				if not hasCustom("boss") then
+					playStinger("rbxassetid://1846266639", 0.34, 0.72)
+				end
+			elseif action == "Phase" then
+				if data and type(data.bossId) == "string" and data.bossId ~= "" then
+					activeBossId = data.bossId
+				end
+				if data and data.phase == 2 then
+					bossPhase = 2
+					if not hasCustom("boss") then
+						playStinger("rbxassetid://1846266639", 0.38, 0.90)
+					end
+				end
 			elseif action == "Defeated" then
 				bossPhase = 1
+				activeBossId = "Shogun"
+				bossCycleActive = false
 			end
 		end)
 	end
 
 	workspace:GetAttributeChangedSignal("WardEvent"):Connect(function()
 		local ev = tostring(workspace:GetAttribute("WardEvent") or ""):upper()
-		if ev == "BLACKOUT" then
+		if ev == "BLACKOUT" and not hasCustom("interior") then
 			playStinger("rbxassetid://9114795437", 0.26, 0.65)
 		end
 	end)
@@ -257,6 +368,7 @@ _G.SetCustomOST = function(key, assetId, volume)
 	if not t then return false, "Unknown track key: " .. tostring(key) end
 	t.sound:Stop()
 	t.sound.SoundId = tostring(assetId)
+	t.ended = false
 	if type(volume) == "number" then t.base = volume end
 	if t.target > 0.004 then pcall(function() t.sound:Play() end) end
 	return true, "Updated " .. tostring(key)
@@ -276,34 +388,47 @@ local function setTargets(state, insideInt, blackout, combatIntensity)
 	local duck = menuDuck * radioDuck
 
 	if isLobby then
-		if tracks.sanctuary then tracks.sanctuary.target = tracks.sanctuary.base * menuDuck end
-		if tracks.wind then tracks.wind.target = tracks.wind.base * menuDuck end
+		zeroAll()
+		if state == "GACHA" and tracks.gacha then
+			tracks.gacha.target = tracks.gacha.base * radioDuck
+			if tracks.wind then tracks.wind.target = tracks.wind.base * 0.25 * radioDuck end
+		else
+			if tracks.sanctuary then tracks.sanctuary.target = tracks.sanctuary.base * duck end
+			if tracks.wind then tracks.wind.target = tracks.wind.base * duck end
+		end
 		return
 	end
 
 	zeroAll()
 	local claustro = insideInt or blackout
 
-	if state == "BOSS" then
-		tracks.wind.target       = tracks.wind.base * 0.20 * duck
-		tracks.interior.target   = claustro and (tracks.interior.base * 0.25 * duck) or 0
-		tracks.boss.target       = tracks.boss.base * duck
-		tracks.boss.targetSpeed  = tracks.boss.baseSpeed * (bossPhase >= 2 and 1.045 or 1.0)
-		tracks.drums.target      = hasCustom("boss") and (bossPhase >= 2 and tracks.drums.base * duck or 0) or (tracks.drums.base * duck)
+	if state == "DOWNED" then
+		local ended = tracks.downed and tracks.downed.ended
+		if tracks.downed then
+			tracks.downed.target = ended and 0 or (tracks.downed.base * duck)
+		end
+		tracks.interior.target = tracks.interior.base * (ended and 0.65 or 0.30) * duck
+	elseif state == "BOSS" then
+		local bossTrack = (activeBossId == "Tengu" and tracks.boss_tengu) or tracks.boss
+		tracks.interior.target  = claustro and (tracks.interior.base * 0.20 * duck) or 0
+		bossTrack.target        = bossTrack.base * (bossPhase >= 2 and 1.06 or 1.0) * duck
+		bossTrack.targetSpeed   = bossTrack.baseSpeed * (bossPhase >= 2 and 1.035 or 1.0)
+		tracks.drums.target     = hasCustom("boss") and 0 or (tracks.drums.base * duck)
 	elseif state == "EXTRACTION" then
-		tracks.wind.target       = tracks.wind.base * 0.25 * duck
-		tracks.extraction.target = tracks.extraction.base * duck
+		local ended = tracks.extraction and tracks.extraction.ended
+		tracks.extraction.target = ended and 0 or (tracks.extraction.base * duck)
+		tracks.interior.target   = ended and (tracks.interior.base * 0.42 * duck) or 0
 		tracks.drums.target      = hasCustom("extraction") and 0 or (tracks.drums.base * 0.9 * duck)
 	elseif state == "COMBAT" then
-		local ci = math.clamp(combatIntensity, 0.40, 1.0)
-		tracks.wind.target       = tracks.wind.base * 0.30 * duck
+		local ci = math.clamp(combatIntensity, 0.55, 1.0)
+		tracks.wind.target       = tracks.wind.base * 0.25 * duck
 		tracks.explore.target    = hasCustom("combat") and 0 or (tracks.explore.base * 0.18 * duck)
-		tracks.interior.target   = claustro and (tracks.interior.base * 0.45 * duck) or 0
+		tracks.interior.target   = claustro and (tracks.interior.base * 0.35 * duck) or 0
 		tracks.tension.target    = tracks.tension.base * ci * duck
 		tracks.combat.target     = tracks.combat.base * ci * duck
 	else -- EXPLORE
-		tracks.wind.target       = tracks.wind.base * (insideInt and 0.32 or 1.0) * duck
-		tracks.explore.target    = tracks.explore.base * (claustro and 0.55 or 1.0) * duck
+		tracks.wind.target       = tracks.wind.base * (insideInt and 0.30 or 1.0) * duck
+		tracks.explore.target    = tracks.explore.base * (claustro and 0.45 or 1.0) * duck
 		tracks.interior.target   = claustro and (tracks.interior.base * duck) or 0
 	end
 end
@@ -317,66 +442,104 @@ RunService.Heartbeat:Connect(function(dt)
 		local blackout = false
 		local combatIntensity = 0
 
-		if not isLobby then
+		if isLobby then
+			if _G.HUB_OPEN == true and _G.HUB_TAB == "CASES" then
+				state = "GACHA"
+			else
+				state = "SANCTUARY"
+			end
+		else
 			blackout = tostring(workspace:GetAttribute("WardEvent") or ""):upper() == "BLACKOUT"
 			local char = player.Character
 			local hrp = char and char:FindFirstChild("HumanoidRootPart")
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			local alive = hrp ~= nil and hum ~= nil and hum.Health > 0
+			local isDowned = alive and char:GetAttribute("Downed") == true
+			local bossHot = alive and ((_G.BOSS_ACTIVE == true) or (workspace:GetAttribute("WardBossActive") == true))
+			local extractHot = alive and isExtractionHot()
+			local hordeOn = alive and (workspace:GetAttribute("HordeActive") == true)
+
+			if not isDowned then downedCycleActive = false end
+			if not bossHot then
+				bossCycleActive = false
+				bossPhase = 1
+			end
+			if not extractHot then extractionCycleActive = false end
 
 			if alive then
 				insideInt = isInsideInterior(hrp.Position)
-				local bossHot = (_G.BOSS_ACTIVE == true) or (workspace:GetAttribute("WardBossActive") == true)
-				local extractHot = isExtractionHot()
-				if extractHot and not wasExtractionHot then
-					playStinger("rbxassetid://1846266639", 0.30, 1.15)
-				end
-				wasExtractionHot = extractHot
+				local now = os.clock()
 
-				if bossHot then
+				if isDowned then
+					state = "DOWNED"
+					if not downedCycleActive then
+						downedCycleActive = true
+						restartTrack("downed")
+					end
+				elseif bossHot then
 					state = "BOSS"
+					if not bossCycleActive then
+						bossCycleActive = true
+						activeBossId = detectBossId()
+						restartTrack(activeBossId == "Tengu" and "boss_tengu" or "boss")
+					end
 				elseif extractHot then
 					state = "EXTRACTION"
+					if not extractionCycleActive then
+						extractionCycleActive = true
+						restartTrack("extraction")
+						if not hasCustom("extraction") then
+							playStinger("rbxassetid://1846266639", 0.30, 1.15)
+						end
+					end
 				else
-					bossPhase = 1
 					local nearCount, nearest = countNearbyEnemies(hrp.Position)
-					local hordeOn = workspace:GetAttribute("HordeActive") == true
 					local dirPeak = workspace:GetAttribute("DirectorPhase") == "Peak"
-					local now = os.clock()
 					if nearCount > 0 or hordeOn or dirPeak then
 						combatHoldUntil = now + 6.5
-						local baseI = nearCount > 0 and ((72 - nearest) / 45 + (nearCount - 1) * 0.16) or 0.55
-						if hordeOn then baseI = math.max(baseI, 0.85) end
-						if dirPeak then baseI = math.max(baseI, 0.72) end
-						combatIntensity = math.clamp(baseI, 0.42, 1.0)
+						local baseI = nearCount > 0 and ((72 - nearest) / 45 + (nearCount - 1) * 0.16) or 0.65
+						if hordeOn then baseI = math.max(baseI, 0.90) end
+						if dirPeak then baseI = math.max(baseI, 0.78) end
+						combatIntensity = math.clamp(baseI, 0.55, 1.0)
 						state = "COMBAT"
 					elseif now < combatHoldUntil then
-						combatIntensity = 0.45
+						combatIntensity = 0.55
 						state = "COMBAT"
+					end
+
+					if state == "COMBAT" then
+						if (hordeOn and not wasHordeOn) or (prevState ~= "COMBAT" and (now - lastCombatAt) > 12) then
+							restartTrack("combat")
+						end
+						lastCombatAt = now
 					end
 				end
 			end
+			wasHordeOn = hordeOn
 		end
 
+		prevState = state
 		setTargets(state, insideInt, blackout, combatIntensity)
 	end
 
-	local lerpAlpha = math.clamp(dt * 1.8, 0, 1)
+	local slowAlpha = math.clamp(dt * 1.8, 0, 1)
+	local fastAlpha = math.clamp(dt * 4.2, 0, 1)
 	for _, t in pairs(tracks) do
 		local s = t.sound
 		local cur = s.Volume
 		local tgt = t.target
-		if tgt > 0.004 and not s.IsPlaying then
+		if tgt > 0.004 and not s.IsPlaying and not t.ended then
 			pcall(function() s:Play() end)
 		end
-		local nextVol = cur + (tgt - cur) * lerpAlpha
+		local alpha = (t.fastFade and tgt > cur) and fastAlpha or slowAlpha
+		local nextVol = cur + (tgt - cur) * alpha
 		if nextVol < 0.002 and tgt == 0 then
 			nextVol = 0
 			if s.IsPlaying then pcall(function() s:Pause() end) end
 		end
 		s.Volume = nextVol
 		if math.abs(s.PlaybackSpeed - t.targetSpeed) > 0.002 then
-			s.PlaybackSpeed = s.PlaybackSpeed + (t.targetSpeed - s.PlaybackSpeed) * lerpAlpha
+			s.PlaybackSpeed = s.PlaybackSpeed + (t.targetSpeed - s.PlaybackSpeed) * slowAlpha
 		end
 	end
 end)

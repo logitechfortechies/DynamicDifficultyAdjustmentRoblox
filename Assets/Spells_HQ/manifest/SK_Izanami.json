@@ -1,0 +1,100 @@
+{
+  "name": "SK_Izanami",
+  "total_tris": 16876,
+  "max_part_tris": 5632,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Izanami_BasaltRift": {
+      "group": "BasaltRift",
+      "mat": "Basalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 5632
+    },
+    "SK_Izanami_YomiSeal": {
+      "group": "YomiSeal",
+      "mat": "SealYomi",
+      "role": "seal",
+      "custom_uv": true,
+      "tris": 64
+    },
+    "SK_Izanami_KegareSpire": {
+      "group": "KegareSpire",
+      "mat": "KegareCrystal",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 280
+    },
+    "SK_Izanami_CrimsonGlow": {
+      "group": "CrimsonGlow",
+      "mat": "GlowCrimson",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 2056
+    },
+    "SK_Izanami_VioletGlow": {
+      "group": "VioletGlow",
+      "mat": "GlowViolet",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1652
+    },
+    "SK_Izanami_ToriiPillars": {
+      "group": "ToriiPillars",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 228
+    },
+    "SK_Izanami_ToriiBases": {
+      "group": "ToriiBases",
+      "mat": "ObsidianBlade",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 88
+    },
+    "SK_Izanami_GoldTrim": {
+      "group": "GoldTrim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 688
+    },
+    "SK_Izanami_ToriiRoof": {
+      "group": "ToriiRoof",
+      "mat": "ObsidianBlade",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 604
+    },
+    "SK_Izanami_EclipseCore": {
+      "group": "EclipseCore",
+      "mat": "HollowVoid",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 320
+    },
+    "SK_Izanami_IronChains": {
+      "group": "IronChains",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 176
+    },
+    "SK_Izanami_CursedOfuda": {
+      "group": "CursedOfuda",
+      "mat": "OfudaCursed",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 5088
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Izanami.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanami_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanami_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanami_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanami_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Izanami.png"
+}

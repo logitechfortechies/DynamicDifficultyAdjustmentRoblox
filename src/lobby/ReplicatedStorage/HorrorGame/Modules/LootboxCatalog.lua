@@ -15,9 +15,11 @@ Catalog.RARITIES = {
 	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(211, 44, 230),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 28000 },
 	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(235, 75, 75),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 48000 },
 	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(255, 215, 0),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 90000 },
+	-- (Dec 19 2026) ??? tier above Mythic: 0.5% in the weapon cases (Tenku M4, Hanafubuki shotgun)
+	Unknown    = { id = "Unknown",    name = "???",                short = "???",        order = 6, color = Color3.fromRGB(236, 240, 255), bg = Color3.fromRGB(34, 36, 50), dupeYen = 150000 },
 }
 
-Catalog.RARITY_ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythic" }
+Catalog.RARITY_ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythic", "Unknown" }
 
 Catalog.CASES = {
 	{
@@ -28,21 +30,23 @@ Catalog.CASES = {
 		jp = "下川遺物箱",
 		price = 25000,
 		accent = Color3.fromRGB(218, 165, 76),
-		tag = "WEAPONS · 14 HIGH-POLY SKINS",
-		desc = "Sealed firearm reliquary with 14 bespoke high-poly 3D weapon skins — including 2 ★ Mythic aura models.",
+		tag = "WEAPONS · 19 HIGH-POLY SKINS",
+		desc = "Sealed weapon reliquary: 19 high-poly skins for firearms and melee — 2 ★ Mythic and 2 ??? at 0.5%.",
 		odds = {
-			{ rarity = "MilSpec",    weight = 56.0 },
+			{ rarity = "MilSpec",    weight = 55.5 },
 			{ rarity = "Restricted", weight = 27.0 },
 			{ rarity = "Classified", weight = 12.5 },
 			{ rarity = "Covert",     weight = 4.0  },
 			{ rarity = "Mythic",     weight = 0.5  },
+			{ rarity = "Unknown",    weight = 0.5  },
 		},
 		pool = {
-			MilSpec    = { "WS_Marakov_NightOps", "WS_SMG_Hazard", "WS_Judge_SakuraBrass", "WS_Rifle_CedarStalker" },
-			Restricted = { "WS_USP_Printstream", "WS_Shotgun_Damascus", "WS_M4_KitsuneAzure" },
+			MilSpec    = { "WS_Marakov_NightOps", "WS_SMG_Hazard", "WS_Judge_SakuraBrass", "WS_Rifle_CedarStalker", "WS_Axe_FireBrigade", "WS_Crowbar_Wrecker" },
+			Restricted = { "WS_USP_Printstream", "WS_Shotgun_Damascus", "WS_M4_KitsuneAzure", "WS_Knife_Bowie" },
 			Classified = { "WS_Magnum_Raijin", "WS_SMG_YomiCrimson", "WS_Rifle_HisameFrost" },
 			Covert     = { "WS_Shotgun_Kagutsuchi", "WS_M4_OniShogun" },
 			Mythic     = { "WS_Magnum_Amaterasu", "WS_M4_Futsunushi" },
+			Unknown    = { "WS_M4_Tenku", "WS_Shotgun_Hanafubuki" },
 		},
 	},
 	{
@@ -79,18 +83,20 @@ Catalog.CASES = {
 		price = 65000,
 		accent = Color3.fromRGB(211, 44, 230),
 		tag = "ELITE WEAPONS · RESTRICTED+",
-		desc = "High-roller firearm reliquary. Zero Mil-Spec drops — tripled Covert & ★ Mythic rates with elemental kill FX.",
+		desc = "High-roller weapon reliquary. Zero Mil-Spec drops — tripled Covert & ★ Mythic rates, ??? at 0.5%.",
 		odds = {
-			{ rarity = "Restricted", weight = 54.5 },
+			{ rarity = "Restricted", weight = 54.0 },
 			{ rarity = "Classified", weight = 31.5 },
 			{ rarity = "Covert",     weight = 12.5 },
 			{ rarity = "Mythic",     weight = 1.5  },
+			{ rarity = "Unknown",    weight = 0.5  },
 		},
 		pool = {
-			Restricted = { "WS_USP_Printstream", "WS_Shotgun_Damascus", "WS_M4_KitsuneAzure" },
+			Restricted = { "WS_USP_Printstream", "WS_Shotgun_Damascus", "WS_M4_KitsuneAzure", "WS_Knife_Bowie" },
 			Classified = { "WS_Magnum_Raijin", "WS_SMG_YomiCrimson", "WS_Rifle_HisameFrost" },
 			Covert     = { "WS_Shotgun_Kagutsuchi", "WS_M4_OniShogun" },
 			Mythic     = { "WS_Magnum_Amaterasu", "WS_M4_Futsunushi" },
+			Unknown    = { "WS_M4_Tenku", "WS_Shotgun_Hanafubuki" },
 		},
 	},
 }

@@ -1,0 +1,36 @@
+{
+ "piece": "SK_Tsukuyomi",
+ "glow_parts": [
+  "SK_Tsukuyomi_MoonVeins",
+  "SK_Tsukuyomi_TimeRunes"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Tsukuyomi_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Tsukuyomi_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Tsukuyomi_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Tsukuyomi_glow.png",
+ "parts": {
+  "SK_Tsukuyomi_MoonVeins": {
+   "tint": [
+    0.92,
+    0.14,
+    0.08
+   ],
+   "kit_strength": 3.0,
+   "mat": "GlowCrimson"
+  },
+  "SK_Tsukuyomi_TimeRunes": {
+   "tint": [
+    0.92,
+    0.14,
+    0.08
+   ],
+   "kit_strength": 3.0,
+   "mat": "GlowCrimson"
+  }
+ },
+ "tris": {
+  "SK_Tsukuyomi_MoonVeins": 1612,
+  "SK_Tsukuyomi_TimeRunes": 528
+ }
+}

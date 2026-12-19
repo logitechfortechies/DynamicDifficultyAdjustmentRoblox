@@ -30,6 +30,14 @@ local function getRingZone()
 	ringZone = ring and ring:FindFirstChild("RingZone")
 	return ringZone
 end
+local pvpZone = nil
+local function getPvPZone()
+	if pvpZone and pvpZone.Parent then return pvpZone end
+	local lobby = workspace:FindFirstChild("Lobby")
+	local arena = lobby and lobby:FindFirstChild("PvPArena")
+	pvpZone = arena and arena:FindFirstChild("ArenaZone")
+	return pvpZone
+end
 
 local S = require(Modules:WaitForChild("SpellData"))
 local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
@@ -110,20 +118,24 @@ local function styleSpellModel(model, sp, rate)
 	local col2 = sp.color2 or col
 	local host = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
 	if sp.skinId then
+		local isDark = sp.style == "obsidian" or sp.style == "eclipse" or sp.style == "blood" or sp.style == "hellfire"
 		for _, p in ipairs(model:GetDescendants()) do
 			if p:IsA("BasePart") then
-				local isGlow = p.Material == Enum.Material.Neon or p.Name:lower():find("glow") or p.Name:lower():find("core") or p.Name:lower():find("eye") or p.Name:lower():find("blade") or p.Name:lower():find("gem")
-				if isGlow then
-					for _, sa in ipairs(p:GetChildren()) do
-						if sa:IsA("SurfaceAppearance") then sa:Destroy() end
+				local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+				local ln = p.Name:lower()
+				local hasEmissive = sa ~= nil and tostring(sa.EmissiveMaskContent.Uri or "") ~= ""
+				local isGlow = hasEmissive or ln:find("glow") or ln:find("core") or ln:find("eye") or ln:find("corona") or ln:find("flame") or ln:find("mist") or ln:find("lightning") or ln:find("rune") or ln:find("vein") or ln:find("fissure") or ln:find("spirit")
+				if sa then
+					if isGlow then
+						sa.EmissiveTint = col
+						sa.Color = Color3.new(1, 1, 1):Lerp(col, 0.72)
+					else
+						sa.Color = Color3.new(1, 1, 1):Lerp(isDark and col2 or col, isDark and 0.45 or 0.28)
 					end
-					if p:IsA("MeshPart") then pcall(function() p.TextureID = "" end) end
-					p.Material = Enum.Material.Neon
+				elseif isGlow then
 					p.Color = col
-				elseif sp.style == "obsidian" or sp.style == "eclipse" or sp.style == "blood" or sp.style == "hellfire" then
-					p.Color = p.Color:Lerp(col2, 0.55)
 				else
-					p.Color = p.Color:Lerp(col, 0.35)
+					p.Color = p.Color:Lerp(isDark and col2 or col, isDark and 0.55 or 0.35)
 				end
 			end
 		end
@@ -133,8 +145,8 @@ local function styleSpellModel(model, sp, rate)
 			local pl = Instance.new("PointLight")
 			pl.Name = "SpellSkinLight"
 			pl.Color = col
-			pl.Range = sp.skinId and 16 or 11
-			pl.Brightness = sp.skinId and 2.1 or 1.25
+			pl.Range = sp.skinId and 10 or 7
+			pl.Brightness = sp.skinId and 0.85 or 0.55
 			pl.Parent = host
 		end
 		if rate and rate > 0 and not host:FindFirstChild("SpellSkinAura") then
@@ -143,14 +155,14 @@ local function styleSpellModel(model, sp, rate)
 			pe.Texture = (sp.style == "sakura" or sp.style == "celestial" or sp.style == "autumn" or sp.style == "imperial" or sp.style == "solarnova")
 				and "rbxasset://textures/particles/sparkles_main.dds" or "rbxasset://textures/particles/fire_main.dds"
 			pe.Color = ColorSequence.new(sp.coreColor or Color3.new(1, 1, 1), col)
-			pe.LightEmission = 1
-			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(1, 0.08) })
-			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
-			pe.Lifetime = NumberRange.new(0.45, 0.95)
-			pe.Rate = sp.skinId and math.floor(rate * 1.4) or rate
-			pe.Speed = NumberRange.new(1.5, 4.5)
-			pe.SpreadAngle = Vector2.new(60, 60)
-			pe.Acceleration = Vector3.new(0, 2.5, 0)
+			pe.LightEmission = 0.65
+			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.38), NumberSequenceKeypoint.new(1, 0.05) })
+			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+			pe.Lifetime = NumberRange.new(0.4, 0.8)
+			pe.Rate = math.max(2, math.floor(rate * (sp.skinId and 0.45 or 0.35)))
+			pe.Speed = NumberRange.new(0.8, 2.2)
+			pe.SpreadAngle = Vector2.new(50, 50)
+			pe.Acceleration = Vector3.new(0, 1.6, 0)
 			pe.Parent = host
 		end
 	end
@@ -192,11 +204,21 @@ end
 local function enemies()
 	local list = {}
 	local f = workspace:FindFirstChild("Enemies")
-	if not f then return list end
-	for _, e in ipairs(f:GetChildren()) do
-		local h = e:FindFirstChildOfClass("Humanoid")
-		local r = e:FindFirstChild("HumanoidRootPart")
-		if h and r and h.Health > 0 and not e:GetAttribute("Spar") then table.insert(list, { e, h, r }) end
+	if f then
+		for _, e in ipairs(f:GetChildren()) do
+			local h = e:FindFirstChildOfClass("Humanoid")
+			local r = e:FindFirstChild("HumanoidRootPart")
+			if h and r and h.Health > 0 and not e:GetAttribute("Spar") then table.insert(list, { e, h, r }) end
+		end
+	end
+	if IN_LOBBY then
+		for _, pl in ipairs(Players:GetPlayers()) do
+			if pl:GetAttribute("InPvP") == true and pl.Character then
+				local h = pl.Character:FindFirstChildOfClass("Humanoid")
+				local r = pl.Character:FindFirstChild("HumanoidRootPart")
+				if h and r and h.Health > 0 then table.insert(list, { pl.Character, h, r }) end
+			end
+		end
 	end
 	return list
 end
@@ -223,6 +245,18 @@ end
 ---------------------------------------------------------------------------- damage + status
 local function hurt(e, h, amount, player, from, force)
 	if h.Health <= 0 or amount <= 0 then return end
+	local vp = Players:GetPlayerFromCharacter(e)
+	if vp then
+		if vp == player then return end
+		if IN_LOBBY and player and player:GetAttribute("InPvP") == true and _G.TLN_PvPDamage then
+			_G.TLN_PvPDamage(player, e, amount, "Onmyo Spell", from, false, "spell")
+		end
+		return
+	end
+	if IN_LOBBY and e:GetAttribute("PvPBot") == true and player and player:GetAttribute("InPvP") == true and _G.TLN_PvPDamage then
+		_G.TLN_PvPDamage(player, e, amount, "Onmyo Spell", from, false, "spell")
+		return
+	end
 	e:SetAttribute("LastHitBy", player.UserId)
 	local p = bodyPos(e) or from
 	local d = Vector3.new(p.X - from.X, 0, p.Z - from.Z)
@@ -237,6 +271,11 @@ end
 
 local burning = {} -- model -> { untilT, dps, player, fx = {...} }
 local function ignite(e, player, dps, dur, color)
+	local vp = Players:GetPlayerFromCharacter(e)
+	if vp then
+		if vp == player or not (IN_LOBBY and _G.TLN_PvPCanHit and _G.TLN_PvPCanHit(player, e, "spell")) then return end
+		dur = math.min(dur or 3, 3.0)
+	end
 	local b = burning[e]
 	if b then
 		b.untilT = math.max(b.untilT, now() + dur)
@@ -1764,13 +1803,17 @@ task.spawn(function()
 				local inside = {}
 				for _, e in ipairs(list) do
 					if flat(e[3].Position, tz.pos) <= tz.radius and math.abs(e[3].Position.Y - tz.pos.Y) < 14 then
+						local vp = Players:GetPlayerFromCharacter(e[1])
+						if vp and (vp == tz.player or not (_G.TLN_PvPCanHit and _G.TLN_PvPCanHit(tz.player, e[1], "spell"))) then
+							continue
+						end
 						table.insert(inside, e)
 						if tz.frozen[e[1]] == nil then
 							tz.frozen[e[1]] = tonumber(e[1]:GetAttribute("_OrigWS")) or e[2].WalkSpeed
 						end
-						local isBoss = e[1]:GetAttribute("IsBoss") == true or (e[2].MaxHealth >= 900)
+						local isBoss = vp ~= nil or e[1]:GetAttribute("IsBoss") == true or (e[2].MaxHealth >= 900)
 						if isBoss then
-							e[2].WalkSpeed = math.max(3, tz.frozen[e[1]] * 0.35)
+							e[2].WalkSpeed = math.max(5, tz.frozen[e[1]] * 0.45)
 						else
 							e[2].WalkSpeed = 0
 							pin(e[1], tz.untilT)
@@ -1826,7 +1869,9 @@ local function canCast(p)
 	if not hum or hum.Health <= 0 or not char:FindFirstChild("HumanoidRootPart") or not char:FindFirstChild("Head") then return nil end
 	if char:GetAttribute("Downed") == true or char:GetAttribute("IsGrabbed") == true or p:GetAttribute("IsGrabbed") == true then return nil end
 	if IN_LOBBY then
-		if p:GetAttribute("InRing") ~= true then return nil end
+		local inPvP = p:GetAttribute("InPvP") == true
+		if p:GetAttribute("InRing") ~= true and not inPvP then return nil end
+		if inPvP and _G.TLN_PvPAllowKind and not _G.TLN_PvPAllowKind(p, "spell") then return nil end
 	elseif p:GetAttribute("InGame") ~= true and not IS_STUDIO then
 		return nil
 	end
@@ -1867,7 +1912,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if typeof(aimPos) ~= "Vector3" or aimPos ~= aimPos or (aimPos - char.Head.Position).Magnitude > 600 then
 		aimPos = char.Head.Position + char.HumanoidRootPart.CFrame.LookVector * 30
 	end
-	local zone = IN_LOBBY and getRingZone()
+	local zone = IN_LOBBY and (p:GetAttribute("InPvP") == true and getPvPZone() or getRingZone())
 	if zone then -- keep walls, vines and wards inside the ring
 		local rel = zone.CFrame:PointToObjectSpace(aimPos)
 		local h = zone.Size / 2
@@ -1888,4 +1933,4 @@ Players.PlayerRemoving:Connect(function(p)
 	ready[p], lastReq[p], channeling[p] = nil, nil, nil
 end)
 
-print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.ORDER, ", ") .. "), loadout per player" .. (IN_LOBBY and ", sparring ring only" or ""))
+print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.ORDER, ", ") .. "), loadout per player" .. (IN_LOBBY and ", sparring ring & PvP Arena" or ""))

@@ -1,0 +1,25 @@
+{
+ "piece": "SK_Hisame",
+ "glow_parts": [
+  "SK_Hisame_FrostGlow"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Hisame_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Hisame_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Hisame_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Hisame_glow.png",
+ "parts": {
+  "SK_Hisame_FrostGlow": {
+   "tint": [
+    0.14,
+    0.58,
+    1.0
+   ],
+   "kit_strength": 2.1,
+   "mat": "GlowFoxfire"
+  }
+ },
+ "tris": {
+  "SK_Hisame_FrostGlow": 1040
+ }
+}

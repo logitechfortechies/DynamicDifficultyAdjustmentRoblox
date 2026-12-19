@@ -16,7 +16,7 @@ return {
 	-- Damage per hit, stagger chance per hit, how many zombies one swing can
 	-- hit (cleave), and how many hits before it breaks (durability).
 	Crowbar = {
-		icon         = "rbxassetid://136427180356949",
+		icon         = "rbxassetid://135122824653817",
 		name         = "Crowbar",
 		description  = "Heavy steel bar. [X] to swing, hold [X] for an overhead blow. Wears out with use.",
 		stackable    = false,
@@ -33,7 +33,7 @@ return {
 
 	-- the tactical axe (id kept from the old fire axe so saves and the shop still work)
 	FireAxe = {
-		icon         = "rbxassetid://77517946835548",
+		icon         = "rbxassetid://117962720502785",
 		name         = "Tactical Axe",
 		description  = "A black tactical axe with a bearded blade and a spike. Hits hard and can cut through two at once. Breaks sooner than a crowbar.",
 		stackable    = false,
@@ -49,7 +49,7 @@ return {
 	},
 
 	CombatKnife = {
-		icon         = "rbxassetid://124597908451640",
+		icon         = "rbxassetid://139730414606399",
 		name         = "Bowie Knife",
 		description  = "A heavy clip-point knife. Weak, but it lasts - only used when you carry nothing better. [X] to slash, hold [X] to stab.",
 		stackable    = false,
@@ -67,7 +67,7 @@ return {
 	-- Explosives (DestructionService, Nov 23 2026): [G] throws one when there's nothing to grab.
 	-- Blasts bring down walls and whole buildings; they are loud.
 	Grenade = {
-		icon         = "rbxassetid://121294445915915",
+		icon         = "rbxassetid://74196212846400",
 		name         = "Hand Grenade",
 		description  = "JGSDF fragmentation grenade. [G] throws it where you aim. Shreds anything close, blows holes in walls - and every anomaly on the street hears it.",
 		stackable    = true,
@@ -451,7 +451,8 @@ return {
 		},
 	},
 
-	-- Uzi-style 9mm SMG (Blender remodel, GunKit TLN_SMG). Held like a pistol.
+	-- Uzi-style 9mm SMG (Blender remodel, GunKit TLN_SMG). Two-handed like the long guns (Dec 17 2026:
+	-- rifle grip + rifle clips; it used the pistol grip and pistol clips, so it was held one-handed).
 	SMG = {
 		icon          = "rbxassetid://84279421527375",
 		hudIcon       = "rbxassetid://84279421527375", -- was old low-poly model id 100813749546189
@@ -477,24 +478,25 @@ return {
 		emptySoundId  = "rbxassetid://138203202181955",
 		equipSoundId  = "rbxassetid://137232428178472",
 		modelName     = "TLN_SMG",
-		gripPosX = 0, gripPosY = -0.94, gripPosZ = 0.15, gripRotX = -90, gripRotY = 0, gripRotZ = 0,
-		aimingId       = "local:Weapon/Pistol Aim",
-		shootAimId     = "local:Weapon/Pistol Shoot",
-		shootHipId     = "local:Weapon/Pistol Shoot",
-		reloadAnimId   = "local:Weapon/Pistol Reload",
-		equipAnimId    = "local:Weapon/Pistol Equip",
-		idleAnimId     = "local:Weapon/Pistol Idle",
-		WalkForwardAnimID = "local:Weapon/Pistol Walk Forward",
-		WalkBackAnimID    = "local:Weapon/Pistol Walk Back",
-		WalkLeftAnimID    = "local:Weapon/Pistol Walk Left",
-		WalkRightAnimID   = "local:Weapon/Pistol Walk Right",
-		CrouchIdleAnimID    = "local:Weapon/Pistol Crouch Idle",
-		CrouchForwardAnimID = "local:Weapon/Pistol Crouch Walk",
-		CrouchBackAnimID    = "local:Weapon/Pistol Crouch Walk Back",
-		CrouchLeftAnimID    = "local:Weapon/Pistol Crouch Walk Left",
-		CrouchRightAnimID   = "local:Weapon/Pistol Crouch Walk Right",
-		weaponSprintId = "local:Weapon/Pistol Sprint",
-		WalkHurtAnimID = "local:Weapon/Pistol Walk Hurt",
+		gripPosX = 0, gripPosY = -1.0, gripPosZ = 0.1, gripRotX = -81, gripRotY = -4, gripRotZ = 0, -- GunKit long-gun grip
+		-- before Dec 17 2026: gripPosY = -0.94, gripPosZ = 0.15, gripRotX = -90, gripRotY = 0, and every clip "Weapon/Pistol ..."
+		aimingId       = "local:Weapon/Rifle Aim",
+		shootAimId     = "local:Weapon/Rifle Shoot",
+		shootHipId     = "local:Weapon/Rifle Shoot",
+		reloadAnimId   = "local:Weapon/Rifle Reload",
+		equipAnimId    = "local:Weapon/Rifle Equip",
+		idleAnimId     = "local:Weapon/Rifle Idle",
+		WalkForwardAnimID = "local:Weapon/Rifle Walk Forward",
+		WalkBackAnimID    = "local:Weapon/Rifle Walk Back",
+		WalkLeftAnimID    = "local:Weapon/Rifle Walk Left",
+		WalkRightAnimID   = "local:Weapon/Rifle Walk Right",
+		CrouchIdleAnimID    = "local:Weapon/Rifle Crouch Idle",
+		CrouchForwardAnimID = "local:Weapon/Rifle Crouch Walk",
+		CrouchBackAnimID    = "local:Weapon/Rifle Crouch Walk Back",
+		CrouchLeftAnimID    = "local:Weapon/Rifle Crouch Walk Left",
+		CrouchRightAnimID   = "local:Weapon/Rifle Crouch Walk Right",
+		weaponSprintId = "local:Weapon/Rifle Sprint",
+		WalkHurtAnimID = "local:Weapon/Rifle Walk Hurt",
 		recoilPitch   = 6,
 		recoilYawMax  = 0.6,
 		recoilRollMax = 0.15,
@@ -661,7 +663,7 @@ return {
 	-- camp when someone raises it on a field radio from the marshalling yard (the radio is kept).
 	-- Found at the JGSDF posts in the ward (ExtractionKitService) and now and then in crates.
 	FlareGun = {
-		icon         = "rbxassetid://84080365471704",
+		icon         = "rbxassetid://86233006255502",
 		name         = "Flare Gun",
 		description  = "An orange JGSDF signal pistol with one red flare in it. Fire it from the helipad on the roof of Shimokawa General Clinic and Kestrel 2 will come in for you. One shot.",
 		stackable    = false,
@@ -670,7 +672,7 @@ return {
 	},
 
 	FieldRadio = {
-		icon         = "rbxassetid://137282556872901",
+		icon         = "rbxassetid://124086981370800",
 		name         = "Field Radio",
 		description  = "A JGSDF field radio still tuned to the convoy net. Raise the convoy from the marshalling yard and the HMVs roll out of the base camp to pick you up.",
 		stackable    = false,
@@ -683,7 +685,7 @@ return {
 	-- Spent in crafting. Now and then a body gives a Tainted Specimen too: the
 	-- Sanctuary's shrine purifies those into ofuda (WardSecretsService).
 	Kegare = {
-		icon         = "rbxassetid://105560812501453",
+		icon         = "rbxassetid://116497057248721",
 		name         = "Kegare",
 		description  = "Black ichor drawn from the dead. Unclean, but it binds powder and herbs better than anything you can buy.",
 		stackable    = true,
@@ -692,7 +694,7 @@ return {
 	},
 
 	TaintedSpecimen = {
-		icon         = "rbxassetid://115780294868943",
+		icon         = "rbxassetid://88366842289697",
 		name         = "Tainted Specimen",
 		description  = "A sealed vial of Kegare that won't stop moving. Bring it back to the Sanctuary: the shrine can purify it into an ofuda.",
 		stackable    = true,
@@ -701,7 +703,7 @@ return {
 	},
 
 	KegareSalve = {
-		icon         = "rbxassetid://112481854945801",
+		icon         = "rbxassetid://72033713801344",
 		name         = "Kegare Salve",
 		description  = "Herb paste bound with Kegare. It burns going on, but it closes wounds fast. Restores a lot of health.",
 		stackable    = true,

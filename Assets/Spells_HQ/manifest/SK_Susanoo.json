@@ -1,0 +1,100 @@
+{
+  "name": "SK_Susanoo",
+  "total_tris": 19884,
+  "max_part_tris": 5632,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Susanoo_Asphalt": {
+      "group": "Asphalt",
+      "mat": "Asphalt",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 5632
+    },
+    "SK_Susanoo_CelestialSeal": {
+      "group": "CelestialSeal",
+      "mat": "SealKekkai",
+      "role": "seal",
+      "custom_uv": true,
+      "tris": 64
+    },
+    "SK_Susanoo_LightningGlow": {
+      "group": "LightningGlow",
+      "mat": "GlowLightning",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 2278
+    },
+    "SK_Susanoo_GoldGlow": {
+      "group": "GoldGlow",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1402
+    },
+    "SK_Susanoo_ObsidianBlade": {
+      "group": "ObsidianBlade",
+      "mat": "ObsidianBlade",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 430
+    },
+    "SK_Susanoo_GoldFittings": {
+      "group": "GoldFittings",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1658
+    },
+    "SK_Susanoo_CoreGlow": {
+      "group": "CoreGlow",
+      "mat": "GlowCore",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 320
+    },
+    "SK_Susanoo_IronFittings": {
+      "group": "IronFittings",
+      "mat": "ForgedIron",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 52
+    },
+    "SK_Susanoo_CordWrap": {
+      "group": "CordWrap",
+      "mat": "CrimsonCord",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1296
+    },
+    "SK_Susanoo_Rope": {
+      "group": "Rope",
+      "mat": "HempRope",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1584
+    },
+    "SK_Susanoo_Shide": {
+      "group": "Shide",
+      "mat": "ShidePaper",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 80
+    },
+    "SK_Susanoo_SacredOfuda": {
+      "group": "SacredOfuda",
+      "mat": "OfudaSacred",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 5088
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Susanoo.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Susanoo_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Susanoo_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Susanoo_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Susanoo_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Susanoo.png"
+}

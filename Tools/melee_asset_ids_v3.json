@@ -1,0 +1,6 @@
+{
+ "_note": "v3 melee (built Dec 18 2026 by Assets\\Weapons_v3\\src\\knife3.py / axe3.py / crowbar3.py in a background Blender; uploaded Dec 19 2026). Texture order color / normal / rough / metal, all Image assets. Creator userId 487656533. GunKit.MELEE_V3 in ServerStorage.GunKit holds the same ids.",
+ "CombatKnife": {"blender": "BowieKnife", "asset": 99387860536577, "color": 72109714659388, "normal": 89431677212162, "rough": 118374514045451, "metal": 94142346766191, "tris": 5492},
+ "FireAxe": {"blender": "FireAxe", "asset": 110080412317215, "color": 110950795956110, "normal": 130254876784148, "rough": 135651183040555, "metal": 96414926503171, "tris": 3484},
+ "Crowbar": {"blender": "Crowbar", "asset": 84679203304121, "color": 79462204034609, "normal": 79529155932959, "rough": 97593771354833, "metal": 88369198401786, "tris": 2048}
+}

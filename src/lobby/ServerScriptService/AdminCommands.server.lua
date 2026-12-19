@@ -231,12 +231,21 @@ end
 -- friend avatars on the allies (AllyService): swap a post's NPC to a Roblox user's live avatar,
 -- summon one beside you, or send the summoned ones home
 local function cmdSetNpc(sender, args)
+	if args[2] and (args[2] == "roulette" or args[2] == "minigame" or args[2] == "kegare") then
+		if _G.TLN_SetRouletteKeeper then
+			local _, msg = _G.TLN_SetRouletteKeeper(sender, args[3] or "", args[4])
+			return reply(sender, msg)
+		end
+	end
 	if not _G.TLN_SetNpcPlayer then return reply(sender, "AllyService not loaded.") end
 	if not args[2] or not args[3] then
-		return reply(sender, "Usage: ;setnpc <npcName> <usernameOrUserId|off>  (off = back to normal). ;npcs lists the names.")
+		return reply(sender, "Usage: ;setnpc <npcName> <usernameOrUserId|off>  (or /setnpc <user|preset|off> for Kegare Cup!)")
 	end
 	reply(sender, "Loading " .. args[3] .. "'s avatar...")
 	local _, msg = _G.TLN_SetNpcPlayer(args[2], args[3])
+	if args[2] == "keeper" and _G.TLN_SetRouletteKeeper then
+		task.spawn(_G.TLN_SetRouletteKeeper, sender, args[3], args[4], true)
+	end
 	reply(sender, msg)
 end
 

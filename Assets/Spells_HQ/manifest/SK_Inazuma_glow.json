@@ -1,0 +1,25 @@
+{
+ "piece": "SK_Inazuma",
+ "glow_parts": [
+  "SK_Inazuma_Lightning"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Inazuma_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Inazuma_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Inazuma_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Inazuma_glow.png",
+ "parts": {
+  "SK_Inazuma_Lightning": {
+   "tint": [
+    0.28,
+    0.72,
+    1.0
+   ],
+   "kit_strength": 3.8,
+   "mat": "GlowLightning"
+  }
+ },
+ "tris": {
+  "SK_Inazuma_Lightning": 768
+ }
+}

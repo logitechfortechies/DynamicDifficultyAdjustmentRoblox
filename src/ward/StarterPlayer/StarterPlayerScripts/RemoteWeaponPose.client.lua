@@ -46,14 +46,49 @@ local function applyHidden(gun)
 	end
 end
 
+local function readJointBase(j)
+	if not j then return nil, nil end
+	if j:IsA("Motor6D") then return j, j.C0 end
+	if j:IsA("AnimationConstraint") and j.Attachment0 then return j, j.Attachment0.CFrame end
+	return nil, nil
+end
+
+local function writeJointC0(j, cf)
+	if not j then return end
+	if j:IsA("Motor6D") then
+		j.C0 = cf
+	elseif j:IsA("AnimationConstraint") and j.Attachment0 then
+		j.Attachment0.CFrame = cf
+	end
+end
+
 local function rigOf(char)
 	local st = rigs[char]
 	if st then return st end
 	local torso = char:FindFirstChild("Torso")
-	local neck = torso and torso:FindFirstChild("Neck")
-	if not neck then return nil end -- not streamed in yet (or not R6): try again next frame
+	if torso then
+		local neck = torso:FindFirstChild("Neck")
+		if not neck or not neck:IsA("Motor6D") then return nil end
+		st = {
+			isR15 = false,
+			neck = neck, rs = torso:FindFirstChild("Right Shoulder"), ls = torso:FindFirstChild("Left Shoulder"),
+			neckBase = NECK_BASE, rsBase = RS_BASE, lsBase = LS_BASE,
+			pitch = 0, arms = 0, armsWritten = false, kick = 0, kickVel = 0, fxUntil = 0, gun = nil, scanAt = 0,
+		}
+		rigs[char] = st
+		return st
+	end
+	local head = char:FindFirstChild("Head")
+	local rUA = char:FindFirstChild("RightUpperArm")
+	local lUA = char:FindFirstChild("LeftUpperArm")
+	local neck, neckBase = readJointBase(head and head:FindFirstChild("Neck"))
+	local rs, rsBase = readJointBase(rUA and rUA:FindFirstChild("RightShoulder"))
+	local ls, lsBase = readJointBase(lUA and lUA:FindFirstChild("LeftShoulder"))
+	if not neck and not rs then return nil end
 	st = {
-		neck = neck, rs = torso:FindFirstChild("Right Shoulder"), ls = torso:FindFirstChild("Left Shoulder"),
+		isR15 = true,
+		neck = neck, rs = rs, ls = ls,
+		neckBase = neckBase, rsBase = rsBase, lsBase = lsBase,
 		pitch = 0, arms = 0, armsWritten = false, kick = 0, kickVel = 0, fxUntil = 0, gun = nil, scanAt = 0,
 	}
 	rigs[char] = st
@@ -89,18 +124,38 @@ local function gunOf(char, st, force)
 	return nil
 end
 
+-- (Dec 17 2026) as BodyIKController: R15 joints pitch about the character's own right axis, because the
+-- R15 long-gun clips blade the upper torso (on an unturned chest this is the old Angles(p, 0, 0))
+local function pitchAbout(char, j, base, angle)
+	local part0 = j and (j:IsA("Motor6D") and j.Part0 or (j.Attachment0 and j.Attachment0.Parent))
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if part0 and root then
+		local axis = (part0.CFrame * base):VectorToObjectSpace(root.CFrame.RightVector)
+		if axis.Magnitude > 0.5 then return base * CFrame.fromAxisAngle(axis.Unit, angle) end
+	end
+	return base * CFrame.Angles(angle, 0, 0)
+end
+
 local function pose(char, st, dt, now)
 	local gun = gunOf(char, st, false)
 	local want = tonumber(char:GetAttribute("AimPitch")) or 0
 	st.pitch += (want - st.pitch) * math.min(1, dt * 12)
 	local armsWant = gun and (char:GetAttribute("AimArms") == true or now < st.fxUntil) and 1 or 0
 	st.arms += (armsWant - st.arms) * math.min(1, dt * 9)
-	st.neck.C0 = NECK_BASE * CFrame.Angles(-math.clamp(st.pitch, NECK_DOWN, NECK_UP), 0, 0)
+	if st.neck and st.neckBase then
+		local np = math.clamp(st.pitch, NECK_DOWN, NECK_UP)
+		writeJointC0(st.neck, st.isR15 and pitchAbout(char, st.neck, st.neckBase, np) or st.neckBase * CFrame.Angles(-np, 0, 0))
+	end
 	if st.arms > 0.005 or st.armsWritten then
 		local a = math.clamp(st.pitch, ARM_DOWN, ARM_UP)
 		local alpha = st.arms > 0.005 and st.arms or 0
-		if st.rs then st.rs.C0 = RS_BASE:Lerp(RS_BASE * CFrame.Angles(0, 0, a), alpha) end
-		if st.ls then st.ls.C0 = LS_BASE:Lerp(LS_BASE * CFrame.Angles(0, 0, -a), alpha) end
+		if st.isR15 then
+			if st.rs and st.rsBase then writeJointC0(st.rs, st.rsBase:Lerp(pitchAbout(char, st.rs, st.rsBase, a), alpha)) end
+			if st.ls and st.lsBase then writeJointC0(st.ls, st.lsBase:Lerp(pitchAbout(char, st.ls, st.lsBase, a), alpha)) end
+		else
+			if st.rs then st.rs.C0 = RS_BASE:Lerp(RS_BASE * CFrame.Angles(0, 0, a), alpha) end
+			if st.ls then st.ls.C0 = LS_BASE:Lerp(LS_BASE * CFrame.Angles(0, 0, -a), alpha) end
+		end
 		st.armsWritten = alpha > 0
 	end
 	-- the gun kicks back and up on each shot and springs home (local C1 only)
@@ -118,7 +173,7 @@ local function poseIfNear(char, camPos, dt, now)
 	local root = char and char.PrimaryPart
 	if root and (root.Position - camPos).Magnitude < POSE_RANGE then
 		local st = rigOf(char)
-		if st and st.neck.Parent then pose(char, st, dt, now) end
+		if st and ((st.neck and st.neck.Parent) or (st.rs and st.rs.Parent)) then pose(char, st, dt, now) end
 	end
 end
 RunService.RenderStepped:Connect(function(dt)

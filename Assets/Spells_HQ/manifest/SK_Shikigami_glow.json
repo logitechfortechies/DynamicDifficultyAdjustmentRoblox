@@ -1,0 +1,36 @@
+{
+ "piece": "SK_Shikigami",
+ "glow_parts": [
+  "SK_Shikigami_CrowEyes",
+  "SK_Shikigami_InkTrails"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Shikigami_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shikigami_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Shikigami_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Shikigami_glow.png",
+ "parts": {
+  "SK_Shikigami_CrowEyes": {
+   "tint": [
+    0.92,
+    0.14,
+    0.08
+   ],
+   "kit_strength": 3.0,
+   "mat": "GlowCrimson"
+  },
+  "SK_Shikigami_InkTrails": {
+   "tint": [
+    1.0,
+    0.66,
+    0.16
+   ],
+   "kit_strength": 2.6,
+   "mat": "GlowGold"
+  }
+ },
+ "tris": {
+  "SK_Shikigami_CrowEyes": 160,
+  "SK_Shikigami_InkTrails": 696
+ }
+}

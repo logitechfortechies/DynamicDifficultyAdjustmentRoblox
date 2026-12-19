@@ -53,10 +53,10 @@ gui.DisplayOrder = 3
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local row = K.frame(gui, { Name = "Spells", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24),
-	Size = UDim2.fromOffset(10, 108), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1 })
+local row = K.frame(gui, { Name = "Spells", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -22),
+	Size = UDim2.fromOffset(10, 134), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1 })
 K.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Bottom,
-	Padding = UDim.new(0, 16), SortOrder = Enum.SortOrder.LayoutOrder, Parent = row })
+	Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = row })
 local uiScale = K.new("UIScale", { Parent = row })
 
 local function keycap(parent, key)
@@ -69,24 +69,24 @@ local function keycap(parent, key)
 	return f
 end
 
-local function panel(parent, w, accent)
-	local card = K.frame(parent, { Size = UDim2.fromOffset(w, w), BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.25, ClipsDescendants = true })
-	local stroke = K.stroke(card, C.LINE, 0.55, 1)
+local function panel(parent, w, accent, h)
+	local card = K.frame(parent, { Size = UDim2.fromOffset(w, h or w), BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.18, ClipsDescendants = true })
+	local stroke = K.stroke(card, C.LINE, 0.45, 1.5)
 	if accent then
-		K.frame(card, { Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = accent, BackgroundTransparency = 0.15, ZIndex = 7 })
+		K.frame(card, { Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = accent, BackgroundTransparency = 0.1, ZIndex = 7 })
 	end
 	return card, stroke
 end
 
 -- Kegare held
-local kegHolder = K.frame(row, { Size = UDim2.fromOffset(58, 92), BackgroundTransparency = 1, LayoutOrder = 0 })
-local kegBox = panel(kegHolder, 58, Color3.fromRGB(150, 110, 200))
-K.text(kegBox, "穢", { font = K.oswald(Enum.FontWeight.Bold), size = 24, color = C.SOFT, x = Enum.TextXAlignment.Center,
-	sz = UDim2.new(1, 0, 0, 30), pos = UDim2.fromOffset(0, 4) })
-local kegCount = K.text(kegBox, "0", { font = K.oswald(Enum.FontWeight.Bold), size = 18, color = C.AMBER, x = Enum.TextXAlignment.Center,
-	sz = UDim2.new(1, 0, 0, 20), pos = UDim2.fromOffset(0, 33) })
+local kegHolder = K.frame(row, { Size = UDim2.fromOffset(58, 114), BackgroundTransparency = 1, LayoutOrder = 0 })
+local kegBox = panel(kegHolder, 58, Color3.fromRGB(150, 110, 200), 78)
+K.text(kegBox, "穢", { font = K.oswald(Enum.FontWeight.Bold), size = 26, color = C.SOFT, x = Enum.TextXAlignment.Center,
+	sz = UDim2.new(1, 0, 0, 32), pos = UDim2.fromOffset(0, 10) })
+local kegCount = K.text(kegBox, "0", { font = K.oswald(Enum.FontWeight.Bold), size = 20, color = C.AMBER, x = Enum.TextXAlignment.Center,
+	sz = UDim2.new(1, 0, 0, 24), pos = UDim2.fromOffset(0, 44) })
 K.text(kegHolder, "KEGARE", { font = K.oswald(Enum.FontWeight.Medium), size = 13, color = C.BONE, x = Enum.TextXAlignment.Center,
-	sz = UDim2.new(1, 20, 0, 15), pos = UDim2.fromOffset(-10, 61) })
+	sz = UDim2.new(1, 20, 0, 15), pos = UDim2.fromOffset(-10, 81) })
 
 local cards = {}
 local cardHolders = {}
@@ -100,24 +100,40 @@ local function cardAccentFor(id)
 end
 local function makeCard(order, id, keyLabel, big)
 	local sp = S.SPELLS[id]
-	local w = big and 70 or 58
-	local holder = K.frame(row, { Size = UDim2.fromOffset(w, w + 38), BackgroundTransparency = 1, LayoutOrder = order })
+	local w = big and 64 or 54
+	local h = big and 94 or 78
+	local accent = cardAccentFor(id)
+	local cardImg = S.cardImage and S.cardImage(id) or nil
+	local isMythic = S.isMythicCard and S.isMythicCard(id) or false
+	local holder = K.frame(row, { Size = UDim2.fromOffset(w, h + 38), BackgroundTransparency = 1, LayoutOrder = order })
 	table.insert(cardHolders, holder)
-	local card, stroke = panel(holder, w, cardAccentFor(id))
-	local glyph = K.text(card, sp.glyph, { font = K.oswald(Enum.FontWeight.Bold), size = big and 36 or 30, color = C.BONE,
+	local card, stroke = panel(holder, w, accent, h)
+	local artImg = nil
+	if cardImg then
+		artImg = Instance.new("ImageLabel")
+		artImg.Name = "TarotArt"
+		artImg.Size = UDim2.fromScale(1, 1)
+		artImg.BackgroundTransparency = 1
+		artImg.Image = cardImg
+		artImg.ScaleType = Enum.ScaleType.Crop
+		artImg.ZIndex = 1
+		artImg.Parent = card
+	end
+	local glyph = K.text(card, cardImg and "" or sp.glyph, { font = K.oswald(Enum.FontWeight.Bold), size = big and 36 or 30, color = C.BONE,
 		x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 2 })
 	local shade = K.frame(card, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0),
-		BackgroundColor3 = C.INK, BackgroundTransparency = 0.3, ZIndex = 3 })
+		BackgroundColor3 = C.INK, BackgroundTransparency = 0.25, ZIndex = 3 })
 	local cd = K.text(card, "", { font = K.oswald(Enum.FontWeight.Bold), size = big and 22 or 19, color = C.BONE,
 		x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 4 })
+	cd.TextStrokeTransparency = 0.35
 	local hold = K.frame(card, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0, 0, 0, 3),
 		BackgroundColor3 = C.AMBER, ZIndex = 6 })
 	keycap(holder, keyLabel)
-	K.text(holder, sp.name, { font = K.oswald(Enum.FontWeight.Medium), size = 13, color = C.BONE, x = Enum.TextXAlignment.Center,
-		sz = UDim2.new(1, 24, 0, 15), pos = UDim2.new(0, -12, 0, w + 3) })
+	K.text(holder, sp.name, { font = K.oswald(Enum.FontWeight.Medium), size = 12, color = isMythic and C.AMBER or C.BONE, x = Enum.TextXAlignment.Center,
+		sz = UDim2.new(1, 24, 0, 15), pos = UDim2.new(0, -12, 0, h + 3) })
 	local sub = K.text(holder, "", { font = K.gotham(), size = big and 10 or 11, color = C.DIM, x = Enum.TextXAlignment.Center,
-		sz = UDim2.new(1, 24, 0, 14), pos = UDim2.new(0, -12, 0, w + 19) })
-	cards[id] = { id = id, sp = sp, card = card, stroke = stroke, glyph = glyph, shade = shade, cd = cd, hold = hold, sub = sub, big = big }
+		sz = UDim2.new(1, 24, 0, 14), pos = UDim2.new(0, -12, 0, h + 19) })
+	cards[id] = { id = id, sp = sp, card = card, stroke = stroke, glyph = glyph, artImg = artImg, accent = accent, isMythic = isMythic, shade = shade, cd = cd, hold = hold, sub = sub, big = big }
 end
 -- the cards follow the loadout chosen at the shrine (SpellLoadout attribute)
 local function buildCards()
@@ -206,15 +222,21 @@ local function menusOpen()
 	return _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true or _G.OVERLAY_OPEN == true
 		or (_G.IsInventoryOpen and _G.IsInventoryOpen()) or (_G.IsInspecting and _G.IsInspecting()) or (_G.IsFileReaderOpen and _G.IsFileReaderOpen())
 end
-local function charOk()
+local function hudOk()
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then return nil end
 	if char:GetAttribute("Downed") == true or char:GetAttribute("IsGrabbed") == true or player:GetAttribute("IsGrabbed") == true then return nil end
-	if IN_LOBBY then
-		if player:GetAttribute("InRing") ~= true then return nil end
-	elseif player:GetAttribute("InGame") ~= true and not IS_STUDIO then
+	if not IN_LOBBY and player:GetAttribute("InGame") ~= true and not IS_STUDIO then
 		return nil
+	end
+	return char, hum
+end
+local function charOk()
+	local char, hum = hudOk()
+	if not char then return nil end
+	if IN_LOBBY then
+		if player:GetAttribute("InRing") ~= true and player:GetAttribute("InPvP") ~= true then return nil end
 	end
 	return char, hum
 end
@@ -232,27 +254,157 @@ local function aimPoint()
 	return hit and hit.Position or (ray.Origin + ray.Direction * 500)
 end
 
-local throwTrack, throwChar
-local function playCastPose(hideFor)
+-- Build a sculpted 3D Onmyodo Spell Talisman Card stamped with that spell's exact Tarot artwork!
+local function make3DSpellCard(spellId, col, col2)
+	local isMythic = S.isMythicCard and S.isMythicCard(spellId) or false
+	local tpl = Assets:FindFirstChild(isMythic and "SpellCard_Mythic_3D" or "SpellCard_Standard_3D")
+		or Assets:FindFirstChild("SpellCard_Standard_3D")
+	if not tpl then return nil end
+	local card = tpl:Clone()
+	local artId = S.cardImage and S.cardImage(spellId) or nil
+	local accent = col or (S.SPELLS[spellId] and S.SPELLS[spellId].color) or AMBER
+	for _, d in ipairs(card:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			local ln = d.Name:lower()
+			if ln:find("accentstrip") then
+				d.Material = Enum.Material.Neon
+				d.Color = accent
+			elseif ln:find("artface") and artId then
+				local sg = d:FindFirstChild("CardArtGui")
+				local img = sg and sg:FindFirstChild("Art")
+				if img and img:IsA("ImageLabel") then
+					img.Image = artId
+				end
+				local sa = d:FindFirstChildWhichIsA("SurfaceAppearance")
+				if sa then pcall(function() sa.ColorMap = artId end) end
+			end
+		end
+	end
+	local host = card.PrimaryPart or card:FindFirstChildWhichIsA("BasePart", true)
+	if host then
+		local pl = Instance.new("PointLight")
+		pl.Color = accent
+		pl.Range = isMythic and 14 or 10
+		pl.Brightness = isMythic and 2.8 or 2.0
+		pl.Parent = host
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Position, a1.Position = Vector3.new(0, 0.45, 0), Vector3.new(0, -0.45, 0)
+		a0.Parent, a1.Parent = host, host
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.Color = ColorSequence.new(Color3.new(1, 1, 1), col2 or accent)
+		tr.LightEmission = 1
+		tr.Lifetime = isMythic and 0.34 or 0.24
+		tr.Transparency = NumberSequence.new(0.08, 1)
+		tr.Parent = host
+	end
+	return card, host, isMythic
+end
+
+-- Throw the sculpted 3D Talisman Card from the caster's hand toward aimPos (matches Kegare Cup card throw!)
+local lastLocalCardAt = 0
+local function spawnThrownSpellCard(caster, spellId, targetPos, col, col2)
+	local char = caster and caster.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local card, host, isMythic = make3DSpellCard(spellId, col, col2)
+	if not card then return end
+	card.Parent = localFx
+	local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm") or root
+	local holdDur = isMythic and 0.40 or 0.22
+	local flyDur  = isMythic and 0.44 or 0.32
+	local flyDist = isMythic and 18 or 14
+	local startT = os.clock()
+	local releasePos = nil
+	local endPos = nil
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local elapsed = os.clock() - startT
+		if not card.Parent then conn:Disconnect() return end
+		if elapsed < holdDur then
+			if hand and hand.Parent then
+				local p = elapsed / holdDur
+				local lift = isMythic and Vector3.new(0, -0.35 - 0.15 * p, -0.48) or Vector3.new(0, -0.45, -0.38)
+				local cf = hand.CFrame * CFrame.new(lift) * CFrame.Angles(math.rad(isMythic and 12 or 18), math.rad(180 + p * 25), 0)
+				card:PivotTo(cf)
+			end
+		else
+			if not releasePos then
+				releasePos = (hand and hand.Parent and hand.Position) or (root.Position + root.CFrame.LookVector * 1.5 + Vector3.new(0, 0.8, 0))
+				local dir = (targetPos and (targetPos - releasePos).Magnitude > 1) and (targetPos - releasePos).Unit or root.CFrame.LookVector
+				endPos = releasePos + dir * math.min(flyDist, targetPos and (targetPos - releasePos).Magnitude or flyDist)
+			end
+			local a = math.clamp((elapsed - holdDur) / flyDur, 0, 1)
+			local eased = 1 - (1 - a) * (1 - a)
+			local pos = releasePos:Lerp(endPos, eased) + Vector3.new(0, math.sin(a * math.pi) * (isMythic and 1.4 or 0.75), 0)
+			local spin = elapsed * (isMythic and 18 or 24)
+			local lookCF = CFrame.lookAt(pos, endPos + Vector3.new(0, 0.001, 0))
+			card:PivotTo(lookCF * CFrame.Angles(math.rad(-76), spin, math.rad(12)))
+			if a >= 1 then
+				conn:Disconnect()
+				if host then
+					local pe = Instance.new("ParticleEmitter")
+					pe.Texture = "rbxassetid://6101261905"
+					pe.Color = ColorSequence.new(Color3.new(1, 1, 1), col or AMBER)
+					pe.LightEmission = 1
+					pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, isMythic and 0.65 or 0.45), NumberSequenceKeypoint.new(1, 0) })
+					pe.Transparency = NumberSequence.new(0, 1)
+					pe.Lifetime = NumberRange.new(0.22, 0.45)
+					pe.Speed = NumberRange.new(6, 16)
+					pe.SpreadAngle = Vector2.new(180, 180)
+					pe.Rate = 0
+					pe.Parent = host
+					pe:Emit(isMythic and 24 or 14)
+				end
+				for _, d in ipairs(card:GetDescendants()) do
+					if d:IsA("BasePart") then d.Transparency = 1
+					elseif d:IsA("SurfaceGui") then d.Enabled = false
+					elseif d:IsA("PointLight") then d.Brightness = 0 end
+				end
+				Debris:AddItem(card, 0.55)
+			end
+		end
+	end)
+end
+
+local throwTracks, throwChar = {}, nil
+local function playCastPose(spellId, hideFor)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum then return end
+	local isMythic = S.isMythicCard and S.isMythicCard(spellId) or false
+	local key = isMythic and "mythic" or "standard"
 	if throwChar ~= char then
-		throwChar, throwTrack = char, nil
-		local e = AnimIds["Player/Throw"]
-		local id = e and (type(e) == "table" and e.id or e)
+		throwChar, throwTracks = char, {}
+		local rigKey = (hum.RigType == Enum.HumanoidRigType.R15) and "R15" or "R6"
+		local animSet = S.CARD_ANIMS and S.CARD_ANIMS[rigKey]
 		local animator = hum:FindFirstChildOfClass("Animator")
-		if id and animator then
-			local a = Instance.new("Animation")
-			a.AnimationId = id
-			local ok, tr = pcall(function() return animator:LoadAnimation(a) end)
-			if ok then throwTrack = tr throwTrack.Priority = Enum.AnimationPriority.Action2 end
+		if animator then
+			for _, k in ipairs({ "standard", "mythic" }) do
+				local id = (animSet and animSet[k]) or (AnimIds["Player/Throw"] and (type(AnimIds["Player/Throw"]) == "table" and AnimIds["Player/Throw"].id or AnimIds["Player/Throw"]))
+				if id then
+					local a = Instance.new("Animation")
+					a.AnimationId = id
+					local ok, tr = pcall(function() return animator:LoadAnimation(a) end)
+					if ok and tr then
+						tr.Priority = (k == "mythic") and Enum.AnimationPriority.Action3 or Enum.AnimationPriority.Action2
+						tr.Looped = false
+						throwTracks[k] = tr
+					end
+				end
+			end
 		end
 	end
 	if _G.CancelWeaponActions then pcall(_G.CancelWeaponActions) end
 	if _G.HideEquippedWeapon then pcall(_G.HideEquippedWeapon) end
-	if throwTrack then throwTrack:Play(0.05) end
-	task.delay(hideFor or 0.55, function()
+	local tr = throwTracks[key] or throwTracks.standard
+	if tr then tr:Play(0.05) end
+	task.delay(hideFor or (isMythic and 1.05 or 0.68), function()
 		if _G.ShowEquippedWeapon and player:GetAttribute("SpellChannel") == nil then pcall(_G.ShowEquippedWeapon) end
 	end)
 end
@@ -266,7 +418,13 @@ local function kegare() return player:GetAttribute("Kegare") or 0 end
 local held = {} -- id -> { t0, hasted }
 local ultHold
 local function tryCast(id)
-	if not charOk() or menusOpen() then return end
+	if menusOpen() then return end
+	if not charOk() then
+		if IN_LOBBY and hudOk() then
+			showToast("Step into the Sparring Ring or PvP Arena to cast spells", AMBER)
+		end
+		return
+	end
 	if player:GetAttribute("SpellChannel") then return end
 	local sp = S.SPELLS[id]
 	local lv = S.level(player, id)
@@ -280,8 +438,12 @@ local function tryCast(id)
 		showToast(("%s needs %d Kegare  ·  you have %d"):format(sp.name, math.floor(st.kegare + 0.5), kegare()), RED)
 		return true
 	end
-	castRemote:FireServer("cast", id, aimPoint())
-	playCastPose(sp.ultimate and (st.charge + st.duration) or (sp.cinematic and 1.1 or 0.55))
+	local aim = aimPoint()
+	castRemote:FireServer("cast", id, aim)
+	local hideT = sp.ultimate and (st.charge + st.duration) or (sp.cinematic and 1.15 or 0.68)
+	playCastPose(id, hideT)
+	lastLocalCardAt = os.clock()
+	spawnThrownSpellCard(player, id, aim, cardAccentFor(id), sp.color)
 	return true
 end
 
@@ -338,7 +500,7 @@ RunService.RenderStepped:Connect(function(dt)
 	hudAcc += dt
 	if hudAcc < HUD_STEP then return end
 	hudAcc = 0
-	local char = charOk()
+	local char = hudOk()
 	gui.Enabled = char ~= nil and not menusOpen()
 	if not gui.Enabled then return end
 	local vp = workspace.CurrentCamera.ViewportSize
@@ -355,8 +517,12 @@ RunService.RenderStepped:Connect(function(dt)
 		c.cd.Text = left > 0.05 and (left >= 10 and tostring(math.ceil(left)) or string.format("%.1f", left)) or ""
 		local cooling = left > 0.05
 		c.glyph.TextColor3 = cooling and C.DIM or C.BONE
-		c.stroke.Color = cooling and C.LINE or C.BONE
-		c.stroke.Transparency = cooling and 0.6 or 0.25
+		if c.artImg then
+			c.artImg.ImageColor3 = (lv <= 0 or cooling) and Color3.fromRGB(130, 130, 140) or Color3.new(1, 1, 1)
+			c.artImg.ImageTransparency = (lv <= 0) and 0.45 or 0
+		end
+		c.stroke.Color = cooling and C.LINE or (c.isMythic and C.AMBER or (c.accent or C.BONE))
+		c.stroke.Transparency = cooling and 0.6 or 0.22
 		if lv <= 0 then
 			c.glyph.TextColor3 = C.FAINT
 			c.stroke.Color = C.LINE
@@ -405,8 +571,21 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 ---------------------------------------------------------------------------- effects
-local function sound(id, pos, vol, pitch, parent)
+local SoundService = game:GetService("SoundService")
+
+local function getMasterGroup()
+	local g = SoundService:FindFirstChild("TLN_Master")
+	if g and g:IsA("SoundGroup") then return g end
+	return nil
+end
+
+-- Spatial SFX with TLN_Master routing, micro-pitch variation, smooth fade-out & optional DSP
+local function sound(id, pos, vol, pitch, parent, opts)
+	if not id or id == "" then return nil end
+	opts = opts or {}
 	local holder = parent
+	local maxDur = opts.maxDur
+	local cleanupDur = maxDur and (maxDur + 0.35) or (opts.life or 6.5)
 	if not holder then
 		holder = Instance.new("Part")
 		holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch = true, false, false, false
@@ -414,19 +593,53 @@ local function sound(id, pos, vol, pitch, parent)
 		holder.Size = Vector3.one * 0.2
 		holder.CFrame = CFrame.new(pos)
 		holder.Parent = localFx
-		Debris:AddItem(holder, 6)
+		Debris:AddItem(holder, cleanupDur)
 	end
 	local s = Instance.new("Sound")
 	s.SoundId = id
 	s.Volume = vol or 0.8
-	s.PlaybackSpeed = pitch or 1
-	s.RollOffMaxDistance = 260
-	s.RollOffMinDistance = 12
+	local jitter = opts.noJitter and 1 or (0.96 + math.random() * 0.08)
+	s.PlaybackSpeed = math.clamp((pitch or 1) * jitter, 0.25, 3.0)
+	s.RollOffMaxDistance = opts.maxDist or 280
+	s.RollOffMinDistance = opts.minDist or 14
+	s.SoundGroup = getMasterGroup()
+	if opts.reverb then
+		local rev = Instance.new("ReverbSoundEffect")
+		rev.DecayTime = opts.reverbDecay or 2.2
+		rev.Density = 0.82
+		rev.Diffusion = 0.88
+		rev.WetLevel = opts.reverbWet or -4
+		rev.DryLevel = 0
+		rev.Parent = s
+	end
+	if opts.bass then
+		local eq = Instance.new("EqualizerSoundEffect")
+		eq.LowGain = 5
+		eq.MidGain = 1
+		eq.HighGain = -1
+		eq.Parent = s
+	end
+	if opts.crisp then
+		local eq = Instance.new("EqualizerSoundEffect")
+		eq.LowGain = -2
+		eq.MidGain = 2
+		eq.HighGain = 4
+		eq.Parent = s
+	end
 	s.Parent = holder
-	s:Play()
-	Debris:AddItem(s, 6)
+	pcall(function() s:Play() end)
+	if maxDur and maxDur > 0.2 then
+		local fadeT = math.min(0.32, maxDur * 0.35)
+		task.delay(math.max(0.05, maxDur - fadeT), function()
+			if s and s.Parent then
+				TweenService:Create(s, TweenInfo.new(fadeT, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Volume = 0 }):Play()
+			end
+		end)
+	end
+	Debris:AddItem(s, cleanupDur)
 	return s
 end
+
 local function anchoredPart(props)
 	local p = Instance.new("Part")
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -434,13 +647,14 @@ local function anchoredPart(props)
 	p.Parent = localFx
 	return p
 end
+
 local function emitter(parent, color, props)
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/fire_main.dds"
 	pe.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
 	pe.LightEmission = 1
 	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0.1) })
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 1) })
 	pe.Lifetime = NumberRange.new(0.3, 0.6)
 	pe.Rate = 0
 	pe.Speed = NumberRange.new(4, 10)
@@ -449,80 +663,435 @@ local function emitter(parent, color, props)
 	pe.Parent = parent
 	return pe
 end
-local function flash(pos, color, size, life)
-	local ball = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 1, CFrame = CFrame.new(pos), Material = Enum.Material.Neon, Color = color, Transparency = 0.5 })
-	local pl = Instance.new("PointLight")
-	pl.Color = color
-	pl.Range = size * 2
-	pl.Brightness = 2.2
-	pl.Parent = ball
-	TweenService:Create(ball, TweenInfo.new(life or 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * size, Transparency = 1 }):Play()
-	TweenService:Create(pl, TweenInfo.new((life or 0.35) * 1.6), { Brightness = 0 }):Play()
-	Debris:AddItem(ball, (life or 0.35) * 1.7)
-	return ball
-end
-local function ring(pos, color, radius, life)
-	local r = anchoredPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 1, 1), CFrame = CFrame.new(pos + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.pi / 2), Material = Enum.Material.Neon, Color = color, Transparency = 0.18 })
-	TweenService:Create(r, TweenInfo.new(life or 0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, radius * 2, radius * 2), Transparency = 1 }):Play()
-	Debris:AddItem(r, (life or 0.45) + 0.1)
-end
-local function dualRing(pos, col1, col2, radius, life)
-	ring(pos, col1, radius, life or 0.5)
-	if col2 then
-		task.delay(0.06, function()
-			ring(pos + Vector3.new(0, 0.15, 0), col2, radius * 0.78, (life or 0.5) * 0.85)
-		end)
+
+local function worldBloomPulse(pos, intensity, tintCol, dur)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local d = (root.Position - pos).Magnitude
+	if d > 95 then return end
+	local att = math.clamp(1 - d / 95, 0.15, 1)
+	local life = dur or 0.48
+	local bl = Instance.new("BloomEffect")
+	bl.Name = "SpellImpactBloom"
+	bl.Intensity = math.clamp((intensity or 0.75) * att, 0.12, 1.25)
+	bl.Size = 28
+	bl.Threshold = 0.85
+	bl.Parent = Lighting
+	TweenService:Create(bl, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Intensity = 0, Size = 10 }):Play()
+	Debris:AddItem(bl, life + 0.08)
+	if tintCol then
+		local cc = Instance.new("ColorCorrectionEffect")
+		cc.Name = "SpellImpactCC"
+		cc.TintColor = Color3.new(1, 1, 1):Lerp(tintCol, 0.22 * att)
+		cc.Contrast = 0.12 * att
+		cc.Saturation = 0.15 * att
+		cc.Parent = Lighting
+		TweenService:Create(cc, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			TintColor = Color3.new(1, 1, 1), Contrast = 0, Saturation = 0,
+		}):Play()
+		Debris:AddItem(cc, life + 0.08)
 	end
 end
-local function sparkBurst(pos, col1, col2, count, speedMax, size)
+
+local function flash(pos, color, size, life, coreCol)
+	local dur = life or 0.35
+	local shell = anchoredPart({
+		Shape = Enum.PartType.Ball, Size = Vector3.one * 0.9, CFrame = CFrame.new(pos),
+		Material = Enum.Material.ForceField, Color = color, Transparency = 0.15,
+	})
+	local core = anchoredPart({
+		Shape = Enum.PartType.Ball, Size = Vector3.one * 0.55, CFrame = CFrame.new(pos),
+		Material = Enum.Material.Neon, Color = coreCol or Color3.new(1, 1, 1), Transparency = 0.2,
+	})
+	local pl = Instance.new("PointLight")
+	pl.Color = color
+	pl.Range = math.clamp(size * 2.4, 14, 60)
+	pl.Brightness = 3.0
+	pl.Parent = shell
+	TweenService:Create(shell, TweenInfo.new(dur, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+		Size = Vector3.one * (size * 1.15), Transparency = 1,
+	}):Play()
+	TweenService:Create(core, TweenInfo.new(dur * 0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.one * (size * 0.52), Transparency = 1,
+	}):Play()
+	TweenService:Create(pl, TweenInfo.new(dur * 1.5), { Brightness = 0 }):Play()
+	Debris:AddItem(shell, dur * 1.65)
+	Debris:AddItem(core, dur * 0.8)
+	return shell
+end
+
+local function ring(pos, color, radius, life, opts)
+	opts = opts or {}
+	local dur = life or 0.48
+	local r0 = opts.startRadius or math.max(0.45, radius * 0.12)
+	local r1 = math.max(r0 + 0.2, radius)
+	local w0 = opts.width or math.clamp(radius * 0.13, 0.32, 1.45)
+	local col2 = opts.color2 or Color3.new(1, 1, 1)
+	local spinRate = opts.spin or 2.4
+	local yOff = opts.yOffset or 0.28
+	local tiltCF = opts.tilt or CFrame.identity
+
+	local host = anchoredPart({
+		Size = Vector3.one * 0.2, Transparency = 1,
+		CFrame = CFrame.new(pos + Vector3.new(0, yOff, 0)) * tiltCF,
+	})
+	local a0 = Instance.new("Attachment")
+	a0.CFrame = CFrame.new(-r0, 0, 0) * CFrame.Angles(0, math.rad(90), 0)
+	a0.Parent = host
+	local a1 = Instance.new("Attachment")
+	a1.CFrame = CFrame.new(r0, 0, 0) * CFrame.Angles(0, math.rad(-90), 0)
+	a1.Parent = host
+
+	local k0 = r0 * 1.333
+	local beams = {}
+	for _, sign in ipairs({ 1, -1 }) do
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = a0, a1
+		b.CurveSize0 = sign * k0
+		b.CurveSize1 = sign * k0
+		b.Segments = 20
+		b.FaceCamera = true
+		b.LightEmission = 1
+		b.LightInfluence = 0
+		b.Brightness = opts.brightness or 2.4
+		b.Width0 = w0
+		b.Width1 = w0
+		b.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, color),
+			ColorSequenceKeypoint.new(0.5, col2),
+			ColorSequenceKeypoint.new(1, color),
+		})
+		b.Transparency = NumberSequence.new(0.08)
+		b.Parent = host
+		table.insert(beams, { beam = b, sign = sign })
+	end
+
+	local t0 = os.clock()
+	local baseCF = host.CFrame
+	local moveDelta = opts.moveDelta
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local u = math.clamp((os.clock() - t0) / dur, 0, 1)
+		if not host.Parent or u >= 1 then
+			conn:Disconnect()
+			if host.Parent then host:Destroy() end
+			return
+		end
+		local ease = 1 - (1 - u) ^ 3
+		local curR = r0 + (r1 - r0) * ease
+		local curK = curR * 1.333
+		local curW = w0 * (1 - u * 0.72)
+		local transp = math.clamp(0.06 + (u ^ 1.55) * 0.94, 0, 1)
+		a0.Position = Vector3.new(-curR, 0, 0)
+		a1.Position = Vector3.new(curR, 0, 0)
+		local shifted = moveDelta and (baseCF + moveDelta * ease) or baseCF
+		host.CFrame = shifted * CFrame.Angles(0, spinRate * (os.clock() - t0), 0)
+		for _, item in ipairs(beams) do
+			item.beam.CurveSize0 = item.sign * curK
+			item.beam.CurveSize1 = item.sign * curK
+			item.beam.Width0 = curW
+			item.beam.Width1 = curW
+			item.beam.Transparency = NumberSequence.new(transp)
+		end
+	end)
+	Debris:AddItem(host, dur + 0.15)
+	return host
+end
+
+local function dualRing(pos, col1, col2, radius, life)
+	local dur = life or 0.55
+	ring(pos, col1, radius, dur, { color2 = col2 or Color3.new(1, 1, 1), spin = 2.6 })
+	task.delay(0.055, function()
+		ring(pos + Vector3.new(0, 0.22, 0), col2 or col1, radius * 0.76, dur * 0.88, {
+			color2 = Color3.new(1, 1, 1), spin = -3.6, width = math.clamp(radius * 0.08, 0.22, 0.9),
+		})
+	end)
+end
+
+local function magicSeal(pos, col1, col2, radius, life, spokes)
+	local dur = life or 0.95
+	local n = spokes or 6
+	local host = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(pos + Vector3.new(0, 0.24, 0)) })
+	ring(pos, col1, radius, dur, { startRadius = radius * 0.72, color2 = col2 or Color3.new(1, 1, 1), spin = 1.6, width = math.clamp(radius * 0.09, 0.28, 0.95) })
+	ring(pos + Vector3.new(0, 0.12, 0), col2 or col1, radius * 0.64, dur * 0.95, { startRadius = radius * 0.45, color2 = Color3.new(1, 1, 1), spin = -2.4, width = math.clamp(radius * 0.06, 0.2, 0.65) })
+
+	local atts = {}
+	for i = 1, n do
+		local a = (i - 1) * (math.pi * 2 / n)
+		local att = Instance.new("Attachment")
+		att.Position = Vector3.new(math.cos(a) * radius * 0.88, 0, math.sin(a) * radius * 0.88)
+		att.Parent = host
+		atts[i] = att
+	end
+	local lineBeams = {}
+	local step = (n >= 6) and 2 or math.max(1, math.floor(n / 2))
+	for i = 1, n do
+		local j = ((i - 1 + step) % n) + 1
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = atts[i], atts[j]
+		b.FaceCamera = true
+		b.LightEmission = 1
+		b.LightInfluence = 0
+		b.Brightness = 2.2
+		b.Width0 = math.clamp(radius * 0.045, 0.14, 0.42)
+		b.Width1 = b.Width0
+		b.Color = ColorSequence.new(col1, col2 or Color3.new(1, 1, 1))
+		b.Transparency = NumberSequence.new(0.15)
+		b.Parent = host
+		table.insert(lineBeams, b)
+	end
+	local t0 = os.clock()
+	local baseCF = host.CFrame
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local u = math.clamp((os.clock() - t0) / dur, 0, 1)
+		if not host.Parent or u >= 1 then
+			conn:Disconnect()
+			if host.Parent then host:Destroy() end
+			return
+		end
+		host.CFrame = baseCF * CFrame.Angles(0, (os.clock() - t0) * 1.4, 0)
+		local tr = u < 0.7 and 0.15 or math.clamp(0.15 + ((u - 0.7) / 0.3) * 0.85, 0, 1)
+		for _, b in ipairs(lineBeams) do b.Transparency = NumberSequence.new(tr) end
+	end)
+	Debris:AddItem(host, dur + 0.15)
+	return host
+end
+
+local function sparkBurst(pos, col1, col2, count, speedMax, size, opts)
+	opts = opts or {}
 	local holder = anchoredPart({ Size = Vector3.one * 0.25, Transparency = 1, CFrame = CFrame.new(pos) })
 	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = "rbxassetid://6101261905"
-	pe.Color = ColorSequence.new(col2 or Color3.new(1, 1, 1), col1)
+	pe.Texture = opts.texture or "rbxassetid://6101261905"
+	pe.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, opts.coreColor or Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(0.35, col1),
+		ColorSequenceKeypoint.new(1, col2 or col1),
+	})
 	pe.LightEmission = 1
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size or 0.55), NumberSequenceKeypoint.new(1, 0.04) })
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1) })
-	pe.Lifetime = NumberRange.new(0.25, 0.65)
-	pe.Speed = NumberRange.new((speedMax or 24) * 0.35, speedMax or 24)
-	pe.SpreadAngle = Vector2.new(180, 180)
-	pe.Drag = 3.5
+	pe.Orientation = Enum.ParticleOrientation.VelocityParallel
+	pe.Squash = NumberSequence.new(opts.squash or 0.72)
+	pe.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, size or 0.55),
+		NumberSequenceKeypoint.new(0.6, (size or 0.55) * 0.45),
+		NumberSequenceKeypoint.new(1, 0.03),
+	})
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(0.75, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = opts.lifetime or NumberRange.new(0.24, 0.62)
+	pe.Speed = NumberRange.new((speedMax or 26) * 0.38, speedMax or 26)
+	pe.SpreadAngle = opts.spread or Vector2.new(180, 180)
+	pe.Acceleration = opts.accel or Vector3.new(0, -10, 0)
+	pe.Drag = opts.drag or 3.2
 	pe.Rate = 0
 	pe.Parent = holder
-	pe:Emit(count or 28)
-	Debris:AddItem(holder, 1.1)
+	pe:Emit(count or 30)
+	Debris:AddItem(holder, 1.35)
+	return holder
 end
-local function pillar(pos, col1, col2, width, height, life)
+
+local function slashArc(pos, col, coreCol, radius, yaw, tiltDeg, life)
+	local dur = life or 0.30
+	local r = radius or 7.5
+	local host = anchoredPart({
+		Size = Vector3.one * 0.2, Transparency = 1,
+		CFrame = CFrame.new(pos) * CFrame.Angles(0, yaw or (math.random() * math.pi * 2), math.rad(tiltDeg or 32)),
+	})
+	local aL = Instance.new("Attachment")
+	aL.Position = Vector3.new(-r, 0, r * 0.32)
+	aL.Parent = host
+	local aMid = Instance.new("Attachment")
+	aMid.Position = Vector3.new(0, 0, -r * 0.48)
+	aMid.Parent = host
+	local aR = Instance.new("Attachment")
+	aR.Position = Vector3.new(r, 0, r * 0.32)
+	aR.Parent = host
+
+	local maxW = math.clamp(r * 0.24, 0.75, 2.4)
+	local b1 = Instance.new("Beam")
+	b1.Attachment0, b1.Attachment1 = aL, aMid
+	b1.CurveSize0 = r * 0.32; b1.CurveSize1 = -r * 0.24
+	b1.Segments = 12; b1.FaceCamera = true; b1.LightEmission = 1; b1.LightInfluence = 0; b1.Brightness = 3.2
+	b1.Width0 = 0.05; b1.Width1 = maxW
+	b1.Color = ColorSequence.new(col, coreCol or Color3.new(1, 1, 1))
+	b1.Parent = host
+
+	local b2 = Instance.new("Beam")
+	b2.Attachment0, b2.Attachment1 = aMid, aR
+	b2.CurveSize0 = r * 0.24; b2.CurveSize1 = -r * 0.32
+	b2.Segments = 12; b2.FaceCamera = true; b2.LightEmission = 1; b2.LightInfluence = 0; b2.Brightness = 3.2
+	b2.Width0 = maxW; b2.Width1 = 0.05
+	b2.Color = ColorSequence.new(coreCol or Color3.new(1, 1, 1), col)
+	b2.Parent = host
+
+	local t0 = os.clock()
+	local baseCF = host.CFrame
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local u = math.clamp((os.clock() - t0) / dur, 0, 1)
+		if not host.Parent or u >= 1 then
+			conn:Disconnect()
+			if host.Parent then host:Destroy() end
+			return
+		end
+		local ease = 1 - (1 - u) ^ 3
+		local sc = 0.78 + 0.58 * ease
+		aL.Position = Vector3.new(-r * sc, 0, r * 0.32 * sc)
+		aMid.Position = Vector3.new(0, 0, -r * 0.48 * sc)
+		aR.Position = Vector3.new(r * sc, 0, r * 0.32 * sc)
+		host.CFrame = baseCF * CFrame.Angles(0, math.rad(-26 + 56 * ease), 0)
+		local w = maxW * (1 - u * 0.85)
+		local tr = NumberSequence.new(math.clamp(u ^ 1.35, 0, 1))
+		b1.Width1 = w; b2.Width0 = w
+		b1.Transparency = tr; b2.Transparency = tr
+	end)
+	Debris:AddItem(host, dur + 0.12)
+end
+
+local function groundCracks(pos, col, radius, count, life)
+	local dur = life or 1.4
+	local n = count or 6
+	for i = 1, n do
+		local ang = (i / n) * math.pi * 2 + (math.random() - 0.5) * 0.45
+		local len = radius * (0.55 + math.random() * 0.52)
+		local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
+		local crack = anchoredPart({
+			Size = Vector3.new(0.22 + math.random() * 0.18, 0.08, 0.4),
+			Material = Enum.Material.Neon, Color = col, Transparency = 0.12,
+			CFrame = CFrame.lookAt(pos + Vector3.new(0, 0.08, 0) + dir * 0.6, pos + Vector3.new(0, 0.08, 0) + dir * (len + 1)),
+		})
+		TweenService:Create(crack, TweenInfo.new(0.16, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			Size = Vector3.new(crack.Size.X, 0.08, len),
+			CFrame = CFrame.lookAt(pos + Vector3.new(0, 0.08, 0) + dir * (len * 0.5 + 0.5), pos + Vector3.new(0, 0.08, 0) + dir * (len + 2)),
+		}):Play()
+		task.delay(dur * 0.55, function()
+			if crack.Parent then
+				TweenService:Create(crack, TweenInfo.new(dur * 0.45), { Transparency = 1 }):Play()
+			end
+		end)
+		Debris:AddItem(crack, dur + 0.1)
+	end
+end
+
+local function lightningFork(a, b, col, coreCol, width, branches, life)
+	local dur = life or 0.34
+	local w = width or 0.48
+	local segs = math.clamp(math.floor((b - a).Magnitude / 4.5), 5, 10)
+	local prev = a
+	local midPoints = {}
+	for k = 1, segs do
+		local frac = k / segs
+		local jitter = (k < segs) and Vector3.new((math.random() - 0.5) * 2.8, (math.random() - 0.5) * 1.8, (math.random() - 0.5) * 2.8) or Vector3.zero
+		local nxt = a:Lerp(b, frac) + jitter
+		if k > 1 and k < segs then table.insert(midPoints, nxt) end
+		local len = math.max(0.2, (nxt - prev).Magnitude)
+		local cf = CFrame.lookAt((prev + nxt) * 0.5, nxt)
+		local outer = anchoredPart({ Size = Vector3.new(w, w, len), Material = Enum.Material.Neon, Color = col, Transparency = 0.2, CFrame = cf })
+		local core = anchoredPart({ Size = Vector3.new(w * 0.34, w * 0.34, len), Material = Enum.Material.Neon, Color = coreCol or Color3.new(1, 1, 1), Transparency = 0, CFrame = cf })
+		TweenService:Create(outer, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1, Size = Vector3.new(0.04, 0.04, len) }):Play()
+		TweenService:Create(core, TweenInfo.new(dur * 0.78, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1 }):Play()
+		Debris:AddItem(outer, dur + 0.06); Debris:AddItem(core, dur * 0.85)
+		prev = nxt
+	end
+	if (branches or 0) > 0 and #midPoints > 0 then
+		for _ = 1, branches do
+			local startP = midPoints[math.random(1, #midPoints)]
+			local dir = (b - a).Unit
+			local side = Vector3.new((math.random() - 0.5) * 2, (math.random() - 0.5) * 1.2, (math.random() - 0.5) * 2).Unit
+			local endP = startP + (dir * 0.55 + side * 0.85).Unit * (4 + math.random() * 5.5)
+			lightningFork(startP, endP, col, coreCol, w * 0.48, 0, dur * 0.75)
+		end
+	end
+end
+
+local function pillarHelix(pos, col, col2, radius, height, life)
+	local dur = life or 0.85
+	local host = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(pos) })
+	local ribbonBeams = {}
+	local steps = 6
+	for strand = 0, 1 do
+		local prevAtt = nil
+		for i = 0, steps do
+			local frac = i / steps
+			local ang = strand * math.pi + frac * math.pi * 2.6
+			local att = Instance.new("Attachment")
+			att.Position = Vector3.new(math.cos(ang) * radius, frac * height, math.sin(ang) * radius)
+			att.Parent = host
+			if prevAtt then
+				local b = Instance.new("Beam")
+				b.Attachment0, b.Attachment1 = prevAtt, att
+				b.FaceCamera = true; b.LightEmission = 1; b.LightInfluence = 0; b.Brightness = 2.8
+				b.Width0 = math.clamp(radius * 0.24, 0.35, 1.35)
+				b.Width1 = b.Width0 * 0.92
+				b.CurveSize0 = radius * 0.45; b.CurveSize1 = -radius * 0.45
+				b.Color = ColorSequence.new(col, col2 or Color3.new(1, 1, 1))
+				b.Transparency = NumberSequence.new(0.12)
+				b.Parent = host
+				table.insert(ribbonBeams, b)
+			end
+			prevAtt = att
+		end
+	end
+	local t0 = os.clock()
+	local baseCF = host.CFrame
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local u = math.clamp((os.clock() - t0) / dur, 0, 1)
+		if not host.Parent or u >= 1 then
+			conn:Disconnect()
+			if host.Parent then host:Destroy() end
+			return
+		end
+		host.CFrame = baseCF * CFrame.new(0, u * 4.5, 0) * CFrame.Angles(0, (os.clock() - t0) * 6.5, 0)
+		local tr = NumberSequence.new(math.clamp(0.12 + (u ^ 1.5) * 0.88, 0, 1))
+		for _, b in ipairs(ribbonBeams) do b.Transparency = tr end
+	end)
+	Debris:AddItem(host, dur + 0.15)
+end
+
+local function pillar(pos, col1, col2, width, height, life, withHelix)
 	local dur = life or 0.55
 	local outer = anchoredPart({
-		Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = col1, Transparency = 0.28,
-		Size = Vector3.new(height, width, width),
+		Shape = Enum.PartType.Cylinder, Material = Enum.Material.ForceField, Color = col1, Transparency = 0.22,
+		Size = Vector3.new(height, width * 1.12, width * 1.12),
+		CFrame = CFrame.new(pos + Vector3.new(0, height * 0.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+	})
+	local mid = anchoredPart({
+		Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = col1, Transparency = 0.36,
+		Size = Vector3.new(height, width * 0.72, width * 0.72),
 		CFrame = CFrame.new(pos + Vector3.new(0, height * 0.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 	})
 	local core = anchoredPart({
-		Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = col2 or Color3.new(1, 1, 1), Transparency = 0.15,
-		Size = Vector3.new(height, width * 0.36, width * 0.36),
+		Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = col2 or Color3.new(1, 1, 1), Transparency = 0.12,
+		Size = Vector3.new(height, width * 0.34, width * 0.34),
 		CFrame = CFrame.new(pos + Vector3.new(0, height * 0.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 	})
 	local pl = Instance.new("PointLight")
-	pl.Color = col1; pl.Range = width * 4 + 14; pl.Brightness = 3.2; pl.Parent = outer
-	TweenService:Create(outer, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(height * 1.15, width * 1.8, width * 1.8), Transparency = 1 }):Play()
-	TweenService:Create(core, TweenInfo.new(dur * 0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(height * 1.1, 0.1, 0.1), Transparency = 1 }):Play()
+	pl.Color = col1; pl.Range = math.clamp(width * 4.2 + 16, 18, 60); pl.Brightness = 3.6; pl.Parent = mid
+	TweenService:Create(outer, TweenInfo.new(dur, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.new(height * 1.15, width * 2.1, width * 2.1), Transparency = 1 }):Play()
+	TweenService:Create(mid, TweenInfo.new(dur * 0.92, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(height * 1.12, width * 1.35, width * 1.35), Transparency = 1 }):Play()
+	TweenService:Create(core, TweenInfo.new(dur * 0.78, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(height * 1.08, 0.08, 0.08), Transparency = 1 }):Play()
 	TweenService:Create(pl, TweenInfo.new(dur), { Brightness = 0 }):Play()
+	if withHelix then
+		pillarHelix(pos, col1, col2, width * 0.9, math.min(height, 44), dur * 0.95)
+	end
 	Debris:AddItem(outer, dur + 0.15)
+	Debris:AddItem(mid, dur + 0.15)
 	Debris:AddItem(core, dur + 0.15)
 end
-local function playSkinOr(pos, defaultId, vol, pitch, parent, sfx, key)
+
+local function playSkinOr(pos, defaultId, vol, pitch, parent, sfx, key, opts)
 	if type(sfx) == "table" and sfx[key] then
-		sound(sfx[key], pos, vol, (pitch or 1) * (sfx.pitch or 1), parent)
+		sound(sfx[key], pos, vol, (pitch or 1) * (sfx.pitch or 1), parent, opts)
 	else
-		sound(defaultId, pos, vol, pitch, parent)
+		sound(defaultId, pos, vol, pitch, parent, opts)
 	end
 end
+
 local function shake(pos, mag, dur)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not root or not _G.TriggerCameraShake then return end
 	local d = (root.Position - pos).Magnitude
-	if d < 65 then pcall(_G.TriggerCameraShake, mag * (1 - d / 65), dur) end
+	if d < 75 then pcall(_G.TriggerCameraShake, mag * (1 - d / 75), dur) end
 end
 local function casterHead(p)
 	local c = p and p.Character
@@ -534,12 +1103,12 @@ local function casterRoot(p)
 end
 
 local ELEMENT_CAST_SFX = {
-	FIRE      = { id = S.SOUNDS.cast,      pitch = 1.15, vol = 0.80 },
-	WOOD      = { id = S.SOUNDS.wind,      pitch = 1.35, vol = 0.72, sub = S.SOUNDS.chime,     subPitch = 1.15 },
-	EARTH     = { id = S.SOUNDS.heavyThud, pitch = 0.88, vol = 0.82 },
-	WATER     = { id = S.SOUNDS.water,     pitch = 1.35, vol = 0.72, sub = S.SOUNDS.chime,     subPitch = 1.32 },
-	METAL     = { id = S.SOUNDS.steelRing, pitch = 1.38, vol = 0.78, sub = S.SOUNDS.blade,     subPitch = 1.25 },
-	FORBIDDEN = { id = S.SOUNDS.voidHum,   pitch = 1.12, vol = 0.82, sub = S.SOUNDS.wind,      subPitch = 0.92 },
+	FIRE      = { id = S.SOUNDS.cast,      pitch = 1.14, vol = 0.85, sub = S.SOUNDS.firePass,   subVol = 0.40, subPitch = 1.35, maxDur = 1.4 },
+	WOOD      = { id = S.SOUNDS.whooshFast or S.SOUNDS.wind, pitch = 1.18, vol = 0.78, sub = S.SOUNDS.chime,      subVol = 0.48, subPitch = 1.15, maxDur = 1.6 },
+	EARTH     = { id = S.SOUNDS.heavyThud, pitch = 0.88, vol = 0.86, sub = S.SOUNDS.crack,      subVol = 0.45, subPitch = 0.78, bass = true },
+	WATER     = { id = S.SOUNDS.waterSplash or S.SOUNDS.water, pitch = 1.18, vol = 0.78, sub = S.SOUNDS.chime, subVol = 0.50, subPitch = 1.32, maxDur = 1.8 },
+	METAL     = { id = S.SOUNDS.steelRing, pitch = 1.34, vol = 0.82, sub = S.SOUNDS.blade,      subVol = 0.58, subPitch = 1.24, crisp = true },
+	FORBIDDEN = { id = S.SOUNDS.voidHum,   pitch = 1.05, vol = 0.82, sub = S.SOUNDS.metalWarp or S.SOUNDS.wind, subVol = 0.55, subPitch = 0.92, reverb = true, maxDur = 2.4 },
 }
 
 local FX = {}
@@ -550,31 +1119,52 @@ FX.cast = function(d)
 	local col2 = d.color2 or col
 	local elSfx = ELEMENT_CAST_SFX[d.element or "FIRE"] or ELEMENT_CAST_SFX.FIRE
 	if head then
-		playSkinOr(head.Position, elSfx.id, elSfx.vol, elSfx.pitch, head, d.sfx, "cast")
-		if elSfx.sub then sound(elSfx.sub, head.Position, 0.45, elSfx.subPitch or 1, head) end
+		playSkinOr(head.Position, elSfx.id, elSfx.vol, elSfx.pitch, head, d.sfx, "cast", {
+			reverb = elSfx.reverb, bass = elSfx.bass, crisp = elSfx.crisp, maxDur = elSfx.maxDur,
+		})
+		if elSfx.sub then
+			sound(elSfx.sub, head.Position, elSfx.subVol or 0.45, elSfx.subPitch or 1, head, { maxDur = 1.5 })
+		end
 	end
 	if root then
-		ring(root.Position - Vector3.new(0, 2.7, 0), col, d.skinId and 4.8 or 3.6, 0.36)
-		sparkBurst(root.Position + root.CFrame.LookVector * 1.8 + Vector3.new(0, 0.8, 0), col, col2, d.skinId and 20 or 12, 12, 0.38)
+		local footPos = root.Position - Vector3.new(0, 2.75, 0)
+		if d.skinId or d.element == "FORBIDDEN" then
+			magicSeal(footPos, col, col2, 4.8, 0.55, 6)
+		else
+			ring(footPos, col, 3.9, 0.42, { color2 = col2, spin = 3.2 })
+		end
+		sparkBurst(root.Position + root.CFrame.LookVector * 1.8 + Vector3.new(0, 0.8, 0), col, col2, d.skinId and 24 or 16, 15, 0.42, { accel = Vector3.new(0, 6, 0) })
+		if d.caster and d.id and (d.caster ~= player or (os.clock() - lastLocalCardAt > 0.35)) then
+			spawnThrownSpellCard(d.caster, d.id, d.pos, col, col2)
+		end
 	end
 end
+
 FX.orb = function(d)
 	local from, to, t, color = d.from, d.to, d.t, d.color
 	local col2 = d.color2 or color
 	local coreCol = d.coreColor or Color3.fromRGB(245, 250, 255)
-	local orb = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.95, CFrame = CFrame.new(from), Material = Enum.Material.Neon, Color = color })
-	local core = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.48, CFrame = CFrame.new(from), Material = Enum.Material.Neon, Color = coreCol })
+	local orb = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 1.08, CFrame = CFrame.new(from), Material = Enum.Material.ForceField, Color = color, Transparency = 0.1 })
+	local core = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.56, CFrame = CFrame.new(from), Material = Enum.Material.Neon, Color = coreCol })
 	local pl = Instance.new("PointLight")
-	pl.Color = color; pl.Range = 18; pl.Brightness = 3.2; pl.Parent = orb
-	local pe = emitter(orb, color, { Color = ColorSequence.new(coreCol, col2), Rate = 110, Speed = NumberRange.new(1, 3), Lifetime = NumberRange.new(0.25, 0.48), SpreadAngle = Vector2.new(35, 35) })
+	pl.Color = color; pl.Range = 22; pl.Brightness = 3.6; pl.Parent = orb
+	local pe = emitter(orb, color, {
+		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, coreCol), ColorSequenceKeypoint.new(0.45, color), ColorSequenceKeypoint.new(1, col2) }),
+		Rate = 140, Speed = NumberRange.new(2, 5), Lifetime = NumberRange.new(0.24, 0.48), SpreadAngle = Vector2.new(40, 40),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.35), NumberSequenceKeypoint.new(1, 0.08) }),
+	})
+	local sparks = emitter(orb, col2, {
+		Texture = "rbxassetid://6101261905", Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new(0.75),
+		Rate = 65, Speed = NumberRange.new(5, 11), Lifetime = NumberRange.new(0.18, 0.35), Size = NumberSequence.new(0.42, 0.04),
+	})
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	a0.Position, a1.Position = Vector3.new(0, 0.42, 0), Vector3.new(0, -0.42, 0)
+	a0.Position, a1.Position = Vector3.new(0, 0.52, 0), Vector3.new(0, -0.52, 0)
 	a0.Parent, a1.Parent = orb, orb
 	local tr = Instance.new("Trail")
 	tr.Attachment0, tr.Attachment1 = a0, a1
 	tr.Color = ColorSequence.new(coreCol, col2)
-	tr.LightEmission = 1; tr.Lifetime = 0.28; tr.Transparency = NumberSequence.new(0.12, 1); tr.Parent = orb
-	local ofuda = Assets.SK_Ofuda:Clone()
+	tr.LightEmission = 1; tr.Lifetime = 0.32; tr.Transparency = NumberSequence.new(0.06, 1); tr.Parent = orb
+	local ofuda = make3DSpellCard(d.id or "Kitsunebi", color, col2) or Assets.SK_Ofuda:Clone()
 	ofuda.Parent = localFx
 	local arc = math.min(4, (to - from).Magnitude * 0.06)
 	local t0 = os.clock()
@@ -584,75 +1174,109 @@ FX.orb = function(d)
 		local p = from:Lerp(to, a) + Vector3.new(0, math.sin(a * math.pi) * arc, 0)
 		orb.CFrame = CFrame.new(p)
 		core.CFrame = CFrame.new(p)
-		ofuda:PivotTo(CFrame.new(p) * CFrame.Angles(os.clock() * 9, os.clock() * 6, 0))
+		ofuda:PivotTo(CFrame.new(p) * CFrame.Angles(os.clock() * 10, os.clock() * 7, 0))
 		if a >= 1 then
 			conn:Disconnect()
-			pe.Enabled = false
+			pe.Enabled = false; sparks.Enabled = false
 			orb.Transparency = 1; core.Transparency = 1
 			ofuda:Destroy()
-			Debris:AddItem(orb, 0.5); Debris:AddItem(core, 0.1)
+			Debris:AddItem(orb, 0.55); Debris:AddItem(core, 0.1)
 		end
 	end)
 end
+
 FX.burst = function(d)
 	local col, col2 = d.color, d.color2 or d.color
-	flash(d.pos, col, d.radius * 1.2, 0.32)
-	dualRing(d.pos - Vector3.new(0, 1.4, 0), col, col2, d.radius, 0.55)
-	pillar(d.pos - Vector3.new(0, 1.5, 0), col, d.coreColor or col2, d.radius * 0.42, 12, 0.42)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	flash(d.pos, col, d.radius * 1.25, 0.36, coreCol)
+	magicSeal(d.pos - Vector3.new(0, 1.4, 0), col, col2, d.radius, 0.65, 5)
+	dualRing(d.pos - Vector3.new(0, 1.2, 0), col, col2, d.radius * 1.15, 0.58)
+	pillar(d.pos - Vector3.new(0, 1.5, 0), col, coreCol, d.radius * 0.45, 15, 0.48, true)
 	local holder = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(d.pos) })
-	local pe = emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Speed = NumberRange.new(12, 28), Lifetime = NumberRange.new(0.32, 0.78), Size = NumberSequence.new(2.4, 0.2) })
-	pe:Emit(55)
-	sparkBurst(d.pos, col, col2, 32, 30, 0.6)
-	Debris:AddItem(holder, 1.3)
-	playSkinOr(d.pos, S.SOUNDS.burst, 1.05, 0.82, nil, d.sfx, "burst")
-	sound(S.SOUNDS.earthSlam, d.pos, 0.55, 1.15)
-	shake(d.pos, 0.65, 0.38)
+	local pe = emitter(holder, col, {
+		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, coreCol), ColorSequenceKeypoint.new(0.4, col), ColorSequenceKeypoint.new(1, col2) }),
+		Speed = NumberRange.new(14, 32), Lifetime = NumberRange.new(0.32, 0.82), Size = NumberSequence.new(2.6, 0.2), Drag = 2.5,
+	})
+	pe:Emit(65)
+	sparkBurst(d.pos, col, col2, 42, 34, 0.65, { coreColor = coreCol, accel = Vector3.new(0, 6, 0) })
+	Debris:AddItem(holder, 1.35)
+	playSkinOr(d.pos, S.SOUNDS.burst, 1.05, 0.84, nil, d.sfx, "burst", { bass = true })
+	sound(S.SOUNDS.firePass or S.SOUNDS.cast, d.pos, 0.65, 1.15, nil, { maxDur = 1.8 })
+	sound(S.SOUNDS.earthSlam, d.pos, 0.62, 1.12, nil, { bass = true, maxDur = 1.6 })
+	shake(d.pos, 0.70, 0.40)
 end
+
 FX.pyre = function(d)
 	local col = d.color or Color3.fromRGB(255, 170, 70)
-	local col2 = d.color2 or Color3.fromRGB(255, 120, 40)
-	flash(d.pos, col, 7.5, 0.34)
-	pillar(d.pos - Vector3.new(0, 2, 0), col, d.coreColor or col2, 3.8, 18, 0.48)
-	dualRing(d.pos - Vector3.new(0, 1.5, 0), col, col2, 9.5, 0.45)
-	sparkBurst(d.pos, col, col2, 38, 34, 0.7)
-	playSkinOr(d.pos, S.SOUNDS.burst, 1.05, 0.66, nil, d.sfx, "burst")
-	sound(S.SOUNDS.taiko, d.pos, 0.55, 1.1)
+	local col2 = d.color2 or Color3.fromRGB(255, 110, 32)
+	local coreCol = d.coreColor or Color3.fromRGB(255, 248, 220)
+	flash(d.pos, col, 8.5, 0.38, coreCol)
+	pillar(d.pos - Vector3.new(0, 2, 0), col, coreCol, 4.4, 24, 0.56, true)
+	dualRing(d.pos - Vector3.new(0, 1.5, 0), col, col2, 11, 0.52)
+	groundCracks(d.pos - Vector3.new(0, 1.5, 0), col2, 8.5, 5, 1.1)
+	sparkBurst(d.pos, col, col2, 48, 38, 0.78, { coreColor = coreCol, accel = Vector3.new(0, 14, 0) })
+	worldBloomPulse(d.pos, 0.55, col, 0.38)
+	playSkinOr(d.pos, S.SOUNDS.burst, 1.10, 0.68, nil, d.sfx, "burst", { bass = true })
+	sound(S.SOUNDS.taiko, d.pos, 0.85, 1.08, nil, { bass = true, maxDur = 2.6 })
+	shake(d.pos, 0.90, 0.45)
 end
+
 FX.vines = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(96, 82, 60)
-	dualRing(d.pos, col, col2, d.radius, 0.65)
+	magicSeal(d.pos, col, col2, d.radius, 0.72, 5)
+	dualRing(d.pos, col, col2, d.radius * 1.08, 0.68)
 	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.6, 0.2, d.radius * 1.6), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 0.3, 0)) })
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	pe.Color = ColorSequence.new(d.skinId and col2 or Color3.fromRGB(96, 82, 60), col)
-	pe.Size = NumberSequence.new(2.5, 5.2)
-	pe.Transparency = NumberSequence.new(0.45, 1)
-	pe.Lifetime = NumberRange.new(0.8, 1.4)
-	pe.Speed = NumberRange.new(2.5, 6)
+	pe.Color = ColorSequence.new(d.skinId and col2 or Color3.fromRGB(82, 74, 56), col)
+	pe.Size = NumberSequence.new(2.4, 5.6)
+	pe.Transparency = NumberSequence.new(0.42, 1)
+	pe.Lifetime = NumberRange.new(0.85, 1.45)
+	pe.Speed = NumberRange.new(2.8, 6.5)
 	pe.Shape = Enum.ParticleEmitterShape.Box
 	pe.Rate = 0; pe.Parent = holder
-	pe:Emit(30)
-	sparkBurst(d.pos + Vector3.new(0, 1.2, 0), col, d.coreColor or col2, 24, 18, 0.5)
+	pe:Emit(36)
+	sparkBurst(d.pos + Vector3.new(0, 1.2, 0), col, d.coreColor or col2, 32, 22, 0.52, { accel = Vector3.new(0, 10, 0) })
 	Debris:AddItem(holder, 2)
-	playSkinOr(d.pos, S.SOUNDS.crack, 0.85, 0.78, nil, d.sfx, "cast")
-	sound(S.SOUNDS.earthSlam, d.pos, 0.65, 0.85)
-	shake(d.pos, 0.42, 0.35)
+	playSkinOr(d.pos, S.SOUNDS.woodSnap or S.SOUNDS.crack, 0.95, 0.95, nil, d.sfx, "cast")
+	sound(S.SOUNDS.earthSlam, d.pos, 0.70, 0.88, nil, { bass = true, maxDur = 1.8 })
+	sound(S.SOUNDS.whooshFast or S.SOUNDS.wind, d.pos, 0.55, 1.15, nil, { maxDur = 1.4 })
+	shake(d.pos, 0.48, 0.36)
 end
+
 FX.ward = function(d)
 	local col, col2 = d.color, d.color2 or d.color
-	dualRing(d.pos, col, col2, d.radius, 0.75)
-	flash(d.pos + Vector3.new(0, 2, 0), col, d.radius * 0.85, 0.45)
-	sparkBurst(d.pos + Vector3.new(0, 1.8, 0), col, d.coreColor or col2, 34, 20, 0.55)
-	playSkinOr(d.pos, S.SOUNDS.ward, 0.95, 0.58, nil, d.sfx, "cast")
-	sound(S.SOUNDS.chime, d.pos, 0.6, 0.92)
-	task.delay(math.max(0, (d.t or 6) - 0.6), function() sound(S.SOUNDS.ward, d.pos, 0.55, 0.42) end)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	local rad = d.radius or 8
+	magicSeal(d.pos, col, col2, rad, 1.05, 6)
+	dualRing(d.pos, col, col2, rad * 1.12, 0.82)
+	flash(d.pos + Vector3.new(0, 2, 0), col, rad * 0.95, 0.52, coreCol)
+	local dome = anchoredPart({
+		Shape = Enum.PartType.Ball, Material = Enum.Material.ForceField, Color = col, Transparency = 0.25,
+		Size = Vector3.one * 2, CFrame = CFrame.new(d.pos + Vector3.new(0, 0.5, 0)),
+	})
+	TweenService:Create(dome, TweenInfo.new(0.55, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+		Size = Vector3.one * (rad * 2), Transparency = 0.72,
+	}):Play()
+	task.delay(0.75, function()
+		if dome.Parent then TweenService:Create(dome, TweenInfo.new(0.65), { Transparency = 1 }):Play() end
+	end)
+	Debris:AddItem(dome, 1.5)
+	sparkBurst(d.pos + Vector3.new(0, 1.8, 0), col, coreCol, 42, 22, 0.58, { accel = Vector3.new(0, 12, 0) })
+	playSkinOr(d.pos, S.SOUNDS.ward, 0.98, 0.62, nil, d.sfx, "cast", { reverb = true })
+	sound(S.SOUNDS.shimmer or S.SOUNDS.chime, d.pos, 0.58, 1.0, nil, { maxDur = 2.6, reverb = true })
+	task.delay(math.max(0, (d.t or 6) - 0.6), function() sound(S.SOUNDS.ward, d.pos, 0.55, 0.44, nil, { reverb = true }) end)
 end
+
 FX.wardHit = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
-	flash(d.pos, col, 3.2, 0.22)
-	sparkBurst(d.pos, col, col2, 22, 18, 0.45)
-	playSkinOr(d.pos, S.SOUNDS.steelRing, 0.55, 1.15, nil, d.sfx, "burst")
+	flash(d.pos, col, 3.6, 0.24, col2)
+	ring(d.pos, col, 3.4, 0.30, { color2 = col2, spin = 4.5 })
+	sparkBurst(d.pos, col, col2, 26, 22, 0.48)
+	playSkinOr(d.pos, S.SOUNDS.steelRing, 0.62, 1.18, nil, d.sfx, "burst", { crisp = true })
+	sound(S.SOUNDS.chime, d.pos, 0.40, 1.38)
 end
+
 FX.charge = function(d)
 	local head = casterHead(d.caster)
 	local root = casterRoot(d.caster)
@@ -660,57 +1284,95 @@ FX.charge = function(d)
 	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
 	if not torso then return end
 	local col, col2 = d.color, d.color2 or col
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
 	local att = Instance.new("Attachment")
 	att.Parent = torso
-	local pe = emitter(att, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Rate = 150, Speed = NumberRange.new(-11, -7), Lifetime = NumberRange.new(0.35, 0.55), Size = NumberSequence.new(1.05, 0.1), SpreadAngle = Vector2.new(180, 180) })
+	local pe = emitter(att, col, {
+		Color = ColorSequence.new(coreCol, col2), Rate = 180, Speed = NumberRange.new(-14, -8),
+		Lifetime = NumberRange.new(0.32, 0.55), Size = NumberSequence.new(1.15, 0.08), SpreadAngle = Vector2.new(180, 180),
+	})
 	local pe2 = Instance.new("ParticleEmitter")
 	pe2.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	pe2.Color = ColorSequence.new(d.style == "eclipse" and Color3.fromRGB(28, 10, 44) or Color3.fromRGB(40, 20, 50), col2)
-	pe2.Size = NumberSequence.new(1.6, 3.4); pe2.Transparency = NumberSequence.new(0.35, 1)
-	pe2.Lifetime = NumberRange.new(0.5, 0.9); pe2.Speed = NumberRange.new(-5, -2.5)
-	pe2.SpreadAngle = Vector2.new(180, 180); pe2.Rate = 55; pe2.Parent = att
+	pe2.Color = ColorSequence.new(d.style == "eclipse" and Color3.fromRGB(28, 10, 44) or Color3.fromRGB(48, 18, 10), col2)
+	pe2.Size = NumberSequence.new(1.6, 3.6); pe2.Transparency = NumberSequence.new(0.35, 1)
+	pe2.Lifetime = NumberRange.new(0.5, 0.9); pe2.Speed = NumberRange.new(-6, -2.5)
+	pe2.SpreadAngle = Vector2.new(180, 180); pe2.Rate = 60; pe2.Parent = att
 	if root then
-		dualRing(root.Position - Vector3.new(0, 2.5, 0), col, col2, 9.5, d.t or 1.0)
+		magicSeal(root.Position - Vector3.new(0, 2.6, 0), col, col2, 10.5, d.t or 1.0, 6)
+		dualRing(root.Position - Vector3.new(0, 2.5, 0), col, col2, 11.0, d.t or 1.0)
 	end
 	if head then
-		playSkinOr(head.Position, S.SOUNDS.beam, 0.72, 0.62, head, d.sfx, "cast")
-		sound(S.SOUNDS.taiko, head.Position, 0.75, 0.82, head)
+		playSkinOr(head.Position, S.SOUNDS.beam, 0.78, 0.65, head, d.sfx, "cast", { bass = true })
+		sound(S.SOUNDS.taiko, head.Position, 0.85, 0.88, head, { bass = true, maxDur = 2.4 })
+		sound(S.SOUNDS.voidHum, head.Position, 0.55, 1.25, head, { maxDur = d.t or 1.0 })
 	end
 	task.delay(d.t, function() pe.Enabled = false pe2.Enabled = false Debris:AddItem(att, 1) end)
 end
+
 FX.beam = function(d)
 	local head = casterHead(d.caster)
 	if not head then return end
 	local dir, L0, W, color = d.dir, d.length, d.width, d.color
 	local col2 = d.color2 or color
-	local coreCol = d.coreColor or Color3.fromRGB(255, 240, 210)
-	local outer = anchoredPart({ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = col2, Transparency = 0.55, Size = Vector3.new(1, W * 1.15, W * 1.15) })
-	local inner = anchoredPart({ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = color, Transparency = 0.35, Size = Vector3.new(1, W * 0.68, W * 0.68) })
-	local core = anchoredPart({ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = coreCol, Transparency = 0.15, Size = Vector3.new(1, W * 0.28, W * 0.28) })
+	local coreCol = d.coreColor or Color3.fromRGB(255, 245, 220)
+	local outer = anchoredPart({ Shape = Enum.PartType.Cylinder, Material = Enum.Material.ForceField, Color = col2, Transparency = 0.25, Size = Vector3.new(1, W * 1.38, W * 1.38) })
+	local inner = anchoredPart({ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = color, Transparency = 0.30, Size = Vector3.new(1, W * 0.76, W * 0.76) })
+	local core = anchoredPart({ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = coreCol, Transparency = 0.08, Size = Vector3.new(1, W * 0.32, W * 0.32) })
 	local pl = Instance.new("PointLight")
-	pl.Color = color; pl.Range = 42; pl.Brightness = 3.2; pl.Parent = outer
-	local pe = emitter(outer, color, { Color = ColorSequence.new(coreCol, col2), Shape = Enum.ParticleEmitterShape.Cylinder, Rate = 200, Speed = NumberRange.new(2, 6), Size = NumberSequence.new(2.2, 0.2), Lifetime = NumberRange.new(0.25, 0.55), SpreadAngle = Vector2.new(35, 35) })
-	playSkinOr(head.Position, S.SOUNDS.beam, 1.1, 0.85, head, d.sfx, "burst")
-	sound(S.SOUNDS.thunderLow, head.Position, 0.85, 0.88, head)
-	task.delay(1.15, function() if head.Parent then sound(S.SOUNDS.beam, head.Position, 1.0, 0.75, head) end end)
+	pl.Color = color; pl.Range = 48; pl.Brightness = 4.0; pl.Parent = inner
+	local pe = emitter(inner, color, {
+		Color = ColorSequence.new(coreCol, col2), Shape = Enum.ParticleEmitterShape.Cylinder,
+		Rate = 240, Speed = NumberRange.new(4, 11), Size = NumberSequence.new(2.4, 0.2), Lifetime = NumberRange.new(0.24, 0.55), SpreadAngle = Vector2.new(45, 45),
+	})
+	local helixHost = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1 })
+	local hAtts0, hAtts1, hBeams = {}, {}, {}
+	local hSegs = 6
+	for s = 0, 1 do
+		local prev = nil
+		for i = 0, hSegs do
+			local a = Instance.new("Attachment")
+			a.Parent = helixHost
+			if s == 0 then hAtts0[i] = a else hAtts1[i] = a end
+			if prev then
+				local b = Instance.new("Beam")
+				b.Attachment0, b.Attachment1 = prev, a
+				b.FaceCamera = true; b.LightEmission = 1; b.LightInfluence = 0; b.Brightness = 3.0
+				b.Width0 = W * 0.28; b.Width1 = W * 0.28
+				b.Color = ColorSequence.new(coreCol, col2)
+				b.Transparency = NumberSequence.new(0.1)
+				b.Parent = helixHost
+				table.insert(hBeams, b)
+			end
+			prev = a
+		end
+	end
+	local impactPt = anchoredPart({ Size = Vector3.one * 0.5, Transparency = 1 })
+	local impactPe = emitter(impactPt, color, {
+		Texture = "rbxassetid://6101261905", Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new(0.75),
+		Color = ColorSequence.new(coreCol, col2), Rate = 130, Speed = NumberRange.new(14, 34), Lifetime = NumberRange.new(0.22, 0.5), Size = NumberSequence.new(0.85, 0.05),
+	})
+	local impactPl = Instance.new("PointLight")
+	impactPl.Color = color; impactPl.Range = 28; impactPl.Brightness = 3.5; impactPl.Parent = impactPt
+
+	worldBloomPulse(head.Position, 0.72, color, 0.55)
+	playSkinOr(head.Position, S.SOUNDS.beam, 1.15, 0.85, head, d.sfx, "burst", { bass = true, reverb = true })
+	sound(S.SOUNDS.firePass or S.SOUNDS.burst, head.Position, 0.92, 0.85, head, { maxDur = d.t })
+	sound(S.SOUNDS.thunderLow, head.Position, 0.92, 0.82, head, { bass = true })
+	task.delay(1.15, function() if head.Parent then sound(S.SOUNDS.beam, head.Position, 1.05, 0.76, head, { bass = true }) end end)
+
 	task.spawn(function()
 		local rT0 = os.clock()
-		while os.clock() - rT0 < (d.t - 0.2) and head.Parent do
-			local o = head.Position + dir * 4
-			local bRing = anchoredPart({
-				Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Color = col2, Transparency = 0.25,
-				Size = Vector3.new(0.35, W * 1.5, W * 1.5),
-				CFrame = CFrame.lookAt(o, o + dir) * CFrame.Angles(0, math.pi / 2, 0),
+		while os.clock() - rT0 < (d.t - 0.18) and head.Parent do
+			local o = head.Position + dir * 4.2
+			local lookCF = CFrame.lookAt(o, o + dir) * CFrame.Angles(math.pi / 2, 0, 0)
+			ring(o, col2, W * 1.45, 0.44, {
+				startRadius = W * 0.6, color2 = coreCol, tilt = lookCF - lookCF.Position, yOffset = 0,
+				spin = 5.5, width = 0.45, moveDelta = dir * math.min(L0 * 0.75, 52),
 			})
-			TweenService:Create(bRing, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				CFrame = CFrame.lookAt(o + dir * math.min(L0 * 0.75, 48), o + dir * math.min(L0, 60)) * CFrame.Angles(0, math.pi / 2, 0),
-				Size = Vector3.new(0.25, W * 2.4, W * 2.4),
-				Transparency = 1,
-			}):Play()
-			Debris:AddItem(bRing, 0.48)
-			task.wait(0.32)
+			task.wait(0.28)
 		end
 	end)
+
 	local wp = RaycastParams.new()
 	wp.FilterType = Enum.RaycastFilterType.Exclude
 	local t0 = os.clock()
@@ -719,11 +1381,15 @@ FX.beam = function(d)
 		local e = os.clock() - t0
 		if e >= d.t or not head.Parent then
 			conn:Disconnect()
-			pe.Enabled = false
-			TweenService:Create(outer, TweenInfo.new(0.25), { Transparency = 1 }):Play()
-			TweenService:Create(inner, TweenInfo.new(0.25), { Transparency = 1 }):Play()
-			TweenService:Create(core, TweenInfo.new(0.25), { Transparency = 1 }):Play()
+			pe.Enabled = false; impactPe.Enabled = false
+			TweenService:Create(outer, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+			TweenService:Create(inner, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+			TweenService:Create(core, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+			TweenService:Create(pl, TweenInfo.new(0.28), { Brightness = 0 }):Play()
+			TweenService:Create(impactPl, TweenInfo.new(0.28), { Brightness = 0 }):Play()
+			for _, b in ipairs(hBeams) do b.Enabled = false end
 			Debris:AddItem(outer, 0.6); Debris:AddItem(inner, 0.6); Debris:AddItem(core, 0.6)
+			Debris:AddItem(helixHost, 0.3); Debris:AddItem(impactPt, 0.7)
 			return
 		end
 		local o = head.Position + dir * 3.5
@@ -733,101 +1399,132 @@ FX.beam = function(d)
 		wp.FilterDescendantsInstances = skip
 		local hit = workspace:Raycast(o, dir * L0, wp)
 		local L = hit and (hit.Position - o).Magnitude or L0
-		local grow = math.clamp(e / 0.14, 0.05, 1)
-		local wob = 1 + math.sin(e * 44) * 0.09
-		local cf = CFrame.lookAt(o + dir * (L * grow / 2), o + dir * L) * CFrame.Angles(0, math.pi / 2, 0)
-		outer.Size = Vector3.new(L * grow, W * 1.15 * wob, W * 1.15 * wob)
-		outer.CFrame = cf
-		inner.Size = Vector3.new(L * grow, W * 0.68 * wob, W * 0.68 * wob)
-		inner.CFrame = cf
-		core.Size = Vector3.new(L * grow, W * 0.28 * wob, W * 0.28 * wob)
-		core.CFrame = cf
+		local grow = math.clamp(e / 0.14, 0.06, 1)
+		local curL = L * grow
+		local wob = 1 + math.sin(e * 48) * 0.10
+		local cf = CFrame.lookAt(o + dir * (curL * 0.5), o + dir * (curL + 1)) * CFrame.Angles(0, math.pi / 2, 0)
+		outer.Size = Vector3.new(curL, W * 1.38 * wob, W * 1.38 * wob); outer.CFrame = cf
+		inner.Size = Vector3.new(curL, W * 0.76 * wob, W * 0.76 * wob); inner.CFrame = cf
+		core.Size = Vector3.new(curL, W * 0.32 * wob, W * 0.32 * wob); core.CFrame = cf
+		impactPt.CFrame = CFrame.new(o + dir * curL)
+		local beamCF = CFrame.lookAt(o, o + dir)
+		helixHost.CFrame = beamCF
+		local hRad = W * 0.78
+		for i = 0, hSegs do
+			local f = i / hSegs
+			local ang = f * math.pi * 4.0 - e * 16
+			local z = -f * curL
+			hAtts0[i].Position = Vector3.new(math.cos(ang) * hRad, math.sin(ang) * hRad, z)
+			hAtts1[i].Position = Vector3.new(math.cos(ang + math.pi) * hRad, math.sin(ang + math.pi) * hRad, z)
+		end
 	end)
-	shake(head.Position, 0.65, d.t)
+	shake(head.Position, 0.75, d.t)
 end
+
 FX.wisp = function(d)
 	local col, col2 = d.color, d.color2 or d.color
-	flash(d.pos, col, 3.8, 0.3)
-	sparkBurst(d.pos, col, col2, 24, 16, 0.45)
-	playSkinOr(d.pos, S.SOUNDS.chime, 0.78, 1.35, nil, d.sfx, "cast")
-	sound(S.SOUNDS.cast, d.pos, 0.55, 1.45)
+	flash(d.pos, col, 4.2, 0.32, d.coreColor)
+	ring(d.pos, col, 4.0, 0.42, { color2 = col2, spin = 4.2 })
+	sparkBurst(d.pos, col, col2, 28, 18, 0.48, { accel = Vector3.new(0, 8, 0) })
+	playSkinOr(d.pos, S.SOUNDS.chime, 0.80, 1.35, nil, d.sfx, "cast", { reverb = true })
+	sound(S.SOUNDS.cast, d.pos, 0.58, 1.48)
 end
+
 FX.wispHit = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
-	flash(d.pos, col, 4.2, 0.25)
-	ring(d.pos, col, 4.2, 0.32)
-	sparkBurst(d.pos, col, col2, 22, 20, 0.5)
-	playSkinOr(d.pos, S.SOUNDS.burst, 0.65, 1.35, nil, d.sfx, "burst")
+	flash(d.pos, col, 4.8, 0.28, col2)
+	ring(d.pos, col, 4.6, 0.34, { color2 = col2, spin = 5 })
+	sparkBurst(d.pos, col, col2, 28, 24, 0.52)
+	playSkinOr(d.pos, S.SOUNDS.burst, 0.72, 1.35, nil, d.sfx, "burst")
+	sound(S.SOUNDS.chime, d.pos, 0.42, 1.55)
 end
+
 FX.kodama = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(220, 255, 180)
-	dualRing(d.pos, col, col2, d.radius or 12, 0.85)
-	pillar(d.pos, col, d.coreColor or col2, 3.2, 14, 0.65)
-	local holder = anchoredPart({ Size = Vector3.new(6, 1, 6), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1, 0)) })
-	local pe = emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Shape = Enum.ParticleEmitterShape.Box, Speed = NumberRange.new(3, 9), Lifetime = NumberRange.new(0.7, 1.3),
-		Size = NumberSequence.new(0.75, 0.1), SpreadAngle = Vector2.new(45, 45), Acceleration = Vector3.new(0, 3.5, 0) })
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	magicSeal(d.pos, col, col2, d.radius or 12, 1.05, 6)
+	dualRing(d.pos, col, col2, (d.radius or 12) * 1.08, 0.92)
+	pillar(d.pos, col, coreCol, 3.6, 16, 0.72, true)
+	local holder = anchoredPart({ Size = Vector3.new(7, 1, 7), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1, 0)) })
+	local pe = emitter(holder, col, {
+		Color = ColorSequence.new(coreCol, col2), Shape = Enum.ParticleEmitterShape.Box,
+		Speed = NumberRange.new(3.5, 10), Lifetime = NumberRange.new(0.8, 1.5),
+		Size = NumberSequence.new(0.85, 0.08), SpreadAngle = Vector2.new(50, 50), Acceleration = Vector3.new(0, 4.5, 0),
+	})
 	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	pe:Emit(55)
-	Debris:AddItem(holder, 1.8)
-	playSkinOr(d.pos, S.SOUNDS.ward, 0.85, 0.88, nil, d.sfx, "cast")
-	sound(S.SOUNDS.chime, d.pos, 0.72, 1.12)
+	pe:Emit(70)
+	Debris:AddItem(holder, 2.0)
+	playSkinOr(d.pos, S.SOUNDS.ward, 0.88, 0.92, nil, d.sfx, "cast", { reverb = true })
+	sound(S.SOUNDS.shimmer or S.SOUNDS.chime, d.pos, 0.65, 1.05, nil, { maxDur = 2.8, reverb = true })
+	sound(S.SOUNDS.woodSnap or S.SOUNDS.chime, d.pos, 0.45, 0.85)
 end
+
 local function dust(cf, size, n, color)
 	local holder = anchoredPart({ Size = size, Transparency = 1, CFrame = cf })
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
 	pe.Color = ColorSequence.new(color or Color3.fromRGB(120, 108, 92))
-	pe.Size = NumberSequence.new(2.5, 6)
-	pe.Transparency = NumberSequence.new(0.35, 1)
-	pe.Lifetime = NumberRange.new(0.9, 1.6)
-	pe.Speed = NumberRange.new(3, 8)
-	pe.SpreadAngle = Vector2.new(60, 60)
+	pe.Size = NumberSequence.new(2.6, 6.6)
+	pe.Transparency = NumberSequence.new(0.32, 1)
+	pe.Lifetime = NumberRange.new(0.95, 1.65)
+	pe.Speed = NumberRange.new(3.5, 9)
+	pe.SpreadAngle = Vector2.new(65, 65)
 	pe.Shape = Enum.ParticleEmitterShape.Box
 	pe.EmissionDirection = Enum.NormalId.Top
 	pe.Rate = 0; pe.Parent = holder
 	pe:Emit(n)
-	Debris:AddItem(holder, 2.5)
+	Debris:AddItem(holder, 2.6)
 end
+
 FX.wall = function(d)
 	local col, col2 = d.color or Color3.fromRGB(200, 190, 170), d.color2 or Color3.fromRGB(120, 108, 92)
-	dust(d.cf * CFrame.new(0, 0.6, 0), Vector3.new(14, 1, 3), 55, d.skinId and col2 or nil)
-	dualRing(d.pos, col, col2, 9.5, 0.55)
-	sparkBurst(d.pos + Vector3.new(0, 1.5, 0), col, col2, 26, 22, 0.55)
-	playSkinOr(d.pos, S.SOUNDS.earthSlam, 1.05, 0.72, nil, d.sfx, "cast")
-	sound(S.SOUNDS.heavyThud, d.pos, 0.85, 0.78)
-	shake(d.pos, 0.85, 0.5)
+	dust(d.cf * CFrame.new(0, 0.6, 0), Vector3.new(14, 1, 3), 65, d.skinId and col2 or nil)
+	dualRing(d.pos, col, col2, 10.5, 0.60)
+	groundCracks(d.pos, col, 9.5, 5, 1.35)
+	sparkBurst(d.pos + Vector3.new(0, 1.5, 0), col, col2, 34, 24, 0.58)
+	playSkinOr(d.pos, S.SOUNDS.earthSlam, 1.10, 0.72, nil, d.sfx, "cast", { bass = true })
+	sound(S.SOUNDS.heavyThud, d.pos, 0.90, 0.76, nil, { bass = true })
+	sound(S.SOUNDS.crack, d.pos, 0.62, 0.72)
+	shake(d.pos, 0.92, 0.52)
 end
+
 FX.spikes = function(d)
 	local dir = d.dir or Vector3.new(0, 0, -1)
 	local col, col2 = d.color or Color3.fromRGB(210, 165, 110), d.color2 or Color3.fromRGB(120, 108, 92)
-	playSkinOr(d.pos, S.SOUNDS.earthSlam, 1.05, 0.82, nil, d.sfx, "cast")
-	sound(S.SOUNDS.crack, d.pos, 0.75, 0.72)
-	shake(d.pos, 0.75, 0.6)
+	playSkinOr(d.pos, S.SOUNDS.earthSlam, 1.08, 0.82, nil, d.sfx, "cast", { bass = true })
+	sound(S.SOUNDS.crack, d.pos, 0.80, 0.72)
+	shake(d.pos, 0.80, 0.62)
 	task.spawn(function()
 		local L = d.length or 28
 		for k = 1, 7 do
 			local p = d.pos + dir * (3 + (L - 3) * (k - 1) / 6)
-			dust(CFrame.lookAt(p, p + dir), Vector3.new(4 + k, 1, 3), 12)
-			ring(p, col, 3.2 + k * 0.5, 0.35)
-			if k % 2 == 1 then sparkBurst(p + Vector3.new(0, 1, 0), col, col2, 10, 16, 0.45) end
-			task.wait(0.07)
+			dust(CFrame.lookAt(p, p + dir), Vector3.new(4 + k, 1, 3), 14)
+			ring(p, col, 3.6 + k * 0.55, 0.40, { color2 = col2, spin = 3.5 })
+			if k % 2 == 1 then
+				groundCracks(p, col, 4.2 + k * 0.35, 3, 0.95)
+				sparkBurst(p + Vector3.new(0, 1, 0), col, col2, 14, 18, 0.48)
+				sound(S.SOUNDS.crack, p, 0.48, 0.78 + k * 0.06)
+			end
+			task.wait(0.065)
 		end
 	end)
 end
+
 FX.landslide = function(d)
 	local cf, size = d.cf, d.size or Vector3.new(14, 6, 3)
-	dust(cf, size, 75)
-	flash(d.pos, Color3.fromRGB(230, 210, 170), 11, 0.35)
-	dualRing(d.pos, Color3.fromRGB(235, 190, 130), Color3.fromRGB(160, 135, 105), 16, 0.65)
-	sound(S.SOUNDS.earthSlam, d.pos, 1.2, 0.55)
-	sound(S.SOUNDS.crack, d.pos, 0.9, 0.65)
-	shake(d.pos, 1.3, 0.8)
+	dust(cf, size, 85)
+	flash(d.pos, Color3.fromRGB(235, 210, 165), 12, 0.40)
+	dualRing(d.pos, Color3.fromRGB(235, 190, 130), Color3.fromRGB(160, 135, 105), 17, 0.70)
+	groundCracks(d.pos, Color3.fromRGB(255, 188, 108), 14, 7, 1.6)
+	sound(S.SOUNDS.earthSlam, d.pos, 1.25, 0.55, nil, { bass = true })
+	sound(S.SOUNDS.taiko, d.pos, 0.95, 0.75, nil, { bass = true, maxDur = 2.6 })
+	sound(S.SOUNDS.crack, d.pos, 0.95, 0.65)
+	shake(d.pos, 1.35, 0.85)
 	local rock = Assets:FindFirstChild("SK_Iwanami")
 	for k = 1, 12 do
 		local p = cf * Vector3.new((math.random() - 0.5) * size.X, (math.random() - 0.2) * size.Y, (math.random() - 0.5) * size.Z)
-		local chunk
 		if rock then
-			chunk = rock:Clone()
+			local chunk = rock:Clone()
 			chunk:ScaleTo(0.18 + math.random() * 0.12)
 			chunk:PivotTo(CFrame.new(p) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6))
 			for _, part in ipairs(chunk:GetDescendants()) do
@@ -848,18 +1545,25 @@ FX.landslide = function(d)
 		end
 	end
 end
+
 FX.combo = function(d)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if d.caster == player or (root and d.pos and (root.Position - d.pos).Magnitude < 150) then showCombo(d) end
 	if d.pos then
 		local col = d.color or Color3.fromRGB(255, 175, 75)
-		flash(d.pos + Vector3.new(0, 1.5, 0), col, 9.5, 0.42)
-		dualRing(d.pos, col, Color3.new(1, 1, 1), 11, 0.58)
-		sparkBurst(d.pos + Vector3.new(0, 1.5, 0), col, Color3.new(1, 1, 1), 36, 28, 0.65)
-		sound(S.SOUNDS.chime, d.pos, 0.85, 1.18)
-		sound(S.SOUNDS.taiko, d.pos, 0.55, 1.05)
+		flash(d.pos + Vector3.new(0, 1.5, 0), col, 11, 0.48, Color3.new(1, 1, 1))
+		magicSeal(d.pos, col, Color3.new(1, 1, 1), 12.5, 0.85, 6)
+		dualRing(d.pos, col, Color3.new(1, 1, 1), 13.5, 0.65)
+		pillar(d.pos, col, Color3.new(1, 1, 1), 4.5, 22, 0.55, true)
+		sparkBurst(d.pos + Vector3.new(0, 1.5, 0), col, Color3.new(1, 1, 1), 48, 34, 0.72)
+		worldBloomPulse(d.pos, 0.65, col, 0.45)
+		sound(S.SOUNDS.shimmer or S.SOUNDS.chime, d.pos, 0.82, 1.15, nil, { maxDur = 2.4, reverb = true })
+		sound(S.SOUNDS.taiko, d.pos, 0.88, 1.05, nil, { bass = true, maxDur = 2.4 })
+		sound(S.SOUNDS.chime, d.pos, 0.72, 1.25)
+		shake(d.pos, 0.85, 0.45)
 	end
 end
+
 FX.haste = function(d)
 	local c = cards[d.id]
 	if c then
@@ -868,103 +1572,165 @@ FX.haste = function(d)
 		task.delay(0.4, function() c.stroke.Color = C.BONE end)
 	end
 	local head = casterHead(player)
-	if head then sound(S.SOUNDS.chime, head.Position, 0.55, 1.45, head) end
+	if head then
+		sound(S.SOUNDS.chime, head.Position, 0.58, 1.48, head, { crisp = true })
+		sound(S.SOUNDS.whooshFast or S.SOUNDS.wind, head.Position, 0.32, 1.55, head, { maxDur = 0.7 })
+	end
 	showToast(("-%d KEGARE  ·  %s hastened"):format(S.HASTE_COST, S.SPELLS[d.id].name), AMBER)
 end
+
 FX.denied = function(d)
 	showToast(d.why or "Can't cast that now.", RED)
 end
+
 FX.mist = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(205, 232, 248)
-	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.8, 1, d.radius * 1.8), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.5, 0)) })
+	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.85, 1.2, d.radius * 1.85), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.5, 0)) })
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	pe.Color = ColorSequence.new(d.skinId and col or Color3.fromRGB(205, 232, 248), col2)
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 5.2), NumberSequenceKeypoint.new(1, 9.5) })
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.48), NumberSequenceKeypoint.new(1, 1) })
-	pe.Lifetime = NumberRange.new(1.5, 2.5); pe.Speed = NumberRange.new(1.2, 3.2)
-	pe.Shape = Enum.ParticleEmitterShape.Box; pe.Rate = 55; pe.Parent = holder
-	local glint = emitter(holder, col, { Shape = Enum.ParticleEmitterShape.Box, Rate = 24, Speed = NumberRange.new(1, 3), Lifetime = NumberRange.new(0.8, 1.5), Size = NumberSequence.new(0.45, 0.05) })
+	pe.Color = ColorSequence.new(d.skinId and col or Color3.fromRGB(205, 235, 250), col2)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 5.5), NumberSequenceKeypoint.new(1, 10.5) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.44), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(1.6, 2.6); pe.Speed = NumberRange.new(1.2, 3.6)
+	pe.Shape = Enum.ParticleEmitterShape.Box; pe.Rate = 62; pe.Parent = holder
+	local glint = emitter(holder, col, {
+		Shape = Enum.ParticleEmitterShape.Box, Rate = 32, Speed = NumberRange.new(1.5, 4),
+		Lifetime = NumberRange.new(0.85, 1.55), Size = NumberSequence.new(0.55, 0.05), Acceleration = Vector3.new(0, 2, 0),
+	})
 	glint.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	dualRing(d.pos, col, col2, d.radius, 0.78)
-	playSkinOr(d.pos, S.SOUNDS.water, 0.85, 1.05, nil, d.sfx, "cast")
-	sound(S.SOUNDS.wind, d.pos, 0.55, 0.88)
+	magicSeal(d.pos, col, col2, d.radius, 0.95, 5)
+	dualRing(d.pos, col, col2, d.radius * 1.05, 0.85)
+	playSkinOr(d.pos, S.SOUNDS.water, 0.88, 1.02, nil, d.sfx, "cast", { maxDur = 2.6 })
+	sound(S.SOUNDS.whooshFast or S.SOUNDS.wind, d.pos, 0.62, 0.85, nil, { maxDur = 2.0, reverb = true })
+	sound(S.SOUNDS.chime, d.pos, 0.42, 1.28)
 	task.delay(math.max(0.5, (d.t or 6) - 0.5), function() pe.Enabled = false; glint.Enabled = false; Debris:AddItem(holder, 2.8) end)
 end
+
 FX.hail = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
-	dualRing(d.pos, col, col2, d.radius, 0.65)
-	ring(d.pos + Vector3.new(0, 15.5, 0), col, d.radius * 0.9, (d.t or 3.2))
-	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.6, 1, d.radius * 1.6), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 16, 0)) })
-	local pe = emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Rate = 135, Speed = NumberRange.new(30, 46), Lifetime = NumberRange.new(0.42, 0.62),
-		Size = NumberSequence.new(1.0, 0.2), EmissionDirection = Enum.NormalId.Bottom, Shape = Enum.ParticleEmitterShape.Box, SpreadAngle = Vector2.new(8, 8) })
-	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	playSkinOr(d.pos, S.SOUNDS.crack, 0.88, 1.55, nil, d.sfx, "cast")
-	sound(S.SOUNDS.steelRing, d.pos, 0.55, 1.75)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	local dur = d.t or 3.2
+	dualRing(d.pos, col, col2, d.radius, 0.72)
+	magicSeal(d.pos + Vector3.new(0, 15.5, 0), col, coreCol, d.radius * 0.92, dur, 6)
+	local holder = anchoredPart({ Size = Vector3.new(d.radius * 1.65, 1, d.radius * 1.65), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 16, 0)) })
+	local pe = emitter(holder, col, {
+		Texture = "rbxassetid://6101261905", Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new(1.35),
+		Color = ColorSequence.new(coreCol, col2), Rate = 165, Speed = NumberRange.new(38, 54), Lifetime = NumberRange.new(0.34, 0.52),
+		Size = NumberSequence.new(0.95, 0.25), EmissionDirection = Enum.NormalId.Bottom, Shape = Enum.ParticleEmitterShape.Box, SpreadAngle = Vector2.new(6, 6),
+	})
+	playSkinOr(d.pos, S.SOUNDS.iceFreeze or S.SOUNDS.crack, 0.92, 1.12, nil, d.sfx, "cast", { maxDur = dur + 0.4, crisp = true })
+	sound(S.SOUNDS.glassStress or S.SOUNDS.steelRing, d.pos, 0.68, 1.25, nil, { crisp = true })
 	task.spawn(function()
 		local t0 = os.clock()
-		while os.clock() - t0 < (d.t or 3.2) do
+		while os.clock() - t0 < dur do
 			local ang = math.random() * math.pi * 2
-			local rr = math.random() * d.radius * 0.75
+			local rr = math.random() * d.radius * 0.78
 			local hitP = d.pos + Vector3.new(math.cos(ang) * rr, 0.2, math.sin(ang) * rr)
-			ring(hitP, col, 2.6, 0.28)
-			sparkBurst(hitP + Vector3.new(0, 0.5, 0), col, col2, 8, 12, 0.35)
-			sound(S.SOUNDS.crack, hitP, 0.42, 1.5 + math.random() * 0.35)
-			task.wait(0.45)
+			ring(hitP, col, 2.8, 0.30, { color2 = coreCol, width = 0.28 })
+			sparkBurst(hitP + Vector3.new(0, 0.5, 0), col, coreCol, 12, 18, 0.38, { squash = 0.85 })
+			sound(S.SOUNDS.crack, hitP, 0.48, 1.45 + math.random() * 0.38, nil, { crisp = true })
+			task.wait(0.38)
 		end
 	end)
-	task.delay(d.t or 3.2, function() pe.Enabled = false; Debris:AddItem(holder, 1.2) end)
+	task.delay(dur, function() pe.Enabled = false; Debris:AddItem(holder, 1.2) end)
 end
+
 FX.mirror = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
-	dualRing(d.pos, col, col2, d.radius, 0.9)
-	flash(d.pos + Vector3.new(0, 0.8, 0), col, d.radius * 0.65, 0.48)
-	sparkBurst(d.pos + Vector3.new(0, 0.6, 0), col, d.coreColor or col2, 28, 16, 0.48)
-	playSkinOr(d.pos, S.SOUNDS.chime, 0.88, 1.22, nil, d.sfx, "cast")
-	sound(S.SOUNDS.ward, d.pos, 0.65, 1.15)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	magicSeal(d.pos, col, coreCol, d.radius, 1.05, 6)
+	dualRing(d.pos, col, col2, d.radius * 1.1, 0.95)
+	flash(d.pos + Vector3.new(0, 0.8, 0), col, d.radius * 0.72, 0.52, coreCol)
+	sparkBurst(d.pos + Vector3.new(0, 0.6, 0), col, coreCol, 34, 18, 0.52, { accel = Vector3.new(0, 10, 0) })
+	playSkinOr(d.pos, S.SOUNDS.shimmer or S.SOUNDS.chime, 0.82, 1.12, nil, d.sfx, "cast", { maxDur = 2.6, reverb = true })
+	sound(S.SOUNDS.waterSplash or S.SOUNDS.water, d.pos, 0.65, 1.22, nil, { maxDur = 1.8 })
+	sound(S.SOUNDS.ward, d.pos, 0.62, 1.18)
 end
+
 FX.mirrorPulse = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
-	dualRing(d.pos, col, col2, d.radius or 9, 0.65)
-	sparkBurst(d.pos + Vector3.new(0, 0.8, 0), col, col2, 16, 14, 0.4)
-	playSkinOr(d.pos, S.SOUNDS.chime, 0.45, 1.38, nil, d.sfx, "burst")
+	dualRing(d.pos, col, col2, d.radius or 9, 0.68)
+	sparkBurst(d.pos + Vector3.new(0, 0.8, 0), col, col2, 20, 16, 0.42, { accel = Vector3.new(0, 8, 0) })
+	playSkinOr(d.pos, S.SOUNDS.chime, 0.48, 1.38, nil, d.sfx, "burst", { reverb = true })
+	sound(S.SOUNDS.glassStress or S.SOUNDS.chime, d.pos, 0.25, 1.5, nil, { maxDur = 0.8 })
 end
+
 FX.serpent = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
 	local dir = d.dir or Vector3.new(0, 0, -1)
-	local L = d.length or 34
-	dualRing(d.pos, col, col2, 7.5, 0.55)
-	playSkinOr(d.pos, S.SOUNDS.water, 1.0, 0.95, nil, d.sfx, "cast")
-	sound(S.SOUNDS.beam, d.pos, 0.85, 1.2)
-	shake(d.pos, 0.68, 0.5)
+	local L = d.length or 36
+	magicSeal(d.pos, col, coreCol, 8.5, 0.72, 6)
+	dualRing(d.pos, col, col2, 8.5, 0.62)
+	playSkinOr(d.pos, S.SOUNDS.waterWave or S.SOUNDS.water, 1.05, 0.96, nil, d.sfx, "cast", { bass = true, maxDur = 3.2 })
+	sound(S.SOUNDS.voidHum, d.pos, 0.78, 1.25, nil, { maxDur = 1.9, reverb = true })
+	sound(S.SOUNDS.water, d.pos, 0.85, 0.95)
+	shake(d.pos, 0.78, 0.58)
+	local ribbonHost = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.lookAt(d.pos + Vector3.new(0, 2.2, 0), d.pos + Vector3.new(0, 2.2, 0) + dir) })
+	local rBeams = {}
+	for strand = -1, 1, 2 do
+		local prev = nil
+		for s = 0, 8 do
+			local frac = s / 8
+			local att = Instance.new("Attachment")
+			att.Position = Vector3.new(math.sin(frac * math.pi * 3) * 2.8 * strand, math.cos(frac * math.pi * 2) * 1.4, -frac * L)
+			att.Parent = ribbonHost
+			if prev then
+				local b = Instance.new("Beam")
+				b.Attachment0, b.Attachment1 = prev, att
+				b.FaceCamera = true; b.LightEmission = 1; b.LightInfluence = 0; b.Brightness = 2.6
+				b.Width0 = 1.65; b.Width1 = 1.35
+				b.Color = ColorSequence.new(coreCol, col)
+				b.Transparency = NumberSequence.new(0.14)
+				b.Parent = ribbonHost
+				table.insert(rBeams, b)
+			end
+			prev = att
+		end
+	end
+	task.delay(0.62, function()
+		local t0 = os.clock()
+		while os.clock() - t0 < 0.45 and ribbonHost.Parent do
+			local u = (os.clock() - t0) / 0.45
+			for _, b in ipairs(rBeams) do b.Transparency = NumberSequence.new(0.14 + u * 0.86) end
+			RunService.RenderStepped:Wait()
+		end
+		if ribbonHost.Parent then ribbonHost:Destroy() end
+	end)
+	Debris:AddItem(ribbonHost, 1.2)
 	task.spawn(function()
 		for s = 1, 8 do
 			local p = d.pos + dir * (L * (s / 8))
-			ring(p, col, 4.8 + s * 0.35, 0.45)
-			sparkBurst(p + Vector3.new(0, 1.4, 0), col, col2, 14, 18, 0.5)
-			if s == 4 or s == 8 then sound(S.SOUNDS.earthSlam, p, 0.55, 1.25) end
-			task.wait(0.075)
+			ring(p, col, 5.2 + s * 0.42, 0.48, { color2 = coreCol, spin = 4.2 })
+			sparkBurst(p + Vector3.new(0, 1.4, 0), col, coreCol, 18, 24, 0.58, { accel = Vector3.new(0, -14, 0) })
+			if s == 3 or s == 6 or s == 8 then
+				sound(S.SOUNDS.waterSplash or S.SOUNDS.earthSlam, p, 0.65, 1.0 + s * 0.04, nil, { maxDur = 1.5 })
+			end
+			task.wait(0.07)
 		end
 	end)
 end
+
 FX.blades = function(d)
 	local from, col, col2 = d.from, d.color, d.color2 or Color3.new(1, 1, 1)
-	playSkinOr(from, S.SOUNDS.blade, 0.92, 1.35, nil, d.sfx, "cast")
-	sound(S.SOUNDS.steelRing, from, 0.68, 1.62)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	playSkinOr(from, S.SOUNDS.blade, 0.96, 1.32, nil, d.sfx, "cast", { crisp = true })
+	sound(S.SOUNDS.steelRing, from, 0.72, 1.58, nil, { crisp = true })
+	sound(S.SOUNDS.whooshFast or S.SOUNDS.wind, from, 0.48, 1.45, nil, { maxDur = 0.9 })
 	local src = Assets:FindFirstChild("SK_Yaiba")
 	for _, dst in ipairs(d.targets or {}) do
 		local dist = (dst - from).Magnitude
-		local t = math.clamp(dist / 135, 0.06, 0.45)
-		local p = anchoredPart({ Size = Vector3.new(0.22, 0.22, 2.6), Material = Enum.Material.Neon, Color = col, CFrame = CFrame.lookAt(from, dst) })
+		local t = math.clamp(dist / 138, 0.06, 0.42)
+		local p = anchoredPart({ Size = Vector3.new(0.24, 0.24, 2.8), Material = Enum.Material.Neon, Color = col, CFrame = CFrame.lookAt(from, dst) })
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-		a0.Position, a1.Position = Vector3.new(0, 0.22, 0), Vector3.new(0, -0.22, 0)
+		a0.Position, a1.Position = Vector3.new(0, 0.30, 0), Vector3.new(0, -0.30, 0)
 		a0.Parent, a1.Parent = p, p
 		local tr = Instance.new("Trail")
 		tr.Attachment0, tr.Attachment1 = a0, a1
-		tr.Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2)
-		tr.LightEmission = 1; tr.Lifetime = 0.16; tr.Transparency = NumberSequence.new(0.1, 1); tr.Parent = p
+		tr.Color = ColorSequence.new(coreCol, col2)
+		tr.LightEmission = 1; tr.Lifetime = 0.20; tr.Transparency = NumberSequence.new(0.06, 1); tr.Parent = p
 		local bModel = src and src:Clone()
-		if bModel then bModel:ScaleTo(0.45); bModel:PivotTo(CFrame.lookAt(from, dst)); bModel.Parent = localFx end
+		if bModel then bModel:ScaleTo(0.48); bModel:PivotTo(CFrame.lookAt(from, dst)); bModel.Parent = localFx end
 		TweenService:Create(p, TweenInfo.new(t, Enum.EasingStyle.Linear), { CFrame = CFrame.lookAt(dst, dst + (dst - from)) }):Play()
 		task.spawn(function()
 			local t0 = os.clock()
@@ -974,124 +1740,215 @@ FX.blades = function(d)
 				RunService.RenderStepped:Wait()
 			end
 			if bModel and bModel.Parent then bModel:Destroy() end
-			flash(dst, col, 2.6, 0.2)
-			sparkBurst(dst, col, col2, 12, 20, 0.35)
+			flash(dst, col, 3.0, 0.22, coreCol)
+			slashArc(dst, col, coreCol, 3.8, math.random() * math.pi * 2, (math.random() - 0.5) * 60, 0.22)
+			sparkBurst(dst, col, coreCol, 16, 26, 0.40)
+			sound(S.SOUNDS.steelRing, dst, 0.42, 1.7 + math.random() * 0.25, nil, { crisp = true })
 		end)
-		Debris:AddItem(p, t + 0.22)
+		Debris:AddItem(p, t + 0.25)
 	end
 end
+
 FX.lightning = function(d)
 	local pts = d.points or {}
 	if #pts < 2 then return end
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
 	local coreCol = d.coreColor or Color3.new(1, 1, 1)
-	playSkinOr(pts[2], S.SOUNDS.thunder, 1.15, 1.05, nil, d.sfx, "cast")
-	sound(S.SOUNDS.electric, pts[2], 0.85, 1.18)
-	shake(pts[2], 0.95, 0.45)
-	dualRing(pts[2] - Vector3.new(0, 1.2, 0), col, col2, 11, 0.52)
-	pillar(pts[2] - Vector3.new(0, 1.5, 0), col, coreCol, 2.4, 28, 0.32)
+	playSkinOr(pts[2], S.SOUNDS.thunder, 1.2, 1.02, nil, d.sfx, "cast", { bass = true, reverb = true })
+	sound(S.SOUNDS.electric, pts[2], 0.95, 1.08, nil, { crisp = true, maxDur = 1.5 })
+	sound(S.SOUNDS.thunderLow, pts[2], 0.85, 0.92, nil, { bass = true })
+	shake(pts[2], 1.05, 0.48)
+	worldBloomPulse(pts[2], 0.65, col, 0.34)
+	dualRing(pts[2] - Vector3.new(0, 1.2, 0), col, coreCol, 12.5, 0.56)
+	groundCracks(pts[2] - Vector3.new(0, 1.3, 0), col, 8.5, 5, 1.0)
+	pillar(pts[2] - Vector3.new(0, 1.5, 0), col, coreCol, 2.8, 36, 0.34, false)
+	lightningFork(pts[2] + Vector3.new((math.random() - 0.5) * 8, 48, (math.random() - 0.5) * 8), pts[2], col, coreCol, 0.72, 3, 0.38)
 	for i = 1, #pts - 1 do
-		local a, b = pts[i], pts[i + 1]
-		local segs = 6
-		local prev = a
-		for k = 1, segs do
-			local frac = k / segs
-			local nxt = a:Lerp(b, frac) + (k < segs and Vector3.new((math.random() - 0.5) * 2.5, (math.random() - 0.5) * 1.6, (math.random() - 0.5) * 2.5) or Vector3.zero)
-			local len = math.max(0.2, (nxt - prev).Magnitude)
-			local cf = CFrame.lookAt((prev + nxt) / 2, nxt)
-			local boltOuter = anchoredPart({ Size = Vector3.new(0.46, 0.46, len), Material = Enum.Material.Neon, Color = col, Transparency = 0.25, CFrame = cf })
-			local boltCore = anchoredPart({ Size = Vector3.new(0.16, 0.16, len), Material = Enum.Material.Neon, Color = coreCol, Transparency = 0, CFrame = cf })
-			TweenService:Create(boltOuter, TweenInfo.new(0.36, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1, Size = Vector3.new(0.05, 0.05, len) }):Play()
-			TweenService:Create(boltCore, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1 }):Play()
-			Debris:AddItem(boltOuter, 0.4); Debris:AddItem(boltCore, 0.32)
-			prev = nxt
-		end
-		flash(b, col, 6.2, 0.3)
-		sparkBurst(b, col, col2, 22, 26, 0.55)
+		lightningFork(pts[i], pts[i + 1], col, coreCol, 0.52, 2, 0.36)
+		flash(pts[i + 1], col, 7.0, 0.32, coreCol)
+		sparkBurst(pts[i + 1], col, coreCol, 28, 32, 0.60, { squash = 1.1 })
 	end
 end
+
 FX.chains = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(255, 220, 140)
-	dualRing(d.pos, col, col2, d.radius, 0.62)
-	flash(d.pos + Vector3.new(0, 1.2, 0), col, d.radius * 0.6, 0.38)
-	sparkBurst(d.pos + Vector3.new(0, 1.2, 0), col, col2, 30, 22, 0.5)
-	playSkinOr(d.pos, S.SOUNDS.chain, 0.95, 0.88, nil, d.sfx, "cast")
-	sound(S.SOUNDS.steelRing, d.pos, 0.72, 0.78)
-	shake(d.pos, 0.52, 0.35)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	local rad = d.radius or 8
+	magicSeal(d.pos, col, col2, rad, 0.95, 6)
+	dualRing(d.pos, col, col2, rad * 1.08, 0.65)
+	flash(d.pos + Vector3.new(0, 1.2, 0), col, rad * 0.65, 0.40, coreCol)
+	local host = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.6, 0)) })
+	local centerAtt = Instance.new("Attachment"); centerAtt.Parent = host
+	local chainBeams = {}
+	for i = 1, 6 do
+		local a = (i / 6) * math.pi * 2
+		local outAtt = Instance.new("Attachment")
+		outAtt.Position = Vector3.new(math.cos(a) * rad * 1.15, -1.2, math.sin(a) * rad * 1.15)
+		outAtt.Parent = host
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = outAtt, centerAtt
+		b.FaceCamera = true; b.LightEmission = 1; b.LightInfluence = 0; b.Brightness = 2.6
+		b.Width0 = 0.42; b.Width1 = 0.26
+		b.Color = ColorSequence.new(col, coreCol)
+		b.Parent = host
+		table.insert(chainBeams, { att = outAtt, beam = b, a = a })
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		while os.clock() - t0 < 0.75 and host.Parent do
+			local u = (os.clock() - t0) / 0.75
+			local pull = 1 - math.clamp(u / 0.22, 0, 1) * 0.22
+			local tr = u > 0.55 and ((u - 0.55) / 0.45) or 0.08
+			for _, item in ipairs(chainBeams) do
+				item.att.Position = Vector3.new(math.cos(item.a) * rad * 1.15 * pull, -1.2 + u * 0.8, math.sin(item.a) * rad * 1.15 * pull)
+				item.beam.Transparency = NumberSequence.new(math.clamp(tr, 0, 1))
+			end
+			RunService.RenderStepped:Wait()
+		end
+		if host.Parent then host:Destroy() end
+	end)
+	Debris:AddItem(host, 0.9)
+	sparkBurst(d.pos + Vector3.new(0, 1.2, 0), col, coreCol, 36, 26, 0.52)
+	playSkinOr(d.pos, S.SOUNDS.chain, 1.0, 0.88, nil, d.sfx, "cast", { crisp = true })
+	sound(S.SOUNDS.metalWarp or S.SOUNDS.steelRing, d.pos, 0.75, 0.95, nil, { maxDur = 1.8, reverb = true })
+	sound(S.SOUNDS.steelRing, d.pos, 0.75, 0.78)
+	shake(d.pos, 0.58, 0.38)
 end
+
 FX.greatsword = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(255, 240, 180)
-	pillar(d.pos, col, d.coreColor or col2, d.radius * 0.55, 36, 0.65)
-	dualRing(d.pos, col, col2, d.radius * 1.25, 0.72)
-	flash(d.pos + Vector3.new(0, 2.5, 0), col, d.radius * 1.05, 0.45)
-	dust(CFrame.new(d.pos + Vector3.new(0, 0.6, 0)), Vector3.new(d.radius, 1.2, d.radius), 60)
-	sparkBurst(d.pos + Vector3.new(0, 2.0, 0), col, d.coreColor or col2, 58, 38, 0.75)
-	playSkinOr(d.pos, S.SOUNDS.celestial, 1.05, 0.92, nil, d.sfx, "cast")
-	sound(S.SOUNDS.earthSlam, d.pos, 1.15, 0.62)
-	shake(d.pos, 1.25, 0.7)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	local rad = d.radius or 14
+	magicSeal(d.pos + Vector3.new(0, 26, 0), col, coreCol, rad * 0.95, 0.95, 6)
+	magicSeal(d.pos, col, col2, rad * 1.18, 0.88, 6)
+	pillar(d.pos, col, coreCol, rad * 0.62, 42, 0.75, true)
+	dualRing(d.pos, col, col2, rad * 1.38, 0.78)
+	slashArc(d.pos + Vector3.new(0, 3.2, 0), col, coreCol, rad * 0.85, math.random() * math.pi * 2, 18, 0.42)
+	groundCracks(d.pos, col, rad * 1.15, 8, 1.8)
+	flash(d.pos + Vector3.new(0, 2.5, 0), col, rad * 1.15, 0.50, coreCol)
+	dust(CFrame.new(d.pos + Vector3.new(0, 0.6, 0)), Vector3.new(rad, 1.2, rad), 68)
+	sparkBurst(d.pos + Vector3.new(0, 2.0, 0), col, coreCol, 72, 42, 0.82)
+	worldBloomPulse(d.pos, 0.82, col, 0.55)
+	playSkinOr(d.pos, S.SOUNDS.celestial, 1.12, 0.92, nil, d.sfx, "cast", { reverb = true })
+	sound(S.SOUNDS.taiko, d.pos, 1.05, 0.84, nil, { bass = true, maxDur = 3.0 })
+	sound(S.SOUNDS.earthSlam, d.pos, 1.18, 0.62, nil, { bass = true })
+	sound(S.SOUNDS.steelRing, d.pos, 0.85, 0.72, nil, { reverb = true })
+	shake(d.pos, 1.35, 0.75)
 end
+
 FX.yomi = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(120, 32, 190)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	local rad = d.radius or 15
 	if d.phase == "arm" then
-		dualRing(d.pos, col, col2, d.radius, 1.02)
-		local holder = anchoredPart({ Size = Vector3.one * 0.4, Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.8, 0)) })
-		local pe = emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Rate = 90, Speed = NumberRange.new(-14, -8), Lifetime = NumberRange.new(0.45, 0.75), Size = NumberSequence.new(1.2, 0.15) })
-		Debris:AddItem(holder, 1.15)
-		task.delay(0.95, function() pe.Enabled = false end)
-		playSkinOr(d.pos, S.SOUNDS.voidHum, 0.95, 0.85, nil, d.sfx, "cast")
-		sound(S.SOUNDS.ward, d.pos, 0.75, 0.36)
+		magicSeal(d.pos, col, col2, rad, 1.05, 6)
+		dualRing(d.pos, col, col2, rad * 1.12, 1.02)
+		local core = anchoredPart({
+			Shape = Enum.PartType.Ball, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(4, 2, 10),
+			Size = Vector3.one * 0.6, CFrame = CFrame.new(d.pos + Vector3.new(0, 3.0, 0)),
+		})
+		local halo = anchoredPart({
+			Shape = Enum.PartType.Ball, Material = Enum.Material.ForceField, Color = col, Transparency = 0.15,
+			Size = Vector3.one * 1.2, CFrame = core.CFrame,
+		})
+		TweenService:Create(core, TweenInfo.new(0.92, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * 4.4 }):Play()
+		TweenService:Create(halo, TweenInfo.new(0.92, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * 5.8 }):Play()
+		local cAtt = Instance.new("Attachment"); cAtt.Parent = core
+		for i = 1, 8 do
+			local a = (i / 8) * math.pi * 2
+			local oAtt = Instance.new("Attachment")
+			oAtt.Position = Vector3.new(math.cos(a) * rad * 0.9, (math.random() - 0.5) * 6, math.sin(a) * rad * 0.9)
+			oAtt.Parent = core
+			local b = Instance.new("Beam")
+			b.Attachment0, b.Attachment1 = oAtt, cAtt
+			b.CurveSize0 = 4; b.CurveSize1 = -4
+			b.FaceCamera = true; b.LightEmission = 1; b.LightInfluence = 0; b.Brightness = 2.4
+			b.Width0 = 0.55; b.Width1 = 0.12
+			b.Color = ColorSequence.new(col2, coreCol)
+			b.Parent = core
+		end
+		local pe = emitter(core, col, {
+			Color = ColorSequence.new(coreCol, col2), Rate = 120, Speed = NumberRange.new(-16, -9),
+			Lifetime = NumberRange.new(0.45, 0.78), Size = NumberSequence.new(1.3, 0.12),
+		})
+		task.delay(0.94, function()
+			pe.Enabled = false
+			if core.Parent then TweenService:Create(core, TweenInfo.new(0.08), { Size = Vector3.one * 0.2, Transparency = 1 }):Play() end
+			if halo.Parent then TweenService:Create(halo, TweenInfo.new(0.08), { Size = Vector3.one * 0.3, Transparency = 1 }):Play() end
+		end)
+		Debris:AddItem(core, 1.15); Debris:AddItem(halo, 1.15)
+		playSkinOr(d.pos, S.SOUNDS.voidHum, 1.0, 0.92, nil, d.sfx, "cast", { maxDur = 1.25, reverb = true })
+		sound(S.SOUNDS.metalWarp or S.SOUNDS.ward, d.pos, 0.85, 0.75, nil, { maxDur = 1.2, reverb = true })
 	else
-		pillar(d.pos, col, d.coreColor or col2, d.radius * 0.72, 34, 0.72)
-		flash(d.pos + Vector3.new(0, 2, 0), col, d.radius * 1.55, 0.5)
-		dualRing(d.pos, col, col2, d.radius * 1.4, 0.78)
-		task.delay(0.12, function() ring(d.pos + Vector3.new(0, 0.3, 0), d.coreColor or col, d.radius * 1.1, 0.55) end)
+		pillar(d.pos, col, coreCol, rad * 0.78, 44, 0.82, true)
+		flash(d.pos + Vector3.new(0, 2.5, 0), col, rad * 1.72, 0.56, coreCol)
+		dualRing(d.pos, col, col2, rad * 1.55, 0.86)
+		groundCracks(d.pos, col, rad * 1.25, 8, 1.9)
+		task.delay(0.12, function() ring(d.pos + Vector3.new(0, 0.4, 0), coreCol, rad * 1.25, 0.62, { color2 = col, spin = -4.5 }) end)
 		local holder = anchoredPart({ Size = Vector3.one * 0.3, Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 1.5, 0)) })
-		emitter(holder, col, { Color = ColorSequence.new(d.coreColor or Color3.new(1, 1, 1), col2), Speed = NumberRange.new(16, 38), Size = NumberSequence.new(3.2, 0.2), Lifetime = NumberRange.new(0.45, 0.95) }):Emit(72)
-		sparkBurst(d.pos + Vector3.new(0, 2, 0), col, d.coreColor or col2, 65, 42, 0.8)
-		Debris:AddItem(holder, 1.5)
-		playSkinOr(d.pos, S.SOUNDS.taiko, 1.2, 0.82, nil, d.sfx, "burst")
-		sound(S.SOUNDS.thunderLow, d.pos, 1.05, 0.78)
-		shake(d.pos, 1.4, 0.75)
+		emitter(holder, col, { Color = ColorSequence.new(coreCol, col2), Speed = NumberRange.new(18, 42), Size = NumberSequence.new(3.4, 0.2), Lifetime = NumberRange.new(0.48, 0.98) }):Emit(84)
+		sparkBurst(d.pos + Vector3.new(0, 2, 0), col, coreCol, 85, 48, 0.88)
+		worldBloomPulse(d.pos, 1.05, col, 0.68)
+		Debris:AddItem(holder, 1.6)
+		playSkinOr(d.pos, S.SOUNDS.taiko, 1.25, 0.78, nil, d.sfx, "burst", { bass = true, reverb = true, maxDur = 3.8 })
+		sound(S.SOUNDS.thunderLow, d.pos, 1.15, 0.74, nil, { bass = true })
+		sound(S.SOUNDS.electric, d.pos, 0.82, 0.82, nil, { maxDur = 1.4 })
+		shake(d.pos, 1.5, 0.82)
 	end
 end
+
 FX.crow = function(d)
 	local col, col2 = d.color, d.color2 or Color3.fromRGB(255, 160, 180)
-	flash(d.pos, col, 3.6, 0.28)
-	ring(d.pos, col, 4.5, 0.35)
-	sparkBurst(d.pos, col, col2, 24, 22, 0.48)
-	playSkinOr(d.pos, S.SOUNDS.wind, 0.88, 1.38, nil, d.sfx, "cast")
-	sound(S.SOUNDS.blade, d.pos, 0.62, 1.48)
+	local coreCol = d.coreColor or Color3.new(1, 1, 1)
+	flash(d.pos, col, 4.2, 0.32, coreCol)
+	magicSeal(d.pos, col, col2, 5.2, 0.55, 5)
+	ring(d.pos, col, 5.2, 0.42, { color2 = col2, spin = 4.8 })
+	sparkBurst(d.pos, col, col2, 32, 26, 0.52, { squash = 0.95 })
+	playSkinOr(d.pos, S.SOUNDS.whooshFast or S.SOUNDS.wind, 0.92, 1.25, nil, d.sfx, "cast", { maxDur = 1.5 })
+	sound(S.SOUNDS.blade, d.pos, 0.68, 1.48, nil, { crisp = true })
+	sound(S.SOUNDS.ghostSting or S.SOUNDS.chime, d.pos, 0.48, 1.35, nil, { maxDur = 1.6, reverb = true })
 end
+
 FX.crowHit = function(d)
 	local col, col2 = d.color, d.color2 or Color3.new(1, 1, 1)
-	flash(d.pos, col, 3.8, 0.22)
-	sparkBurst(d.pos, col, col2, 16, 20, 0.4)
-	playSkinOr(d.pos, S.SOUNDS.blade, 0.65, 1.65, nil, d.sfx, "burst")
+	flash(d.pos, col, 4.2, 0.26, col2)
+	slashArc(d.pos, col, col2, 4.6, math.random() * math.pi * 2, 35, 0.24)
+	sparkBurst(d.pos, col, col2, 22, 24, 0.44)
+	playSkinOr(d.pos, S.SOUNDS.blade, 0.70, 1.62, nil, d.sfx, "burst", { crisp = true })
 	local cRoot = casterRoot(d.caster)
 	if cRoot then
-		local orb = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.55, Material = Enum.Material.Neon, Color = col, CFrame = CFrame.new(d.pos) })
+		local srcP = anchoredPart({ Size = Vector3.one * 0.2, Transparency = 1, CFrame = CFrame.new(d.pos) })
+		local aStart = Instance.new("Attachment"); aStart.Parent = srcP
+		local aEnd = Instance.new("Attachment"); aEnd.Parent = cRoot
+		local tether = Instance.new("Beam")
+		tether.Attachment0, tether.Attachment1 = aStart, aEnd
+		tether.FaceCamera = true; tether.LightEmission = 1; tether.LightInfluence = 0; tether.Brightness = 2.6
+		tether.Width0 = 0.36; tether.Width1 = 0.14
+		tether.CurveSize0 = 2.5; tether.CurveSize1 = -2.5
+		tether.Color = ColorSequence.new(col, col2)
+		tether.Parent = srcP
+		Debris:AddItem(srcP, 0.42); Debris:AddItem(aEnd, 0.42)
+
+		local orb = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.62, Material = Enum.Material.Neon, Color = col, CFrame = CFrame.new(d.pos) })
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-		a0.Position, a1.Position = Vector3.new(0, 0.25, 0), Vector3.new(0, -0.25, 0)
+		a0.Position, a1.Position = Vector3.new(0, 0.28, 0), Vector3.new(0, -0.28, 0)
 		a0.Parent, a1.Parent = orb, orb
 		local tr = Instance.new("Trail")
 		tr.Attachment0, tr.Attachment1 = a0, a1
-		tr.Color = ColorSequence.new(col, col2); tr.LightEmission = 1; tr.Lifetime = 0.22; tr.Transparency = NumberSequence.new(0.1, 1); tr.Parent = orb
+		tr.Color = ColorSequence.new(col, col2); tr.LightEmission = 1; tr.Lifetime = 0.24; tr.Transparency = NumberSequence.new(0.08, 1); tr.Parent = orb
 		task.spawn(function()
 			local t0 = os.clock()
-			while os.clock() - t0 < 0.35 and cRoot.Parent do
-				local a = math.clamp((os.clock() - t0) / 0.35, 0, 1)
-				orb.CFrame = CFrame.new(d.pos:Lerp(cRoot.Position, a) + Vector3.new(0, math.sin(a * math.pi) * 2.5, 0))
+			while os.clock() - t0 < 0.36 and cRoot.Parent do
+				local a = math.clamp((os.clock() - t0) / 0.36, 0, 1)
+				orb.CFrame = CFrame.new(d.pos:Lerp(cRoot.Position, a) + Vector3.new(0, math.sin(a * math.pi) * 2.8, 0))
+				tether.Transparency = NumberSequence.new(math.clamp(a * 0.95, 0, 1))
 				RunService.RenderStepped:Wait()
 			end
-			orb.Transparency = 1; Debris:AddItem(orb, 0.25)
+			orb.Transparency = 1; Debris:AddItem(orb, 0.26)
 		end)
 	end
 end
 
--- =========================================================================
--- CINEMATIC CAST ANIMATION (Levitation, R6/R15 Seal Pose, Magic Circle,
--- Letterbox Bars, Kanji Cut-In, Camera FOV Pull & Atmospheric Flash!)
--- =========================================================================
 FX.cinematic = function(d)
 	local caster = d.caster
 	local spellId = d.spell or d.id
@@ -1106,18 +1963,22 @@ FX.cinematic = function(d)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
 
-	-- 1) World-space rotating Onmyodo Magic Circle & rising elemental aura around caster (visible to whole squad!)
 	if root then
 		local footPos = root.Position - Vector3.new(0, 2.8, 0)
-		dualRing(footPos, col, col2, isMythic and 11 or 8, dur)
-		pillar(footPos, col, coreCol, isMythic and 3.6 or 2.4, isMythic and 22 or 14, dur * 0.85)
-		sparkBurst(root.Position, col, coreCol, isMythic and 46 or 28, 24, dur)
-		playSkinOr(root.Position, isMythic and S.SOUNDS.celestial or S.SOUNDS.ward, isMythic and 1.1 or 0.9, isMythic and 0.92 or 1.15, nil, d.sfx, "cast")
+		magicSeal(footPos, col, col2, isMythic and 11.5 or 8.2, dur + 0.15, 6)
+		dualRing(footPos, col, coreCol, isMythic and 12.5 or 8.8, dur)
+		pillar(footPos, col, coreCol, isMythic and 3.8 or 2.5, isMythic and 26 or 15, dur * 0.88, isMythic)
+		sparkBurst(root.Position, col, coreCol, isMythic and 54 or 32, 28, 0.65, { accel = Vector3.new(0, 14, 0) })
+		playSkinOr(root.Position, isMythic and S.SOUNDS.celestial or S.SOUNDS.ward, isMythic and 1.15 or 0.92, isMythic and 0.92 or 1.15, nil, d.sfx, "cast", { reverb = true })
+		if isMythic then
+			sound(S.SOUNDS.voidHum, root.Position, 0.72, 1.05, nil, { maxDur = dur + 0.3, reverb = true })
+		end
 
-		-- Procedural caster levitation + dramatic Kuji-in / Domain arm-seal pose (restores exact rest C0!)
 		local rootJoint = root:FindFirstChild("RootJoint") or (char:FindFirstChild("LowerTorso") and char.LowerTorso:FindFirstChild("Root"))
-		local rSh = torso and torso:FindFirstChild("Right Shoulder")
-		local lSh = torso and torso:FindFirstChild("Left Shoulder")
+		local rUA, lUA = char:FindFirstChild("RightUpperArm"), char:FindFirstChild("LeftUpperArm")
+		local isR15Cast = (rUA ~= nil and lUA ~= nil)
+		local rSh = isR15Cast and rUA:FindFirstChild("RightShoulder") or (torso and torso:FindFirstChild("Right Shoulder"))
+		local lSh = isR15Cast and lUA:FindFirstChild("LeftShoulder") or (torso and torso:FindFirstChild("Left Shoulder"))
 		local r0 = rootJoint and rootJoint:IsA("Motor6D") and rootJoint.C0 or nil
 		local rs0 = rSh and rSh:IsA("Motor6D") and rSh.C0 or nil
 		local ls0 = lSh and lSh:IsA("Motor6D") and lSh.C0 or nil
@@ -1135,15 +1996,28 @@ FX.cinematic = function(d)
 						rootJoint.C0 = r0 * CFrame.new(upAxis)
 					end
 					if rSh and rs0 and lSh and ls0 then
-						if isRaise then
-							rSh.C0 = rs0 * CFrame.Angles(0, 0, math.rad(138 * env))
-							lSh.C0 = ls0 * CFrame.Angles(0, 0, math.rad(-138 * env))
-						elseif isSweep then
-							rSh.C0 = rs0 * CFrame.Angles(math.rad(30 * env), math.rad(55 * env), math.rad(88 * env))
-							lSh.C0 = ls0 * CFrame.Angles(math.rad(30 * env), math.rad(-55 * env), math.rad(-88 * env))
+						if isR15Cast then
+							if isRaise then
+								rSh.C0 = rs0 * CFrame.Angles(math.rad(138 * env), 0, math.rad(18 * env))
+								lSh.C0 = ls0 * CFrame.Angles(math.rad(138 * env), 0, math.rad(-18 * env))
+							elseif isSweep then
+								rSh.C0 = rs0 * CFrame.Angles(math.rad(88 * env), math.rad(-45 * env), math.rad(30 * env))
+								lSh.C0 = ls0 * CFrame.Angles(math.rad(88 * env), math.rad(45 * env), math.rad(-30 * env))
+							else
+								rSh.C0 = rs0 * CFrame.Angles(math.rad(108 * env), math.rad(28 * env), math.rad(-18 * env))
+								lSh.C0 = ls0 * CFrame.Angles(math.rad(108 * env), math.rad(-28 * env), math.rad(18 * env))
+							end
 						else
-							rSh.C0 = rs0 * CFrame.Angles(math.rad(-20 * env), math.rad(-35 * env), math.rad(108 * env))
-							lSh.C0 = ls0 * CFrame.Angles(math.rad(-20 * env), math.rad(35 * env), math.rad(-108 * env))
+							if isRaise then
+								rSh.C0 = rs0 * CFrame.Angles(0, 0, math.rad(138 * env))
+								lSh.C0 = ls0 * CFrame.Angles(0, 0, math.rad(-138 * env))
+							elseif isSweep then
+								rSh.C0 = rs0 * CFrame.Angles(math.rad(30 * env), math.rad(55 * env), math.rad(88 * env))
+								lSh.C0 = ls0 * CFrame.Angles(math.rad(30 * env), math.rad(-55 * env), math.rad(-88 * env))
+							else
+								rSh.C0 = rs0 * CFrame.Angles(math.rad(-20 * env), math.rad(-35 * env), math.rad(108 * env))
+								lSh.C0 = ls0 * CFrame.Angles(math.rad(-20 * env), math.rad(35 * env), math.rad(-108 * env))
+							end
 						end
 					end
 					RunService.RenderStepped:Wait()
@@ -1155,7 +2029,6 @@ FX.cinematic = function(d)
 		end
 	end
 
-	-- 2) Dramatic Local Cinema Cut-In (Caster screen only: Letterbox + Kanji Calligraphy + FOV Pull + Color Flash!)
 	if caster == player and sp then
 		cineTok += 1
 		local tok = cineTok
@@ -1222,45 +2095,63 @@ FX.cinematic = function(d)
 	end
 end
 
--- ★ 0.5% MYTHIC FORBIDDEN VFX: AMATERASU (Solar Eclipse Halo + Heaven-Splitting Sunfire Pillar)
 FX.amaterasu = function(d)
 	local col = d.color or Color3.fromRGB(255, 214, 72)
 	local col2 = d.color2 or Color3.fromRGB(255, 118, 32)
 	local coreCol = d.coreColor or Color3.fromRGB(255, 255, 240)
 	local r = d.radius or 16
 	if d.phase == "charge" then
-		dualRing(d.pos + Vector3.new(0, 24, 0), col, coreCol, r * 1.45, 1.0)
-		dualRing(d.pos, col, col2, r, 0.98)
-		flash(d.pos + Vector3.new(0, 24, 0), col, 22, 0.9)
-		for k = 1, 6 do
-			local a = (k - 1) * (math.pi * 2 / 6)
-			local skyP = d.pos + Vector3.new(math.cos(a) * r * 0.85, 26, math.sin(a) * r * 0.85)
-			local ray = anchoredPart({ Size = Vector3.new(0.38, 0.38, 28), Material = Enum.Material.Neon, Color = coreCol, Transparency = 0.25, CFrame = CFrame.lookAt(skyP:Lerp(d.pos, 0.5), d.pos) })
-			TweenService:Create(ray, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(d.pos + Vector3.new(0, 12, 0), d.pos), Size = Vector3.new(0.9, 0.9, 26), Transparency = 0.85 }):Play()
+		local skyCenter = d.pos + Vector3.new(0, 26, 0)
+		local eclipse = anchoredPart({
+			Shape = Enum.PartType.Ball, Material = Enum.Material.SmoothPlastic, Color = Color3.fromRGB(10, 6, 12),
+			Size = Vector3.one * 2, CFrame = CFrame.new(skyCenter),
+		})
+		local corona = anchoredPart({
+			Shape = Enum.PartType.Ball, Material = Enum.Material.ForceField, Color = col, Transparency = 0.1,
+			Size = Vector3.one * 3.5, CFrame = CFrame.new(skyCenter),
+		})
+		TweenService:Create(eclipse, TweenInfo.new(0.88, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * 9.5 }):Play()
+		TweenService:Create(corona, TweenInfo.new(0.88, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * 12.2 }):Play()
+		Debris:AddItem(eclipse, 1.05); Debris:AddItem(corona, 1.05)
+
+		magicSeal(skyCenter, col, coreCol, r * 1.35, 1.05, 6)
+		magicSeal(d.pos, col, col2, r, 1.02, 6)
+		dualRing(d.pos, col, col2, r * 1.12, 0.98)
+		flash(skyCenter, col, 24, 0.92, coreCol)
+		for k = 1, 8 do
+			local a = (k - 1) * (math.pi * 2 / 8)
+			local skyP = d.pos + Vector3.new(math.cos(a) * r * 0.92, 28, math.sin(a) * r * 0.92)
+			local ray = anchoredPart({ Size = Vector3.new(0.36, 0.36, 30), Material = Enum.Material.Neon, Color = coreCol, Transparency = 0.2, CFrame = CFrame.lookAt(skyP:Lerp(d.pos, 0.5), d.pos) })
+			TweenService:Create(ray, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(d.pos + Vector3.new(0, 13, 0), d.pos), Size = Vector3.new(0.95, 0.95, 28), Transparency = 0.85 }):Play()
 			Debris:AddItem(ray, 0.96)
 		end
-		playSkinOr(d.pos, S.SOUNDS.celestial, 1.15, 1.12, nil, d.sfx, "cast")
-		sound(S.SOUNDS.chime, d.pos, 0.9, 0.85)
+		playSkinOr(d.pos, S.SOUNDS.celestial, 1.18, 1.08, nil, d.sfx, "cast", { reverb = true })
+		sound(S.SOUNDS.shimmer or S.SOUNDS.chime, d.pos, 0.95, 0.92, nil, { maxDur = 2.2, reverb = true })
 	else
-		pillar(d.pos, col2, col, r * 1.15, 82, 1.15)
-		pillar(d.pos, col, coreCol, r * 0.62, 86, 0.95)
-		flash(d.pos + Vector3.new(0, 4, 0), coreCol, r * 1.9, 0.65)
-		dualRing(d.pos, col, col2, r * 1.65, 0.95)
-		task.delay(0.14, function() dualRing(d.pos + Vector3.new(0, 0.5, 0), coreCol, col, r * 1.35, 0.78) end)
-		local holder = anchoredPart({ Size = Vector3.new(r * 1.2, 1, r * 1.2), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 2, 0)) })
-		local pe = emitter(holder, col, { Color = ColorSequence.new(coreCol, col2), Shape = Enum.ParticleEmitterShape.Box, Speed = NumberRange.new(14, 38), Size = NumberSequence.new(2.8, 0.2), Lifetime = NumberRange.new(0.6, 1.35), Acceleration = Vector3.new(0, 22, 0) })
+		pillar(d.pos, col2, col, r * 1.18, 90, 1.25, true)
+		pillar(d.pos, col, coreCol, r * 0.62, 94, 1.0, false)
+		flash(d.pos + Vector3.new(0, 4, 0), coreCol, r * 2.1, 0.72, coreCol)
+		dualRing(d.pos, col, col2, r * 1.75, 1.02)
+		groundCracks(d.pos, col, r * 1.45, 9, 2.2)
+		task.delay(0.14, function() dualRing(d.pos + Vector3.new(0, 0.5, 0), coreCol, col, r * 1.45, 0.85) end)
+		local holder = anchoredPart({ Size = Vector3.new(r * 1.25, 1, r * 1.25), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 2, 0)) })
+		local pe = emitter(holder, col, {
+			Color = ColorSequence.new(coreCol, col2), Shape = Enum.ParticleEmitterShape.Box,
+			Speed = NumberRange.new(16, 44), Size = NumberSequence.new(3.0, 0.2), Lifetime = NumberRange.new(0.65, 1.45), Acceleration = Vector3.new(0, 26, 0),
+		})
 		pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		pe:Emit(95)
-		sparkBurst(d.pos + Vector3.new(0, 3, 0), col, coreCol, 80, 46, 0.95)
-		Debris:AddItem(holder, 1.8)
-		playSkinOr(d.pos, S.SOUNDS.thunderLow, 1.25, 0.78, nil, d.sfx, "burst")
-		sound(S.SOUNDS.earthSlam, d.pos, 1.2, 0.62)
-		sound(S.SOUNDS.ward, d.pos, 0.95, 1.15)
-		shake(d.pos, 1.55, 0.85)
+		pe:Emit(110)
+		sparkBurst(d.pos + Vector3.new(0, 3, 0), col, coreCol, 95, 52, 1.0, { accel = Vector3.new(0, 18, 0) })
+		worldBloomPulse(d.pos, 1.20, col, 0.80)
+		Debris:AddItem(holder, 1.9)
+		playSkinOr(d.pos, S.SOUNDS.taiko, 1.30, 0.82, nil, d.sfx, "burst", { bass = true, reverb = true, maxDur = 4.2 })
+		sound(S.SOUNDS.thunderLow, d.pos, 1.25, 0.76, nil, { bass = true })
+		sound(S.SOUNDS.electric, d.pos, 0.95, 0.90, nil, { maxDur = 1.6 })
+		sound(S.SOUNDS.firePass or S.SOUNDS.burst, d.pos, 0.90, 0.72, nil, { maxDur = 2.6 })
+		shake(d.pos, 1.65, 0.92)
 	end
 end
 
--- ★ 0.5% MYTHIC FORBIDDEN VFX: TSUKUYOMI (Blood-Moon Time-Stop Domain + Crescent X-Slashes + Shatter)
 FX.tsukuyomi = function(d)
 	local col = d.color or Color3.fromRGB(238, 42, 102)
 	local col2 = d.color2 or Color3.fromRGB(108, 44, 215)
@@ -1268,55 +2159,95 @@ FX.tsukuyomi = function(d)
 	local r = d.radius or 22
 	if d.phase == "open" then
 		local dur = d.duration or 4.2
-		local dome = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 3, Material = Enum.Material.ForceField, Color = col, Transparency = 0.25, CFrame = CFrame.new(d.pos) })
+		local dome = anchoredPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 3, Material = Enum.Material.ForceField, Color = col, Transparency = 0.22, CFrame = CFrame.new(d.pos) })
 		TweenService:Create(dome, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.one * (r * 2) }):Play()
-		local rim = anchoredPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.4, 3, 3), Material = Enum.Material.Neon, Color = col2, Transparency = 0.25, CFrame = CFrame.new(d.pos + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, 0, math.pi * 0.5) })
-		TweenService:Create(rim, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = Vector3.new(0.35, r * 2.02, r * 2.02) }):Play()
-		dualRing(d.pos, col, col2, r * 1.15, 0.85)
-		flash(d.pos + Vector3.new(0, 6, 0), col, r * 1.1, 0.55)
-		playSkinOr(d.pos, S.SOUNDS.ward, 1.15, 0.42, nil, d.sfx, "cast")
-		sound(S.SOUNDS.thunderLow, d.pos, 0.9, 0.65)
-		shake(d.pos, 0.95, 0.55)
+		local moon = anchoredPart({
+			Shape = Enum.PartType.Ball, Material = Enum.Material.Neon, Color = col, Transparency = 0.05,
+			Size = Vector3.one * 1.2, CFrame = CFrame.new(d.pos + Vector3.new(0, r * 0.62, 0)),
+		})
+		local moonLight = Instance.new("PointLight")
+		moonLight.Color = col; moonLight.Range = r * 2.2; moonLight.Brightness = 3.2; moonLight.Parent = moon
+		TweenService:Create(moon, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = Vector3.one * 6.4 }):Play()
+
+		magicSeal(d.pos, col, col2, r, dur, 6)
+		dualRing(d.pos, col, col2, r * 1.18, 0.95)
+		flash(d.pos + Vector3.new(0, 6, 0), col, r * 1.15, 0.58, coreCol)
+		local mistHolder = anchoredPart({ Size = Vector3.new(r * 1.4, 8, r * 1.4), Transparency = 1, CFrame = CFrame.new(d.pos + Vector3.new(0, 5, 0)) })
+		local mPe = emitter(mistHolder, col, {
+			Texture = "rbxasset://textures/particles/sparkles_main.dds", Shape = Enum.ParticleEmitterShape.Box,
+			Color = ColorSequence.new(coreCol, col2), Rate = 55, Speed = NumberRange.new(0.4, 1.6),
+			Lifetime = NumberRange.new(1.2, 2.2), Size = NumberSequence.new(0.65, 0.08),
+		})
+		local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		local domCC = nil
+		if myRoot and (myRoot.Position - d.pos).Magnitude <= r + 14 then
+			domCC = Instance.new("ColorCorrectionEffect")
+			domCC.Name = "TsukuyomiDomainCC"
+			domCC.TintColor = Color3.new(1, 1, 1):Lerp(col, 0.32)
+			domCC.Saturation = -0.35
+			domCC.Contrast = 0.22
+			domCC.Brightness = -0.05
+			domCC.Parent = Lighting
+		end
+		playSkinOr(d.pos, S.SOUNDS.voidHum, 1.12, 0.78, nil, d.sfx, "cast", { maxDur = 2.6, reverb = true })
+		sound(S.SOUNDS.metalWarp or S.SOUNDS.ward, d.pos, 0.95, 0.65, nil, { maxDur = 2.4, reverb = true })
+		sound(S.SOUNDS.taiko, d.pos, 0.95, 0.72, nil, { bass = true, maxDur = 2.8 })
+		shake(d.pos, 1.0, 0.58)
 		task.delay(math.max(0.4, dur - 0.15), function()
-			if dome.Parent then TweenService:Create(dome, TweenInfo.new(0.28), { Transparency = 1, Size = Vector3.one * (r * 2.35) }):Play() end
-			if rim.Parent then TweenService:Create(rim, TweenInfo.new(0.28), { Transparency = 1 }):Play() end
-			Debris:AddItem(dome, 0.35); Debris:AddItem(rim, 0.35)
+			mPe.Enabled = false
+			if dome.Parent then TweenService:Create(dome, TweenInfo.new(0.28), { Transparency = 1, Size = Vector3.one * (r * 2.4) }):Play() end
+			if moon.Parent then TweenService:Create(moon, TweenInfo.new(0.28), { Transparency = 1, Size = Vector3.one * 0.4 }):Play() end
+			if domCC and domCC.Parent then
+				TweenService:Create(domCC, TweenInfo.new(0.4), { TintColor = Color3.new(1, 1, 1), Saturation = 0, Contrast = 0, Brightness = 0 }):Play()
+				Debris:AddItem(domCC, 0.45)
+			end
+			Debris:AddItem(dome, 0.35); Debris:AddItem(moon, 0.35); Debris:AddItem(mistHolder, 1.5)
 		end)
 	elseif d.phase == "slash" then
 		local pts = d.targets or {}
 		local drawPts = {}
 		for _, p in ipairs(pts) do table.insert(drawPts, p) end
-		for k = 1, math.max(3, 5 - #drawPts) do
+		for k = 1, math.max(4, 6 - #drawPts) do
 			local a = math.random() * math.pi * 2
-			local rr = math.random() * r * 0.72
-			table.insert(drawPts, d.pos + Vector3.new(math.cos(a) * rr, 2.5 + math.random() * 6, math.sin(a) * rr))
+			local rr = math.random() * r * 0.75
+			table.insert(drawPts, d.pos + Vector3.new(math.cos(a) * rr, 2.5 + math.random() * 6.5, math.sin(a) * rr))
 		end
 		for idx, pt in ipairs(drawPts) do
 			if idx > 10 then break end
 			local yaw = math.random() * math.pi * 2
-			for sgn = -1, 1, 2 do
-				local slash = anchoredPart({
-					Size = Vector3.new(0.24, 0.55, 11.5), Material = Enum.Material.Neon,
-					Color = sgn == 1 and col or coreCol, Transparency = 0.05,
-					CFrame = CFrame.new(pt) * CFrame.Angles(0, yaw, math.rad(42 * sgn)),
-				})
-				TweenService:Create(slash, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-					Size = Vector3.new(0.05, 0.08, 17), Transparency = 1,
-				}):Play()
-				Debris:AddItem(slash, 0.3)
-			end
-			sparkBurst(pt, col, coreCol, 12, 24, 0.35)
+			slashArc(pt, col, coreCol, 7.8, yaw, 38, 0.28)
+			slashArc(pt, col2, coreCol, 7.2, yaw + 0.55, -38, 0.26)
+			sparkBurst(pt, col, coreCol, 16, 28, 0.42)
 		end
-		playSkinOr(d.pos, S.SOUNDS.bladeHeavy, 0.95, 1.18 + math.random() * 0.25, nil, d.sfx, "burst")
-		sound(S.SOUNDS.blade, d.pos, 0.75, 1.45)
+		playSkinOr(d.pos, S.SOUNDS.bladeHeavy, 1.0, 1.18 + math.random() * 0.22, nil, d.sfx, "burst", { crisp = true })
+		sound(S.SOUNDS.steelRing, d.pos, 0.72, 1.38 + math.random() * 0.2, nil, { crisp = true })
+		sound(S.SOUNDS.blade, d.pos, 0.78, 1.48)
 	else
-		pillar(d.pos, col, coreCol, r * 0.55, 42, 0.75)
-		flash(d.pos + Vector3.new(0, 3, 0), coreCol, r * 1.5, 0.5)
-		dualRing(d.pos, col, col2, r * 1.45, 0.85)
-		sparkBurst(d.pos + Vector3.new(0, 3, 0), col, col2, 85, 48, 0.9)
-		sound(S.SOUNDS.thunderLow, d.pos, 1.2, 0.72)
-		sound(S.SOUNDS.crack, d.pos, 1.05, 0.88)
-		shake(d.pos, 1.45, 0.8)
+		pillar(d.pos, col, coreCol, r * 0.58, 48, 0.82, true)
+		flash(d.pos + Vector3.new(0, 3, 0), coreCol, r * 1.65, 0.55, coreCol)
+		dualRing(d.pos, col, col2, r * 1.58, 0.90)
+		groundCracks(d.pos, col, r * 1.3, 8, 1.9)
+		sparkBurst(d.pos + Vector3.new(0, 3, 0), col, coreCol, 95, 52, 0.95)
+		for k = 1, 14 do
+			local ang = (k / 14) * math.pi * 2 + math.random() * 0.3
+			local dir = Vector3.new(math.cos(ang), 0.25 + math.random() * 0.55, math.sin(ang)).Unit
+			local shard = anchoredPart({
+				Size = Vector3.new(0.18, 1.6 + math.random() * 1.4, 0.8 + math.random() * 0.6),
+				Material = Enum.Material.Neon, Color = (k % 2 == 0) and col or coreCol, Transparency = 0.08,
+				CFrame = CFrame.new(d.pos + Vector3.new(0, 3 + math.random() * 4, 0)) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6),
+			})
+			TweenService:Create(shard, TweenInfo.new(0.62, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+				CFrame = shard.CFrame * CFrame.Angles(2.8, 3.4, 2.2) + dir * (r * 1.1),
+				Transparency = 1, Size = Vector3.one * 0.08,
+			}):Play()
+			Debris:AddItem(shard, 0.68)
+		end
+		worldBloomPulse(d.pos, 1.12, col, 0.72)
+		sound(S.SOUNDS.glassStress or S.SOUNDS.crack, d.pos, 1.15, 0.88, nil, { crisp = true, reverb = true })
+		sound(S.SOUNDS.crack, d.pos, 1.10, 0.82)
+		sound(S.SOUNDS.taiko, d.pos, 1.25, 0.72, nil, { bass = true, reverb = true, maxDur = 3.8 })
+		sound(S.SOUNDS.thunderLow, d.pos, 1.18, 0.72, nil, { bass = true })
+		shake(d.pos, 1.55, 0.86)
 	end
 end
 

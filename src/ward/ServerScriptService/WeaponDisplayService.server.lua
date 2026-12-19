@@ -63,9 +63,23 @@ local function clear(player)
 	end
 end
 
-local function gripC0(spec)
-	return CFrame.new(tonumber(spec.gripPosX) or 0, tonumber(spec.gripPosY) or 0, tonumber(spec.gripPosZ) or 0)
+-- Grips are authored for R6, on the Right Arm relative to its grip point (1 stud down, turned -90 deg
+-- about X). (Dec 17 2026) On R15 the same grip is taken relative to the hand's own RightGripAttachment
+-- (its whole CFrame, as AllyService.r15Grip does), so the gun sits in the fist on any avatar; the R15
+-- hold clips (Assets\Animations\holds) are solved for this. Keep in step with WeaponController.
+local R6_GRIP = CFrame.new(0, -1, 0) * CFrame.Angles(math.rad(-90), 0, 0)
+local function gripC0(spec, hand)
+	local px = tonumber(spec.gripPosX) or 0
+	local py = tonumber(spec.gripPosY) or 0
+	local pz = tonumber(spec.gripPosZ) or 0
+	local c0 = CFrame.new(px, py, pz)
 		* CFrame.Angles(math.rad(tonumber(spec.gripRotX) or 0), math.rad(tonumber(spec.gripRotY) or 0), math.rad(tonumber(spec.gripRotZ) or 0))
+	if hand and hand.Name == "RightHand" then
+		local att = hand:FindFirstChild("RightGripAttachment")
+		local base = att and att.CFrame or (CFrame.new(0, -0.15, 0) * CFrame.Angles(math.rad(-90), 0, 0))
+		c0 = base * R6_GRIP:Inverse() * c0
+	end
+	return c0
 end
 
 local function build(player, id, seq)
@@ -101,7 +115,7 @@ local function build(player, id, seq)
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then strip(d) end
 	end
-	local c0 = gripC0(spec)
+	local c0 = gripC0(spec, hand)
 	-- start it in the hand, so nobody sees it pop in at the template's position for a frame
 	model:PivotTo(hand.CFrame * c0 * handle.CFrame:ToObjectSpace(model:GetPivot()))
 	model:SetAttribute("_TLNWeaponModel", true)

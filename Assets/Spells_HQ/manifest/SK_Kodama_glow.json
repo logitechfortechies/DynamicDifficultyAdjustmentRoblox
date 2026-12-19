@@ -1,0 +1,25 @@
+{
+ "piece": "SK_Kodama",
+ "glow_parts": [
+  "SK_Kodama_Spirit"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Kodama_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kodama_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kodama_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Kodama_glow.png",
+ "parts": {
+  "SK_Kodama_Spirit": {
+   "tint": [
+    0.2,
+    0.92,
+    0.52
+   ],
+   "kit_strength": 3.4,
+   "mat": "GlowJade"
+  }
+ },
+ "tris": {
+  "SK_Kodama_Spirit": 240
+ }
+}

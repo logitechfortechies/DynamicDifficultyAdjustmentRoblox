@@ -1,0 +1,93 @@
+{
+  "name": "SK_Izanagi",
+  "total_tris": 13146,
+  "max_part_tris": 5088,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Izanagi_MarbleDais": {
+      "group": "MarbleDais",
+      "mat": "GhostBirch",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 644
+    },
+    "SK_Izanagi_GoldTrim": {
+      "group": "GoldTrim",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1366
+    },
+    "SK_Izanagi_GenesisSeal": {
+      "group": "GenesisSeal",
+      "mat": "SealKekkai",
+      "role": "seal",
+      "custom_uv": true,
+      "tris": 64
+    },
+    "SK_Izanagi_JadeGlow": {
+      "group": "JadeGlow",
+      "mat": "GlowJade",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1762
+    },
+    "SK_Izanagi_JadeCrystals": {
+      "group": "JadeCrystals",
+      "mat": "DragonJade",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 112
+    },
+    "SK_Izanagi_CoreGlow": {
+      "group": "CoreGlow",
+      "mat": "GlowCore",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 800
+    },
+    "SK_Izanagi_GoldGlow": {
+      "group": "GoldGlow",
+      "mat": "GlowGold",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1456
+    },
+    "SK_Izanagi_SpearHead": {
+      "group": "SpearHead",
+      "mat": "DamascusSteel",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 334
+    },
+    "SK_Izanagi_GoldRope": {
+      "group": "GoldRope",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1440
+    },
+    "SK_Izanagi_Shide": {
+      "group": "Shide",
+      "mat": "ShidePaper",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 80
+    },
+    "SK_Izanagi_SacredOfuda": {
+      "group": "SacredOfuda",
+      "mat": "OfudaSacred",
+      "role": "ofuda",
+      "custom_uv": true,
+      "tris": 5088
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Izanagi.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanagi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanagi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanagi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Izanagi_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Izanagi.png"
+}

@@ -1,0 +1,25 @@
+{
+ "piece": "SK_Futsunushi",
+ "glow_parts": [
+  "SK_Futsunushi_GoldGlow"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Futsunushi_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Futsunushi_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Futsunushi_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Futsunushi_glow.png",
+ "parts": {
+  "SK_Futsunushi_GoldGlow": {
+   "tint": [
+    1.0,
+    0.66,
+    0.16
+   ],
+   "kit_strength": 2.6,
+   "mat": "GlowGold"
+  }
+ },
+ "tris": {
+  "SK_Futsunushi_GoldGlow": 456
+ }
+}

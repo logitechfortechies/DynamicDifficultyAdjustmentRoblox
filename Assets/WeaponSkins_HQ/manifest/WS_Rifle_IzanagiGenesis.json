@@ -1,0 +1,29 @@
+{
+  "id": "WS_Rifle_IzanagiGenesis",
+  "weapon": "HuntingRifle",
+  "rarity": "Sovereign",
+  "glow_col": [
+    61,
+    255,
+    183
+  ],
+  "total_tris": 27478,
+  "max_part_tris": 14182,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Rifle_IzanagiGenesis_Body",
+    "WS_Rifle_IzanagiGenesis_Details",
+    "WS_Rifle_IzanagiGenesis_Glow",
+    "Lens",
+    "WS_Rifle_IzanagiGenesis_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Rifle_IzanagiGenesis.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Rifle_IzanagiGenesis.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_IzanagiGenesis_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_IzanagiGenesis_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_IzanagiGenesis_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Rifle_IzanagiGenesis_metal.png"
+  }
+}

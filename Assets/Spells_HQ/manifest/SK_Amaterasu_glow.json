@@ -1,0 +1,36 @@
+{
+ "piece": "SK_Amaterasu",
+ "glow_parts": [
+  "SK_Amaterasu_SunCore",
+  "SK_Amaterasu_Corona"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Amaterasu_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Amaterasu_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Amaterasu_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Amaterasu_glow.png",
+ "parts": {
+  "SK_Amaterasu_SunCore": {
+   "tint": [
+    1.0,
+    0.66,
+    0.16
+   ],
+   "kit_strength": 2.6,
+   "mat": "GlowGold"
+  },
+  "SK_Amaterasu_Corona": {
+   "tint": [
+    1.0,
+    0.66,
+    0.16
+   ],
+   "kit_strength": 2.6,
+   "mat": "GlowGold"
+  }
+ },
+ "tris": {
+  "SK_Amaterasu_SunCore": 510,
+  "SK_Amaterasu_Corona": 2240
+ }
+}

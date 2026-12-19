@@ -2,90 +2,194 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>The Last Noobian — Retro Japanese OST Preview</title>
+<title>The Last Noobian — Japanese Wagakki × Resident Evil OST</title>
 <style>
-  body { background:#0b0a0e; color:#ece6dc; font-family:Segoe UI,system-ui,sans-serif; max-width:900px; margin:32px auto; padding:0 20px; }
-  h1 { color:#e43832; letter-spacing:1.5px; margin-bottom:4px; }
-  p.sub { color:#9a928a; margin-top:0; margin-bottom:24px; }
-  .card { background:#15131a; border:1px solid #2d2630; border-left:4px solid #e43832; padding:16px 18px; margin-bottom:14px; border-radius:4px; }
-  .top { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
-  .num { font-size:22px; font-weight:800; color:#e8a838; font-family:Consolas,monospace; }
-  .title { font-size:16px; font-weight:700; }
-  .jp { font-size:12px; color:#a89f96; margin-top:2px; }
-  audio { width:100%; height:36px; margin-top:6px; }
-  .meta { font-size:11px; color:#7ac490; margin-top:6px; font-family:Consolas,monospace; }
-  .meta.pending { color:#c97c5d; }
+  :root { --bg:#09080c; --card:#141219; --border:#2b2430; --crimson:#d9322c; --gold:#e5a93c; --text:#ede7dc; --muted:#9a9188; --ok:#6fcf97; }
+  body { background:radial-gradient(circle at top, #1b1218 0%, var(--bg) 62%); color:var(--text); font-family:"Segoe UI",system-ui,sans-serif; max-width:980px; margin:32px auto; padding:0 22px 48px; }
+  header { border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px; }
+  .nav { display:flex; gap:10px; margin-bottom:14px; font-size:12px; font-family:Consolas,monospace; }
+  .nav a { color:var(--gold); text-decoration:none; border:1px solid var(--border); padding:5px 10px; border-radius:3px; background:#181522; }
+  .nav a.active { background:var(--crimson); color:#fff; border-color:var(--crimson); }
+  h1 { color:var(--crimson); letter-spacing:2px; margin:0 0 6px; font-size:25px; text-transform:uppercase; }
+  p.sub { color:var(--muted); margin:0; font-size:13.5px; line-height:1.55; }
+  .stats { display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; font-family:Consolas,monospace; font-size:12px; color:var(--gold); }
+  .card { background:var(--card); border:1px solid var(--border); border-left:4px solid var(--crimson); padding:16px 18px; margin-bottom:14px; border-radius:4px; box-shadow:0 6px 20px rgba(0,0,0,0.35); }
+  .top { display:flex; align-items:flex-start; gap:14px; margin-bottom:10px; }
+  .num { font-size:24px; font-weight:800; color:var(--gold); font-family:Consolas,monospace; line-height:1.1; min-width:34px; }
+  .info { flex:1; }
+  .title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .title { font-size:16.5px; font-weight:700; }
+  .badge { font-size:10.5px; font-weight:700; letter-spacing:1px; color:#111; background:var(--gold); padding:2px 8px; border-radius:2px; font-family:Consolas,monospace; }
+  .badge.hot { background:#e4483a; color:#fff; }
+  .jp { font-size:12.5px; color:#c8beb0; margin-top:3px; }
+  .inst { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.45; }
+  audio { width:100%; height:36px; margin-top:8px; filter:invert(0.92) hue-rotate(180deg); opacity:0.92; }
+  .meta { font-size:11.5px; color:var(--ok); margin-top:7px; font-family:Consolas,monospace; }
+  .meta.pending { color:#d4845a; }
+  .slot { font-size:11px; color:var(--muted); margin-top:4px; font-family:Consolas,monospace; }
+  code { color:#e8c47a; background:#1e1a24; padding:1px 5px; border-radius:2px; }
 </style>
 </head>
 <body>
-  <h1>THE LAST NOOBIAN · RETRO JAPANESE OST</h1>
-  <p class="sub">Generated with Google Lyria 3.5 (44.1 kHz Stereo) &mdash; Loop enabled on each player to test seamless game loops.</p>
+  <header>
+    <div class="nav">
+      <a class="active" href="preview.html">Edition A: Resident Evil &times; Japanese Fusion (Saved)</a>
+      <a href="../ost_japanese/preview.html">Edition B: 100% Pure Traditional Japanese (Full Wagakki)</a>
+    </div>
+    <h1>The Last Noobian &middot; Traditional Japanese &times; Resident Evil OST</h1>
+    <p class="sub">Fuses authentic physically-synthesized Japanese <em>wagakki</em> (Sh&#333; Aitake, Biwa Sawari, Hichiriki Embai, Nohkan Hishigi, Noh Kotsuzumi &amp; &#332;tsuzumi, Accelerating Kabuki Hy&#333;shigi Kizami, Kagura-suzu, Orin Singing Bowl, Shime-daiko, Kane Bell, Koto Oshide) with 1996&ndash;2004 PS1/PS2 Resident Evil survival-horror orchestration &amp; <em>Jo-Ha-Ky&#363;</em> (slow-to-fast) tempo escalation.</p>
+    <div class="stats">
+      <span>TRACKS READY: 9 / 9</span>
+      <span>TOTAL RUNTIME: 25:02</span>
+      <span>EXTRACTION: EXACT 60s</span>
+      <span>DOWNED: EXACT 20s</span>
+      <span>BOSSES: ~3 MIN EACH</span>
+    </div>
+  </header>
   
-            <div class="card">
-              <div class="top">
-                <span class="num">01</span>
-                <div>
-                  <div class="title">Kamiyama Sanctuary (Safe Room)</div>
-                  <div class="jp">神山神社 · 避難所 &mdash; Lobby / Sanctuary Hub — calm RE-style save room theme</div>
-                </div>
+        <div class="card">
+          <div class="top">
+            <span class="num">01</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Kamiyama Sanctuary — Japanese Shrine × RE Safe Room</span>
+                <span class="badge">CALM THEME</span>
               </div>
-              <div class="meta pending">NOT GENERATED YET &middot; 68 BPM &middot; D Minor (Japanese In-Sen pentatonic)</div>
+              <div class="jp">神山神社 · 避難所 &mdash; Sanctuary Hub / Lobby — Slow 64 BPM lantern-lit shrine safe room (seamless loop)</div>
+              <div class="inst">Orin Singing Bowl, Gagaku Shō (Aitake), Kagura-suzu Bells, Koto (Oshide pitch-bends), Biwa, RE Felt Piano, Rhodes, Shakuhachi, Hichiriki, Cello & Shrine Rain</div>
             </div>
-            
-            <div class="card">
-              <div class="top">
-                <span class="num">02</span>
-                <div>
-                  <div class="title">Shimokawa Night Patrol (Explore)</div>
-                  <div class="jp">下川地区 · 夜間巡回 &mdash; Ward Exploration / BuildUp — eerie neon alley dread</div>
-                </div>
+          </div>
+          <audio controls loop preload="metadata" src="01_kamiyama_sanctuary_calm.mp3"></audio><div class="meta">READY &middot; 3:30 (210.0s) &middot; 6.41 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 64 BPM &middot; D Minor (Aeolian + In-Sen)</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.sanctuary</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">02</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Shimokawa Night Patrol — Slow-to-Creeping Exploration</span>
+                <span class="badge">GAMEPLAY THEME</span>
               </div>
-              <div class="meta pending">NOT GENERATED YET &middot; 76 BPM &middot; E Minor (Japanese Hirajoshi scale)</div>
+              <div class="jp">下川地区 · 夜間巡回 &mdash; Ward Gameplay / Exploration — Starts slow (66 BPM), tightens to 84 BPM BuildUp dread, pulls back to 66 BPM (seamless loop)</div>
+              <div class="inst">Bonshō Temple Bell, Shō (Hyōjō/Hirajōshi clusters), Noh Kotsuzumi & Ōtsuzumi, Biwa (Sawari buzz), Hichiriki (Embai glides), Nohkan, RE Lonely Piano, Tremolo Strings & Hyōshigi</div>
             </div>
-            
-            <div class="card">
-              <div class="top">
-                <span class="num">03</span>
-                <div>
-                  <div class="title">Alley Contact & Horde (Combat / Peak)</div>
-                  <div class="jp">接敵 · 群襲 &mdash; Ward Combat / Peak / Horde — driving tactical horror urgency</div>
-                </div>
+          </div>
+          <audio controls loop preload="metadata" src="02_shimokawa_night_patrol_gameplay.mp3"></audio><div class="meta">READY &middot; 3:53 (232.5s) &middot; 7.10 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 66 → 84 → 66 BPM &middot; E Minor (Hirajōshi + Phrygian b2)</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.explore</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">03</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Alley Contact & Horde — Jo-Ha-Kyū Combat Escalation</span>
+                <span class="badge">HORDE TRIGGERED</span>
               </div>
-              <div class="meta pending">NOT GENERATED YET &middot; 118 BPM &middot; D Phrygian / In-Sen Minor</div>
+              <div class="jp">接敵 · 群襲 (序破急) &mdash; Ward Combat / Horde Triggered — Slow ominous Noh/Shō opening (74 BPM) -> accelerating Hyōshigi Kizami -> fast 136 BPM Horde Frenzy + mid-fight slow-to-fast ambush reset</div>
+              <div class="inst">Accelerating Kabuki Hyōshigi Kizami, Shime-daiko, Ō-daiko, Atarigane/Kane Bell, Biwa Sawari, Tsugaru Shamisen, Hichiriki, Shinobue, Nohkan, RE Analog Bass & Horror Strings</div>
             </div>
-            
-            <div class="card">
-              <div class="top">
-                <span class="num">04</span>
-                <div>
-                  <div class="title">Kurogane no Oni (Cursed Shogun Boss)</div>
-                  <div class="jp">黒鉄の鬼 · 決戦 &mdash; Raid Boss Battle — Kurogane no Oni Phase 1 & Phase 2</div>
-                </div>
+          </div>
+          <audio controls loop preload="metadata" src="03_alley_contact_horde_combat.mp3"></audio><div class="meta">READY &middot; 3:09 (189.0s) &middot; 5.77 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 74 → 136 BPM (Jo-Ha-Kyū) &middot; D Phrygian / In-Sen / Iwato</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.combat</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">04</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Onmyo Reliquary — RE4 Serenity × Shinto Shrine Vault</span>
+                <span class="badge">GACHA THEME</span>
               </div>
-              <div class="meta pending">NOT GENERATED YET &middot; 132 BPM &middot; C Minor (Japanese In-Sen Minor)</div>
+              <div class="jp">陰陽聖遺物 · 霊匣 &mdash; Sanctuary Cases / Reliquary Unbox — Hypnotic RE4 Merchant groove fused with sacred shrine bells, Koto glissandos & Mythic Gagaku Shō bridge (seamless loop)</div>
+              <div class="inst">Kagura-suzu, Orin Bowl, Nylon Guitar, 13-String Koto (Oshide & Glissando), Harp, FM Rhodes, Vibraphone, Kotsuzumi + Brush Kit, Fretless Bass, Shakuhachi & Mythic Shō Choir Bridge</div>
             </div>
-            
-            <div class="card">
-              <div class="top">
-                <span class="num">05</span>
-                <div>
-                  <div class="title">Final Evac — Raijin Inbound (Extraction)</div>
-                  <div class="jp">最終撤収 · 雷神進入 &mdash; Extraction Countdown — high-adrenaline escape to truck/Kestrel 2</div>
-                </div>
+          </div>
+          <audio controls loop preload="metadata" src="04_onmyo_reliquary_gacha.mp3"></audio><div class="meta">READY &middot; 3:21 (200.9s) &middot; 6.13 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 86 BPM &middot; A Minor (Minor 9th + Ōshiki Gagaku)</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.gacha (Cases Tab)</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">05</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Kurogane no Oni — Cursed Shogun (Jo-Ha-Kyū Boss)</span>
+                <span class="badge">BOSS FIGHT 1</span>
               </div>
-              <div class="meta pending">NOT GENERATED YET &middot; 138 BPM &middot; F Minor</div>
+              <div class="jp">黒鉄の鬼 · 決戦 &mdash; Raid Boss 1 (Castle Courtyard Cursed Well) — Slow 72 BPM Noh Shogun ritual -> accelerating Hyōshigi -> 134 BPM Phase I -> slow Kegare drop -> 142 BPM Phase II War Climax</div>
+              <div class="inst">Giant Bonshō Gong, Shō Omen, Noh Kotsuzumi/Ōtsuzumi, Biwa Sawari, Accelerating Hyōshigi, Ō-daiko & Shime-daiko, Kane Battle Bell, Tsugaru Shamisen, Hichiriki, Nohkan, RE Gothic Choir & Brass</div>
             </div>
-            
-            <div class="card">
-              <div class="top">
-                <span class="num">06</span>
-                <div>
-                  <div class="title">Blackout & Ward Interiors (Claustrophobic Drone)</div>
-                  <div class="jp">停電 · 廃墟深部 &mdash; Ward Interiors & BLACKOUT event — oppressive dark ambient</div>
-                </div>
+          </div>
+          <audio controls loop preload="metadata" src="05_kurogane_no_oni_boss.mp3"></audio><div class="meta">READY &middot; 3:17 (196.6s) &middot; 6.00 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 72 → 134 → 78 → 142 BPM &middot; C Minor (Harmonic Minor + In-Sen)</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.boss</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">06</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Yomi no Daitengu — Storm Lord (Jo-Ha-Kyū Boss)</span>
+                <span class="badge">BOSS FIGHT 2</span>
               </div>
-              <div class="meta pending">NOT GENERATED YET &middot; 56 BPM &middot; A Minor / Atonal</div>
+              <div class="jp">黄泉の大天狗 · 嵐戦 &mdash; Raid Boss 2 (Sakura Park Storm Altar) — Slow 76 BPM Kagura-suzu storm ritual -> accelerating thunder drums -> 142 BPM Phase I -> Eye of the Storm -> 148 BPM Tempest of Yomi</div>
+              <div class="inst">Kagura-suzu Storm Bells, Shō Tempest Cluster, Nohkan Wind Shrieks, Baroque Harpsichord × 13-String Koto 16ths, Raijin Thunder Drums, Kane Bell, Storm Choir & Lightning Synth Arp</div>
             </div>
-            
+          </div>
+          <audio controls loop preload="metadata" src="06_yomi_no_daitengu_boss.mp3"></audio><div class="meta">READY &middot; 3:14 (194.4s) &middot; 5.93 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 76 → 142 → 80 → 148 BPM &middot; F# Minor (Phrygian / Harmonic Minor)</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.boss_tengu</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">07</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Final Evac — Raijin Inbound (60s Jo-Ha-Kyū Sprint)</span>
+                <span class="badge hot">EXTRACTION (60s)</span>
+              </div>
+              <div class="jp">最終撤収 · 雷神進入 (60秒) &mdash; Exact 60-Second Extraction Countdown — Slow 82 BPM shrine alarm -> accelerating Hyōshigi Kizami -> 128→162 BPM relentless sprint -> synchronized Kabuki Dome finale</div>
+              <div class="inst">Bonshō, Shō, Hichiriki Embai, Accelerating Hyōshigi Kizami, Shime-daiko & Ō-daiko, Kane Bell, Tsugaru Shamisen, RE 16th Countdown Arp, Gothic Choir, Nohkan Hishigi & Brass</div>
+            </div>
+          </div>
+          <audio controls  preload="metadata" src="07_final_evac_extraction_60s.mp3"></audio><div class="meta">READY &middot; 1:00 (60.0s) &middot; 1.83 MB (256 kbps MP3, 44.1 kHz Stereo, Exact-Duration One-Shot Cue) &middot; 82 → 162 BPM (Exact 60s) &middot; F Minor (In-Sen Inflection)</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.extraction (60s cue)</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">08</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Ward Blackout & Interiors — Kaidan Ghost-Story Drone</span>
+                <span class="badge">DARK AMBIENT</span>
+              </div>
+              <div class="jp">停電 · 怪談廃墟 &mdash; Ward Interiors & BLACKOUT Event — Drumless RE Basement × Japanese Kaidan ghost-story terror (seamless loop)</div>
+              <div class="inst">Icy Shō Iwato Clusters, Buddhist Orin Bowls, 50 Hz Japanese Fluorescent Hum, Startling Biwa Sawari & Hyōshigi Corridor Cracks, Phantom Kagura-suzu, Nohkan Breath & Bowed Metal</div>
+            </div>
+          </div>
+          <audio controls loop preload="metadata" src="08_ward_blackout_ambient.mp3"></audio><div class="meta">READY &middot; 3:19 (198.6s) &middot; 6.06 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 58 BPM (Drumless) &middot; A Iwato / Atonal</div>
+          <div class="slot">Slot: <code>CUSTOM_OST.interior</code></div>
+        </div>
+        
+        <div class="card">
+          <div class="top">
+            <span class="num">09</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Last Breath — Downed / Bleeding Out (20s Jo-Ha-Kyū)</span>
+                <span class="badge hot">DOWNED (20s)</span>
+              </div>
+              <div class="jp">瀕死 · 命の鼓動 (20秒) &mdash; Exact 20-Second Downed Bleed-Out Cue — Slow 64 BPM concussion shock & ringing Orin bowl -> frantically accelerating heartbeat, Shime-daiko & Hyōshigi up to 162 BPM -> stark flatline cutoff</div>
+              <div class="inst">Concussion Sub-Boom, Piercing Orin Tinnitus Bell, Shō Iwato Cluster, Koto Oshide, Accelerating Heartbeat & Shime-daiko, Hyōshigi Kizami, Hichiriki Cry, Kagura-suzu & Nohkan Shriek</div>
+            </div>
+          </div>
+          <audio controls  preload="metadata" src="09_downed_bleedout_20s.mp3"></audio><div class="meta">READY &middot; 0:20 (20.0s) &middot; 0.61 MB (256 kbps MP3, 44.1 kHz Stereo, Exact-Duration One-Shot Cue) &middot; 64 → 162 BPM (Exact 20s) &middot; D Iwato (Tritone + b2 Panic)</div>
+          <div class="slot">Slot: <code>Downed / Bleed-Out Client Cue (20s)</code></div>
+        </div>
+        
 </body>
 </html>

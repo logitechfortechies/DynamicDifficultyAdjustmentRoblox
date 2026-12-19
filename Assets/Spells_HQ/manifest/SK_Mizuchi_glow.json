@@ -1,0 +1,36 @@
+{
+ "piece": "SK_Mizuchi",
+ "glow_parts": [
+  "SK_Mizuchi_FoamCrests",
+  "SK_Mizuchi_DragonEyes"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Mizuchi_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Mizuchi_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Mizuchi_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Mizuchi_glow.png",
+ "parts": {
+  "SK_Mizuchi_FoamCrests": {
+   "tint": [
+    0.26,
+    0.68,
+    0.86
+   ],
+   "kit_strength": 1.45,
+   "mat": "GlowMist"
+  },
+  "SK_Mizuchi_DragonEyes": {
+   "tint": [
+    0.48,
+    0.86,
+    1.0
+   ],
+   "kit_strength": 3.6,
+   "mat": "GlowCore"
+  }
+ },
+ "tris": {
+  "SK_Mizuchi_FoamCrests": 2552,
+  "SK_Mizuchi_DragonEyes": 160
+ }
+}

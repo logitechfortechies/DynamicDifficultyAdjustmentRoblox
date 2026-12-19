@@ -35,6 +35,7 @@ local SCHEMA = {
 	LowMaterials    = { "boolean" },
 	ShowFPS         = { "boolean" },
 	LandmarkPins    = { "boolean" },
+	AvatarRigMode   = { "number", 0, 2 }, -- 0 = Auto (R15 + R6 fallback), 1 = R15, 2 = R6 Classic
 }
 
 local store

@@ -1,0 +1,27 @@
+{
+  "id": "WS_Shotgun_IzanamiRuin",
+  "weapon": "Shotgun",
+  "rarity": "Sovereign",
+  "glow_col": [
+    255,
+    35,
+    107
+  ],
+  "total_tris": 16162,
+  "max_part_tris": 15000,
+  "parts": [
+    "Handle",
+    "End",
+    "WS_Shotgun_IzanamiRuin_Details",
+    "WS_Shotgun_IzanamiRuin_Glow",
+    "WS_Shotgun_IzanamiRuin_Ofuda"
+  ],
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\fbx\\WS_Shotgun_IzanamiRuin.fbx",
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\preview\\WS_Shotgun_IzanamiRuin.png",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_IzanamiRuin_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_IzanamiRuin_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_IzanamiRuin_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\WeaponSkins_HQ\\tex\\WS_Shotgun_IzanamiRuin_metal.png"
+  }
+}

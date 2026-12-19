@@ -111,7 +111,7 @@ end
 
 local function context()
 	if _G.EQUIPPED_WEAPON_SLOT ~= nil then return "gun" end
-	if IS_MATCH or player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true then return "melee" end
+	if IS_MATCH or player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true or player:GetAttribute("InPvP") == true then return "melee" end
 	return "lobby"
 end
 

@@ -1,38 +1,47 @@
 -- LocalAnimations
 --
--- Plays animations from KeyframeSequences stored in this place instead of
--- uploaded asset IDs. Many of the uploaded IDs this game used belong to other
--- accounts, so Roblox refuses to load them ("doesn't have access permission").
--- AnimationClipProvider:RegisterAnimationClip turns a local KeyframeSequence
--- into a session-valid AnimationId with no upload or permission check.
---
--- Usage:
---   LocalAnimations.get("Player/Idle")         -> AnimationId for a local clip
---   LocalAnimations.resolve("rbxassetid://123")  -> local clip if that ID is in
---                                                 Remap, otherwise unchanged
---   LocalAnimations.resolve("local:Weapon/Pistol Aim") -> that local clip
---     (ItemRegistryData uses the "local:" form for all weapon animations)
+-- Rig-aware animation resolver supporting BOTH R15 (players) and R6 (NPCs,
+-- zombies, bosses, and R6 player fallback):
+--   * R6 clips:  AnimIds (published) -> local PlayerAnimSaves / WeaponAnimSaves / ZombieWaveSystemV1.AnimSaves
+--   * R15 clips: AnimIdsR15 (published Blender R15 retargets) -> local *AnimSavesR15 -> R6 fallback
+--   * "Zombie/*" paths ALWAYS stay R6.
+--   * When `rig` is omitted:
+--       - On Client: automatically matches Players.LocalPlayer.Character's Humanoid.RigType!
+--       - On Server: defaults to R6 (for Allies, Zombies, Bosses) unless a rig/Humanoid/Model is passed.
 
 local AnimationClipProvider = game:GetService("AnimationClipProvider")
 local ReplicatedStorage     = game:GetService("ReplicatedStorage")
+local Players               = game:GetService("Players")
+local RunService            = game:GetService("RunService")
 
 local LocalAnimations = {}
 
--- uploaded copies of the clips (AnimIds): used first, so the live game works
 local okIds, AnimIds = pcall(require, script.Parent:WaitForChild("AnimIds", 5))
 if not okIds or type(AnimIds) ~= "table" then AnimIds = {} end
 LocalAnimations.Uploaded = AnimIds
 
+local r15Mod = script.Parent:FindFirstChild("AnimIdsR15")
+local okR15, AnimIdsR15 = false, nil
+if r15Mod then
+	okR15, AnimIdsR15 = pcall(require, r15Mod)
+end
+if not okR15 or type(AnimIdsR15) ~= "table" then AnimIdsR15 = {} end
+LocalAnimations.UploadedR15 = AnimIdsR15
+
 local FOLDERS = {
-	Player = function() return ReplicatedStorage:WaitForChild("PlayerAnimSaves", 10) end,
+	Player = function() return ReplicatedStorage:FindFirstChild("PlayerAnimSaves") or ReplicatedStorage:WaitForChild("PlayerAnimSaves", 5) end,
 	Zombie = function()
-		local zws = ReplicatedStorage:WaitForChild("ZombieWaveSystemV1", 10)
-		return zws and zws:WaitForChild("AnimSaves", 10)
+		local zws = ReplicatedStorage:FindFirstChild("ZombieWaveSystemV1") or ReplicatedStorage:WaitForChild("ZombieWaveSystemV1", 5)
+		return zws and (zws:FindFirstChild("AnimSaves") or zws:WaitForChild("AnimSaves", 5))
 	end,
-	Weapon = function() return ReplicatedStorage:WaitForChild("WeaponAnimSaves", 10) end,
+	Weapon = function() return ReplicatedStorage:FindFirstChild("WeaponAnimSaves") or ReplicatedStorage:WaitForChild("WeaponAnimSaves", 5) end,
 }
 
--- Old uploaded IDs that this experience can't load -> local clip to use instead.
+local FOLDERS_R15 = {
+	Player = function() return ReplicatedStorage:FindFirstChild("PlayerAnimSavesR15") end,
+	Weapon = function() return ReplicatedStorage:FindFirstChild("WeaponAnimSavesR15") end,
+}
+
 LocalAnimations.Remap = {
 	["94226869585705"]  = "Player/Idle",
 	["136437868986626"] = "Player/Walk Forward",
@@ -50,59 +59,115 @@ LocalAnimations.Remap = {
 	["139875934991845"] = "Player/Parry",
 }
 
-local cache = {}
-
-function LocalAnimations.get(path)
-	if type(path) ~= "string" then return nil end
-	local cached = cache[path]
-	if cached ~= nil then return cached or nil end
-	local uploaded = AnimIds[path]
-	if type(uploaded) == "table" then uploaded = uploaded.id end
-	if type(uploaded) == "string" and uploaded:match("%d+") then
-		cache[path] = uploaded
-		return uploaded
-	end
-
-	local folderName, clipName = path:match("^(%w+)/(.+)$")
-	local getFolder = folderName and FOLDERS[folderName]
-	local folder = getFolder and getFolder()
-	-- Any AnimationClip works: KeyframeSequence or the newer CurveAnimation.
-	local kfs = nil
-	if folder then
-		for _, child in ipairs(folder:GetChildren()) do
-			if child.Name == clipName and child:IsA("AnimationClip") then
-				kfs = child
-				break
-			end
-		end
-	end
-
-	local id = false
-	if kfs then
-		local ok, result = pcall(function()
-			return AnimationClipProvider:RegisterAnimationClip(kfs)
-		end)
-		if ok and result then
-			id = result
-		else
-			warn("[LocalAnimations] Could not register " .. path .. ": " .. tostring(result))
-		end
-	else
-		warn("[LocalAnimations] Missing clip " .. path)
-	end
-	cache[path] = id
-	return id or nil
+local R6_ID_TO_PATH = {}
+for path, entry in pairs(AnimIds) do
+	local idStr = type(entry) == "table" and entry.id or entry
+	local num = type(idStr) == "string" and idStr:match("(%d+)%s*$")
+	if num then R6_ID_TO_PATH[num] = path end
 end
 
-function LocalAnimations.resolve(animId)
+function LocalAnimations.isR15(rig)
+	if rig == Enum.HumanoidRigType.R15 or rig == "R15" or rig == true then return true end
+	if rig == Enum.HumanoidRigType.R6 or rig == "R6" or rig == false then return false end
+	if typeof(rig) == "Instance" then
+		if rig:IsA("Humanoid") then
+			return rig.RigType == Enum.HumanoidRigType.R15
+		elseif rig:IsA("Model") then
+			local hum = rig:FindFirstChildOfClass("Humanoid")
+			return hum ~= nil and hum.RigType == Enum.HumanoidRigType.R15
+		end
+	end
+	if RunService:IsClient() then
+		local lp = Players.LocalPlayer
+		local char = lp and lp.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			return hum.RigType == Enum.HumanoidRigType.R15
+		end
+	end
+	return false
+end
+
+local cache = {}
+
+local function lookupUploaded(tbl, path)
+	local uploaded = tbl[path]
+	if type(uploaded) == "table" then uploaded = uploaded.id end
+	if type(uploaded) == "string" and uploaded:match("%d+") then
+		return uploaded
+	end
+	return nil
+end
+
+local function registerFromFolder(folderMap, path)
+	local folderName, clipName = path:match("^(%w+)/(.+)$")
+	local getFolder = folderName and folderMap[folderName]
+	local folder = getFolder and getFolder()
+	if not folder then return nil end
+	local kfs = nil
+	for _, child in ipairs(folder:GetChildren()) do
+		if child.Name == clipName and child:IsA("AnimationClip") then
+			kfs = child
+			break
+		end
+	end
+	if not kfs then return nil end
+	local ok, result = pcall(function()
+		return AnimationClipProvider:RegisterAnimationClip(kfs)
+	end)
+	if ok and result then return result end
+	warn("[LocalAnimations] Could not register " .. path .. ": " .. tostring(result))
+	return nil
+end
+
+function LocalAnimations.get(path, rig)
+	if type(path) ~= "string" then return nil end
+	local isZombie = (path:sub(1, 7) == "Zombie/")
+	local wantR15 = (not isZombie) and LocalAnimations.isR15(rig)
+	local ckey = (wantR15 and "R15:" or "R6:") .. path
+	local cached = cache[ckey]
+	if cached ~= nil then return cached or nil end
+
+	if wantR15 then
+		local r15Id = lookupUploaded(AnimIdsR15, path) or registerFromFolder(FOLDERS_R15, path)
+		if r15Id then
+			cache[ckey] = r15Id
+			return r15Id
+		end
+	end
+
+	local r6Id = lookupUploaded(AnimIds, path) or registerFromFolder(FOLDERS, path)
+	if r6Id then
+		cache[ckey] = r6Id
+		return r6Id
+	end
+
+	warn("[LocalAnimations] Missing clip " .. path)
+	cache[ckey] = false
+	return nil
+end
+
+function LocalAnimations.getBoth(path)
+	return LocalAnimations.get(path, "R6"), LocalAnimations.get(path, "R15")
+end
+
+function LocalAnimations.resolve(animId, rig)
 	if type(animId) ~= "string" then return animId end
 	if animId:sub(1, 6) == "local:" then
-		return LocalAnimations.get(animId:sub(7)) or "rbxassetid://0"
+		return LocalAnimations.get(animId:sub(7), rig) or "rbxassetid://0"
 	end
 	local num = animId:match("(%d+)%s*$")
-	local path = num and LocalAnimations.Remap[num]
-	if path then
-		return LocalAnimations.get(path) or animId
+	if num then
+		local remapPath = LocalAnimations.Remap[num]
+		if remapPath then
+			return LocalAnimations.get(remapPath, rig) or animId
+		end
+		if LocalAnimations.isR15(rig) then
+			local r6Path = R6_ID_TO_PATH[num]
+			if r6Path and r6Path:sub(1, 7) ~= "Zombie/" then
+				return LocalAnimations.get(r6Path, "R15") or animId
+			end
+		end
 	end
 	return animId
 end

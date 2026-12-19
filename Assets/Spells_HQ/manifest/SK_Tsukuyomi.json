@@ -1,0 +1,58 @@
+{
+  "name": "SK_Tsukuyomi",
+  "total_tris": 20480,
+  "max_part_tris": 12320,
+  "roblox_valid": true,
+  "parts": {
+    "SK_Tsukuyomi_Moon": {
+      "group": "Moon",
+      "mat": "BloodMoon",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 12320
+    },
+    "SK_Tsukuyomi_MoonVeins": {
+      "group": "MoonVeins",
+      "mat": "GlowCrimson",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 1612
+    },
+    "SK_Tsukuyomi_Crescent": {
+      "group": "Crescent",
+      "mat": "MoonSilver",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 1148
+    },
+    "SK_Tsukuyomi_ClockRing": {
+      "group": "ClockRing",
+      "mat": "MoonSilver",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 4608
+    },
+    "SK_Tsukuyomi_HourMarks": {
+      "group": "HourMarks",
+      "mat": "SacredGold",
+      "role": "solid",
+      "custom_uv": false,
+      "tris": 264
+    },
+    "SK_Tsukuyomi_TimeRunes": {
+      "group": "TimeRunes",
+      "mat": "GlowCrimson",
+      "role": "glow",
+      "custom_uv": false,
+      "tris": 528
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\fbx\\SK_Tsukuyomi.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Tsukuyomi_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Tsukuyomi_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Tsukuyomi_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Tsukuyomi_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Tsukuyomi.png"
+}

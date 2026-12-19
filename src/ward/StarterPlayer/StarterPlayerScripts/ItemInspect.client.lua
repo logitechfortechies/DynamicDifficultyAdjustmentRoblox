@@ -2,24 +2,29 @@
 --
 -- RE-style 3D inspect view: the item turns slowly in the middle of the
 -- screen, you can drag it round and zoom in, and its name and description sit
--- in a panel at the bottom right. Models come from HorrorGame.InspectModels
--- (copies of the pickup models) or the weapon viewmodels; anything without a
--- model shows its icon instead.
+-- in a panel at the bottom right. Models come from HorrorGame.WeaponSkins (for
+-- equipped 3D firearm skins), HorrorGame.WeaponModel, or HorrorGame.InspectModels;
+-- anything without a model shows its icon instead.
 --
 -- API: _G.InspectItem(itemId, opts)   opts.header = "KEY ITEM OBTAINED" (optional)
+--                                     opts.skinId = "WS_..." (optional override)
 -- Opened from the inventory (EXAMINE / click the preview) and automatically
 -- when a key item is picked up (PickupClient).
 --
 -- Controls: [Drag] / [A D W S] rotate, [Wheel] zoom, [R] reset, [Backspace] close.
 
+local Players           = game:GetService("Players")
 local RunService        = game:GetService("RunService")
 local UIS               = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local LocalPlayer  = Players.LocalPlayer
 local HG           = ReplicatedStorage:WaitForChild("HorrorGame")
 local Modules      = HG:WaitForChild("Modules")
 local MenuKit      = require(Modules:WaitForChild("MenuKit"))
 local ItemRegistry = require(Modules:WaitForChild("ItemRegistry"))
+local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
+if not okCos then CosmeticCatalog = nil end
 
 local C = MenuKit.C
 local frame, text, new, tween = MenuKit.frame, MenuKit.text, MenuKit.new, MenuKit.tween
@@ -27,6 +32,20 @@ local frame, text, new, tween = MenuKit.frame, MenuKit.text, MenuKit.new, MenuKi
 local FOV = 26
 local SPIN = 0.35        -- idle spin, radians per second
 local IDLE_AFTER = 1.6   -- seconds without input before the idle spin resumes
+
+local DEFAULT_AMBIENT = Color3.fromRGB(165, 168, 174)
+local DEFAULT_LIGHT   = Color3.fromRGB(255, 248, 236)
+local SKIN_AMBIENT    = Color3.fromRGB(235, 240, 248)
+local SKIN_LIGHT      = Color3.fromRGB(255, 252, 244)
+
+local RARITY_COLORS = {
+	MilSpec    = Color3.fromRGB(95, 140, 255),
+	Restricted = Color3.fromRGB(164, 96, 255),
+	Classified = Color3.fromRGB(232, 78, 224),
+	Covert     = Color3.fromRGB(246, 86, 78),
+	Mythic     = Color3.fromRGB(255, 206, 68),
+	Sovereign  = Color3.fromRGB(115, 255, 228),
+}
 
 ---------------------------------------------------------------------------
 -- UI
@@ -42,8 +61,8 @@ new("UIGradient", { Parent = glow, Transparency = NumberSequence.new({
 	NumberSequenceKeypoint.new(0.65, 0.65), NumberSequenceKeypoint.new(1, 1) }) })
 
 local vf = new("ViewportFrame", { Name = "View", Size = UDim2.fromOffset(1400, 900), Position = UDim2.fromOffset(960, 500),
-	AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 150, 155),
-	LightColor = Color3.fromRGB(255, 248, 236), LightDirection = Vector3.new(-0.6, -1, -0.8), ZIndex = 3, Parent = root })
+	AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Ambient = DEFAULT_AMBIENT,
+	LightColor = DEFAULT_LIGHT, LightDirection = Vector3.new(-0.55, -0.85, -0.8), ZIndex = 3, Parent = root })
 local cam = new("Camera", { FieldOfView = FOV, Parent = vf })
 vf.CurrentCamera = cam
 local iconFallback = new("ImageLabel", { Size = UDim2.fromOffset(300, 300), Position = UDim2.fromOffset(960, 500),
@@ -52,11 +71,14 @@ local iconFallback = new("ImageLabel", { Size = UDim2.fromOffset(300, 300), Posi
 local header = text(root, "", { font = MenuKit.oswald(), size = 26, color = C.AMBER, sz = UDim2.fromOffset(900, 34),
 	pos = UDim2.fromOffset(960, 70), anchor = Vector2.new(0.5, 0), x = Enum.TextXAlignment.Center, z = 4 })
 
-local info = frame(root, { Name = "Info", Position = UDim2.fromOffset(1290, 720), Size = UDim2.fromOffset(540, 200),
+local info = frame(root, { Name = "Info", Position = UDim2.fromOffset(1290, 720), Size = UDim2.fromOffset(540, 210),
 	BackgroundColor3 = C.INK, BackgroundTransparency = 0.3, ZIndex = 4 })
 MenuKit.stroke(info, C.LINE, 0.55)
 local iName = text(info, "", { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 24, sz = UDim2.new(1, -48, 0, 32),
-	pos = UDim2.fromOffset(24, 18), z = 5 })
+	pos = UDim2.fromOffset(24, 16), z = 5 })
+local iSkin = text(info, "", { font = MenuKit.oswald(), size = 16, color = C.AMBER, sz = UDim2.new(1, -48, 0, 22),
+	pos = UDim2.fromOffset(24, 48), z = 5 })
+iSkin.Visible = false
 local iDesc = text(info, "", { size = 18, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top,
 	sz = UDim2.new(1, -48, 1, -66), pos = UDim2.fromOffset(24, 56), z = 5 })
 
@@ -67,25 +89,80 @@ local closeBtn = MenuKit.button(root, "\u{00D7}  CLOSE", { size = 15, color = C.
 closeBtn.TextXAlignment = Enum.TextXAlignment.Left
 
 ---------------------------------------------------------------------------
--- Model + camera
+-- Model + skin resolution + camera
 ---------------------------------------------------------------------------
 local model, baseRel, radius = nil, nil, 1
 local yaw, pitch, zoom = 0, 0, 1
 local lastInput = 0
 local dragging, dragLast = false, nil
 local isOpen = false
+local currentItemId, currentOpts = nil, nil
 
-local function findModel(id)
+local function resolveEquippedWeaponSkin(id, opts)
 	local reg = ItemRegistry.get(id)
-	local wm = HG:FindFirstChild("WeaponModel")
-	if reg and reg.isWeapon and reg.modelName and wm then
-		local gun = wm:FindFirstChild(reg.modelName)
-		if gun then return gun end
+	if not (reg and reg.isWeapon and CosmeticCatalog) then return nil end
+	local weaponId = reg.weaponId or id
+	local skinId = (opts and opts.skinId) or (LocalPlayer and tostring(LocalPlayer:GetAttribute("WeaponSkin_" .. weaponId) or "Standard")) or "Standard"
+	if skinId == "" or skinId == "Standard" then return nil end
+	local sk = CosmeticCatalog.get("WeaponSkins", skinId)
+	if sk and (sk.weapon == weaponId or (opts and opts.skinId)) then
+		return sk
+	end
+	return nil
+end
+
+local function findModel(id, opts)
+	local reg = ItemRegistry.get(id)
+	local wm = HG:FindFirstChild("WeaponModel") or HG:FindFirstChild("WeaponModels")
+	if reg and reg.isWeapon then
+		local sk = resolveEquippedWeaponSkin(id, opts)
+		if sk and sk.model then
+			local sf = HG:FindFirstChild("WeaponSkins")
+			local skinModel = sf and sf:FindFirstChild(sk.model)
+			if skinModel then return skinModel, sk end
+		end
+		if CosmeticCatalog and CosmeticCatalog.resolveWeaponSource and not (opts and opts.skinId) then
+			local resolved = CosmeticCatalog.resolveWeaponSource(LocalPlayer, reg.weaponId or id, reg.modelName)
+			if resolved then return resolved, sk end
+		end
+		if reg.modelName and wm then
+			local gun = wm:FindFirstChild(reg.modelName)
+			if gun then return gun, nil end
+		end
 	end
 	local f = HG:FindFirstChild("InspectModels")
 	local m = f and f:FindFirstChild(id)
-	if m then return m end
-	return wm and wm:FindFirstChild(id)
+	if m then return m, nil end
+	local veh = HG:FindFirstChild("Vehicles")
+	local vm = veh and veh:FindFirstChild("TLN_" .. id)
+	if vm then return vm, nil end
+	return wm and wm:FindFirstChild(id), nil
+end
+
+local function visibleBounds(m)
+	local minV = Vector3.new(math.huge, math.huge, math.huge)
+	local maxV = Vector3.new(-math.huge, -math.huge, -math.huge)
+	local any = false
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") and p.Transparency < 0.98 then
+			any = true
+			local cf, h = p.CFrame, p.Size * 0.5
+			for sx = -1, 1, 2 do
+				for sy = -1, 1, 2 do
+					for sz = -1, 1, 2 do
+						local wp = cf:PointToWorldSpace(Vector3.new(h.X * sx, h.Y * sy, h.Z * sz))
+						minV = minV:Min(wp)
+						maxV = maxV:Max(wp)
+					end
+				end
+			end
+		end
+	end
+	if not any then
+		local cf, sz = m:GetBoundingBox()
+		return cf.Position, sz
+	end
+	return (minV + maxV) * 0.5, (maxV - minV)
 end
 
 local function clear()
@@ -102,10 +179,10 @@ local function place()
 	cam.CFrame = CFrame.lookAt(Vector3.new(0, 0, dist), Vector3.zero)
 end
 
-local function load(id)
+local function load(id, opts)
 	clear()
-	local src = findModel(id)
-	if not src then return false end
+	local src, skin = findModel(id, opts)
+	if not src then return false, nil end
 	local c = src:Clone()
 	if c:IsA("BasePart") then
 		local m = Instance.new("Model")
@@ -113,22 +190,81 @@ local function load(id)
 		m.PrimaryPart = c
 		c = m
 	end
+	local keepHandle = nil
 	for _, d in ipairs(c:GetDescendants()) do
-		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ProximityPrompt") or d:IsA("Light") or d:IsA("ParticleEmitter") then
+		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ProximityPrompt") or d:IsA("Light")
+			or d:IsA("ParticleEmitter") or d:IsA("JointInstance") or d:IsA("WeldConstraint")
+		then
 			d:Destroy()
 		elseif d:IsA("BasePart") then
-			d.Anchored = true
+			local lname = d.Name:lower()
+			if lname == "end" then
+				d:Destroy()
+			else
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanTouch = false
+				d.CanQuery = false
+				d.CastShadow = false
+				if lname == "handle" then
+					d.Transparency = 1
+					keepHandle = d
+				end
+			end
 		end
 	end
-	local cf, size = c:GetBoundingBox()
-	-- bounding box onto the world axes, longest side across the screen
+	if keepHandle then
+		c.PrimaryPart = keepHandle
+	end
+
+	-- Bright studio lighting for firearms & custom 3D skins so PBR SurfaceAppearances pop clearly
+	local reg = ItemRegistry.get(id)
+	local isGun = reg and reg.isWeapon
+	if skin and skin.model then
+		local fx = CosmeticCatalog and CosmeticCatalog.WEAPON_FX and CosmeticCatalog.WEAPON_FX[skin.model]
+		vf.Ambient = SKIN_AMBIENT
+		vf.LightColor = fx and SKIN_LIGHT:Lerp(fx.primary, fx.tier == "Mythic" and 0.24 or 0.14) or SKIN_LIGHT
+		glow.BackgroundColor3 = (fx and fx.primary) or skin.swatch or Color3.fromRGB(70, 74, 80)
+	elseif isGun then
+		vf.Ambient = SKIN_AMBIENT
+		vf.LightColor = SKIN_LIGHT
+		glow.BackgroundColor3 = Color3.fromRGB(70, 74, 80)
+	else
+		vf.Ambient = DEFAULT_AMBIENT
+		vf.LightColor = DEFAULT_LIGHT
+		glow.BackgroundColor3 = Color3.fromRGB(70, 74, 80)
+	end
+
+	-- Compute tight visible bounds so invisible Handle parts never skew centering or zoom
+	local ctr, size = visibleBounds(c)
 	local align = CFrame.new()
 	if size.Z > size.X and size.Z >= size.Y then align = CFrame.Angles(0, math.rad(90), 0) end
-	baseRel = align * cf:Inverse() * c:GetPivot()
+	baseRel = align * CFrame.new(-ctr) * c:GetPivot()
 	radius = math.max(0.15, size.Magnitude / 2)
 	c.Parent = vf
 	model = c
-	return true
+	return true, skin
+end
+
+local function applyInfoPanel(itemId, reg, skin, opts)
+	iName.Text = reg.name or itemId
+	header.Text = (opts and opts.header) or ""
+	header.Visible = (opts and opts.header) ~= nil
+
+	if skin then
+		local rarLabel = skin.rarity and string.upper(skin.rarity) or "SKIN"
+		iSkin.Text = string.format("%s  ·  %s", string.upper(skin.name or skin.id), rarLabel)
+		iSkin.TextColor3 = (skin.rarity and RARITY_COLORS[skin.rarity]) or skin.swatch or C.AMBER
+		iSkin.Visible = true
+		iDesc.Position = UDim2.fromOffset(24, 76)
+		iDesc.Size = UDim2.new(1, -48, 1, -86)
+		iDesc.Text = (skin.desc and skin.desc ~= "") and skin.desc or (reg.description or "")
+	else
+		iSkin.Visible = false
+		iDesc.Position = UDim2.fromOffset(24, 56)
+		iDesc.Size = UDim2.new(1, -48, 1, -66)
+		iDesc.Text = reg.description or ""
+	end
 end
 
 local function reset()
@@ -142,6 +278,8 @@ end
 local function close()
 	if not isOpen then return end
 	isOpen = false
+	currentItemId = nil
+	currentOpts = nil
 	dragging = false
 	gui.Enabled = false
 	clear()
@@ -170,11 +308,10 @@ local function open(itemId, opts)
 		return
 	end
 	pendingOpen = nil
-	iName.Text = reg.name or itemId
-	iDesc.Text = reg.description or ""
-	header.Text = opts.header or ""
-	header.Visible = opts.header ~= nil
-	local has3d = load(itemId)
+	currentItemId = itemId
+	currentOpts = opts
+	local has3d, skin = load(itemId, opts)
+	applyInfoPanel(itemId, reg, skin, opts)
 	vf.Visible = has3d
 	iconFallback.Visible = not has3d
 	if not has3d then MenuKit.setIcon(iconFallback, reg.icon) end
@@ -191,6 +328,22 @@ local function open(itemId, opts)
 		tween(info, 0.35, { Position = UDim2.fromOffset(1290, 720) }, Enum.EasingStyle.Quint)
 		MenuKit.sound(MenuKit.SND.click, 0.3)
 	end
+end
+
+-- Live-update the 3D inspect preview if the player swaps their equipped skin for this weapon
+if LocalPlayer then
+	LocalPlayer.AttributeChanged:Connect(function(attr)
+		if not isOpen or not currentItemId then return end
+		if attr:sub(1, 11) ~= "WeaponSkin_" then return end
+		local reg = ItemRegistry.get(currentItemId)
+		if not (reg and reg.isWeapon) then return end
+		if attr:sub(12) ~= (reg.weaponId or currentItemId) then return end
+		local has3d, skin = load(currentItemId, currentOpts)
+		applyInfoPanel(currentItemId, reg, skin, currentOpts)
+		vf.Visible = has3d
+		iconFallback.Visible = not has3d
+		place()
+	end)
 end
 
 _G.InspectItem = open

@@ -121,6 +121,57 @@ GunKit.MELEE = {
 	},
 }
 
+-- MELEE_V3 (Dec 19 2026): the v3 melee remodels built on Dec 18 (Assets\Weapons_v3\src\knife3.py / axe3.py /
+-- crowbar3.py in a background Blender, 2K PBR in Assets\Weapons_v3\tex), uploaded Dec 19. Same group names and
+-- in-hand lengths as the default melee above; ids also in Tools\melee_asset_ids_v3.json.
+GunKit.MELEE_V3 = {
+	CombatKnife = { asset = 99387860536577, length = 1.78, -- Bowie: brass guard and pommel, stacked leather grip
+		tex = { color = 72109714659388, normal = 89431677212162, rough = 118374514045451, metal = 94142346766191 }, looks = {} },
+	FireAxe = { asset = 110080412317215, length = 2.6, -- red fire axe, ash haft, black cloth wrap
+		tex = { color = 110950795956110, normal = 130254876784148, rough = 135651183040555, metal = 96414926503171 }, looks = {} },
+	Crowbar = { asset = 84679203304121, length = 3.6, -- hex wrecking bar, worn red paint, taped grip
+		tex = { color = 79462204034609, normal = 79529155932959, rough = 97593771354833, metal = 88369198401786 }, looks = {} },
+}
+-- (Dec 19) Alex: keep the Nov 12 melee as the default; these v3 models are melee skins (GunKit.buildMeleeSkin).
+
+-- V3_BEGIN (Dec 18 2026): v3 remodels from Blender (Assets\Weapons_v3\src\*3.py, built in a background Blender,
+-- textures in Assets\Weapons_v3\tex). Flat-slab parts reshaped, strong material contrast (black nitride /
+-- stainless / gold TiN / FDE / walnut / rosewood ...). Each `length` keeps the gun's previous in-hand size
+-- (same Scale as the Nov 17 model). The entries above are the previous versions; their built models are in
+-- ServerStorage.WeaponBackup.Dec18_TLN_*. To roll one back, delete its line here and rebuild.
+GunKit.V3 = {
+	Judge = { asset = 132809386836101, length = 1.774,
+		tex = { color = 101949769718331, normal = 79626684546509, rough = 71817628649681, metal = 74190956128431 },
+		looks = {} }, -- (Dec 19) the fibre sight uses its baked red paint, no Neon
+	USP = { asset = 133928811177660, length = 1.449,
+		tex = { color = 77109465011792, normal = 130312525179103, rough = 95402654661813, metal = 135664219030169 },
+		looks = {} },
+	Magnum = { asset = 138105047134898, length = 2.275,
+		tex = { color = 81772115277405, normal = 82209335207443, rough = 127040711915961, metal = 76765210805506 },
+		looks = {} }, -- (Dec 19) the vent inserts use their baked red paint, no Neon
+	SMG = { asset = 135132426287519, length = 1.728, -- stock shortened by 2.7": shorter overall at the same in-hand size
+		tex = { color = 137202704055445, normal = 79751779098443, rough = 104438146812544, metal = 114708627425435 },
+		looks = {} },
+	Shotgun = { asset = 92253016218527, length = 4.6,
+		tex = { color = 89461665839211, normal = 130709231618053, rough = 95116868571732, metal = 135589660050784 },
+		looks = {} },
+	HuntingRifle = { asset = 89379860677703, length = 5.100,
+		tex = { color = 104709734836489, normal = 122667448315027, rough = 121192603736341, metal = 87567944590400 },
+		notex = { Lens = true }, looks = { Lens = { rgb(70, 100, 130), M.Glass, transparency = 0.25, reflectance = 0.3 } } },
+	Marakov = { asset = 73899037288669, length = 1.360,
+		tex = { color = 137884334112138, normal = 77226577822895, rough = 131861909305748, metal = 124788677198645 },
+		looks = {} },
+	M4 = { asset = 117855108097315, length = 4.400,
+		tex = { color = 82002121570342, normal = 84656679598247, rough = 80222738181125, metal = 124950961775370 },
+		notex = { Lens = true, LightLens = true }, -- (Dec 19) reticle: baked red paint, no Neon
+		looks = {
+			Lens = { rgb(110, 140, 150), M.Glass, transparency = 0.6, reflectance = 0.15 },
+			LightLens = { rgb(236, 236, 226), M.Glass, transparency = 0.15 },
+		} },
+	-- V3_END
+}
+for key, spec in pairs(GunKit.V3) do GunKit.GUNS[key] = spec end
+
 local function folder()
 	return ReplicatedStorage.HorrorGame:WaitForChild("WeaponModel")
 end
@@ -302,6 +353,53 @@ function GunKit.buildAll()
 	end
 	table.sort(out)
 	return out
+end
+
+-- SKINS_BEGIN (Dec 19 2026): weapon skins on the v3 guns. A skin is its gun's v3 mesh (GunKit.GUNS[gun].asset) with its
+-- own baked maps (Assets\Weapons_v3\src\skin3.py + bgskin.py; ids also in Tools\skin_asset_ids_v3.json), built into
+-- HorrorGame.WeaponSkins under the skin id by GunKit.buildSkin(id). The old skin models were exported to
+-- Assets\Backup\Dec19_Lobby (.rbxm) before they were replaced.
+GunKit.SKINS = {
+	WS_USP_Printstream = { gun = "USP", tex = { color = 77094893454242, normal = 117600288696133, rough = 103647986790674, metal = 127977765474295 } },
+	WS_Marakov_NightOps = { gun = "Marakov", tex = { color = 125845721322812, normal = 87350502638874, rough = 133987273507478, metal = 138149769307069 } },
+	WS_SMG_Hazard = { gun = "SMG", tex = { color = 81067532431034, normal = 123880832408083, rough = 128663259426439, metal = 71993459459462 } },
+	WS_Judge_SakuraBrass = { gun = "Judge", tex = { color = 72073189682845, normal = 88991401715310, rough = 71084645529056, metal = 128153483457660 } },
+	WS_Rifle_CedarStalker = { gun = "HuntingRifle", tex = { color = 85141075898253, normal = 88244066725499, rough = 92252077392931, metal = 80251462206613 } },
+	WS_Shotgun_Damascus = { gun = "Shotgun", tex = { color = 93004491591324, normal = 103096344602557, rough = 84593486711007, metal = 75327888526371 } },
+	WS_M4_KitsuneAzure = { gun = "M4", tex = { color = 129057478749954, normal = 123024949324033, rough = 116716481796463, metal = 98628976921392 } },
+	WS_Magnum_Raijin = { gun = "Magnum", tex = { color = 101101297970218, normal = 99328105640907, rough = 77902163972431, metal = 132681046628275 } },
+	WS_SMG_YomiCrimson = { gun = "SMG", tex = { color = 71995445704820, normal = 103103197597357, rough = 84410713135599, metal = 135900223681495 } },
+	WS_Rifle_HisameFrost = { gun = "HuntingRifle", tex = { color = 96956816037683, normal = 115608929587402, rough = 98341105216705, metal = 103303899576532 } },
+	WS_Shotgun_Kagutsuchi = { gun = "Shotgun", tex = { color = 87276691575394, normal = 104353995776941, rough = 103872849290084, metal = 70937491805842 } },
+	WS_M4_OniShogun = { gun = "M4", tex = { color = 100867107953475, normal = 116026344661485, rough = 91073862772202, metal = 136753801885006 } },
+	WS_Magnum_Amaterasu = { gun = "Magnum", tex = { color = 116413437173757, normal = 128707187746006, rough = 79077633728507, metal = 109955124494704 } },
+	WS_M4_Futsunushi = { gun = "M4", tex = { color = 118076934055541, normal = 103232437602316, rough = 135283019536056, metal = 71452054018968 } },
+	WS_M4_Tenku = { gun = "M4", tex = { color = 98004645750596, normal = 103927319590998, rough = 118377985160125, metal = 76627943210064 } },
+	WS_Shotgun_Hanafubuki = { gun = "Shotgun", tex = { color = 129034675178662, normal = 76544770920324, rough = 136407573624769, metal = 138197273009702 } },
+	-- SKINS_END
+}
+function GunKit.buildSkin(id)
+	local sk = GunKit.SKINS[id]
+	assert(sk, "no skin " .. tostring(id))
+	local base = GunKit.GUNS[sk.gun]
+	assert(base, "no gun " .. tostring(sk.gun))
+	local spec = table.clone(base)
+	spec.tex = sk.tex
+	local model, scale = GunKit.build(sk.gun, spec, ReplicatedStorage.HorrorGame:WaitForChild("WeaponSkins"), id)
+	model:SetAttribute("SkinOf", sk.gun)
+	return model, scale
+end
+
+-- Melee skins (Dec 19 2026): the v3 melee models (GunKit.MELEE_V3) as skins of the default melee, built into
+-- HorrorGame.WeaponSkins under the skin id (CosmeticCatalog WeaponSkins items with weapon = the melee item id).
+-- Same in-hand length as the default, so MeleeServer.showWeapon can swap one for the other.
+GunKit.MELEE_SKINS = { WS_Knife_Bowie = "CombatKnife", WS_Axe_FireBrigade = "FireAxe", WS_Crowbar_Wrecker = "Crowbar" }
+function GunKit.buildMeleeSkin(skinName)
+	local itemId = GunKit.MELEE_SKINS[skinName]
+	assert(itemId, "no melee skin " .. tostring(skinName))
+	local model, scale = GunKit.build(itemId, GunKit.MELEE_V3[itemId], ReplicatedStorage.HorrorGame:WaitForChild("WeaponSkins"), skinName)
+	model:SetAttribute("MeleeSkinOf", itemId)
+	return model, scale
 end
 
 return GunKit

@@ -1,5 +1,5 @@
 -- CosmeticCatalog
--- Shared catalog of High-Poly 3D Weapon Skins (14 custom Blender PBR models across all 8 firearms),
+-- Shared catalog of High-Poly 3D Weapon Skins (14 on the v3 firearms + 3 v3 melee models, all baked Blender PBR, no glow),
 -- Flashlight Lenses, and Survivor Titles.
 -- Used by CosmeticService, LootboxService, WeaponDisplayService, WeaponController, CosmeticClient, ArmoryUI, LootboxUI.
 
@@ -85,6 +85,10 @@ Catalog.WEAPONS = {
 	{ id = "USP",          name = "USP .45",       baseModel = "TLN_USP" },
 	{ id = "Handgun",      name = "Marakov",       baseModel = "TLN_Marakov" },
 	{ id = "Judge",        name = "Engraved .410", baseModel = "TLN_Judge" },
+	-- (Dec 19 2026) melee weapons take skins too: MeleeServer shows the equipped skin model (HorrorGame.WeaponSkins)
+	{ id = "CombatKnife",  name = "Combat Knife",  baseModel = nil, melee = true },
+	{ id = "FireAxe",      name = "Fire Axe",      baseModel = nil, melee = true },
+	{ id = "Crowbar",      name = "Crowbar",       baseModel = nil, melee = true },
 }
 
 Catalog.WEAPONS_BY_ID = {}
@@ -114,9 +118,9 @@ Catalog.ITEMS = {
 			rarity = "MilSpec",
 			caseOnly = true,
 			price = 0,
-			desc = "Urban splinter-camo Marakov fitted with a fluted night suppressor and glowing tritium sights.",
+			desc = "Urban splinter-camo cerakote Marakov with blacked-out controls and a stippled black grip.",
 			swatch = Color3.fromRGB(75, 105, 255),
-			icon = "rbxassetid://120789536337204",
+			icon = "rbxassetid://94800956390221",
 		},
 		{
 			id = "WS_SMG_Hazard",
@@ -126,9 +130,9 @@ Catalog.ITEMS = {
 			rarity = "MilSpec",
 			caseOnly = true,
 			price = 0,
-			desc = "Subway maintenance hazard-striped Uzi with tactical side rails and a slotted muzzle brake.",
+			desc = "Subway-maintenance Uzi in worn yellow-and-black hazard paint over a black lower.",
 			swatch = Color3.fromRGB(240, 178, 28),
-			icon = "rbxassetid://82671737278267",
+			icon = "rbxassetid://84145902427892",
 		},
 		{
 			id = "WS_Judge_SakuraBrass",
@@ -138,9 +142,9 @@ Catalog.ITEMS = {
 			rarity = "MilSpec",
 			caseOnly = true,
 			price = 0,
-			desc = "Scale-engraved antique brass revolver paired with lacquered sakura cherrywood grip panels.",
+			desc = "Scroll-engraved antique brass revolver with lacquered sakura cherrywood grips.",
 			swatch = Color3.fromRGB(218, 168, 74),
-			icon = "rbxassetid://108833269069823",
+			icon = "rbxassetid://120047907541693",
 		},
 		{
 			id = "WS_Rifle_CedarStalker",
@@ -150,11 +154,47 @@ Catalog.ITEMS = {
 			rarity = "MilSpec",
 			caseOnly = true,
 			price = 0,
-			desc = "Weathered mountain cedar stock bound with shrine cloth wraps along the barrel and scope.",
+			desc = "Weathered mountain-cedar stock on an olive-parkerised action and scope.",
 			swatch = Color3.fromRGB(150, 92, 54),
-			icon = "rbxassetid://78516806424494",
+			icon = "rbxassetid://127669107673729",
+		},
+		{
+			id = "WS_Axe_FireBrigade",
+			name = "Fire Brigade",
+			weapon = "FireAxe",
+			model = "WS_Axe_FireBrigade",
+			rarity = "MilSpec",
+			caseOnly = true,
+			price = 0,
+			desc = "Station-issue fire axe: chipped red head, honed steel edge, ash haft with a black cloth wrap.",
+			swatch = Color3.fromRGB(200, 40, 32),
+			icon = "rbxassetid://133434554042619",
+		},
+		{
+			id = "WS_Crowbar_Wrecker",
+			name = "Red Wrecker",
+			weapon = "Crowbar",
+			model = "WS_Crowbar_Wrecker",
+			rarity = "MilSpec",
+			caseOnly = true,
+			price = 0,
+			desc = "Hex-stock wrecking bar in worn red enamel with a taped grip and bright-ground claw.",
+			swatch = Color3.fromRGB(214, 58, 46),
+			icon = "rbxassetid://79319287223805",
 		},
 		-- RESTRICTED (PURPLE)
+		{
+			id = "WS_Knife_Bowie",
+			name = "Brass Bowie",
+			weapon = "CombatKnife",
+			model = "WS_Knife_Bowie",
+			rarity = "Restricted",
+			caseOnly = true,
+			price = 0,
+			desc = "Clip-point Bowie with a fullered blade, brass guard and pommel, and a stacked-leather grip.",
+			swatch = Color3.fromRGB(196, 150, 70),
+			icon = "rbxassetid://115927709115181",
+		},
 		{
 			id = "WS_USP_Printstream",
 			name = "Printstream Ivory",
@@ -163,9 +203,9 @@ Catalog.ITEMS = {
 			rarity = "Restricted",
 			caseOnly = true,
 			price = 0,
-			desc = "Pearlescent bone-ivory slide etched with vermilion lines, match compensator, and cyan night sights.",
+			desc = "Pearl-white slide and frame flowing with black and vermilion print lines, blacked-out controls.",
 			swatch = Color3.fromRGB(232, 228, 222),
-			icon = "rbxassetid://97121313006008",
+			icon = "rbxassetid://130271638090523",
 		},
 		{
 			id = "WS_Shotgun_Damascus",
@@ -175,9 +215,9 @@ Catalog.ITEMS = {
 			rarity = "Restricted",
 			caseOnly = true,
 			price = 0,
-			desc = "Cold-forged folded Damascus steel pump shotgun topped with a perforated barrel heatshield.",
+			desc = "Folded Damascus-steel receiver and barrel over a polished ebony stock.",
 			swatch = Color3.fromRGB(115, 138, 165),
-			icon = "rbxassetid://87563966579039",
+			icon = "rbxassetid://70715432888926",
 		},
 		{
 			id = "WS_M4_KitsuneAzure",
@@ -187,9 +227,9 @@ Catalog.ITEMS = {
 			rarity = "Restricted",
 			caseOnly = true,
 			price = 0,
-			desc = "Porcelain-and-indigo carbine swirling with blue foxfire, twin fox-ear sight wings, and a dangling ofuda charm.",
+			desc = "Porcelain-white receiver brushed with indigo foxfire swirls, indigo furniture.",
 			swatch = Color3.fromRGB(70, 185, 255),
-			icon = "rbxassetid://118107514847839",
+			icon = "rbxassetid://114081582609576",
 		},
 		-- CLASSIFIED (PINK)
 		{
@@ -200,9 +240,9 @@ Catalog.ITEMS = {
 			rarity = "Classified",
 			caseOnly = true,
 			price = 0,
-			desc = "Forged cobalt-and-copper heavy revolver flanked by twin Tesla conductor rails and glowing plasma vents.",
+			desc = "Cobalt-blued heavy revolver engraved with copper lightning, copper cylinder and hammer.",
 			swatch = Color3.fromRGB(68, 175, 255),
-			icon = "rbxassetid://96684884481657",
+			icon = "rbxassetid://95321910722075",
 		},
 		{
 			id = "WS_SMG_YomiCrimson",
@@ -212,9 +252,9 @@ Catalog.ITEMS = {
 			rarity = "Classified",
 			caseOnly = true,
 			price = 0,
-			desc = "Cursed obsidian Uzi split by glowing Kegare fissures, crowned with serrated bone horns and a dark talisman.",
+			desc = "Glossy obsidian Uzi split by crimson-lacquered Kegare fissures.",
 			swatch = Color3.fromRGB(220, 46, 128),
-			icon = "rbxassetid://90846987136661",
+			icon = "rbxassetid://93246670754728",
 		},
 		{
 			id = "WS_Rifle_HisameFrost",
@@ -224,9 +264,9 @@ Catalog.ITEMS = {
 			rarity = "Classified",
 			caseOnly = true,
 			price = 0,
-			desc = "Glacial sapphire bolt-action rifle bristling with razor black-ice shards along its scope bridge and barrel.",
+			desc = "Winter-splinter stock in ice and steel blue over a sapphire-blued action and barrel.",
 			swatch = Color3.fromRGB(110, 224, 255),
-			icon = "rbxassetid://131972031706360",
+			icon = "rbxassetid://105126989802326",
 		},
 		-- COVERT (RED)
 		{
@@ -237,9 +277,9 @@ Catalog.ITEMS = {
 			rarity = "Covert",
 			caseOnly = true,
 			price = 0,
-			desc = "Dragon-scale crimson shotgun armored in a spiked bronze heatshield, braided shimenawa rope, and molten ember vents.",
+			desc = "Crimson dragon-scale lacquered stock and forend on a scale-engraved aged-bronze receiver.",
 			swatch = Color3.fromRGB(235, 75, 45),
-			icon = "rbxassetid://90855433152695",
+			icon = "rbxassetid://125182786569175",
 		},
 		{
 			id = "WS_M4_OniShogun",
@@ -249,9 +289,9 @@ Catalog.ITEMS = {
 			rarity = "Covert",
 			caseOnly = true,
 			price = 0,
-			desc = "Imperial vermilion & 24K gold M4 bearing swept sculpted Oni horns, shimenawa buffer collar, sacred ofuda, and ruby vents.",
+			desc = "Vermilion and black urushi lacquer flecked with gold leaf, 24K gold pins.",
 			swatch = Color3.fromRGB(220, 38, 42),
-			icon = "rbxassetid://120231714316585",
+			icon = "rbxassetid://71668471718481",
 		},
 		-- EXCEEDINGLY RARE SPECIAL ITEM (GOLD ★)
 		{
@@ -262,9 +302,9 @@ Catalog.ITEMS = {
 			rarity = "Mythic",
 			caseOnly = true,
 			price = 0,
-			desc = "Exceedingly Rare. Sculpted 24K sun-gold revolver encircled by a floating golden solar halo and ivory pearl grip.",
+			desc = "Exceedingly Rare. Hand-engraved 24K sun-gold revolver with an ivory pearl grip.",
 			swatch = Color3.fromRGB(255, 215, 0),
-			icon = "rbxassetid://84481169755243",
+			icon = "rbxassetid://85189040582328",
 		},
 		{
 			id = "WS_M4_Futsunushi",
@@ -274,9 +314,34 @@ Catalog.ITEMS = {
 			rarity = "Mythic",
 			caseOnly = true,
 			price = 0,
-			desc = "Exceedingly Rare. Celestial white-gold & jade M4 armed with floating magatama fins, sacred ofuda, astral aura, and starlight kill pillars.",
+			desc = "Exceedingly Rare. Star-engraved white-gold receiver with a jade handguard and porcelain furniture.",
 			swatch = Color3.fromRGB(255, 215, 0),
-			icon = "rbxassetid://125518685159349",
+			icon = "rbxassetid://88902994979118",
+		},
+		-- ??? (UNKNOWN, 0.5%) - Dec 19 2026
+		{
+			id = "WS_M4_Tenku",
+			name = "??? Tenku",
+			weapon = "M4",
+			model = "WS_M4_Tenku",
+			rarity = "Unknown",
+			caseOnly = true,
+			price = 0,
+			desc = "???. Cloud-marbled white cerakote over a sky-blue anodised handguard and magazine.",
+			swatch = Color3.fromRGB(120, 190, 240),
+			icon = "rbxassetid://76778061456948",
+		},
+		{
+			id = "WS_Shotgun_Hanafubuki",
+			name = "??? Hanafubuki",
+			weapon = "Shotgun",
+			model = "WS_Shotgun_Hanafubuki",
+			rarity = "Unknown",
+			caseOnly = true,
+			price = 0,
+			desc = "???. Pearl-white stock inlaid with sakura petals over an engraved rose-gold receiver.",
+			swatch = Color3.fromRGB(240, 150, 180),
+			icon = "rbxassetid://119765127780837",
 		},
 	},
 	SpellSkins = {
@@ -791,7 +856,14 @@ function Catalog.getWeapon(weaponId)
 	return Catalog.WEAPONS_BY_ID[weaponId]
 end
 
+-- (Dec 19 2026) Weapon skins are real-material v3 models now (baked PBR: lacquer, engraving, Damascus, camo).
+-- With SKIN_GLOW off, skins add no glowing aura, PointLight, Neon kill pillar / shock ring or tinted tracer:
+-- every caller (WeaponDisplayService, WeaponJuice, RemoteWeaponPose, HitEffectClient, WeaponSkinViewport)
+-- treats a nil result as the factory look. Set true to bring the old glow effects back.
+Catalog.SKIN_GLOW = false
+
 function Catalog.getWeaponFx(skinId)
+	if not Catalog.SKIN_GLOW then return nil end
 	if type(skinId) ~= "string" or skinId == "" or skinId == "Standard" then return nil end
 	return Catalog.WEAPON_FX[skinId]
 end

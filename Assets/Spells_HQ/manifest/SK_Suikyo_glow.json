@@ -1,0 +1,36 @@
+{
+ "piece": "SK_Suikyo",
+ "glow_parts": [
+  "SK_Suikyo_WaterGlow",
+  "SK_Suikyo_Splash"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Suikyo_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Suikyo_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Suikyo_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Suikyo_glow.png",
+ "parts": {
+  "SK_Suikyo_WaterGlow": {
+   "tint": [
+    0.14,
+    0.58,
+    1.0
+   ],
+   "kit_strength": 2.1,
+   "mat": "GlowFoxfire"
+  },
+  "SK_Suikyo_Splash": {
+   "tint": [
+    0.26,
+    0.68,
+    0.86
+   ],
+   "kit_strength": 1.45,
+   "mat": "GlowMist"
+  }
+ },
+ "tris": {
+  "SK_Suikyo_WaterGlow": 1120,
+  "SK_Suikyo_Splash": 2280
+ }
+}

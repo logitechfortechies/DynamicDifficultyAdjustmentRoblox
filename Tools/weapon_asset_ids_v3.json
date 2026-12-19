@@ -1,0 +1,11 @@
+{
+ "_note": "v3 guns (Dec 18 2026). Built by Assets\\Weapons_v3\\src\\<gun>3.py in a background Blender (bg3.py). Texture order color / normal / rough / metal, all Image assets. Creator userId 487656533. GunKit.V3 in ServerStorage.GunKit holds the same ids; length keeps each gun's previous in-hand size (same Scale).",
+ "Marakov": {"asset": 73899037288669, "color": 137884334112138, "normal": 77226577822895, "rough": 131861909305748, "metal": 124788677198645, "length": 1.36},
+ "USP": {"asset": 133928811177660, "color": 77109465011792, "normal": 130312525179103, "rough": 95402654661813, "metal": 135664219030169, "length": 1.449},
+ "Magnum": {"asset": 138105047134898, "color": 81772115277405, "normal": 82209335207443, "rough": 127040711915961, "metal": 76765210805506, "length": 2.275},
+ "Judge": {"asset": 132809386836101, "color": 101949769718331, "normal": 79626684546509, "rough": 71817628649681, "metal": 74190956128431, "length": 1.774},
+ "SMG": {"asset": 135132426287519, "color": 137202704055445, "normal": 79751779098443, "rough": 104438146812544, "metal": 114708627425435, "length": 1.728},
+ "Shotgun": {"asset": 92253016218527, "color": 89461665839211, "normal": 130709231618053, "rough": 95116868571732, "metal": 135589660050784, "length": 4.6},
+ "HuntingRifle": {"asset": 89379860677703, "color": 104709734836489, "normal": 122667448315027, "rough": 121192603736341, "metal": 87567944590400, "length": 5.1},
+ "M4": {"asset": 117855108097315, "color": 82002121570342, "normal": 84656679598247, "rough": 80222738181125, "metal": 124950961775370, "length": 4.4}
+}

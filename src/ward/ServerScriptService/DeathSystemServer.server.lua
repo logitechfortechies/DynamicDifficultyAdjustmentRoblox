@@ -45,6 +45,14 @@ local function applyRagdoll(character)
             bsc.UpperAngle = 40
             bsc.Parent = motor.Parent
             motor.Enabled = false
+        elseif motor:IsA("AnimationConstraint") and motor.Attachment0 and motor.Attachment1 then
+            local bsc = Instance.new("BallSocketConstraint")
+            bsc.Attachment0 = motor.Attachment0
+            bsc.Attachment1 = motor.Attachment1
+            bsc.LimitsEnabled = true
+            bsc.UpperAngle = 40
+            bsc.Parent = motor.Parent
+            motor.Enabled = false
         end
     end
 

@@ -163,7 +163,7 @@ end
 
 local collideSaved = {}
 local function setBodyCollide(on)
-	for _, n in ipairs({ "HumanoidRootPart", "Torso", "Head" }) do
+	for _, n in ipairs({ "HumanoidRootPart", "Torso", "UpperTorso", "LowerTorso", "Head" }) do
 		local p = character:FindFirstChild(n)
 		if p and p:IsA("BasePart") then
 			if not on then collideSaved[p] = p.CanCollide; p.CanCollide = false

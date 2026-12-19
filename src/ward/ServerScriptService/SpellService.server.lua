@@ -110,20 +110,24 @@ local function styleSpellModel(model, sp, rate)
 	local col2 = sp.color2 or col
 	local host = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
 	if sp.skinId then
+		local isDark = sp.style == "obsidian" or sp.style == "eclipse" or sp.style == "blood" or sp.style == "hellfire"
 		for _, p in ipairs(model:GetDescendants()) do
 			if p:IsA("BasePart") then
-				local isGlow = p.Material == Enum.Material.Neon or p.Name:lower():find("glow") or p.Name:lower():find("core") or p.Name:lower():find("eye") or p.Name:lower():find("blade") or p.Name:lower():find("gem")
-				if isGlow then
-					for _, sa in ipairs(p:GetChildren()) do
-						if sa:IsA("SurfaceAppearance") then sa:Destroy() end
+				local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+				local ln = p.Name:lower()
+				local hasEmissive = sa ~= nil and tostring(sa.EmissiveMaskContent.Uri or "") ~= ""
+				local isGlow = hasEmissive or ln:find("glow") or ln:find("core") or ln:find("eye") or ln:find("corona") or ln:find("flame") or ln:find("mist") or ln:find("lightning") or ln:find("rune") or ln:find("vein") or ln:find("fissure") or ln:find("spirit")
+				if sa then
+					if isGlow then
+						sa.EmissiveTint = col
+						sa.Color = Color3.new(1, 1, 1):Lerp(col, 0.72)
+					else
+						sa.Color = Color3.new(1, 1, 1):Lerp(isDark and col2 or col, isDark and 0.45 or 0.28)
 					end
-					if p:IsA("MeshPart") then pcall(function() p.TextureID = "" end) end
-					p.Material = Enum.Material.Neon
+				elseif isGlow then
 					p.Color = col
-				elseif sp.style == "obsidian" or sp.style == "eclipse" or sp.style == "blood" or sp.style == "hellfire" then
-					p.Color = p.Color:Lerp(col2, 0.55)
 				else
-					p.Color = p.Color:Lerp(col, 0.35)
+					p.Color = p.Color:Lerp(isDark and col2 or col, isDark and 0.55 or 0.35)
 				end
 			end
 		end
@@ -133,8 +137,8 @@ local function styleSpellModel(model, sp, rate)
 			local pl = Instance.new("PointLight")
 			pl.Name = "SpellSkinLight"
 			pl.Color = col
-			pl.Range = sp.skinId and 16 or 11
-			pl.Brightness = sp.skinId and 2.1 or 1.25
+			pl.Range = sp.skinId and 10 or 7
+			pl.Brightness = sp.skinId and 0.85 or 0.55
 			pl.Parent = host
 		end
 		if rate and rate > 0 and not host:FindFirstChild("SpellSkinAura") then
@@ -143,14 +147,14 @@ local function styleSpellModel(model, sp, rate)
 			pe.Texture = (sp.style == "sakura" or sp.style == "celestial" or sp.style == "autumn" or sp.style == "imperial" or sp.style == "solarnova")
 				and "rbxasset://textures/particles/sparkles_main.dds" or "rbxasset://textures/particles/fire_main.dds"
 			pe.Color = ColorSequence.new(sp.coreColor or Color3.new(1, 1, 1), col)
-			pe.LightEmission = 1
-			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(1, 0.08) })
-			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
-			pe.Lifetime = NumberRange.new(0.45, 0.95)
-			pe.Rate = sp.skinId and math.floor(rate * 1.4) or rate
-			pe.Speed = NumberRange.new(1.5, 4.5)
-			pe.SpreadAngle = Vector2.new(60, 60)
-			pe.Acceleration = Vector3.new(0, 2.5, 0)
+			pe.LightEmission = 0.65
+			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.38), NumberSequenceKeypoint.new(1, 0.05) })
+			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+			pe.Lifetime = NumberRange.new(0.4, 0.8)
+			pe.Rate = math.max(2, math.floor(rate * (sp.skinId and 0.45 or 0.35)))
+			pe.Speed = NumberRange.new(0.8, 2.2)
+			pe.SpreadAngle = Vector2.new(50, 50)
+			pe.Acceleration = Vector3.new(0, 1.6, 0)
 			pe.Parent = host
 		end
 	end

@@ -37,6 +37,8 @@ local modules         = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChil
 local ItemRegistry    = require(modules:WaitForChild("ItemRegistry"))
 local ServerInventory = require(modules:WaitForChild("ServerInventory"))
 local EnemyBrain      = require(modules:WaitForChild("EnemyBrain"))
+-- (Dec 19 2026) melee skins: the equipped skin model (HorrorGame.WeaponSkins) replaces the default template
+local okCos, CosmeticCatalog = pcall(require, modules:WaitForChild("CosmeticCatalog"))
 
 local remotes       = ReplicatedStorage.HorrorGame:WaitForChild("Remotes")
 local meleeRequest  = remotes:WaitForChild("MeleeRequest")
@@ -144,23 +146,37 @@ end
 local function canAct(player)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	-- deployed in a match, or sparring in the Sanctuary's ring (BoxingService)
-	return (player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true)
+	-- deployed in a match, sparring in the Sanctuary's ring, or fighting in the Lobby PvP Arena
+	if player:GetAttribute("InPvP") == true and _G.TLN_PvPAllowKind and not _G.TLN_PvPAllowKind(player, "melee") then
+		return false
+	end
+	return (player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true or player:GetAttribute("InPvP") == true)
 		and hum ~= nil and hum.Health > 0
 		and char:GetAttribute("Downed") ~= true
 		and char:GetAttribute("IsGrabbed") ~= true
 		and player:GetAttribute("IsGrabbed") ~= true
 end
 
+-- how far the melee weapon is tipped toward the forearm's line (degrees about the hand's X axis)
+local MELEE_TILT = { CombatKnife = -60, FireAxe = -25, Crowbar = -25 }
+
 -- Show the weapon in the right hand for the length of the swing (replicates
 -- to everyone, unlike a client-side model).
 local function showWeapon(char, itemId, seconds)
-	local arm = char:FindFirstChild("Right Arm")
+	local arm = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	local template = templates:FindFirstChild(itemId)
 	if not arm or not template then return end
+	-- the player's equipped melee skin, if any (same size, grip and axes as the default model)
+	local plr = Players:GetPlayerFromCharacter(char)
+	local skinSrc = nil
+	if plr and okCos and CosmeticCatalog and CosmeticCatalog.resolveWeaponSource then
+		local okS, res = pcall(CosmeticCatalog.resolveWeaponSource, plr, itemId, nil)
+		if okS and typeof(res) == "Instance" and res:IsA("Model") then skinSrc = res end
+	end
+	local skinKey = skinSrc and skinSrc.Name or "Standard"
 	local old = char:FindFirstChild("MeleeWeapon")
 	local token = (old and old:GetAttribute("Token") or 0) + 1
-	if old and old:GetAttribute("ItemId") == itemId then
+	if old and old:GetAttribute("ItemId") == itemId and (old:GetAttribute("SkinKey") or "Standard") == skinKey then
 		-- still in the hand from the last swing: just keep it there longer
 		old:SetAttribute("Token", token)
 		task.delay(seconds, function()
@@ -169,9 +185,10 @@ local function showWeapon(char, itemId, seconds)
 		return
 	end
 	if old then old:Destroy() end
-	local m = template:Clone()
+	local m = (skinSrc or template):Clone()
 	m.Name = "MeleeWeapon"
 	m:SetAttribute("ItemId", itemId)
+	m:SetAttribute("SkinKey", skinKey)
 	m:SetAttribute("Token", token)
 	for _, d in ipairs(m:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -183,7 +200,16 @@ local function showWeapon(char, itemId, seconds)
 	local handle = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 	if not handle then m:Destroy() return end
 	-- grip at the fist, shaft pointing forward from the hand
-	m:PivotTo(arm.CFrame * CFrame.new(0, -1, -0.15))
+	local gripY = -1
+	if arm.Name == "RightHand" then
+		local att = arm:FindFirstChild("RightGripAttachment")
+		gripY = (att and att.Position.Y or -0.14) - 0.05
+	end
+	-- (Dec 17 2026) the wrist is cocked so the blade / haft runs on along the forearm instead of standing
+	-- square to it (a knife pointed at the sky in every stab, an axe swung with its head up): -60 deg for
+	-- one-handed weapons, -25 for two-handed ones. R6 and R15 alike (hand space).
+	local tilt = MELEE_TILT[itemId] or -45
+	m:PivotTo(arm.CFrame * CFrame.new(0, gripY, -0.15) * CFrame.Angles(math.rad(tilt), 0, 0))
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = arm
 	weld.Part1 = handle
@@ -208,12 +234,21 @@ local function asTarget(model, attacker)
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not hum or not root or hum.Health <= 0 then return nil end
 	local victim = Players:GetPlayerFromCharacter(model)
+	local inPvP = attacker ~= nil and attacker:GetAttribute("InPvP") == true
 	if victim then
-		if not MELEE_PVP or victim == attacker or victim:GetAttribute("InGame") ~= true then return nil end
-		if model:GetAttribute("Downed") == true then return nil end
+		if victim == attacker then return nil end
+		if inPvP and _G.TLN_PvPCanHit and _G.TLN_PvPCanHit(attacker, model, "melee") then
+			-- valid Lobby PvP duel target
+		else
+			if not MELEE_PVP or victim:GetAttribute("InGame") ~= true then return nil end
+			if model:GetAttribute("Downed") == true then return nil end
+		end
 	else
 		local enemies = workspace:FindFirstChild("Enemies")
 		if not enemies or model.Parent ~= enemies then return nil end
+		if inPvP and model:GetAttribute("PvPBot") == true and _G.TLN_PvPCanHit and not _G.TLN_PvPCanHit(attacker, model, "melee") then
+			return nil
+		end
 	end
 	return { model = model, hum = hum, root = root, player = victim }
 end
@@ -222,7 +257,7 @@ local function victims(attacker)
 	local list = {}
 	local enemies = workspace:FindFirstChild("Enemies")
 	for _, m in ipairs(enemies and enemies:GetChildren() or {}) do table.insert(list, m) end
-	if MELEE_PVP then
+	if MELEE_PVP or (attacker and attacker:GetAttribute("InPvP") == true) then
 		for _, p in ipairs(Players:GetPlayers()) do
 			if p ~= attacker and p.Character then table.insert(list, p.Character) end
 		end
@@ -314,6 +349,11 @@ end
 
 local function damage(player, t, amount)
 	t.model:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
+	if player:GetAttribute("InPvP") == true and _G.TLN_PvPDamage and (t.player ~= nil or t.model:GetAttribute("PvPBot") == true) then
+		local weaponLabel = player:GetAttribute("MeleeWeapon") or "Fists"
+		_G.TLN_PvPDamage(player, t.model, amount, weaponLabel, t.root and t.root.Position, false, "melee")
+		return
+	end
 	-- squad role perks (RosterService): Martial Artist, Rally
 	t.hum:TakeDamage(amount * (_G.TLN_RoleMult and _G.TLN_RoleMult(player, "melee") or 1))
 end
@@ -886,7 +926,7 @@ task.spawn(function()
 				heat[p] = nil
 			elseif v > 0 then
 				local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-				if (p:GetAttribute("InGame") ~= true and p:GetAttribute("InRing") ~= true) or not hum or hum.Health <= 0 then
+				if (p:GetAttribute("InGame") ~= true and p:GetAttribute("InRing") ~= true and p:GetAttribute("InPvP") ~= true) or not hum or hum.Health <= 0 then
 					addHeat(p, -HEAT_MAX)
 				elseif now - (heatAt[p] or 0) > HEAT_IDLE then
 					addHeat(p, -HEAT_DRAIN * 0.25)

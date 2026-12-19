@@ -1,0 +1,25 @@
+{
+ "files": [
+  "TLN_Step_Concrete_1.wav",
+  "TLN_Step_Concrete_2.wav",
+  "TLN_Step_Concrete_3.wav",
+  "TLN_Step_Concrete_4.wav",
+  "TLN_Step_Wood_1.wav",
+  "TLN_Step_Wood_2.wav",
+  "TLN_Step_Wood_3.wav",
+  "TLN_Step_Wood_4.wav",
+  "TLN_Step_Grass_1.wav",
+  "TLN_Step_Grass_2.wav",
+  "TLN_Step_Grass_3.wav",
+  "TLN_Step_Grass_4.wav",
+  "TLN_Step_Metal_1.wav",
+  "TLN_Step_Metal_2.wav",
+  "TLN_Step_Metal_3.wav",
+  "TLN_Step_Metal_4.wav",
+  "TLN_Step_Dirt_1.wav",
+  "TLN_Step_Dirt_2.wav",
+  "TLN_Step_Dirt_3.wav",
+  "TLN_Step_Dirt_4.wav"
+ ],
+ "rate": 44100
+}

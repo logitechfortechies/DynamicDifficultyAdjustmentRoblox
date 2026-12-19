@@ -37,6 +37,8 @@ local modules         = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChil
 local ItemRegistry    = require(modules:WaitForChild("ItemRegistry"))
 local ServerInventory = require(modules:WaitForChild("ServerInventory"))
 local EnemyBrain      = require(modules:WaitForChild("EnemyBrain"))
+-- (Dec 19 2026) melee skins: the equipped skin model (HorrorGame.WeaponSkins) replaces the default template
+local okCos, CosmeticCatalog = pcall(require, modules:WaitForChild("CosmeticCatalog"))
 
 local remotes       = ReplicatedStorage.HorrorGame:WaitForChild("Remotes")
 local meleeRequest  = remotes:WaitForChild("MeleeRequest")
@@ -152,15 +154,26 @@ local function canAct(player)
 		and player:GetAttribute("IsGrabbed") ~= true
 end
 
+-- how far the melee weapon is tipped toward the forearm's line (degrees about the hand's X axis)
+local MELEE_TILT = { CombatKnife = -60, FireAxe = -25, Crowbar = -25 }
+
 -- Show the weapon in the right hand for the length of the swing (replicates
 -- to everyone, unlike a client-side model).
 local function showWeapon(char, itemId, seconds)
-	local arm = char:FindFirstChild("Right Arm")
+	local arm = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	local template = templates:FindFirstChild(itemId)
 	if not arm or not template then return end
+	-- the player's equipped melee skin, if any (same size, grip and axes as the default model)
+	local plr = Players:GetPlayerFromCharacter(char)
+	local skinSrc = nil
+	if plr and okCos and CosmeticCatalog and CosmeticCatalog.resolveWeaponSource then
+		local okS, res = pcall(CosmeticCatalog.resolveWeaponSource, plr, itemId, nil)
+		if okS and typeof(res) == "Instance" and res:IsA("Model") then skinSrc = res end
+	end
+	local skinKey = skinSrc and skinSrc.Name or "Standard"
 	local old = char:FindFirstChild("MeleeWeapon")
 	local token = (old and old:GetAttribute("Token") or 0) + 1
-	if old and old:GetAttribute("ItemId") == itemId then
+	if old and old:GetAttribute("ItemId") == itemId and (old:GetAttribute("SkinKey") or "Standard") == skinKey then
 		-- still in the hand from the last swing: just keep it there longer
 		old:SetAttribute("Token", token)
 		task.delay(seconds, function()
@@ -169,9 +182,10 @@ local function showWeapon(char, itemId, seconds)
 		return
 	end
 	if old then old:Destroy() end
-	local m = template:Clone()
+	local m = (skinSrc or template):Clone()
 	m.Name = "MeleeWeapon"
 	m:SetAttribute("ItemId", itemId)
+	m:SetAttribute("SkinKey", skinKey)
 	m:SetAttribute("Token", token)
 	for _, d in ipairs(m:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -183,7 +197,16 @@ local function showWeapon(char, itemId, seconds)
 	local handle = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
 	if not handle then m:Destroy() return end
 	-- grip at the fist, shaft pointing forward from the hand
-	m:PivotTo(arm.CFrame * CFrame.new(0, -1, -0.15))
+	local gripY = -1
+	if arm.Name == "RightHand" then
+		local att = arm:FindFirstChild("RightGripAttachment")
+		gripY = (att and att.Position.Y or -0.14) - 0.05
+	end
+	-- (Dec 17 2026) the wrist is cocked so the blade / haft runs on along the forearm instead of standing
+	-- square to it (a knife pointed at the sky in every stab, an axe swung with its head up): -60 deg for
+	-- one-handed weapons, -25 for two-handed ones. R6 and R15 alike (hand space).
+	local tilt = MELEE_TILT[itemId] or -45
+	m:PivotTo(arm.CFrame * CFrame.new(0, gripY, -0.15) * CFrame.Angles(math.rad(tilt), 0, 0))
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = arm
 	weld.Part1 = handle

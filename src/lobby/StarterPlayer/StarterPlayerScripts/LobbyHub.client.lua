@@ -1320,6 +1320,7 @@ function setTab(name)
 		if current == "CASES" and lootboxCtrl then lootboxCtrl.onHide() end
 	end
 	current = name
+	_G.HUB_TAB = name
 	local t = tabButtons[name]
 	tween(t.b, 0.15, { TextColor3 = C.BONE })
 	tween(t.bar, 0.25, { Size = UDim2.new(1, 0, 0, 3) }, Enum.EasingStyle.Quart)
@@ -1458,6 +1459,7 @@ function closeHub()
 	if not isOpen then return end
 	isOpen = false
 	_G.HUB_OPEN = false
+	_G.HUB_TAB = nil
 	if armoryCtrl then armoryCtrl.setVisible(false) end
 	if lootboxCtrl then lootboxCtrl.onHide() end
 	task.defer(function()

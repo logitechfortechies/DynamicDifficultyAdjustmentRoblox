@@ -1,0 +1,25 @@
+{
+ "piece": "SK_Kanashibari",
+ "glow_parts": [
+  "SK_Kanashibari_BindGlow"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Kanashibari_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kanashibari_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kanashibari_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Kanashibari_glow.png",
+ "parts": {
+  "SK_Kanashibari_BindGlow": {
+   "tint": [
+    0.92,
+    0.14,
+    0.08
+   ],
+   "kit_strength": 3.0,
+   "mat": "GlowCrimson"
+  }
+ },
+ "tris": {
+  "SK_Kanashibari_BindGlow": 960
+ }
+}

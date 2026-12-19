@@ -109,8 +109,9 @@ local function getNearestAlivePlayer(fromPosition)
 		-- left alone so teammates have a chance to revive them.
 		-- A fresh spawn is shielded for a few seconds (SpawnShieldUntil, set by
 		-- ZombieRoundDirector) so a respawn can't be camped.
-		-- (InRing: sparring in the Sanctuary's ring - BoxingService)
-		if root and hum and hum.Health > 0 and (player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true)
+		-- (InPvP: Lobby Combat Simulation arena - LobbyPvPService)
+		if root and hum and hum.Health > 0
+			and (player:GetAttribute("InGame") == true or (player:GetAttribute("InPvP") == true and player:GetAttribute("PvPInvuln") ~= true and player:GetAttribute("PvPDuelId") == nil))
 			and char:GetAttribute("Downed") ~= true
 			and (char:GetAttribute("SpawnShieldUntil") or 0) <= workspace:GetServerTimeNow() then
 			local d = (root.Position - fromPosition).Magnitude

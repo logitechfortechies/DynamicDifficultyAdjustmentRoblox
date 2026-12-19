@@ -1,0 +1,36 @@
+{
+ "piece": "SK_Kiri",
+ "glow_parts": [
+  "SK_Kiri_MistCore",
+  "SK_Kiri_Mist"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Kiri_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kiri_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Kiri_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Kiri_glow.png",
+ "parts": {
+  "SK_Kiri_MistCore": {
+   "tint": [
+    0.26,
+    0.68,
+    0.86
+   ],
+   "kit_strength": 1.45,
+   "mat": "GlowMist"
+  },
+  "SK_Kiri_Mist": {
+   "tint": [
+    0.26,
+    0.68,
+    0.86
+   ],
+   "kit_strength": 1.45,
+   "mat": "GlowMist"
+  }
+ },
+ "tris": {
+  "SK_Kiri_MistCore": 320,
+  "SK_Kiri_Mist": 2856
+ }
+}

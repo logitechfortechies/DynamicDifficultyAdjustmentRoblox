@@ -196,6 +196,11 @@ function M.create(parentFrame, opts)
 				src = WeaponModels:FindFirstChild(spec.modelName)
 			end
 		end
+		-- (Dec 19 2026) melee weapons (knife / axe / crowbar) have no WeaponModel: their default model is in InspectModels
+		if not src and weaponId then
+			local im = HG:FindFirstChild("InspectModels")
+			src = im and im:FindFirstChild(weaponId)
+		end
 		if not src then return end
 
 		local hero = prepareClone(src)

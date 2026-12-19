@@ -375,7 +375,7 @@ local stunnedUntil = 0
 local function blocked()
 	return _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true
 		or humanoid.Health <= 0
-		or (player:GetAttribute("InGame") ~= true and player:GetAttribute("InRing") ~= true)
+		or (player:GetAttribute("InGame") ~= true and player:GetAttribute("InRing") ~= true and player:GetAttribute("InPvP") ~= true)
 		or character:GetAttribute("Downed") == true
 		or character:GetAttribute("IsGrabbed") == true
 		or player:GetAttribute("IsGrabbed") == true

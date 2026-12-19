@@ -273,10 +273,23 @@ for i, id in ipairs(SpellData.ORDER) do
 	local btn = MenuKit.button(spellList, "", { bg = C.PANEL, bgT = 0.3, sz = UDim2.new(1, 0, 0, 72), z = 3 })
 	btn.LayoutOrder = i
 	local st = MenuKit.stroke(btn, C.BONE, 0.85)
-	local tile = frame(btn, { Size = UDim2.fromOffset(42, 56), Position = UDim2.fromOffset(10, 8), BackgroundColor3 = PAPER, ZIndex = 4 })
-	text(tile, sp.glyph, { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 26, color = Color3.fromRGB(26, 22, 20), sz = UDim2.fromScale(1, 1),
-		x = Enum.TextXAlignment.Center, z = 5 })
-	frame(tile, { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = sp.color, ZIndex = 5 })
+	local tile = frame(btn, { Size = UDim2.fromOffset(42, 60), Position = UDim2.fromOffset(10, 6), BackgroundColor3 = PAPER, ClipsDescendants = true, ZIndex = 4 })
+	local cardArt = SpellData.cardImage and SpellData.cardImage(id)
+	if cardArt then
+		local img = Instance.new("ImageLabel")
+		img.Name = "CardArt"
+		img.Size = UDim2.fromScale(1, 1)
+		img.BackgroundTransparency = 1
+		img.Image = cardArt
+		img.ScaleType = Enum.ScaleType.Crop
+		img.ZIndex = 5
+		img.Parent = tile
+		MenuKit.stroke(tile, sp.color or C.AMBER, 0.25, 1)
+	else
+		text(tile, sp.glyph, { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 26, color = Color3.fromRGB(26, 22, 20), sz = UDim2.fromScale(1, 1),
+			x = Enum.TextXAlignment.Center, z = 5 })
+	end
+	frame(tile, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = sp.color, ZIndex = 6 })
 	text(btn, sp.name .. "   " .. sp.jp, { size = 21, sz = UDim2.fromOffset(410, 28), pos = UDim2.fromOffset(66, 8), z = 4 })
 	if sp.isNew then
 		local nb = frame(btn, { Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(466, 13), BackgroundColor3 = Color3.fromRGB(48, 36, 18), ZIndex = 5 })

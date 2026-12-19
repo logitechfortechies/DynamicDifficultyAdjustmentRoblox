@@ -1,0 +1,25 @@
+{
+ "piece": "SK_YomiBaku",
+ "glow_parts": [
+  "SK_YomiBaku_VioletGlow"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_YomiBaku_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_YomiBaku_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_YomiBaku_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_YomiBaku_glow.png",
+ "parts": {
+  "SK_YomiBaku_VioletGlow": {
+   "tint": [
+    0.58,
+    0.14,
+    0.98
+   ],
+   "kit_strength": 3.2,
+   "mat": "GlowViolet"
+  }
+ },
+ "tris": {
+  "SK_YomiBaku_VioletGlow": 536
+ }
+}

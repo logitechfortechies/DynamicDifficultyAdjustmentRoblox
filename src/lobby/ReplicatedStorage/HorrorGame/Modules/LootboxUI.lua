@@ -501,17 +501,22 @@ function M.mount(parentFrame, callbacks)
 		local category = LootboxCatalog.resolveCategory(entry.skinId, entry.category or fallbackCat or "WeaponSkins")
 		local sk = CosmeticCatalog.get(category, entry.skinId)
 		local rMeta = LootboxCatalog.getRarity(entry.rarity)
-		local isSecretMythic = concealMythic and entry.rarity == "Mythic"
+		local isSecretUnknown = concealMythic and entry.rarity == "Unknown"
+		local isSecretMythic = concealMythic and (entry.rarity == "Mythic" or isSecretUnknown)
 		local card = frame(tape, {
 			Position = UDim2.fromOffset((idx - 1) * STRIDE, 4),
 			Size = UDim2.fromOffset(CARD_W, CARD_H),
-			BackgroundColor3 = isSecretMythic and Color3.fromRGB(48, 38, 10) or rMeta.bg,
+			BackgroundColor3 = isSecretUnknown and rMeta.bg or (isSecretMythic and Color3.fromRGB(48, 38, 10) or rMeta.bg),
 			BackgroundTransparency = 0.08, ZIndex = 4,
 		})
 		MenuKit.stroke(card, rMeta.color, isSecretMythic and 0.05 or 0.42)
 		frame(card, { Position = UDim2.new(0, 0, 1, -6), Size = UDim2.new(1, 0, 0, 6), BackgroundColor3 = rMeta.color, ZIndex = 6 })
 
-		if isSecretMythic then
+		if isSecretUnknown then
+			text(card, "???", { font = OSW(Enum.FontWeight.Bold), size = 64, color = rMeta.color, sz = UDim2.fromOffset(CARD_W, 88), pos = UDim2.fromOffset(0, 14), x = Enum.TextXAlignment.Center, z = 5 })
+			text(card, "UNKNOWN RELIC", { font = OSW(Enum.FontWeight.Bold), size = 15, color = rMeta.color, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
+			text(card, "??? · 0.5%", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(200, 206, 230), sz = UDim2.fromOffset(CARD_W - 12, 16), pos = UDim2.fromOffset(6, 146), x = Enum.TextXAlignment.Center, z = 5 })
+		elseif isSecretMythic then
 			text(card, "\u{2605}", { font = OSW(Enum.FontWeight.Bold), size = 68, color = GOLD, sz = UDim2.fromOffset(CARD_W, 88), pos = UDim2.fromOffset(0, 14), x = Enum.TextXAlignment.Center, z = 5 })
 			text(card, (category == "SpellUnlocks" and "\u{2605} FORBIDDEN SPELL") or (category == "SpellSkins" and "MYTHIC / FORBIDDEN") or "RARE SPECIAL ITEM", { font = OSW(Enum.FontWeight.Bold), size = 15, color = GOLD, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
 			text(card, "EXCEEDINGLY RARE · 0.5%", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(255, 238, 175), sz = UDim2.fromOffset(CARD_W - 12, 16), pos = UDim2.fromOffset(6, 146), x = Enum.TextXAlignment.Center, z = 5 })
@@ -559,12 +564,14 @@ function M.mount(parentFrame, callbacks)
 		end
 		-- Odds pills
 		clear(oddsRow)
+		-- (Dec 19) pill width shares the 528 px row, so six tiers (??? included) fit
+		local pillW = math.min(98, math.floor((528 - (#cDef.odds - 1) * 8) / math.max(1, #cDef.odds)))
 		for idx, o in ipairs(cDef.odds) do
 			local rm = LootboxCatalog.getRarity(o.rarity)
-			local pill = frame(oddsRow, { Size = UDim2.fromOffset(98, 32), BackgroundColor3 = rm.bg, BackgroundTransparency = 0.1, LayoutOrder = idx, ZIndex = 5 })
+			local pill = frame(oddsRow, { Size = UDim2.fromOffset(pillW, 32), BackgroundColor3 = rm.bg, BackgroundTransparency = 0.1, LayoutOrder = idx, ZIndex = 5 })
 			MenuKit.stroke(pill, rm.color, 0.35)
-			text(pill, rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(92, 12), pos = UDim2.fromOffset(3, 2), x = Enum.TextXAlignment.Center, z = 6 })
-			text(pill, string.format("%.1f%%", o.weight), { font = OSW(Enum.FontWeight.Bold), size = 14, color = C.BONE, sz = UDim2.fromOffset(92, 16), pos = UDim2.fromOffset(3, 14), x = Enum.TextXAlignment.Center, z = 6 })
+			text(pill, rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(pillW - 6, 12), pos = UDim2.fromOffset(3, 2), x = Enum.TextXAlignment.Center, z = 6 })
+			text(pill, string.format("%.1f%%", o.weight), { font = OSW(Enum.FontWeight.Bold), size = 14, color = C.BONE, sz = UDim2.fromOffset(pillW - 6, 16), pos = UDim2.fromOffset(3, 14), x = Enum.TextXAlignment.Center, z = 6 })
 		end
 		-- Separate Weapon vs. Spell Pity Tracks (Covert 20 + ★ Mythic Hard Pity 60)
 		local isSpellTrack = (cDef.pityTrack == "Spell") or (cDef.category == "SpellSkins")

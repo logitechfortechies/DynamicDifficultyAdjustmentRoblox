@@ -1,0 +1,47 @@
+{
+ "piece": "SK_Onibi",
+ "glow_parts": [
+  "SK_Onibi_Core",
+  "SK_Onibi_Flame",
+  "SK_Onibi_Embers"
+ ],
+ "ok": true,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\glow\\SK_Onibi_glow.fbx",
+ "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Onibi_glow_color.png",
+ "emit": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\tex\\SK_Onibi_glow_emit.png",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ\\preview\\SK_Onibi_glow.png",
+ "parts": {
+  "SK_Onibi_Core": {
+   "tint": [
+    0.48,
+    0.86,
+    1.0
+   ],
+   "kit_strength": 3.6,
+   "mat": "GlowCore"
+  },
+  "SK_Onibi_Flame": {
+   "tint": [
+    0.14,
+    0.58,
+    1.0
+   ],
+   "kit_strength": 2.1,
+   "mat": "GlowFoxfire"
+  },
+  "SK_Onibi_Embers": {
+   "tint": [
+    0.14,
+    0.58,
+    1.0
+   ],
+   "kit_strength": 2.1,
+   "mat": "GlowFoxfire"
+  }
+ },
+ "tris": {
+  "SK_Onibi_Core": 320,
+  "SK_Onibi_Flame": 3108,
+  "SK_Onibi_Embers": 408
+ }
+}

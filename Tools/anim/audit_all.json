@@ -1,0 +1,2434 @@
+[
+ {
+  "key": "Player/Charge Dash",
+  "rebuilt": false,
+  "len": 0.55,
+  "keys": 18,
+  "kps": 30.9,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 931,
+  "stops": 2,
+  "stops_per_s": 3.6,
+  "pop": 77,
+  "seam": 0,
+  "easing": {
+   "Linear": 108
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Charge Windup",
+  "rebuilt": false,
+  "len": 0.6,
+  "keys": 19,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 20,
+  "stops": 2,
+  "stops_per_s": 3.3,
+  "pop": 35,
+  "seam": 0,
+  "easing": {
+   "Linear": 76
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Crouch (Idle)",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Idle",
+  "joints": "HLALLRARLT",
+  "peak_joint": 5,
+  "stops": 8,
+  "stops_per_s": 4.0,
+  "pop": 24,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Crouch (Walk)",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 136,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Crouch Walk Back",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 136,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Crouch Walk Left",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 74,
+  "stops": 2,
+  "stops_per_s": 2.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Crouch Walk Right",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 74,
+  "stops": 2,
+  "stops_per_s": 2.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Downed",
+  "rebuilt": false,
+  "len": 1.8,
+  "keys": 37,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 11,
+  "stops": 2,
+  "stops_per_s": 1.1,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 222
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Drive",
+  "rebuilt": false,
+  "len": 4,
+  "keys": 61,
+  "kps": 15.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 9,
+  "stops": 11,
+  "stops_per_s": 2.8,
+  "pop": 13,
+  "seam": 0,
+  "easing": {
+   "Linear": 366
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Drive Steer L",
+  "rebuilt": false,
+  "len": 1,
+  "keys": 3,
+  "kps": 2.0,
+  "loop": true,
+  "prio": "Action2",
+  "joints": "HLARAT",
+  "peak_joint": 0,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 0,
+  "seam": 0,
+  "easing": {
+   "Linear": 12
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Drive Steer R",
+  "rebuilt": false,
+  "len": 1,
+  "keys": 3,
+  "kps": 2.0,
+  "loop": true,
+  "prio": "Action2",
+  "joints": "HLARAT",
+  "peak_joint": 0,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 0,
+  "seam": 0,
+  "easing": {
+   "Linear": 12
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Fall",
+  "rebuilt": false,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "LLRLT",
+  "peak_joint": 61,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 51
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Fight Stance",
+  "rebuilt": false,
+  "len": 1.6,
+  "keys": 33,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLARAT",
+  "peak_joint": 12,
+  "stops": 2,
+  "stops_per_s": 1.2,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 132
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Grab Escape",
+  "rebuilt": false,
+  "len": 1.1,
+  "keys": 34,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 567,
+  "stops": 1,
+  "stops_per_s": 0.9,
+  "pop": 46,
+  "seam": 0,
+  "easing": {
+   "Linear": 204
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Grab Hold",
+  "rebuilt": false,
+  "len": 1,
+  "keys": 31,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action3",
+  "joints": "HLARAT",
+  "peak_joint": 13,
+  "stops": 2,
+  "stops_per_s": 2.0,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 124
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Grabbed Start",
+  "rebuilt": false,
+  "len": 0.45,
+  "keys": 15,
+  "kps": 31.1,
+  "loop": false,
+  "prio": "Action3",
+  "joints": "HLALLRARLT",
+  "peak_joint": 851,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 65,
+  "seam": 0,
+  "easing": {
+   "Linear": 90
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Grabbed Struggle",
+  "rebuilt": false,
+  "len": 0.9,
+  "keys": 28,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action3",
+  "joints": "HLALLRARLT",
+  "peak_joint": 89,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 32,
+  "seam": 0,
+  "easing": {
+   "Linear": 168
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Gunner",
+  "rebuilt": false,
+  "len": 7,
+  "keys": 71,
+  "kps": 10.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 20,
+  "stops": 2,
+  "stops_per_s": 0.3,
+  "pop": 9,
+  "seam": 0,
+  "easing": {
+   "Linear": 426
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Harvest",
+  "rebuilt": false,
+  "len": 1.5,
+  "keys": 31,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 213,
+  "stops": 1,
+  "stops_per_s": 0.7,
+  "pop": 33,
+  "seam": 0,
+  "easing": {
+   "Linear": 186
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Healing",
+  "rebuilt": false,
+  "len": 1.65,
+  "keys": 51,
+  "kps": 30.3,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 465,
+  "stops": 1,
+  "stops_per_s": 0.6,
+  "pop": 43,
+  "seam": 0,
+  "easing": {
+   "Linear": 204
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Heat Stomp",
+  "rebuilt": false,
+  "len": 1.15,
+  "keys": 36,
+  "kps": 30.4,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 1264,
+  "stops": 2,
+  "stops_per_s": 1.7,
+  "pop": 56,
+  "seam": 0,
+  "easing": {
+   "Linear": 216
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Hit Flinch",
+  "rebuilt": false,
+  "len": 0.4,
+  "keys": 13,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HT",
+  "peak_joint": 486,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 49,
+  "seam": 0,
+  "easing": {
+   "Linear": 26
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Idle",
+  "rebuilt": false,
+  "len": 2.4,
+  "keys": 49,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Idle",
+  "joints": "HLALLRARLT",
+  "peak_joint": 5,
+  "stops": 7,
+  "stops_per_s": 2.9,
+  "pop": 56,
+  "seam": 0,
+  "easing": {
+   "Linear": 294
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Idle Hurt",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Idle",
+  "joints": "HLALLRARLT",
+  "peak_joint": 9,
+  "stops": 2,
+  "stops_per_s": 1.0,
+  "pop": 23,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Jump",
+  "rebuilt": false,
+  "len": 0.35,
+  "keys": 12,
+  "kps": 31.4,
+  "loop": false,
+  "prio": "Action",
+  "joints": "LLRLT",
+  "peak_joint": 526,
+  "stops": 1,
+  "stops_per_s": 2.9,
+  "pop": 65,
+  "seam": 0,
+  "easing": {
+   "Linear": 36
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Kick",
+  "rebuilt": false,
+  "len": 0.7,
+  "keys": 22,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action3",
+  "joints": "HLALLRARLT",
+  "peak_joint": 681,
+  "stops": 1,
+  "stops_per_s": 1.4,
+  "pop": 52,
+  "seam": 0,
+  "easing": {
+   "Linear": 132
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Kick Roundhouse",
+  "rebuilt": false,
+  "len": 0.75,
+  "keys": 24,
+  "kps": 30.7,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 1021,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 67,
+  "seam": 0,
+  "easing": {
+   "Linear": 144
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Knife Heavy",
+  "rebuilt": false,
+  "len": 0.95,
+  "keys": 30,
+  "kps": 30.5,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 672,
+  "stops": 1,
+  "stops_per_s": 1.1,
+  "pop": 54,
+  "seam": 0,
+  "easing": {
+   "Linear": 180
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Land",
+  "rebuilt": false,
+  "len": 0.4,
+  "keys": 13,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "LLRLT",
+  "peak_joint": 202,
+  "stops": 1,
+  "stops_per_s": 2.5,
+  "pop": 40,
+  "seam": 0,
+  "easing": {
+   "Linear": 39
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee 1H Ready",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 31,
+  "kps": 15.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLARA",
+  "peak_joint": 7,
+  "stops": 19,
+  "stops_per_s": 9.5,
+  "pop": 34,
+  "seam": 0,
+  "easing": {
+   "Linear": 124
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee 2H Light A",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 1517,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 81,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee 2H Light B",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 1202,
+  "stops": 1,
+  "stops_per_s": 2.0,
+  "pop": 82,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee 2H Ready",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 31,
+  "kps": 15.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLARA",
+  "peak_joint": 7,
+  "stops": 13,
+  "stops_per_s": 6.5,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 124
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee Heavy",
+  "rebuilt": false,
+  "len": 0.95,
+  "keys": 30,
+  "kps": 30.5,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 985,
+  "stops": 1,
+  "stops_per_s": 1.1,
+  "pop": 57,
+  "seam": 0,
+  "easing": {
+   "Linear": 120
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee Light A",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 2066,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 84,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Melee Light B",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 2293,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 85,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Parry",
+  "rebuilt": false,
+  "len": 0.55,
+  "keys": 18,
+  "kps": 30.9,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 1261,
+  "stops": 1,
+  "stops_per_s": 1.8,
+  "pop": 59,
+  "seam": 0,
+  "easing": {
+   "Linear": 108
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Parry Counter",
+  "rebuilt": false,
+  "len": 0.6,
+  "keys": 19,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 1349,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 55,
+  "seam": 0,
+  "easing": {
+   "Linear": 114
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Pickup",
+  "rebuilt": false,
+  "len": 0.55,
+  "keys": 18,
+  "kps": 30.9,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 548,
+  "stops": 1,
+  "stops_per_s": 1.8,
+  "pop": 45,
+  "seam": 0,
+  "easing": {
+   "Linear": 108
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Punch Cross",
+  "rebuilt": false,
+  "len": 0.42,
+  "keys": 14,
+  "kps": 31.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 1033,
+  "stops": 1,
+  "stops_per_s": 2.4,
+  "pop": 86,
+  "seam": 0,
+  "easing": {
+   "Linear": 56
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Punch Hook",
+  "rebuilt": false,
+  "len": 0.44,
+  "keys": 14,
+  "kps": 29.5,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 1360,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 75,
+  "seam": 0,
+  "easing": {
+   "Linear": 56
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Punch Jab",
+  "rebuilt": false,
+  "len": 0.36,
+  "keys": 12,
+  "kps": 30.6,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 671,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 96,
+  "seam": 0,
+  "easing": {
+   "Linear": 48
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Push",
+  "rebuilt": false,
+  "len": 0.6,
+  "keys": 19,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 736,
+  "stops": 1,
+  "stops_per_s": 1.7,
+  "pop": 46,
+  "seam": 0,
+  "easing": {
+   "Linear": 76
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Ride",
+  "rebuilt": false,
+  "len": 6,
+  "keys": 61,
+  "kps": 10.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 23,
+  "stops": 2,
+  "stops_per_s": 0.3,
+  "pop": 12,
+  "seam": 0,
+  "easing": {
+   "Linear": 366
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Ride Armed",
+  "rebuilt": false,
+  "len": 4,
+  "keys": 25,
+  "kps": 6.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "LLRLT",
+  "peak_joint": 0,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 0,
+  "seam": 0,
+  "easing": {
+   "Linear": 75
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Salute",
+  "rebuilt": false,
+  "len": 1.25,
+  "keys": 39,
+  "kps": 30.4,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 1077,
+  "stops": 1,
+  "stops_per_s": 0.8,
+  "pop": 44,
+  "seam": 0,
+  "easing": {
+   "Linear": 156
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Sprint",
+  "rebuilt": true,
+  "len": 0.55,
+  "keys": 18,
+  "kps": 30.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 659,
+  "stops": 2,
+  "stops_per_s": 3.6,
+  "pop": 35,
+  "seam": 0,
+  "easing": {
+   "Linear": 108
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Sprint Hurt",
+  "rebuilt": true,
+  "len": 0.7,
+  "keys": 22,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 429,
+  "stops": 2,
+  "stops_per_s": 2.9,
+  "pop": 29,
+  "seam": 0,
+  "easing": {
+   "Linear": 132
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Stomp",
+  "rebuilt": false,
+  "len": 0.65,
+  "keys": 21,
+  "kps": 30.8,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 800,
+  "stops": 2,
+  "stops_per_s": 3.1,
+  "pop": 52,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Talk Gesture",
+  "rebuilt": false,
+  "len": 2.4,
+  "keys": 49,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 85,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 15,
+  "seam": 0,
+  "easing": {
+   "Linear": 196
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Throw",
+  "rebuilt": false,
+  "len": 0.75,
+  "keys": 24,
+  "kps": 30.7,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 823,
+  "stops": 2,
+  "stops_per_s": 2.7,
+  "pop": 64,
+  "seam": 0,
+  "easing": {
+   "Linear": 96
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Uppercut",
+  "rebuilt": false,
+  "len": 0.55,
+  "keys": 18,
+  "kps": 30.9,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLARAT",
+  "peak_joint": 1664,
+  "stops": 1,
+  "stops_per_s": 1.8,
+  "pop": 64,
+  "seam": 0,
+  "easing": {
+   "Linear": 72
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Vault",
+  "rebuilt": false,
+  "len": 0.6,
+  "keys": 19,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action4",
+  "joints": "HLALLRARLT",
+  "peak_joint": 616,
+  "stops": 1,
+  "stops_per_s": 1.7,
+  "pop": 67,
+  "seam": 0,
+  "easing": {
+   "Linear": 114
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Back",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 277,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Back Left",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 268,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Back Right",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 268,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Forward",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 277,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Forward Hurt",
+  "rebuilt": true,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 146,
+  "stops": 2,
+  "stops_per_s": 1.8,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Forward Left",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 268,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Forward Right",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 268,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Hurt Back",
+  "rebuilt": true,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 146,
+  "stops": 2,
+  "stops_per_s": 1.8,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Left",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 166,
+  "stops": 2,
+  "stops_per_s": 3.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Left Hurt",
+  "rebuilt": true,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 90,
+  "stops": 2,
+  "stops_per_s": 1.8,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Right",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 21,
+  "kps": 29.9,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 166,
+  "stops": 2,
+  "stops_per_s": 3.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Player/Walk Right Hurt",
+  "rebuilt": true,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 90,
+  "stops": 2,
+  "stops_per_s": 1.8,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Aim",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLARA",
+  "peak_joint": 7,
+  "stops": 16,
+  "stops_per_s": 8.0,
+  "pop": 16,
+  "seam": 0,
+  "easing": {
+   "Linear": 164
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Crouch Idle",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 5,
+  "stops": 12,
+  "stops_per_s": 6.0,
+  "pop": 32,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Crouch Walk",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 136,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Crouch Walk Back",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 136,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Crouch Walk Left",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 74,
+  "stops": 1,
+  "stops_per_s": 1.0,
+  "pop": 33,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Crouch Walk Right",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 74,
+  "stops": 1,
+  "stops_per_s": 1.0,
+  "pop": 33,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Equip",
+  "rebuilt": false,
+  "len": 0.45,
+  "keys": 15,
+  "kps": 31.1,
+  "loop": false,
+  "prio": "Action3",
+  "joints": "HLARA",
+  "peak_joint": 229,
+  "stops": 1,
+  "stops_per_s": 2.2,
+  "pop": 44,
+  "seam": 0,
+  "easing": {
+   "Linear": 60
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Idle",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 5,
+  "stops": 12,
+  "stops_per_s": 6.0,
+  "pop": 32,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Reload",
+  "rebuilt": false,
+  "len": 2.08,
+  "keys": 63,
+  "kps": 29.8,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 303,
+  "stops": 7,
+  "stops_per_s": 3.4,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 252
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Shoot",
+  "rebuilt": false,
+  "len": 0.2,
+  "keys": 9,
+  "kps": 40.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 383,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 55,
+  "seam": 0,
+  "easing": {
+   "Linear": 36
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Sprint",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 14,
+  "kps": 19.4,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 511,
+  "stops": 2,
+  "stops_per_s": 3.0,
+  "pop": 46,
+  "seam": 0,
+  "easing": {
+   "Linear": 84
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Walk Back",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 191,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Walk Forward",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 191,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Walk Hurt",
+  "rebuilt": true,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 146,
+  "stops": 2,
+  "stops_per_s": 1.8,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Walk Left",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 107,
+  "stops": 1,
+  "stops_per_s": 1.2,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Pistol Walk Right",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 107,
+  "stops": 1,
+  "stops_per_s": 1.2,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Revolver Close",
+  "rebuilt": false,
+  "len": 0.45,
+  "keys": 15,
+  "kps": 31.1,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 419,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 58,
+  "seam": 0,
+  "easing": {
+   "Linear": 60
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Revolver Load",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 463,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 46,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Revolver Open",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 179,
+  "stops": 1,
+  "stops_per_s": 2.0,
+  "pop": 40,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Aim",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLARA",
+  "peak_joint": 7,
+  "stops": 16,
+  "stops_per_s": 8.0,
+  "pop": 16,
+  "seam": 0,
+  "easing": {
+   "Linear": 164
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Bolt",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 428,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 64,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Crouch Idle",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 5,
+  "stops": 15,
+  "stops_per_s": 7.5,
+  "pop": 32,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Crouch Walk",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 136,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Crouch Walk Back",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 136,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 30,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Crouch Walk Left",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 74,
+  "stops": 1,
+  "stops_per_s": 1.0,
+  "pop": 33,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Crouch Walk Right",
+  "rebuilt": true,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 74,
+  "stops": 1,
+  "stops_per_s": 1.0,
+  "pop": 33,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Equip",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action3",
+  "joints": "HLARA",
+  "peak_joint": 251,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 43,
+  "seam": 0,
+  "easing": {
+   "Linear": 64
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Idle",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 5,
+  "stops": 15,
+  "stops_per_s": 7.5,
+  "pop": 32,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Reload",
+  "rebuilt": false,
+  "len": 3.33,
+  "keys": 101,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 156,
+  "stops": 5,
+  "stops_per_s": 1.5,
+  "pop": 38,
+  "seam": 0,
+  "easing": {
+   "Linear": 404
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Shoot",
+  "rebuilt": false,
+  "len": 0.18,
+  "keys": 8,
+  "kps": 38.9,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 193,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 62,
+  "seam": 0,
+  "easing": {
+   "Linear": 32
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Sprint",
+  "rebuilt": true,
+  "len": 0.67,
+  "keys": 14,
+  "kps": 19.4,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 511,
+  "stops": 2,
+  "stops_per_s": 3.0,
+  "pop": 46,
+  "seam": 0,
+  "easing": {
+   "Linear": 84
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Walk Back",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 191,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Walk Forward",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 191,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Walk Hurt",
+  "rebuilt": true,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 146,
+  "stops": 2,
+  "stops_per_s": 1.8,
+  "pop": 28,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Walk Left",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 107,
+  "stops": 1,
+  "stops_per_s": 1.2,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Rifle Walk Right",
+  "rebuilt": true,
+  "len": 0.8,
+  "keys": 17,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Movement",
+  "joints": "HLALLRARLT",
+  "peak_joint": 107,
+  "stops": 1,
+  "stops_per_s": 1.2,
+  "pop": 37,
+  "seam": 0,
+  "easing": {
+   "Linear": 102
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Shotgun Load Shell",
+  "rebuilt": false,
+  "len": 0.92,
+  "keys": 29,
+  "kps": 30.4,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 459,
+  "stops": 1,
+  "stops_per_s": 1.1,
+  "pop": 42,
+  "seam": 0,
+  "easing": {
+   "Linear": 116
+  },
+  "markers": 0
+ },
+ {
+  "key": "Weapon/Shotgun Pump",
+  "rebuilt": false,
+  "len": 0.4,
+  "keys": 13,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action2",
+  "joints": "HLARA",
+  "peak_joint": 128,
+  "stops": 1,
+  "stops_per_s": 2.5,
+  "pop": 66,
+  "seam": 0,
+  "easing": {
+   "Linear": 52
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Crawler Crawl",
+  "rebuilt": false,
+  "len": 1.2,
+  "keys": 25,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 145,
+  "stops": 2,
+  "stops_per_s": 1.7,
+  "pop": 25,
+  "seam": 0,
+  "easing": {
+   "Linear": 150
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Crawler Grab",
+  "rebuilt": false,
+  "len": 1,
+  "keys": 21,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 94,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 69,
+  "seam": 0,
+  "easing": {
+   "Linear": 126
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Crawler Hit",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 11,
+  "kps": 20.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 351,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 77,
+  "seam": 0,
+  "easing": {
+   "Linear": 66
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Crawler Idle",
+  "rebuilt": false,
+  "len": 2.4,
+  "keys": 49,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 16,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 15,
+  "seam": 0,
+  "easing": {
+   "Linear": 294
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Crawler Lunge",
+  "rebuilt": false,
+  "len": 1.07,
+  "keys": 22,
+  "kps": 19.6,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 670,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 94,
+  "seam": 0,
+  "easing": {
+   "Linear": 132
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Crawler Stagger",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 265,
+  "stops": 3,
+  "stops_per_s": 1.5,
+  "pop": 52,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Gaki Spit",
+  "rebuilt": false,
+  "len": 1.1,
+  "keys": 23,
+  "kps": 20.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 607,
+  "stops": 1,
+  "stops_per_s": 0.9,
+  "pop": 50,
+  "seam": 0,
+  "easing": {
+   "Linear": 138
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Runner Idle",
+  "rebuilt": false,
+  "len": 3,
+  "keys": 91,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 238,
+  "stops": 3,
+  "stops_per_s": 1.0,
+  "pop": 49,
+  "seam": 0,
+  "easing": {
+   "Linear": 546
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Runner Run",
+  "rebuilt": false,
+  "len": 1,
+  "keys": 31,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 387,
+  "stops": 2,
+  "stops_per_s": 2.0,
+  "pop": 21,
+  "seam": 0,
+  "easing": {
+   "Linear": 186
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Screamer Shriek",
+  "rebuilt": false,
+  "len": 2.2,
+  "keys": 45,
+  "kps": 20.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 384,
+  "stops": 4,
+  "stops_per_s": 1.8,
+  "pop": 46,
+  "seam": 0,
+  "easing": {
+   "Linear": 270
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Shambler Idle",
+  "rebuilt": false,
+  "len": 3,
+  "keys": 61,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 39,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 8,
+  "seam": 0,
+  "easing": {
+   "Linear": 366
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Attack",
+  "rebuilt": false,
+  "len": 1.07,
+  "keys": 33,
+  "kps": 29.9,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 1258,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 68,
+  "seam": 0,
+  "easing": {
+   "Linear": 198
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Get Up",
+  "rebuilt": false,
+  "len": 1.6,
+  "keys": 33,
+  "kps": 20.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 343,
+  "stops": 1,
+  "stops_per_s": 0.6,
+  "pop": 38,
+  "seam": 0,
+  "easing": {
+   "Linear": 198
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Grab Loop",
+  "rebuilt": false,
+  "len": 1.2,
+  "keys": 25,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 146,
+  "stops": 2,
+  "stops_per_s": 1.7,
+  "pop": 77,
+  "seam": 0,
+  "easing": {
+   "Linear": 150
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Grab Start",
+  "rebuilt": false,
+  "len": 0.6,
+  "keys": 19,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 168,
+  "stops": 1,
+  "stops_per_s": 1.7,
+  "pop": 42,
+  "seam": 0,
+  "easing": {
+   "Linear": 114
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Hit 1",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 779,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 93,
+  "seam": 0,
+  "easing": {
+   "Linear": 96
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Hit 2",
+  "rebuilt": false,
+  "len": 0.5,
+  "keys": 16,
+  "kps": 30.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 995,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 92,
+  "seam": 0,
+  "easing": {
+   "Linear": 96
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Hit 3",
+  "rebuilt": false,
+  "len": 0.55,
+  "keys": 18,
+  "kps": 30.9,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 761,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 84,
+  "seam": 0,
+  "easing": {
+   "Linear": 108
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Idle 1",
+  "rebuilt": false,
+  "len": 2.05,
+  "keys": 42,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 27,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 12,
+  "seam": 0,
+  "easing": {
+   "Linear": 252
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Idle 2",
+  "rebuilt": false,
+  "len": 2.25,
+  "keys": 46,
+  "kps": 20.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 27,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 10,
+  "seam": 0,
+  "easing": {
+   "Linear": 276
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Stagger",
+  "rebuilt": false,
+  "len": 2,
+  "keys": 41,
+  "kps": 20.0,
+  "loop": false,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 457,
+  "stops": 0,
+  "stops_per_s": 0.0,
+  "pop": 55,
+  "seam": 0,
+  "easing": {
+   "Linear": 246
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Walk 1",
+  "rebuilt": false,
+  "len": 0.8,
+  "keys": 25,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 171,
+  "stops": 2,
+  "stops_per_s": 2.5,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 150
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Walk 2",
+  "rebuilt": false,
+  "len": 0.8,
+  "keys": 25,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 171,
+  "stops": 2,
+  "stops_per_s": 2.5,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 150
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Walk 3",
+  "rebuilt": false,
+  "len": 0.8,
+  "keys": 25,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 118,
+  "stops": 2,
+  "stops_per_s": 2.5,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 150
+  },
+  "markers": 0
+ },
+ {
+  "key": "Zombie/Zombie Walk 4",
+  "rebuilt": false,
+  "len": 0.8,
+  "keys": 25,
+  "kps": 30.0,
+  "loop": true,
+  "prio": "Action",
+  "joints": "HLALLRARLT",
+  "peak_joint": 118,
+  "stops": 2,
+  "stops_per_s": 2.5,
+  "pop": 26,
+  "seam": 0,
+  "easing": {
+   "Linear": 150
+  },
+  "markers": 0
+ }
+]

@@ -17,8 +17,21 @@ end)
 
 local lastToggle = {}
 
+local function findTorso(char, waitSec)
+	if not char then return nil end
+	local t = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+	if t or not waitSec or waitSec <= 0 then return t end
+	local t0 = os.clock()
+	while char.Parent and os.clock() - t0 < waitSec do
+		t = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+		if t then return t end
+		task.wait(0.05)
+	end
+	return nil
+end
+
 local function addFlashlight(char)
-	local torso = char:WaitForChild("Torso", 10)
+	local torso = findTorso(char, 10)
 	if not torso or torso:FindFirstChild("FlashlightAttachment") then return end
 	local plr = Players:GetPlayerFromCharacter(char)
 	local att = Instance.new("Attachment")
@@ -53,7 +66,7 @@ toggle.OnServerEvent:Connect(function(player)
 	local now = os.clock()
 	if now - (lastToggle[player] or 0) < 0.2 then return end
 	lastToggle[player] = now
-	local torso = player.Character and player.Character:FindFirstChild("Torso")
+	local torso = findTorso(player.Character, 0)
 	local att = torso and torso:FindFirstChild("FlashlightAttachment")
 	local light = att and att:FindFirstChild("Flashlight")
 	if light then light.Enabled = not light.Enabled end

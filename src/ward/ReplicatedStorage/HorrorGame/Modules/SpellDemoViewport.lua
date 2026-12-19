@@ -331,13 +331,21 @@ function M.create(parentFrame, opts)
 			hero.Parent = world
 		end
 
-		-- Apply Spell Skin colorway to 3D spell model Neon accents, seals & untextured surfaces
+		-- Apply Spell Skin colorway to 3D spell model emissive SurfaceAppearances, Neon accents, seals & untextured surfaces
 		if sk then
 			for _, d in ipairs(hero:GetDescendants()) do
 				if d:IsA("BasePart") then
-					if d.Material == Enum.Material.Neon and d.Name ~= "FoxfireCore" and d.Name ~= "FlameCore" and d.Name ~= "FlameSheath" then
+					local sa = d:FindFirstChildOfClass("SurfaceAppearance")
+					if sa then
+						if tostring(sa.EmissiveMaskContent.Uri or "") ~= "" then
+							sa.EmissiveTint = col
+							sa.Color = Color3.new(1, 1, 1):Lerp(col, 0.72)
+						else
+							sa.Color = Color3.new(1, 1, 1):Lerp(col2, 0.30)
+						end
+					elseif d.Material == Enum.Material.Neon and d.Name ~= "FoxfireCore" and d.Name ~= "FlameCore" and d.Name ~= "FlameSheath" then
 						d.Color = col
-					elseif d:IsA("MeshPart") and not d:FindFirstChildOfClass("SurfaceAppearance") and d.Transparency < 0.95 then
+					elseif d:IsA("MeshPart") and d.Transparency < 0.95 then
 						d.Color = d.Color:Lerp(col2, 0.45)
 					end
 				elseif d:IsA("Decal") then

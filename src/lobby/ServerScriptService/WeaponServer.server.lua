@@ -222,7 +222,9 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	-- except on the Sanctuary range's firing line (RangeService sets InRange),
 	-- where only the range's own targets and practice anomalies take hits.
 	local rangeOnly = player:GetAttribute("InGame") ~= true
-	if rangeOnly and player:GetAttribute("InRange") ~= true then return end
+	local inPvP = player:GetAttribute("InPvP") == true
+	if rangeOnly and player:GetAttribute("InRange") ~= true and not inPvP then return end
+	if inPvP and _G.TLN_PvPAllowKind and not _G.TLN_PvPAllowKind(player, "gun") then return end
 	if player.Character and player.Character:GetAttribute("Downed") == true then return end
 	if isPlayerGrabbed(player) then return end
 	local char = player.Character
@@ -360,15 +362,18 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 			continue
 		end
 		if enemyModel:GetAttribute("Ally") == true then continue end
-		if rangeOnly and not onRangeTarget(enemyModel) then continue end
+		local pvpTarget = inPvP and _G.TLN_PvPCanHit ~= nil and _G.TLN_PvPCanHit(player, enemyModel, "gun") == true
+		if rangeOnly and not onRangeTarget(enemyModel) and not pvpTarget then continue end
 		if char and targetHumanoid.Parent == char then continue end
 		-- more pellets of one blast on the same target: extra damage, no extra crit rolls
 		local extraPellet = hitHumanoids[targetHumanoid] == true
-		-- Players still in the lobby can't be damaged.
+		-- Players still in the lobby can't be damaged (unless both are active in Lobby PvP Arena).
 		local targetPlayer = Players:GetPlayerFromCharacter(enemyModel)
-		if targetPlayer and targetPlayer:GetAttribute("InGame") ~= true then continue end
-		if targetPlayer and not FRIENDLY_FIRE then continue end
-		if targetPlayer and enemyModel:GetAttribute("Downed") == true then continue end -- downed: revive, don't finish
+		if not pvpTarget then
+			if targetPlayer and targetPlayer:GetAttribute("InGame") ~= true then continue end
+			if targetPlayer and not FRIENDLY_FIRE then continue end
+			if targetPlayer and enemyModel:GetAttribute("Downed") == true then continue end -- downed: revive, don't finish
+		end
 
 		hitEffectEvent:FireAllClients({
 			position   = hitPos,
@@ -427,20 +432,30 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		capturedModel:SetAttribute("LastHitDirY", capturedDir.Y)
 		capturedModel:SetAttribute("LastHitDirZ", capturedDir.Z)
 		capturedModel:SetAttribute("LastShotRagdollForce", ragdollForce)
-		if not targetPlayer then
-			local dealt = (dealtThisShot[targetHumanoid] or 0) + finalDamage
-			dealtThisShot[targetHumanoid] = dealt
-			local willKill = targetHumanoid.Health > 0 and targetHumanoid.Health - dealt <= 0
-			hitConfirmEvent:FireClient(player, {
-				damage = finalDamage, zone = zone, crit = isCritical, kill = willKill,
-				position = hitPos, extra = extraPellet,
-			})
-		end
-		task.defer(function()
-			if capturedHumanoid and capturedHumanoid.Parent then
-				capturedHumanoid:TakeDamage(capturedDamage)
+		if pvpTarget and _G.TLN_PvPDamage then
+			local applied, wasKO, actualDmg = _G.TLN_PvPDamage(player, capturedModel, capturedDamage, payload.weaponId, hitPos, isCritical, "gun")
+			if applied then
+				hitConfirmEvent:FireClient(player, {
+					damage = actualDmg or capturedDamage, zone = zone, crit = isCritical, kill = wasKO == true,
+					position = hitPos, extra = extraPellet,
+				})
 			end
-		end)
+		else
+			if not targetPlayer then
+				local dealt = (dealtThisShot[targetHumanoid] or 0) + finalDamage
+				dealtThisShot[targetHumanoid] = dealt
+				local willKill = targetHumanoid.Health > 0 and targetHumanoid.Health - dealt <= 0
+				hitConfirmEvent:FireClient(player, {
+					damage = finalDamage, zone = zone, crit = isCritical, kill = willKill,
+					position = hitPos, extra = extraPellet,
+				})
+			end
+			task.defer(function()
+				if capturedHumanoid and capturedHumanoid.Parent then
+					capturedHumanoid:TakeDamage(capturedDamage)
+				end
+			end)
+		end
 
 		if DEBUG_HITS then
 			print(string.format("[WeaponServer] hit '%s' zone=%s crit=%s | %d x%.2f = %d",

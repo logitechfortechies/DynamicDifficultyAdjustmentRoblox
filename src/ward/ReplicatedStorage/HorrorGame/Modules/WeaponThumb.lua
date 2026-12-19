@@ -1,16 +1,21 @@
 -- WeaponThumb (client, ReplicatedStorage.HorrorGame.Modules)
 -- Renders a crisp, static, uniformly framed side-profile 3D ViewportFrame of
--- the exact GunKit weapon model (ReplicatedStorage.HorrorGame.WeaponModel[reg.modelName]
--- or InspectModels[id] for GunKit melee weapons) inside any GuiObject slot.
+-- the player's equipped 3D weapon skin (HorrorGame.WeaponSkins) or factory
+-- GunKit weapon model (HorrorGame.WeaponModel[reg.modelName] / InspectModels[id])
+-- inside any GuiObject slot.
 --
 -- Zero RenderStepped loops, zero per-frame allocations: rebuilds only when the
--- displayed itemId changes on a given GuiObject.
+-- displayed itemId or equipped skin model changes on a given GuiObject.
 
+local Players           = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local LocalPlayer  = Players.LocalPlayer
 local HG           = ReplicatedStorage:WaitForChild("HorrorGame")
 local Modules      = HG:WaitForChild("Modules")
 local ItemRegistry = require(Modules:WaitForChild("ItemRegistry"))
+local okCos, CosmeticCatalog = pcall(require, Modules:WaitForChild("CosmeticCatalog", 5))
+if not okCos then CosmeticCatalog = nil end
 
 local WeaponThumb = {}
 
@@ -31,17 +36,25 @@ local function resolveItemId(itemOrId)
 	return nil
 end
 
-local function findSourceModel(itemId)
+local function findSourceModel(itemId, opts)
 	if type(itemId) ~= "string" or itemId == "" then return nil end
 	local reg = ItemRegistry.get(itemId)
 	if not reg then return nil end
 
-	-- Primary: Blender GunKit firearms in HorrorGame.WeaponModel (TLN_*)
-	if reg.isWeapon and reg.modelName then
-		local wm = HG:FindFirstChild("WeaponModel")
-		local m = wm and wm:FindFirstChild(reg.modelName)
-		if m and (m:IsA("Model") or m:IsA("BasePart")) then
-			return m
+	-- Primary: equipped 3D weapon skin (HorrorGame.WeaponSkins) or factory GunKit firearm (TLN_*)
+	if reg.isWeapon then
+		if not (opts and opts.ignoreSkin == true) and CosmeticCatalog and CosmeticCatalog.resolveWeaponSource then
+			local resolved = CosmeticCatalog.resolveWeaponSource(LocalPlayer, reg.weaponId or itemId, reg.modelName)
+			if resolved and (resolved:IsA("Model") or resolved:IsA("BasePart")) then
+				return resolved
+			end
+		end
+		if reg.modelName then
+			local wm = HG:FindFirstChild("WeaponModel") or HG:FindFirstChild("WeaponModels")
+			local m = wm and wm:FindFirstChild(reg.modelName)
+			if m and (m:IsA("Model") or m:IsA("BasePart")) then
+				return m
+			end
 		end
 	end
 
@@ -84,24 +97,57 @@ local function sanitizeClone(src)
 		then
 			d:Destroy()
 		elseif d:IsA("BasePart") then
-			d.Anchored = true
-			d.CanCollide = false
-			d.CanTouch = false
-			d.CanQuery = false
-			d.CastShadow = false
-			if d:IsA("MeshPart") then
-				local sa = d:FindFirstChildOfClass("SurfaceAppearance")
-				if sa and d.TextureID ~= "" then
-					sa:Destroy()
-					d.Material = Enum.Material.SmoothPlastic
-				elseif d.Material == Enum.Material.Metal then
-					d.Material = Enum.Material.SmoothPlastic
-					d.Color = d.Color:Lerp(Color3.fromRGB(200, 206, 214), 0.25)
+			local lname = d.Name:lower()
+			if lname == "end" then
+				d:Destroy()
+			else
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanTouch = false
+				d.CanQuery = false
+				d.CastShadow = false
+				if lname == "handle" then
+					d.Transparency = 1
+				elseif d:IsA("MeshPart") then
+					local sa = d:FindFirstChildOfClass("SurfaceAppearance")
+					if sa and d.TextureID ~= "" then
+						sa:Destroy()
+						d.Material = Enum.Material.SmoothPlastic
+					elseif d.Material == Enum.Material.Metal then
+						d.Material = Enum.Material.SmoothPlastic
+						d.Color = d.Color:Lerp(Color3.fromRGB(200, 206, 214), 0.25)
+					end
 				end
 			end
 		end
 	end
 	return clone
+end
+
+local function visibleBounds(model)
+	local minV = Vector3.new(math.huge, math.huge, math.huge)
+	local maxV = Vector3.new(-math.huge, -math.huge, -math.huge)
+	local any = false
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p.Transparency < 0.98 then
+			any = true
+			local cf, h = p.CFrame, p.Size * 0.5
+			for sx = -1, 1, 2 do
+				for sy = -1, 1, 2 do
+					for sz = -1, 1, 2 do
+						local wp = cf:PointToWorldSpace(Vector3.new(h.X * sx, h.Y * sy, h.Z * sz))
+						minV = minV:Min(wp)
+						maxV = maxV:Max(wp)
+					end
+				end
+			end
+		end
+	end
+	if not any then
+		local cf, sz = model:GetBoundingBox()
+		return cf.Position, sz
+	end
+	return (minV + maxV) * 0.5, (maxV - minV)
 end
 
 local function inferAspect(target, opts)
@@ -120,10 +166,11 @@ local function inferAspect(target, opts)
 end
 
 local function frameModel(clone, cam, aspect, opts)
-	local cf, size = clone:GetBoundingBox()
-	-- Center bounding box at origin and normalize orientation (all TLN_* GunKit
-	-- models have muzzle/blade along -Z, top along +Y, thin width along X).
-	local centered = cf.Rotation:Inverse() * CFrame.new(-cf.Position) * clone:GetPivot()
+	local cf, _ = clone:GetBoundingBox()
+	-- Normalize rotation first so all GunKit & WeaponSkins models have muzzle along -Z, top along +Y, thin width along X
+	clone:PivotTo(cf.Rotation:Inverse() * clone:GetPivot())
+	local ctr, size = visibleBounds(clone)
+	local centered = CFrame.new(-ctr) * clone:GetPivot()
 
 	-- In square tiles (Inventory grid, Shop square boxes), angle long guns/melee
 	-- slightly (stock bottom-left, muzzle top-right) so they fill the tile cleanly.
@@ -168,13 +215,13 @@ function WeaponThumb.clear(target)
 	end
 end
 
--- Applies a 3D GunKit thumbnail to `target` (ImageLabel or Frame).
+-- Applies a 3D GunKit / equipped WeaponSkin thumbnail to `target` (ImageLabel or Frame).
 -- Returns true if a 3D weapon model was rendered (caller should skip 2D icon),
 -- or false if the item has no GunKit 3D weapon model (caller renders 2D icon).
 function WeaponThumb.apply(target, itemOrId, opts)
 	if not target then return false end
 	local itemId = resolveItemId(itemOrId)
-	local src = findSourceModel(itemId)
+	local src = findSourceModel(itemId, opts)
 	if not src then
 		WeaponThumb.clear(target)
 		return false
@@ -182,7 +229,7 @@ function WeaponThumb.apply(target, itemOrId, opts)
 
 	local aspect = inferAspect(target, opts)
 	local flatFlag = (opts and opts.flat == true) and "1" or "0"
-	local cacheKey = string.format("%s|%.2f|%s", itemId, math.floor(aspect * 20 + 0.5) / 20, flatFlag)
+	local cacheKey = string.format("%s|%s|%.2f|%s", itemId, src.Name, math.floor(aspect * 20 + 0.5) / 20, flatFlag)
 
 	local vf = target:FindFirstChild(VF_NAME)
 	if not vf then

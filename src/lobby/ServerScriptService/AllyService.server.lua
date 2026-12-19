@@ -557,7 +557,7 @@ local function buildAlly(tpl, post, kit, role)
 end
 
 local function play(animator, key, looped)
-	local id = LocalAnimations.get(key)
+	local id = LocalAnimations.get(key, animator and animator.Parent)
 	if not id then return nil end
 	local a = Instance.new("Animation")
 	a.AnimationId = id
@@ -1712,7 +1712,14 @@ local function run(post, tpl)
 		end
 		if legT then
 			if not legT.IsPlaying then LocoBlend.start(legT, legPhase, 0.2) end
-			legT:AdjustSpeed(legT == runT and math.clamp(spd / 16, 0.7, 1.4) or math.clamp(spd / 9, 0.6, 1.6))
+			-- (Dec 15 2026) the R6 clips are authored for the player's speeds (walk 13, sprint 19 studs/s,
+			-- built in Blender with the planted foot rolling at ground speed), so the same bases keep an
+			-- ally's feet from sliding; Roblox's built-in R15 clips keep their old bases
+			if isR15 then
+				legT:AdjustSpeed(legT == runT and math.clamp(spd / 16, 0.7, 1.4) or math.clamp(spd / 9, 0.6, 1.6))
+			else
+				legT:AdjustSpeed(legT == runT and math.clamp(spd / 19, 0.5, 1.4) or math.clamp(spd / 13, 0.35, 1.6))
+			end
 		end
 		task.wait(0.1)
 	end
@@ -1811,6 +1818,9 @@ local function payload(entry, player, line)
 	local opts = { { id = "talk", label = "Talk", hint = "Ask what's on their mind" } }
 	local so = serviceOption(entry, player)
 	if so then table.insert(opts, so) end
+	if IS_LOBBY and entry.role.service == "shrine" then
+		table.insert(opts, { id = "roulette", label = "Share a Drink (Potion Roulette)", hint = "Play Kegare Cup · Win Reliquary Gacha" })
+	end
 	if not IS_LOBBY then table.insert(opts, { id = "intel", label = "What's around here?", hint = "Supplies, the way out, the threat" }) end
 	table.insert(opts, { id = "bye", label = "Leave" })
 	return { ally = entry.m, name = entry.callsign, unit = entry.unit, line = line, options = opts }
@@ -1922,6 +1932,16 @@ talkRemote.OnServerEvent:Connect(function(player, ally, optionId)
 	elseif optionId == "intel" and not IS_LOBBY then
 		entry.gesture("talk", 2.8)
 		talkRemote:FireClient(player, "say", payload(entry, player, intelLine(entry, player)))
+	elseif optionId == "roulette" and IS_LOBBY and entry.role.service == "shrine" then
+		entry.gesture("talk", 2.4)
+		local p = payload(entry, player, pick({
+			"Hehe... care to test your nerve over three cups? Come sit by the lanterns, child.",
+			"A drink before you head back down? Sit across from me — beat my pour and a Reliquary is yours.",
+			"Three cups, a few talismans, and a little mischief. Step into the parlor with me.",
+		}))
+		p.action = "roulette"
+		talkRemote:FireClient(player, "say", p)
+		entry.talkWith = nil
 	elseif optionId == "service" then
 		local line, action = doService(entry, player)
 		local p = payload(entry, player, line)

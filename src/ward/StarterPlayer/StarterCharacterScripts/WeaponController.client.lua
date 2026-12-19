@@ -358,6 +358,13 @@ local function mountWeaponModel(item)
 	motor.Part0 = hand
 	motor.Part1 = handle
 	motor.C0    = CFrame.new(px, py, pz) * CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz))
+	if hand.Name == "RightHand" then
+		-- (Dec 17 2026) R15: the R6 grip relative to the hand's own RightGripAttachment (whole CFrame), the same
+		-- as WeaponDisplayService.gripC0 and AllyService.r15Grip; the R15 hold clips are solved for it
+		local att = hand:FindFirstChild("RightGripAttachment")
+		local base = att and att.CFrame or (CFrame.new(0, -0.15, 0) * CFrame.Angles(math.rad(-90), 0, 0))
+		motor.C0 = base * (CFrame.new(0, -1, 0) * CFrame.Angles(math.rad(-90), 0, 0)):Inverse() * motor.C0
+	end
 	motor.C1    = CFrame.new()
 	motor.Parent = hand
 	equippedModel  = model

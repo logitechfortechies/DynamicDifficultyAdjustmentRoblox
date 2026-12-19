@@ -48,6 +48,7 @@ local Remotes = HG:WaitForChild("Remotes")
 local LocalAnimations = require(Modules:WaitForChild("LocalAnimations"))
 local Registry = require(Modules:WaitForChild("ItemRegistryData"))
 local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
+local LocoBlend = require(Modules:WaitForChild("LocoBlend"))
 local WeaponModels = HG:WaitForChild("WeaponModel")
 local okNav, NavHelper = pcall(require, Modules:WaitForChild("NavHelper", 10))
 if not okNav then NavHelper = nil end
@@ -556,7 +557,7 @@ local function buildAlly(tpl, post, kit, role)
 end
 
 local function play(animator, key, looped)
-	local id = LocalAnimations.get(key)
+	local id = LocalAnimations.get(key, animator and animator.Parent)
 	if not id then return nil end
 	local a = Instance.new("Animation")
 	a.AnimationId = id
@@ -666,6 +667,7 @@ local function run(post, tpl)
 	local idle, aim, shoot, reload, walk, runT, walkB, walkL, walkR, crouchT, equipT
 	local walkFL, walkFR, walkBL, walkBR
 	local legTracks = {}
+	local curLeg, pendLeg = nil, nil   -- the leg clip playing now / a different one waiting to be confirmed
 	local A = {}
 	if isR15 then
 		local function playR15(animId, looped, prio)
@@ -1693,12 +1695,31 @@ local function run(post, tpl)
 			end
 			legT = legT or walk
 		end
+		-- (Dec 14 2026) a different leg clip has to come up on two checks in a row (0.2 s) before
+		-- the legs switch, so pathfinding wobble can't flick between walk / diagonal / strafe;
+		-- starting and stopping still happen at once. The new loop starts in step with the old
+		-- one (LocoBlend), so the switch doesn't scissor the legs.
+		if legT and curLeg and curLeg.IsPlaying and legT ~= curLeg and legT ~= pendLeg then
+			pendLeg = legT
+			legT = curLeg
+		else
+			pendLeg = nil
+		end
+		local legPhase = (legT and curLeg and legT ~= curLeg) and LocoBlend.phase(curLeg) or nil
+		curLeg = legT
 		for _, tr in ipairs(legTracks) do
 			if tr ~= legT and tr.IsPlaying then tr:Stop(0.2) end
 		end
 		if legT then
-			if not legT.IsPlaying then legT:Play(0.2) end
-			legT:AdjustSpeed(legT == runT and math.clamp(spd / 16, 0.7, 1.4) or math.clamp(spd / 9, 0.6, 1.6))
+			if not legT.IsPlaying then LocoBlend.start(legT, legPhase, 0.2) end
+			-- (Dec 15 2026) the R6 clips are authored for the player's speeds (walk 13, sprint 19 studs/s,
+			-- built in Blender with the planted foot rolling at ground speed), so the same bases keep an
+			-- ally's feet from sliding; Roblox's built-in R15 clips keep their old bases
+			if isR15 then
+				legT:AdjustSpeed(legT == runT and math.clamp(spd / 16, 0.7, 1.4) or math.clamp(spd / 9, 0.6, 1.6))
+			else
+				legT:AdjustSpeed(legT == runT and math.clamp(spd / 19, 0.5, 1.4) or math.clamp(spd / 13, 0.35, 1.6))
+			end
 		end
 		task.wait(0.1)
 	end

@@ -1,0 +1,62 @@
+{
+  "_note": "Dec 19 2026. Pure Traditional Japanese Wagakki OST (Edition B, audio/ost_japanese/) uploaded to Roblox Open Cloud under creator userId 487656533 for The Last Noobian (universeId 532668559).",
+  "edition": "japanese_full_wagakki",
+  "creatorUserId": "487656533",
+  "universeId": 532668559,
+  "tracks": {
+    "sanctuary": {
+      "file": "audio/ost_japanese/01_jp_kamiyama_shrine_calm.mp3",
+      "assetId": 93542026760987,
+      "uri": "rbxassetid://93542026760987",
+      "looped": true
+    },
+    "explore": {
+      "file": "audio/ost_japanese/02_jp_shimokawa_yokai_explore.mp3",
+      "assetId": 125545614325023,
+      "uri": "rbxassetid://125545614325023",
+      "looped": true
+    },
+    "combat": {
+      "file": "audio/ost_japanese/03_jp_horde_hyakki_yagyo.mp3",
+      "assetId": 113651097168909,
+      "uri": "rbxassetid://113651097168909",
+      "looped": true
+    },
+    "gacha": {
+      "file": "audio/ost_japanese/04_jp_onmyo_shrine_gacha.mp3",
+      "assetId": 108963703169785,
+      "uri": "rbxassetid://108963703169785",
+      "looped": true
+    },
+    "boss": {
+      "file": "audio/ost_japanese/05_jp_kurogane_shogun_boss.mp3",
+      "assetId": 132921131234017,
+      "uri": "rbxassetid://132921131234017",
+      "looped": true
+    },
+    "boss_tengu": {
+      "file": "audio/ost_japanese/06_jp_daitengu_storm_boss.mp3",
+      "assetId": 128628819487897,
+      "uri": "rbxassetid://128628819487897",
+      "looped": true
+    },
+    "extraction": {
+      "file": "audio/ost_japanese/07_jp_raijin_extraction_60s.mp3",
+      "assetId": 123305745766135,
+      "uri": "rbxassetid://123305745766135",
+      "looped": false
+    },
+    "interior": {
+      "file": "audio/ost_japanese/08_jp_kaidan_blackout_ambient.mp3",
+      "assetId": 94709873493067,
+      "uri": "rbxassetid://94709873493067",
+      "looped": true
+    },
+    "downed": {
+      "file": "audio/ost_japanese/09_jp_downed_last_breath_20s.mp3",
+      "assetId": 93869850303733,
+      "uri": "rbxassetid://93869850303733",
+      "looped": false
+    }
+  }
+}

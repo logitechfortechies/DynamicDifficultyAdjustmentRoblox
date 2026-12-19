@@ -61,6 +61,7 @@ local DEFAULTS = {
 	LowMaterials    = false,
 	ShowFPS         = false, -- a dev readout; players can switch it on in Settings
 	LandmarkPins    = false, -- Sanctuary landmark pins (SHOP, SHRINE, ARMOURER... with distance); off by default
+	AvatarRigMode   = 0,     -- 0 = Auto (R15 + R6 fallback), 1 = R15 Modern, 2 = R6 Classic
 }
 
 local S = table.clone(DEFAULTS)
@@ -434,6 +435,12 @@ local function apply(changedKey)
 		applyLowMaterials()
 	end
 	applyFps()
+	if changedKey == "AvatarRigMode" then
+		local rigRem = remotesFolder:FindFirstChild("AvatarRigChange")
+		if rigRem and rigRem:IsA("RemoteEvent") then
+			rigRem:FireServer(math.clamp(math.floor(tonumber(S.AvatarRigMode) or 0), 0, 2))
+		end
+	end
 end
 
 -- Toggle Performance Mode Preset cleanly (snapshots & restores user preferences)
@@ -937,6 +944,15 @@ local function populateRESettings(scrollContainer, compact)
 	if IS_LOBBY then
 		addToggle("LandmarkPins", "Landmark Pins", "Floating shop / shrine / armourer markers with distance")
 	end
+
+	addSection("AVATAR & RIG")
+	addCycle("AvatarRigMode", "Avatar Rig Type", IS_LOBBY
+		and "R15 (3D clothing) or Classic R6; R6 is always used as automatic fallback. Swaps right away in Lobby."
+		or "R15 (3D clothing) or Classic R6; R6 is always used as automatic fallback. Applies on next spawn.", {
+		"AUTO (R15 · R6 FALLBACK)",
+		"R15 (MODERN)",
+		"R6 (CLASSIC)",
+	})
 
 	-- Controls (Nov 28 2026): the key list has its own page (showKeybinds), so Settings stays short
 	addSection("CONTROLS")
