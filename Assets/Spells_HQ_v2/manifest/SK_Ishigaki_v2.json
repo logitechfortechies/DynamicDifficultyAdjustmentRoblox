@@ -1,0 +1,84 @@
+{
+ "name": "SK_Ishigaki",
+ "solid_area": 1069.7,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Ishigaki_GraniteDark"
+   ],
+   "area": 444.6,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Ishigaki_Granite"
+   ],
+   "area": 384.3,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_b_metal.png"
+   }
+  },
+  "c": {
+   "parts": [
+    "SK_Ishigaki_MortarCore",
+    "SK_Ishigaki_AsphaltBase",
+    "SK_Ishigaki_Moss"
+   ],
+   "area": 240.8,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ishigaki_c_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Ishigaki_GraniteDark": {
+   "group": "a",
+   "mat": "GraniteDark",
+   "tris": 14652,
+   "area": 444.64
+  },
+  "SK_Ishigaki_Granite": {
+   "group": "b",
+   "mat": "Granite",
+   "tris": 13464,
+   "area": 384.28
+  },
+  "SK_Ishigaki_MortarCore": {
+   "group": "c",
+   "mat": "Asphalt",
+   "tris": 108,
+   "area": 190.68
+  },
+  "SK_Ishigaki_AsphaltBase": {
+   "group": "c",
+   "mat": "Asphalt",
+   "tris": 2112,
+   "area": 45.74
+  },
+  "SK_Ishigaki_Moss": {
+   "group": "c",
+   "mat": "Moss",
+   "tris": 640,
+   "area": 4.33
+  },
+  "SK_Ishigaki_Ofuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaSacred",
+   "tris": 2544
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Ishigaki_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Ishigaki_v2.png"
+}

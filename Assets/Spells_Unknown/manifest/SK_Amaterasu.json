@@ -1,0 +1,30 @@
+{
+ "id": "SK_Amaterasu",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Amaterasu_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Amaterasu_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Amaterasu_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Amaterasu_a_metal.png"
+   },
+   "parts": [
+    "Mirror"
+   ]
+  }
+ },
+ "parts": {
+  "Mirror": {
+   "group": "a",
+   "tris": 15780
+  },
+  "Mirror_2": {
+   "group": "a",
+   "tris": 11424
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Amaterasu.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Amaterasu.png",
+ "total_tris": 27204
+}

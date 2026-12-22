@@ -1,0 +1,26 @@
+{
+ "id": "SK_Cocoon",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Cocoon_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Cocoon_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Cocoon_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Cocoon_a_metal.png"
+   },
+   "parts": [
+    "Cocoon"
+   ]
+  }
+ },
+ "parts": {
+  "Cocoon": {
+   "group": "a",
+   "tris": 15316
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Cocoon.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Cocoon.png",
+ "total_tris": 15316
+}

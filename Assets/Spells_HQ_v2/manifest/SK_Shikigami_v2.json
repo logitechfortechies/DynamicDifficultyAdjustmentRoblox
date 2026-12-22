@@ -1,0 +1,46 @@
+{
+ "name": "SK_Shikigami",
+ "solid_area": 0.7,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Shikigami_BeakAndClaws"
+   ],
+   "area": 0.7,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shikigami_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shikigami_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shikigami_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shikigami_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Shikigami_BeakAndClaws": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 200,
+   "area": 0.67
+  },
+  "SK_Shikigami_OrigamiCrow": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OrigamiPaper",
+   "tris": 248
+  },
+  "SK_Shikigami_CrowEyes": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowCrimson",
+   "tris": 160
+  },
+  "SK_Shikigami_InkTrails": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowGold",
+   "tris": 696
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Shikigami_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Shikigami_v2.png"
+}

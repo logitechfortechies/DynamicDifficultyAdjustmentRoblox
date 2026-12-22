@@ -1,0 +1,78 @@
+{
+ "name": "SK_YomiBaku",
+ "solid_area": 102.8,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_YomiBaku_Asphalt"
+   ],
+   "area": 72.1,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_YomiBaku_KegareCrystals",
+    "SK_YomiBaku_OniSkull",
+    "SK_YomiBaku_OniHorns"
+   ],
+   "area": 30.7,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_YomiBaku_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_YomiBaku_Asphalt": {
+   "group": "a",
+   "mat": "Asphalt",
+   "tris": 4224,
+   "area": 72.09
+  },
+  "SK_YomiBaku_KegareCrystals": {
+   "group": "b",
+   "mat": "KegareCrystal",
+   "tris": 644,
+   "area": 18.51
+  },
+  "SK_YomiBaku_OniSkull": {
+   "group": "b",
+   "mat": "CursedBone",
+   "tris": 1388,
+   "area": 9.81
+  },
+  "SK_YomiBaku_OniHorns": {
+   "group": "b",
+   "mat": "ForgedIron",
+   "tris": 152,
+   "area": 2.44
+  },
+  "SK_YomiBaku_KegareSeal": {
+   "group": null,
+   "role": "seal",
+   "mat": "SealYomi",
+   "tris": 64
+  },
+  "SK_YomiBaku_VioletGlow": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowViolet",
+   "tris": 536
+  },
+  "SK_YomiBaku_CursedOfuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaCursed",
+   "tris": 2544
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_YomiBaku_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_YomiBaku_v2.png"
+}

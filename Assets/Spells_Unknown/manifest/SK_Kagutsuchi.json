@@ -1,0 +1,45 @@
+{
+ "id": "SK_Kagutsuchi",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_a_metal.png"
+   },
+   "parts": [
+    "Head"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kagutsuchi_b_metal.png"
+   },
+   "parts": [
+    "Mane"
+   ]
+  }
+ },
+ "parts": {
+  "Head": {
+   "group": "a",
+   "tris": 18222
+  },
+  "Head_2": {
+   "group": "a",
+   "tris": 7176
+  },
+  "Mane": {
+   "group": "b",
+   "tris": 15636
+  }
+ },
+ "scale": 1.15,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Kagutsuchi.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Kagutsuchi.png",
+ "total_tris": 41034
+}

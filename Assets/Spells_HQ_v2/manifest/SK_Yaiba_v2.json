@@ -1,0 +1,61 @@
+{
+ "name": "SK_Yaiba",
+ "solid_area": 10.2,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Yaiba_Blades",
+    "SK_Yaiba_CordWrap",
+    "SK_Yaiba_IronGuard",
+    "SK_Yaiba_GoldTrim"
+   ],
+   "area": 10.2,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Yaiba_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Yaiba_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Yaiba_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Yaiba_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Yaiba_Blades": {
+   "group": "a",
+   "mat": "DamascusSteel",
+   "tris": 856,
+   "area": 4.72
+  },
+  "SK_Yaiba_CordWrap": {
+   "group": "a",
+   "mat": "CrimsonCord",
+   "tris": 1024,
+   "area": 2.96
+  },
+  "SK_Yaiba_IronGuard": {
+   "group": "a",
+   "mat": "ForgedIron",
+   "tris": 1440,
+   "area": 1.76
+  },
+  "SK_Yaiba_GoldTrim": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 432,
+   "area": 0.72
+  },
+  "SK_Yaiba_GoldRunes": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowGold",
+   "tris": 176
+  },
+  "SK_Yaiba_CursedOfuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaCursed",
+   "tris": 5088
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Yaiba_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Yaiba_v2.png"
+}

@@ -1,0 +1,61 @@
+{
+ "name": "SK_Hisame",
+ "solid_area": 31.8,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Hisame_BlackIce",
+    "SK_Hisame_BronzeHalo",
+    "SK_Hisame_GoldRim",
+    "SK_Hisame_Cords"
+   ],
+   "area": 31.8,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Hisame_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Hisame_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Hisame_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Hisame_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Hisame_BlackIce": {
+   "group": "a",
+   "mat": "BlackIce",
+   "tris": 1252,
+   "area": 23.23
+  },
+  "SK_Hisame_BronzeHalo": {
+   "group": "a",
+   "mat": "AntiqueBronze",
+   "tris": 928,
+   "area": 5.88
+  },
+  "SK_Hisame_GoldRim": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 1216,
+   "area": 2.57
+  },
+  "SK_Hisame_Cords": {
+   "group": "a",
+   "mat": "CrimsonCord",
+   "tris": 80,
+   "area": 0.15
+  },
+  "SK_Hisame_FrostOfuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaFrost",
+   "tris": 5088
+  },
+  "SK_Hisame_FrostGlow": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowFoxfire",
+   "tris": 1040
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Hisame_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Hisame_v2.png"
+}

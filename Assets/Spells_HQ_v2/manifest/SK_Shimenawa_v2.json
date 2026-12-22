@@ -1,0 +1,70 @@
+{
+ "name": "SK_Shimenawa",
+ "solid_area": 195.3,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Shimenawa_Rope"
+   ],
+   "area": 176.4,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Shimenawa_Shide"
+   ],
+   "area": 11.6,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_b_metal.png"
+   }
+  },
+  "c": {
+   "parts": [
+    "SK_Shimenawa_Cairns"
+   ],
+   "area": 7.4,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Shimenawa_c_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Shimenawa_Rope": {
+   "group": "a",
+   "mat": "HempRope",
+   "tris": 8900,
+   "area": 176.39
+  },
+  "SK_Shimenawa_Shide": {
+   "group": "b",
+   "mat": "ShidePaper",
+   "tris": 800,
+   "area": 11.59
+  },
+  "SK_Shimenawa_Cairns": {
+   "group": "c",
+   "mat": "GraniteDark",
+   "tris": 170,
+   "area": 7.36
+  },
+  "SK_Shimenawa_Glyph": {
+   "group": null,
+   "role": "seal",
+   "mat": "SealKekkai",
+   "tris": 64
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Shimenawa_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Shimenawa_v2.png"
+}

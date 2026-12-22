@@ -1,0 +1,30 @@
+{
+ "id": "SK_Kitsunebi",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kitsunebi_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kitsunebi_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kitsunebi_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kitsunebi_a_metal.png"
+   },
+   "parts": [
+    "Mask"
+   ]
+  }
+ },
+ "parts": {
+  "Mask": {
+   "group": "a",
+   "tris": 17484
+  },
+  "Mask_2": {
+   "group": "a",
+   "tris": 3712
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Kitsunebi.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Kitsunebi.png",
+ "total_tris": 21196
+}

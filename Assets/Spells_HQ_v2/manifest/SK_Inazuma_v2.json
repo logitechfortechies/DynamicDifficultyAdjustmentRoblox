@@ -1,0 +1,55 @@
+{
+ "name": "SK_Inazuma",
+ "solid_area": 52.9,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Inazuma_Asphalt",
+    "SK_Inazuma_VajraBronze",
+    "SK_Inazuma_GoldTrim",
+    "SK_Inazuma_Cords"
+   ],
+   "area": 52.9,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Inazuma_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Inazuma_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Inazuma_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Inazuma_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Inazuma_Asphalt": {
+   "group": "a",
+   "mat": "Asphalt",
+   "tris": 3872,
+   "area": 34.75
+  },
+  "SK_Inazuma_VajraBronze": {
+   "group": "a",
+   "mat": "AntiqueBronze",
+   "tris": 1436,
+   "area": 14.48
+  },
+  "SK_Inazuma_GoldTrim": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 1856,
+   "area": 3.44
+  },
+  "SK_Inazuma_Cords": {
+   "group": "a",
+   "mat": "CrimsonCord",
+   "tris": 80,
+   "area": 0.21
+  },
+  "SK_Inazuma_Lightning": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowLightning",
+   "tris": 768
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Inazuma_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Inazuma_v2.png"
+}

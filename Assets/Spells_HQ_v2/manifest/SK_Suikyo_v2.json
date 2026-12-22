@@ -1,0 +1,72 @@
+{
+ "name": "SK_Suikyo",
+ "solid_area": 71.1,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Suikyo_CurbStones"
+   ],
+   "area": 37.7,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Suikyo_MirrorPool",
+    "SK_Suikyo_SpiritBust",
+    "SK_Suikyo_Moss"
+   ],
+   "area": 33.5,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Suikyo_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Suikyo_CurbStones": {
+   "group": "a",
+   "mat": "GraniteDark",
+   "tris": 5544,
+   "area": 37.66
+  },
+  "SK_Suikyo_MirrorPool": {
+   "group": "b",
+   "mat": "MirrorWater",
+   "tris": 2184,
+   "area": 17.51
+  },
+  "SK_Suikyo_SpiritBust": {
+   "group": "b",
+   "mat": "MirrorWater",
+   "tris": 900,
+   "area": 11.54
+  },
+  "SK_Suikyo_Moss": {
+   "group": "b",
+   "mat": "Moss",
+   "tris": 560,
+   "area": 4.42
+  },
+  "SK_Suikyo_WaterGlow": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowFoxfire",
+   "tris": 1120
+  },
+  "SK_Suikyo_Splash": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowMist",
+   "tris": 2280
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Suikyo_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Suikyo_v2.png"
+}

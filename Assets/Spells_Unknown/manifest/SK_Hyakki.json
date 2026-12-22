@@ -1,0 +1,68 @@
+{
+ "id": "SK_Hyakki",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_a_metal.png"
+   },
+   "parts": [
+    "Standard"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_b_metal.png"
+   },
+   "parts": [
+    "Mask"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Hyakki_c_metal.png"
+   },
+   "parts": [
+    "Drum"
+   ]
+  }
+ },
+ "parts": {
+  "Standard": {
+   "group": "a",
+   "tris": 18760
+  },
+  "Standard_2": {
+   "group": "a",
+   "tris": 10864
+  },
+  "Mask": {
+   "group": "b",
+   "tris": 17762
+  },
+  "Mask_2": {
+   "group": "b",
+   "tris": 13644
+  },
+  "Drum": {
+   "group": "c",
+   "tris": 18744
+  },
+  "Drum_2": {
+   "group": "c",
+   "tris": 2280
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Hyakki.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Hyakki.png",
+ "total_tris": 82054
+}

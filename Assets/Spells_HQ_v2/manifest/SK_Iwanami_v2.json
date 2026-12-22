@@ -1,0 +1,59 @@
+{
+ "name": "SK_Iwanami",
+ "solid_area": 76.5,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Iwanami_Asphalt"
+   ],
+   "area": 34.4,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Iwanami_Basalt",
+    "SK_Iwanami_GraniteDark"
+   ],
+   "area": 42.1,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Iwanami_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Iwanami_Asphalt": {
+   "group": "a",
+   "mat": "Asphalt",
+   "tris": 4224,
+   "area": 34.39
+  },
+  "SK_Iwanami_Basalt": {
+   "group": "b",
+   "mat": "Basalt",
+   "tris": 252,
+   "area": 23.86
+  },
+  "SK_Iwanami_GraniteDark": {
+   "group": "b",
+   "mat": "GraniteDark",
+   "tris": 390,
+   "area": 18.28
+  },
+  "SK_Iwanami_Fissures": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowEarth",
+   "tris": 180
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Iwanami_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Iwanami_v2.png"
+}

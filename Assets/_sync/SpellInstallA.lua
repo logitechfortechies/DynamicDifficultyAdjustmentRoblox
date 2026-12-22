@@ -1,0 +1,183 @@
+-- SpellInstallA (Studio tool, Dec 22 2026): the data half of the patch that adds the five new spells and swaps in the
+-- rebuilt models. return { { path, { { find, replace } or { from =, to =, put = } ... } } ... }. Used by SpellInstall.
+return {
+	{ "ReplicatedStorage.HorrorGame.Modules.SpellData", {
+		{ "\t-- ??? (5 - the 0.5% tier above Mythic, Dec 22 2026;", [==[
+	-- yokai and sacred beasts (5, Dec 22 2026; server: SpellYokai, looks: Modules.SpellYokaiFx)
+	"Tengu", "Bonsho", "Tsuchigumo", "Suzaku", "Kuchisake",
+	-- ??? (5 - the 0.5% tier above Mythic, Dec 22 2026;]==] },
+		{ "\t-- ??? SPELLS (5 - 0.5%", [==[
+	-- YOKAI AND SACRED BEASTS (5, Dec 22 2026: two Covert, three Mythic in the ONMYO GRIMOIRE CASE)
+	Tengu = {
+		name = "TENGU", jp = "天狗", glyph = "風", element = "WOOD", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Covert", cinematic = true,
+		cooldown = 22, range = 46, angle = 70, sweeps = 2, damage = 88, force = 60,
+		per = { damage = 0.18, range = 3, sweeps = 0.25, cooldown = -1.2 },
+		color = Color3.fromRGB(164, 190, 120),
+		desc = "Covert Grimoire Spell. The mountain goblin swings its feather fan: gales roll down the street, throw everything off its feet and carry any fire along with them.",
+		costs = { { kegare = 70, yen = 1100 }, { kegare = 100, yen = 1550 }, { kegare = 140, yen = 2150 }, { kegare = 190, yen = 3000 }, { kegare = 250, yen = 4000 } },
+	},
+	Bonsho = {
+		name = "BONSHO", jp = "梵鐘", glyph = "鐘", element = "METAL", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Covert", cinematic = true,
+		cooldown = 28, range = 85, radius = 20, tolls = 3, damage = 58, crush = 240,
+		per = { damage = 0.18, tolls = 0.5, radius = 1.2, crush = 45, cooldown = -1.4 },
+		color = Color3.fromRGB(206, 172, 108),
+		desc = "Covert Grimoire Spell. A temple bell drops out of the sky onto the strongest one near your mark, then tolls. Every stroke is a shockwave, and it is loudest inside.",
+		costs = { { kegare = 80, yen = 1300, specimens = 1 }, { kegare = 120, yen = 1900 }, { kegare = 165, yen = 2600 },
+			{ kegare = 220, yen = 3500, specimens = 1 }, { kegare = 285, yen = 4800, specimens = 1 } },
+	},
+	Tsuchigumo = {
+		name = "TSUCHIGUMO", jp = "土蜘蛛", glyph = "蛛", element = "EARTH", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 36, kegare = 10, range = 80, radius = 15, duration = 6.5, count = 6, damage = 70,
+		per = { damage = 0.2, count = 1, duration = 0.5, radius = 0.7, cooldown = -1.6 },
+		color = Color3.fromRGB(176, 140, 104),
+		desc = "★ 0.5% Mythic Spell. The earth spider digs itself out of the street, wraps the crowd in silk and stabs whatever is stuck. Silk burns: set the web alight and it all goes up.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	Suzaku = {
+		name = "SUZAKU", jp = "朱雀", glyph = "朱", element = "FIRE", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 34, kegare = 10, range = 95, width = 11, speed = 58, radius = 13, damage = 110, finish = 190, burnDps = 16, burnTime = 5, heal = 35,
+		per = { damage = 0.2, finish = 35, radius = 0.8, heal = 6, burnTime = 0.4, cooldown = -1.6 },
+		color = Color3.fromRGB(255, 96, 44),
+		desc = "★ 0.5% Mythic Spell. The vermilion bird rises from its own ashes and mends you, burns a lane down the street, climbs, then falls on the thickest crowd.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	Kuchisake = {
+		name = "KUCHISAKE", jp = "口裂け女", glyph = "裂", element = "FORBIDDEN", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 30, kegare = 10, range = 90, radius = 26, cuts = 4, damage = 125,
+		per = { damage = 0.2, cuts = 1, radius = 1.5, cooldown = -1.5 },
+		color = Color3.fromRGB(198, 44, 58),
+		desc = "★ 0.5% Forbidden Spell. The lights go out and she leans in to ask her question. Giant shears close on one anomaly after another; the badly hurt are cut in two.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	-- ??? SPELLS (5 - 0.5%]==] },
+		{ 'whole("count", id == "Hyakki" and "Commands" or "Soldiers")', [==[whole("count", id == "Hyakki" and "Commands" or id == "Tsuchigumo" and "Webbed" or "Soldiers")
+	whole("sweeps", "Gales")
+	whole("tolls", "Tolls")
+	whole("cuts", "Cuts")]==] },
+		{ 'add("finish", "Blade", "%d")', 'add("finish", id == "Suzaku" and "Dive" or "Blade", "%d")' },
+		{ 'add("heal", "Heals", "%d", "/s")', 'add("heal", "Heals", "%d", id == "Suzaku" and "" or "/s")' },
+		{ 'long = "\\u{2605} 0.5% FORBIDDEN GACHA SPELL"', 'long = "\\u{2605} MYTHIC SPELL  \\u{00B7}  0.5% GACHA"' },
+		{ "\t-- ??? SPELL COMBOS (6, Dec 22 2026)", [==[
+	-- YOKAI AND SACRED BEAST COMBOS (9, Dec 22 2026)
+	FireStorm = { name = "FIRE STORM", a = "Tengu", b = "Kitsunebi", anyFire = true, bonus = 45, color = Color3.fromRGB(255, 136, 56),
+		desc = "Tengu + any fire. Swing the fan across burning ground: the gale takes the flames down the street with it." },
+	MountainFlock = { name = "MOUNTAIN FLOCK", a = "Tengu", b = "Shikigami", mult = 1.4, color = Color3.fromRGB(206, 206, 150),
+		desc = "Tengu + Shikigami. Your crows ride the wind: faster, harder and longer." },
+	BurningWeb = { name = "BURNING WEB", a = "Tsuchigumo", b = "Kitsunebi", anyFire = true, bonus = 95, color = Color3.fromRGB(255, 128, 52),
+		desc = "Tsuchigumo + any fire. Silk burns: one spark and every cocoon goes up." },
+	SilkAndThorn = { name = "SILK AND THORN", a = "Tsuchigumo", b = "Ibara", bonus = 45, color = Color3.fromRGB(168, 178, 122),
+		desc = "Tsuchigumo + Ibara. Whatever the thorns already hold is wrapped too, however many there are." },
+	ThunderBell = { name = "THUNDER BELL", a = "Bonsho", b = "Inazuma", bonus = 60, color = Color3.fromRGB(176, 214, 240),
+		desc = "Bonsho + Inazuma. Lightning in the bronze: every toll strikes the ones nearest the bell." },
+	DragonAndPhoenix = { name = "DRAGON AND PHOENIX", a = "Suzaku", b = "Mizuchi", secret = true, bonus = 150, color = Color3.fromRGB(240, 186, 110),
+		desc = "Secret. Suzaku + Mizuchi. The bird falls where the dragon swam: fire and water, the wedding pair." },
+	NewYearsBell = { name = "NEW YEAR'S BELL", a = "Kekkai", b = "Bonsho", secret = true, color = Color3.fromRGB(236, 206, 140),
+		desc = "Secret. Bonsho inside a Kekkai. A hundred and eight, as on the last night of the year, and two strokes more." },
+	RedMoon = { name = "RED MOON", a = "Kuchisake", b = "Tsukuyomi", color = Color3.fromRGB(226, 40, 72),
+		desc = "Kuchisake + Tsukuyomi. Under the blood moon she never stops: twice the cuts, twice as fast." },
+	ThousandCuts = { name = "THOUSAND CUTS", a = "Kuchisake", b = "Yaiba", bonus = 40, color = Color3.fromRGB(216, 208, 214),
+		desc = "Kuchisake + Yaiba. Your knives follow her shears: every cut opens everything round it." },
+	-- ??? SPELL COMBOS (6, Dec 22 2026)]==] },
+		{ '\t"DemonArmy", "BoneQuake",', '\t"FireStorm", "MountainFlock", "BurningWeb", "SilkAndThorn", "ThunderBell", "RedMoon", "ThousandCuts", "NewYearsBell", "DragonAndPhoenix",\n\t"DemonArmy", "BoneQuake",' },
+		{ "Amaterasu = true, Oboroguruma = true }", "Amaterasu = true, Oboroguruma = true, Suzaku = true }" },
+		{ "Kanashibari = true, Futsunushi = true }", "Kanashibari = true, Futsunushi = true, Bonsho = true }" },
+		{ "Tsukuyomi = true, Hyakki = true }", "Tsukuyomi = true, Hyakki = true, Kuchisake = true }" },
+		{ "S.SOUNDS = {\n", [==[
+S.SOUNDS = {
+	-- Dec 22 2026: the five yokai (ProSoundEffects via the Creator Store, Roblox-licensed)
+	gong          = "rbxassetid://9114630556",  -- Gong Humming Metallic Whomping Impacts 2
+	birdCry       = "rbxassetid://9117889959",  -- Prehistoric Bird 1
+	birdCry2      = "rbxassetid://9117890291",  -- Prehistoric Bird 4
+	scissors      = "rbxassetid://9118830451",  -- Scissors Squeaky Snips 12
+]==] },
+	} },
+	{ "ReplicatedStorage.HorrorGame.Modules.CosmeticCatalog", {
+		{ "\t\t-- ??? (Dec 22 2026): Modules.SpellData,", [==[
+		-- yokai and sacred beasts (Dec 22 2026): Modules.SpellData, ServerScriptService.SpellYokai, Modules.SpellYokaiFx
+		{
+			id = "SPELL_Tengu",
+			name = "TENGU · FEATHER FAN",
+			spell = "Tengu",
+			rarity = "Covert",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(164, 190, 120),
+			secondary = Color3.fromRGB(150, 58, 44),
+			core = Color3.fromRGB(244, 246, 226),
+			soundPack = { cast = "rbxassetid://9120710054", burst = "rbxassetid://9120718294", pitch = 0.8 },
+			desc = "COVERT SPELL UNLOCK. Permanently unseals Tengu: the mountain goblin's fan throws the whole street down and carries fire with the wind.",
+			swatch = Color3.fromRGB(235, 75, 75),
+		},
+		{
+			id = "SPELL_Bonsho",
+			name = "BONSHO · TEMPLE BELL",
+			spell = "Bonsho",
+			rarity = "Covert",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(206, 172, 108),
+			secondary = Color3.fromRGB(96, 122, 104),
+			core = Color3.fromRGB(255, 244, 216),
+			soundPack = { cast = "rbxassetid://9114630556", burst = "rbxassetid://9118633662", pitch = 0.6 },
+			desc = "COVERT SPELL UNLOCK. Permanently unseals Bonsho: a temple bell falls on the strongest one and every toll is a shockwave.",
+			swatch = Color3.fromRGB(235, 75, 75),
+		},
+		{
+			id = "SPELL_Tsuchigumo",
+			name = "★ TSUCHIGUMO · EARTH SPIDER",
+			spell = "Tsuchigumo",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(176, 140, 104),
+			secondary = Color3.fromRGB(206, 202, 190),
+			core = Color3.fromRGB(250, 244, 230),
+			soundPack = { cast = "rbxassetid://9118690959", burst = "rbxassetid://9118633662", pitch = 0.9 },
+			desc = "★ 0.5% MYTHIC SPELL UNLOCK. Permanently unseals Tsuchigumo: the earth spider digs out of the street, wraps the crowd in silk and stabs what it caught.",
+			swatch = Color3.fromRGB(255, 215, 0),
+		},
+		{
+			id = "SPELL_Suzaku",
+			name = "★ SUZAKU · VERMILION BIRD",
+			spell = "Suzaku",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(255, 96, 44),
+			secondary = Color3.fromRGB(255, 186, 92),
+			core = Color3.fromRGB(255, 240, 214),
+			soundPack = { cast = "rbxassetid://9117889959", burst = "rbxassetid://9114554567", pitch = 1.2 },
+			desc = "★ 0.5% MYTHIC SPELL UNLOCK. Permanently unseals Suzaku: a phoenix mends you, burns a lane down the street and dives on the thickest crowd.",
+			swatch = Color3.fromRGB(255, 215, 0),
+		},
+		{
+			id = "SPELL_Kuchisake",
+			name = "★ KUCHISAKE · SLIT-MOUTHED WOMAN",
+			spell = "Kuchisake",
+			rarity = "Mythic",
+			caseOnly = true,
+			price = 0,
+			primary = Color3.fromRGB(198, 44, 58),
+			secondary = Color3.fromRGB(60, 24, 30),
+			core = Color3.fromRGB(244, 230, 226),
+			soundPack = { cast = "rbxassetid://9118830451", burst = "rbxassetid://9120972321", pitch = 0.7 },
+			desc = "★ 0.5% MYTHIC SPELL UNLOCK. Permanently unseals Kuchisake: the lights go out and her shears close on one anomaly after another.",
+			swatch = Color3.fromRGB(255, 215, 0),
+		},
+		-- ??? (Dec 22 2026): Modules.SpellData,]==] },
+	} },
+	{ "ReplicatedStorage.HorrorGame.Modules.LootboxCatalog", {
+		{ "2 Covert Strong Spells (Mizuchi, Futsunushi), 4 ★ 0.5% Mythic Forbidden Spells (YomiBaku, Shikigami, Amaterasu, Tsukuyomi) & 5 ??? Spells at 0.5%.",
+			"4 Covert Strong Spells (Mizuchi, Futsunushi, Tengu, Bonsho), 7 ★ Mythic Spells at 0.5% (YomiBaku, Shikigami, Amaterasu, Tsukuyomi, Tsuchigumo, Suzaku, Kuchisake) & 5 ??? Spells at 0.5%." },
+		{ 'Covert     = { "SPELL_Mizuchi", "SPELL_Futsunushi",', 'Covert     = { "SPELL_Mizuchi", "SPELL_Futsunushi", "SPELL_Tengu", "SPELL_Bonsho",' },
+		{ '"SPELL_Amaterasu", "SPELL_Tsukuyomi" },', '"SPELL_Amaterasu", "SPELL_Tsukuyomi", "SPELL_Tsuchigumo", "SPELL_Suzaku", "SPELL_Kuchisake" },' },
+	} },
+}

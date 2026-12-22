@@ -1,0 +1,78 @@
+{
+ "name": "SK_Mizuchi",
+ "solid_area": 82.5,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Mizuchi_DragonBody"
+   ],
+   "area": 45.1,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Mizuchi_WaveVortex",
+    "SK_Mizuchi_DragonFins",
+    "SK_Mizuchi_Fangs"
+   ],
+   "area": 37.4,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Mizuchi_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Mizuchi_DragonBody": {
+   "group": "a",
+   "mat": "DragonJade",
+   "tris": 1800,
+   "area": 45.11
+  },
+  "SK_Mizuchi_WaveVortex": {
+   "group": "b",
+   "mat": "MirrorWater",
+   "tris": 1776,
+   "area": 25.93
+  },
+  "SK_Mizuchi_DragonFins": {
+   "group": "b",
+   "mat": "SacredGold",
+   "tris": 534,
+   "area": 10.96
+  },
+  "SK_Mizuchi_Fangs": {
+   "group": "b",
+   "mat": "BoneThorn",
+   "tris": 220,
+   "area": 0.51
+  },
+  "SK_Mizuchi_FoamCrests": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowMist",
+   "tris": 2552
+  },
+  "SK_Mizuchi_FrostOfuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaFrost",
+   "tris": 6360
+  },
+  "SK_Mizuchi_DragonEyes": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowCore",
+   "tris": 160
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Mizuchi_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Mizuchi_v2.png"
+}

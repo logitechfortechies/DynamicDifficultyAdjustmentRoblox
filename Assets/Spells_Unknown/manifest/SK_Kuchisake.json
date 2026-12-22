@@ -1,0 +1,61 @@
+{
+ "id": "SK_Kuchisake",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_a_metal.png"
+   },
+   "parts": [
+    "BladeR"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Kuchisake_b_metal.png"
+   },
+   "parts": [
+    "Face"
+   ]
+  }
+ },
+ "parts": {
+  "BladeR": {
+   "group": "a",
+   "tris": 14774
+  },
+  "BladeR_2": {
+   "group": "a",
+   "tris": 7280
+  },
+  "Face": {
+   "group": "b",
+   "tris": 18892
+  },
+  "Face_2": {
+   "group": "b",
+   "tris": 18436
+  },
+  "Face_3": {
+   "group": "b",
+   "tris": 6804
+  },
+  "BladeL": {
+   "group": "a",
+   "tris": 14774
+  },
+  "BladeL_2": {
+   "group": "a",
+   "tris": 7280
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Kuchisake.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Kuchisake.png",
+ "total_tris": 88240
+}

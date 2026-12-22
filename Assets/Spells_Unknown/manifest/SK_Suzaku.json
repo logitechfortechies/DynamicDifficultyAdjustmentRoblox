@@ -1,0 +1,76 @@
+{
+ "id": "SK_Suzaku",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_a_metal.png"
+   },
+   "parts": [
+    "Body"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_b_metal.png"
+   },
+   "parts": [
+    "WingR"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Suzaku_c_metal.png"
+   },
+   "parts": [
+    "Tail"
+   ]
+  }
+ },
+ "parts": {
+  "Body": {
+   "group": "a",
+   "tris": 18922
+  },
+  "Body_2": {
+   "group": "a",
+   "tris": 18758
+  },
+  "Body_3": {
+   "group": "a",
+   "tris": 12220
+  },
+  "WingR": {
+   "group": "b",
+   "tris": 18696
+  },
+  "WingR_2": {
+   "group": "b",
+   "tris": 2624
+  },
+  "Tail": {
+   "group": "c",
+   "tris": 13104
+  },
+  "WingL": {
+   "group": "b",
+   "tris": 18696
+  },
+  "WingL_2": {
+   "group": "b",
+   "tris": 2624
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Suzaku.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Suzaku.png",
+ "total_tris": 105644
+}

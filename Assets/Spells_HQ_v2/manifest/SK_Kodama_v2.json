@@ -1,0 +1,94 @@
+{
+ "name": "SK_Kodama",
+ "solid_area": 56.8,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Kodama_Bark"
+   ],
+   "area": 33.2,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Kodama_Head",
+    "SK_Kodama_Moss",
+    "SK_Kodama_Rope",
+    "SK_Kodama_Stones",
+    "SK_Kodama_Leaves",
+    "SK_Kodama_Hollow",
+    "SK_Kodama_Shide"
+   ],
+   "area": 23.7,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kodama_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Kodama_Bark": {
+   "group": "a",
+   "mat": "CedarBark",
+   "tris": 2600,
+   "area": 33.16
+  },
+  "SK_Kodama_Head": {
+   "group": "b",
+   "mat": "GhostBirch",
+   "tris": 1280,
+   "area": 8.15
+  },
+  "SK_Kodama_Moss": {
+   "group": "b",
+   "mat": "Moss",
+   "tris": 960,
+   "area": 5.43
+  },
+  "SK_Kodama_Rope": {
+   "group": "b",
+   "mat": "HempRope",
+   "tris": 1296,
+   "area": 4.33
+  },
+  "SK_Kodama_Stones": {
+   "group": "b",
+   "mat": "GraniteDark",
+   "tris": 704,
+   "area": 3.74
+  },
+  "SK_Kodama_Leaves": {
+   "group": "b",
+   "mat": "Moss",
+   "tris": 408,
+   "area": 1.21
+  },
+  "SK_Kodama_Hollow": {
+   "group": "b",
+   "mat": "HollowVoid",
+   "tris": 240,
+   "area": 0.49
+  },
+  "SK_Kodama_Shide": {
+   "group": "b",
+   "mat": "ShidePaper",
+   "tris": 60,
+   "area": 0.31
+  },
+  "SK_Kodama_Spirit": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowJade",
+   "tris": 240
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Kodama_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Kodama_v2.png"
+}

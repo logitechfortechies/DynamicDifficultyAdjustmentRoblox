@@ -1,0 +1,34 @@
+{
+ "name": "SK_Ofuda",
+ "solid_area": 0.0,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Ofuda_Cord"
+   ],
+   "area": 0.0,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ofuda_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ofuda_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ofuda_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ofuda_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Ofuda_Cord": {
+   "group": "a",
+   "mat": "CrimsonCord",
+   "tris": 364,
+   "area": 0.03
+  },
+  "SK_Ofuda_Ofuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaSacred",
+   "tris": 1272
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Ofuda_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Ofuda_v2.png"
+}

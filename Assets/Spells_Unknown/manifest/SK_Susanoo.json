@@ -1,0 +1,71 @@
+{
+ "id": "SK_Susanoo",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_a_metal.png"
+   },
+   "parts": [
+    "Kusanagi"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_b_metal.png"
+   },
+   "parts": [
+    "Magatama",
+    "Trunk"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Susanoo_c_metal.png"
+   },
+   "parts": [
+    "Slab",
+    "Rail",
+    "Sign"
+   ]
+  }
+ },
+ "parts": {
+  "Kusanagi": {
+   "group": "a",
+   "tris": 18576
+  },
+  "Magatama": {
+   "group": "b",
+   "tris": 2896
+  },
+  "Trunk": {
+   "group": "b",
+   "tris": 8864
+  },
+  "Slab": {
+   "group": "c",
+   "tris": 6850
+  },
+  "Rail": {
+   "group": "c",
+   "tris": 1872
+  },
+  "Sign": {
+   "group": "c",
+   "tris": 2154
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Susanoo.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Susanoo.png",
+ "total_tris": 41212
+}

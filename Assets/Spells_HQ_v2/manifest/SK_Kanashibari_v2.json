@@ -1,0 +1,65 @@
+{
+ "name": "SK_Kanashibari",
+ "solid_area": 65.9,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Kanashibari_IronChains"
+   ],
+   "area": 62.7,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Kanashibari_PadlockBronze",
+    "SK_Kanashibari_GoldTrim"
+   ],
+   "area": 3.2,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kanashibari_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Kanashibari_IronChains": {
+   "group": "a",
+   "mat": "ForgedIron",
+   "tris": 17280,
+   "area": 62.72
+  },
+  "SK_Kanashibari_PadlockBronze": {
+   "group": "b",
+   "mat": "AntiqueBronze",
+   "tris": 108,
+   "area": 3.07
+  },
+  "SK_Kanashibari_GoldTrim": {
+   "group": "b",
+   "mat": "SacredGold",
+   "tris": 320,
+   "area": 0.11
+  },
+  "SK_Kanashibari_CursedOfuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaCursed",
+   "tris": 1272
+  },
+  "SK_Kanashibari_BindGlow": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowCrimson",
+   "tris": 960
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Kanashibari_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Kanashibari_v2.png"
+}

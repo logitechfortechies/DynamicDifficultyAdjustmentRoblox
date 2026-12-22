@@ -1,0 +1,18 @@
+{
+ "id": "SK_SusanooStorm",
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_SusanooStorm.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_SusanooStorm.png",
+ "parts": {
+  "Wall1": {
+   "tris": 3808
+  },
+  "Wall2": {
+   "tris": 3264
+  },
+  "Wall3": {
+   "tris": 2720
+  }
+ },
+ "total_tris": 9792,
+ "groups": {}
+}

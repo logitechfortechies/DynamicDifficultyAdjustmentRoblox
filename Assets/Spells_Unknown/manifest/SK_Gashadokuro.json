@@ -1,0 +1,84 @@
+{
+ "id": "SK_Gashadokuro",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_a_metal.png"
+   },
+   "parts": [
+    "Skull",
+    "Jaw"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_b_metal.png"
+   },
+   "parts": [
+    "Spine",
+    "Ribs"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Gashadokuro_c_metal.png"
+   },
+   "parts": [
+    "UpperArm",
+    "ForeArm",
+    "HandR"
+   ]
+  }
+ },
+ "parts": {
+  "Skull": {
+   "group": "a",
+   "tris": 18122
+  },
+  "Jaw": {
+   "group": "a",
+   "tris": 10440
+  },
+  "Spine": {
+   "group": "b",
+   "tris": 14212
+  },
+  "Ribs": {
+   "group": "b",
+   "tris": 18512
+  },
+  "Ribs_2": {
+   "group": "b",
+   "tris": 12314
+  },
+  "UpperArm": {
+   "group": "c",
+   "tris": 5122
+  },
+  "ForeArm": {
+   "group": "c",
+   "tris": 8246
+  },
+  "HandR": {
+   "group": "c",
+   "tris": 15266
+  },
+  "HandL": {
+   "group": "c",
+   "tris": 15266
+  }
+ },
+ "scale": 4.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Gashadokuro.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Gashadokuro.png",
+ "total_tris": 117500
+}

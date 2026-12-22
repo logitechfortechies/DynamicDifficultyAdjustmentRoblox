@@ -1,0 +1,61 @@
+{
+ "name": "SK_Amaterasu",
+ "solid_area": 38.6,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Amaterasu_Rays",
+    "SK_Amaterasu_Bronze",
+    "SK_Amaterasu_Halo",
+    "SK_Amaterasu_MirrorFace"
+   ],
+   "area": 38.6,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Amaterasu_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Amaterasu_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Amaterasu_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Amaterasu_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Amaterasu_Rays": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 928,
+   "area": 13.41
+  },
+  "SK_Amaterasu_Bronze": {
+   "group": "a",
+   "mat": "MirrorBronze",
+   "tris": 5152,
+   "area": 11.05
+  },
+  "SK_Amaterasu_Halo": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 4224,
+   "area": 9.53
+  },
+  "SK_Amaterasu_MirrorFace": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 784,
+   "area": 4.6
+  },
+  "SK_Amaterasu_SunCore": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowGold",
+   "tris": 510
+  },
+  "SK_Amaterasu_Corona": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowGold",
+   "tris": 2240
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Amaterasu_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Amaterasu_v2.png"
+}

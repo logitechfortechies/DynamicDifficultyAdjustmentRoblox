@@ -1,0 +1,61 @@
+{
+ "name": "SK_Kiri",
+ "solid_area": 28.8,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Kiri_Bronze",
+    "SK_Kiri_Plinth",
+    "SK_Kiri_Verdigris",
+    "SK_Kiri_GoldTrim"
+   ],
+   "area": 28.8,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kiri_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kiri_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kiri_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Kiri_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Kiri_Bronze": {
+   "group": "a",
+   "mat": "AntiqueBronze",
+   "tris": 1112,
+   "area": 11.55
+  },
+  "SK_Kiri_Plinth": {
+   "group": "a",
+   "mat": "GraniteDark",
+   "tris": 56,
+   "area": 8.06
+  },
+  "SK_Kiri_Verdigris": {
+   "group": "a",
+   "mat": "Verdigris",
+   "tris": 1484,
+   "area": 8.01
+  },
+  "SK_Kiri_GoldTrim": {
+   "group": "a",
+   "mat": "SacredGold",
+   "tris": 1956,
+   "area": 1.24
+  },
+  "SK_Kiri_MistCore": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowMist",
+   "tris": 320
+  },
+  "SK_Kiri_Mist": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowMist",
+   "tris": 2856
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Kiri_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Kiri_v2.png"
+}

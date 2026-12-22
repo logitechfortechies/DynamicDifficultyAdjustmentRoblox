@@ -1,0 +1,74 @@
+{
+ "id": "SK_Tsuchigumo",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_a_metal.png"
+   },
+   "parts": [
+    "Body"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_b_metal.png"
+   },
+   "parts": [
+    "Skull",
+    "Jaw"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\tex\\SK_Tsuchigumo_c_metal.png"
+   },
+   "parts": [
+    "LegUpper",
+    "LegLower"
+   ]
+  }
+ },
+ "parts": {
+  "Body": {
+   "group": "a",
+   "tris": 18222
+  },
+  "Body_2": {
+   "group": "a",
+   "tris": 8864
+  },
+  "Skull": {
+   "group": "b",
+   "tris": 18372
+  },
+  "Skull_2": {
+   "group": "b",
+   "tris": 18286
+  },
+  "Jaw": {
+   "group": "b",
+   "tris": 8166
+  },
+  "LegUpper": {
+   "group": "c",
+   "tris": 6696
+  },
+  "LegLower": {
+   "group": "c",
+   "tris": 6696
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\fbx\\SK_Tsuchigumo.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_Unknown\\preview\\SK_Tsuchigumo.png",
+ "total_tris": 85302
+}

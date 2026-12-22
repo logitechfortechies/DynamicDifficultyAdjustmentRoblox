@@ -1,0 +1,104 @@
+{
+ "name": "SK_Futsunushi",
+ "solid_area": 133.0,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Futsunushi_Asphalt"
+   ],
+   "area": 94.1,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Futsunushi_Rope",
+    "SK_Futsunushi_IronFittings",
+    "SK_Futsunushi_Shide"
+   ],
+   "area": 19.1,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_b_metal.png"
+   }
+  },
+  "c": {
+   "parts": [
+    "SK_Futsunushi_ObsidianBlade",
+    "SK_Futsunushi_GoldFittings",
+    "SK_Futsunushi_CordWrap"
+   ],
+   "area": 19.8,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Futsunushi_c_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Futsunushi_Asphalt": {
+   "group": "a",
+   "mat": "Asphalt",
+   "tris": 4928,
+   "area": 94.14
+  },
+  "SK_Futsunushi_Rope": {
+   "group": "b",
+   "mat": "HempRope",
+   "tris": 1584,
+   "area": 11.83
+  },
+  "SK_Futsunushi_IronFittings": {
+   "group": "b",
+   "mat": "ForgedIron",
+   "tris": 232,
+   "area": 5.46
+  },
+  "SK_Futsunushi_Shide": {
+   "group": "b",
+   "mat": "ShidePaper",
+   "tris": 80,
+   "area": 1.77
+  },
+  "SK_Futsunushi_ObsidianBlade": {
+   "group": "c",
+   "mat": "ObsidianBlade",
+   "tris": 382,
+   "area": 9.12
+  },
+  "SK_Futsunushi_GoldFittings": {
+   "group": "c",
+   "mat": "SacredGold",
+   "tris": 952,
+   "area": 5.86
+  },
+  "SK_Futsunushi_CordWrap": {
+   "group": "c",
+   "mat": "CrimsonCord",
+   "tris": 1188,
+   "area": 4.81
+  },
+  "SK_Futsunushi_GoldGlow": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowGold",
+   "tris": 456
+  },
+  "SK_Futsunushi_SacredOfuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaSacred",
+   "tris": 2544
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Futsunushi_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Futsunushi_v2.png"
+}

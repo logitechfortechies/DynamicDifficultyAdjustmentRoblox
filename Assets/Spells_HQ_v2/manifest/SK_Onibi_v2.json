@@ -1,0 +1,52 @@
+{
+ "name": "SK_Onibi",
+ "solid_area": 3.8,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Onibi_IronCore"
+   ],
+   "area": 3.8,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Onibi_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Onibi_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Onibi_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Onibi_a_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Onibi_IronCore": {
+   "group": "a",
+   "mat": "ForgedIron",
+   "tris": 1080,
+   "area": 3.77
+  },
+  "SK_Onibi_Ofuda": {
+   "group": null,
+   "role": "ofuda",
+   "mat": "OfudaCursed",
+   "tris": 1272
+  },
+  "SK_Onibi_Core": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowCore",
+   "tris": 320
+  },
+  "SK_Onibi_Flame": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowFoxfire",
+   "tris": 3108
+  },
+  "SK_Onibi_Embers": {
+   "group": null,
+   "role": "glow",
+   "mat": "GlowFoxfire",
+   "tris": 408
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Onibi_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Onibi_v2.png"
+}

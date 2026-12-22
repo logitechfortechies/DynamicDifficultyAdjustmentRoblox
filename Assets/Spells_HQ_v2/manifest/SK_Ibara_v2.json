@@ -1,0 +1,60 @@
+{
+ "name": "SK_Ibara",
+ "solid_area": 86.9,
+ "groups": {
+  "a": {
+   "parts": [
+    "SK_Ibara_Briars",
+    "SK_Ibara_Leaves"
+   ],
+   "area": 44.4,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_a_metal.png"
+   }
+  },
+  "b": {
+   "parts": [
+    "SK_Ibara_Asphalt",
+    "SK_Ibara_Thorns"
+   ],
+   "area": 42.5,
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\tex\\SK_Ibara_b_metal.png"
+   }
+  }
+ },
+ "parts": {
+  "SK_Ibara_Briars": {
+   "group": "a",
+   "mat": "CharredWood",
+   "tris": 6072,
+   "area": 41.68
+  },
+  "SK_Ibara_Leaves": {
+   "group": "a",
+   "mat": "WitherLeaf",
+   "tris": 680,
+   "area": 2.74
+  },
+  "SK_Ibara_Asphalt": {
+   "group": "b",
+   "mat": "Asphalt",
+   "tris": 3872,
+   "area": 34.04
+  },
+  "SK_Ibara_Thorns": {
+   "group": "b",
+   "mat": "BoneThorn",
+   "tris": 2376,
+   "area": 8.42
+  }
+ },
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\fbx\\SK_Ibara_v2.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Spells_HQ_v2\\preview\\SK_Ibara_v2.png"
+}
