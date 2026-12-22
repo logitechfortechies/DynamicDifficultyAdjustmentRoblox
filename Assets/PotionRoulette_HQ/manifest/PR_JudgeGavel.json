@@ -1,0 +1,24 @@
+{
+  "name": "PR_JudgeGavel",
+  "total_tris": 5800,
+  "max_part_tris": 5800,
+  "size_studs": [
+    0.714,
+    1.35,
+    0.467
+  ],
+  "parts": {
+    "PR_JudgeGavel": {
+      "tris": 5800,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_JudgeGavel.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_JudgeGavel_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_JudgeGavel_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_JudgeGavel_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_JudgeGavel_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_JudgeGavel.png"
+}

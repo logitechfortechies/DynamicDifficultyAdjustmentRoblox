@@ -1,0 +1,14 @@
+{
+ "ops": {"KH_JawRot": "9745d4d9-9b30-4340-a39c-65671a1870c0", "KH_ChestBurst": "ff88c1d3-d996-41f2-9c3c-ff640f63ae06",
+         "KH_ShoulderMass": "1f38ba09-9447-44d1-9a96-6a6446fbdab7", "KH_RiverWeed": "9df0e368-9d3e-42bf-84e5-feee9328e5af",
+         "KH_DeadEyes": "b9157d58-6d6b-4363-93e2-fcf3f40b8ba4", "GR_RiotShield": "dd0eff8e-d4f8-4f9b-869e-ec5b7e799f8b"},
+ "tex": {
+  "KH_JawRot": {"color": 81182855156218, "normal": 112638949284203, "rough": 109531430047181, "metal": 136176220865875},
+  "KH_ChestBurst": {"color": 134678473650254, "normal": 118899599030217, "rough": 88308025201745, "metal": 136176220865875},
+  "KH_ShoulderMass": {"color": 83977179963609, "normal": 75605753144265, "rough": 104376784949772, "metal": 136176220865875},
+  "KH_RiverWeed": {"color": 84928492288123, "normal": 80445928202129, "rough": 79943804745020, "metal": 136176220865875},
+  "KH_DeadEyes": {"color": 90323222728945, "normal": 76378296957754, "rough": 135783393391688, "metal": 136176220865875},
+  "GR_RiotShield": {"color": 101411276879527, "normal": 82926895514123, "rough": 137463101456832, "metal": 112692932178585}
+ },
+ "models": {}
+}

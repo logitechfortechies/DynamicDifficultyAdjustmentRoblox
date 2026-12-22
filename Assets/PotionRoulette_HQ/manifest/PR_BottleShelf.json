@@ -1,0 +1,40 @@
+{
+  "name": "PR_BottleShelf",
+  "total_tris": 33960,
+  "max_part_tris": 14628,
+  "size_studs": [
+    14.905,
+    2.159,
+    10.438
+  ],
+  "parts": {
+    "PR_ShelfFrame": {
+      "tris": 14628,
+      "baked": true
+    },
+    "PR_BackGlowPanel": {
+      "tris": 132,
+      "baked": true
+    },
+    "PR_ShelfBottles_Magenta": {
+      "tris": 6720,
+      "baked": true
+    },
+    "PR_ShelfBottles_Violet": {
+      "tris": 6256,
+      "baked": true
+    },
+    "PR_ShelfBottles_Amber": {
+      "tris": 6224,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_BottleShelf.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_BottleShelf_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_BottleShelf_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_BottleShelf_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_BottleShelf_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_BottleShelf.png"
+}

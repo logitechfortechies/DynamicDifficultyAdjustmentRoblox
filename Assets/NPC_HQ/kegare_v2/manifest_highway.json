@@ -1,0 +1,92 @@
+{
+ "GR_SteeringWheel": {
+  "id": "GR_SteeringWheel",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\GR_SteeringWheel.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_SteeringWheel_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_SteeringWheel_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_SteeringWheel_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_SteeringWheel_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\GR_SteeringWheel.png",
+  "parts": [
+   "GR_SteeringWheel_Body"
+  ],
+  "tris": {
+   "GR_SteeringWheel_Body": 4736
+  },
+  "sec": 15.5
+ },
+ "KH_GlassShards": {
+  "id": "KH_GlassShards",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\KH_GlassShards.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_GlassShards_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_GlassShards_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_GlassShards_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_GlassShards_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\KH_GlassShards.png",
+  "parts": [
+   "KH_GlassShards_Body"
+  ],
+  "tris": {
+   "KH_GlassShards_Body": 3132
+  },
+  "sec": 9.7
+ },
+ "GR_RacerHelmet": {
+  "id": "GR_RacerHelmet",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\GR_RacerHelmet.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RacerHelmet_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RacerHelmet_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RacerHelmet_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RacerHelmet_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\GR_RacerHelmet.png",
+  "parts": [
+   "Helmet_Body"
+  ],
+  "tris": {
+   "Helmet_Body": 18200
+  },
+  "sec": 10.9
+ },
+ "GR_FuelCans": {
+  "id": "GR_FuelCans",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\GR_FuelCans.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_FuelCans_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_FuelCans_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_FuelCans_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_FuelCans_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\GR_FuelCans.png",
+  "parts": [
+   "GR_FuelCans_Body"
+  ],
+  "tris": {
+   "GR_FuelCans_Body": 4416
+  },
+  "sec": 10.6
+ },
+ "GR_NailBat": {
+  "id": "GR_NailBat",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\GR_NailBat.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_NailBat_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_NailBat_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_NailBat_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_NailBat_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\GR_NailBat.png",
+  "parts": [
+   "GR_NailBat_Body"
+  ],
+  "tris": {
+   "GR_NailBat_Body": 6836
+  },
+  "sec": 7.6
+ }
+}

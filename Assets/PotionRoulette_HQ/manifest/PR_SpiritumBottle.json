@@ -1,0 +1,24 @@
+{
+  "name": "PR_SpiritumBottle",
+  "total_tris": 3152,
+  "max_part_tris": 3152,
+  "size_studs": [
+    0.714,
+    0.723,
+    1.614
+  ],
+  "parts": {
+    "PR_SpiritumBottle": {
+      "tris": 3152,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_SpiritumBottle.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritumBottle_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritumBottle_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritumBottle_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritumBottle_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_SpiritumBottle.png"
+}

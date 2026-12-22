@@ -1,0 +1,95 @@
+{
+  "models": {
+    "PR_ShrineBell": "116225947348491",
+    "PR_TableStage": "113133900977811",
+    "PR_BottleShelf": "79757973391884",
+    "PR_Scoreboard": "113757197583568",
+    "PR_PotionGlass": "140600738485098",
+    "PR_JudgeGavel": "86927490493908",
+    "PR_SpiritumBottle": "136290718068471",
+    "PR_SpiritLighter": "78614933003643",
+    "PR_KeeperPlushie": "112248467694605"
+  },
+  "textures": {
+    "PR_ShrineBell": {
+      "color": "106413767929741",
+      "normal": "131819801318412",
+      "rough": "76735711728802",
+      "metal": "76443651002813"
+    },
+    "PR_TableStage": {
+      "color": "92918894934229",
+      "normal": "123066378557307",
+      "rough": "134868341710945",
+      "metal": "90682842054310"
+    },
+    "PR_BottleShelf": {
+      "color": "86965588368888",
+      "normal": "77930714789541",
+      "rough": "116413316596034",
+      "metal": "82944836549600"
+    },
+    "PR_Scoreboard": {
+      "color": "73948295531246",
+      "normal": "93208811310959",
+      "rough": "79507844607313",
+      "metal": "118473603476363"
+    },
+    "PR_PotionGlass": {
+      "color": "104505489026108",
+      "normal": "123129174489483",
+      "rough": "86046840594187",
+      "metal": "92806583490558"
+    },
+    "PR_JudgeGavel": {
+      "color": "76185355329909",
+      "normal": "120480344704582",
+      "rough": "100913924585902",
+      "metal": "119369169756207"
+    },
+    "PR_SpiritumBottle": {
+      "color": "71941619817112",
+      "normal": "87663353727046",
+      "rough": "72662652735128",
+      "metal": "81934713445036"
+    },
+    "PR_SpiritLighter": {
+      "color": "86576764518655",
+      "normal": "76518913170930",
+      "rough": "96561195185894",
+      "metal": "132775294043471"
+    },
+    "PR_KeeperPlushie": {
+      "color": "137947884563685",
+      "normal": "70695317649554",
+      "rough": "140524685629532",
+      "metal": "97799021444239"
+    }
+  },
+  "animations": {
+    "R15": {
+      "suspicious": "107325454674789",
+      "shock": "94987251279813",
+      "smug": "124731366556779",
+      "gavel": "113109201345486",
+      "nervous": "78041305327549"
+    },
+    "R6": {
+      "suspicious": "90011926915092",
+      "shock": "133800361357864",
+      "smug": "89963896537387",
+      "gavel": "140040512328951",
+      "nervous": "123775305117536"
+    }
+  },
+  "ost": {
+    "01_parlor_jazz": "107155527901192",
+    "02_spiritum_overcharged": "126421939477860",
+    "03_velvet_kitsune_lounge": "111542546983550",
+    "04_yakuza_backalley_funk": "75284677942190",
+    "05_kegare_candle_and_dice": "94621768896242",
+    "06_sakura_midnight_bossa": "131800104292566",
+    "07_onmyo_fox_trickster_swing": "111516433556542",
+    "08_blood_moon_all_in_bigband": "117108397464376"
+  }
+}

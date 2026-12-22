@@ -1,0 +1,40 @@
+{
+  "name": "PR_TableStage",
+  "total_tris": 23636,
+  "max_part_tris": 6656,
+  "size_studs": [
+    8.922,
+    3.992,
+    4.407
+  ],
+  "parts": {
+    "PR_CounterTop": {
+      "tris": 2232,
+      "baked": true
+    },
+    "PR_CounterBody": {
+      "tris": 6600,
+      "baked": true
+    },
+    "PR_RitualMat": {
+      "tris": 6656,
+      "baked": true
+    },
+    "PR_SideStands": {
+      "tris": 6604,
+      "baked": true
+    },
+    "PR_BookStack": {
+      "tris": 1544,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_TableStage.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_TableStage_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_TableStage_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_TableStage_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_TableStage_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_TableStage.png"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "PR_Scoreboard",
+  "total_tris": 9888,
+  "max_part_tris": 5312,
+  "size_studs": [
+    3.042,
+    1.952,
+    4.118
+  ],
+  "parts": {
+    "PR_BoardFrame": {
+      "tris": 3588,
+      "baked": true
+    },
+    "PR_BoardFace": {
+      "tris": 12,
+      "baked": true
+    },
+    "PR_TubeKeeper_mesh": {
+      "tris": 92,
+      "baked": true
+    },
+    "PR_TubePlayer_mesh": {
+      "tris": 92,
+      "baked": true
+    },
+    "PR_SkullTopper": {
+      "tris": 5312,
+      "baked": true
+    },
+    "PR_SkullEyes": {
+      "tris": 792,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_Scoreboard.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_Scoreboard_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_Scoreboard_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_Scoreboard_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_Scoreboard_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_Scoreboard.png"
+}

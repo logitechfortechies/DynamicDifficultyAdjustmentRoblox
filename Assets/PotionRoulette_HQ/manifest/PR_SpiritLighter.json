@@ -1,0 +1,24 @@
+{
+  "name": "PR_SpiritLighter",
+  "total_tris": 1728,
+  "max_part_tris": 1728,
+  "size_studs": [
+    0.358,
+    0.171,
+    0.575
+  ],
+  "parts": {
+    "PR_SpiritLighter": {
+      "tris": 1728,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_SpiritLighter.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritLighter_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritLighter_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritLighter_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_SpiritLighter_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_SpiritLighter.png"
+}

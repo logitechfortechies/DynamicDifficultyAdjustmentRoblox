@@ -1,0 +1,36 @@
+{
+  "name": "PR_PotionGlass",
+  "total_tris": 4770,
+  "max_part_tris": 2632,
+  "size_studs": [
+    0.456,
+    0.456,
+    0.568
+  ],
+  "parts": {
+    "PR_GlassOuter_mesh": {
+      "tris": 956,
+      "baked": false
+    },
+    "PR_GlassRuneBand_mesh": {
+      "tris": 2632,
+      "baked": true
+    },
+    "PR_LiquidCore_mesh": {
+      "tris": 414,
+      "baked": true
+    },
+    "PR_LiquidFoam_mesh": {
+      "tris": 768,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_PotionGlass.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_PotionGlass_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_PotionGlass_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_PotionGlass_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_PotionGlass_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_PotionGlass.png"
+}

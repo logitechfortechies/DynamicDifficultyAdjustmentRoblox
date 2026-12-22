@@ -1,0 +1,24 @@
+{
+  "name": "PR_KeeperPlushie",
+  "total_tris": 10924,
+  "max_part_tris": 10924,
+  "size_studs": [
+    1.152,
+    0.853,
+    1.193
+  ],
+  "parts": {
+    "PR_KeeperPlushie": {
+      "tris": 10924,
+      "baked": true
+    }
+  },
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\fbx\\PR_KeeperPlushie.fbx",
+  "textures": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_KeeperPlushie_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_KeeperPlushie_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_KeeperPlushie_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\tex\\PR_KeeperPlushie_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\PotionRoulette_HQ\\preview\\PR_KeeperPlushie.png"
+}

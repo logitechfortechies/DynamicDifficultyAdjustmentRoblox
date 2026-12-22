@@ -1,0 +1,110 @@
+{
+ "KH_JawRot": {
+  "id": "KH_JawRot",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\KH_JawRot.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_JawRot_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_JawRot_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_JawRot_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_JawRot_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\KH_JawRot.png",
+  "parts": [
+   "KH_JawRot_Body"
+  ],
+  "tris": {
+   "KH_JawRot_Body": 11428
+  },
+  "sec": 11.7
+ },
+ "KH_ChestBurst": {
+  "id": "KH_ChestBurst",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\KH_ChestBurst.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ChestBurst_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ChestBurst_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ChestBurst_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ChestBurst_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\KH_ChestBurst.png",
+  "parts": [
+   "KH_ChestBurst_Body"
+  ],
+  "tris": {
+   "KH_ChestBurst_Body": 13160
+  },
+  "sec": 8.2
+ },
+ "KH_ShoulderMass": {
+  "id": "KH_ShoulderMass",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\KH_ShoulderMass.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ShoulderMass_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ShoulderMass_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ShoulderMass_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_ShoulderMass_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\KH_ShoulderMass.png",
+  "parts": [
+   "KH_ShoulderMass_Body"
+  ],
+  "tris": {
+   "KH_ShoulderMass_Body": 12992
+  },
+  "sec": 7.8
+ },
+ "KH_RiverWeed": {
+  "id": "KH_RiverWeed",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\KH_RiverWeed.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_RiverWeed_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_RiverWeed_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_RiverWeed_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_RiverWeed_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\KH_RiverWeed.png",
+  "parts": [
+   "KH_RiverWeed_Body"
+  ],
+  "tris": {
+   "KH_RiverWeed_Body": 8620
+  },
+  "sec": 6.1
+ },
+ "KH_DeadEyes": {
+  "id": "KH_DeadEyes",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\KH_DeadEyes.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_DeadEyes_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_DeadEyes_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_DeadEyes_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\KH_DeadEyes_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\KH_DeadEyes.png",
+  "parts": [
+   "Head_Eye"
+  ],
+  "tris": {
+   "Head_Eye": 2416
+  },
+  "sec": 11.1
+ },
+ "GR_RiotShield": {
+  "id": "GR_RiotShield",
+  "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\fbx\\GR_RiotShield.fbx",
+  "tex": {
+   "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RiotShield_color.png",
+   "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RiotShield_normal.png",
+   "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RiotShield_rough.png",
+   "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\tex\\GR_RiotShield_metal.png"
+  },
+  "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\NPC_HQ\\kegare_v2\\preview\\GR_RiotShield.png",
+  "parts": [
+   "Shield_Body"
+  ],
+  "tris": {
+   "Shield_Body": 6658
+  },
+  "sec": 6.1
+ }
+}
