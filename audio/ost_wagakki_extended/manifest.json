@@ -1,0 +1,99 @@
+[
+  {
+    "duration_sec": 144.0,
+    "rms_db": -10.99,
+    "peak_db": -1.0,
+    "size_kb": 4502.2,
+    "pillar": "LOBBY",
+    "label": "01 Sanctuary Lantern Courtyard (Lobby Main)",
+    "file": "01_ext_wagakki_lobby_courtyard.mp3",
+    "tempo": "80 BPM \u00b7 E Ritsu / Yo",
+    "instruments": "13-String Koto (+ Oshide), Jushichigen, Shakuhachi, Ryuteki, Kokyu, Sho, Kotsuzumi, Orin, Kagura-suzu",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 130.0,
+    "rms_db": -10.43,
+    "peak_db": -1.0,
+    "size_kb": 4064.7,
+    "pillar": "LOBBY",
+    "label": "02 Shimokawa Night Market (Lobby Alt / Market)",
+    "file": "02_ext_wagakki_lobby_market.mp3",
+    "tempo": "96 BPM \u00b7 D Yo Swing",
+    "instruments": "Tsugaru Shamisen (+ Tataki), Koto, Jushichigen, Shinobue, Ryuteki, Shakuhachi, Kotsuzumi, Otsuzumi, Hyoshigi",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 128.37,
+    "rms_db": -11.7,
+    "peak_db": -1.0,
+    "size_kb": 4014.1,
+    "pillar": "INTERACTION",
+    "label": "07 Tea & Talisman Talk (NPC Dialogue / Shop)",
+    "file": "07_ext_wagakki_interaction_tea.mp3",
+    "tempo": "86 BPM \u00b7 F Yo / Ritsu",
+    "instruments": "Delicate Koto (+ Oshide), Jushichigen, Airy Shakuhachi, Ryuteki, Warm Kokyu, Soft Kotsuzumi, Mokugyo, Sho, Orin",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 122.35,
+    "rms_db": -10.56,
+    "peak_db": -1.0,
+    "size_kb": 3825.5,
+    "pillar": "INTERACTION",
+    "label": "08 Sanctuary Pact & Scales (Trade / Workbench)",
+    "file": "08_ext_wagakki_interaction_trade.mp3",
+    "tempo": "102 BPM \u00b7 A In-Sen / Yo",
+    "instruments": "Agile Shamisen (+ Tataki), Crystalline Koto, Shinobue, Shakuhachi, Ryuteki, Kotsuzumi, Otsuzumi, Hyoshigi Kizami",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 132.77,
+    "rms_db": -10.09,
+    "peak_db": -1.0,
+    "size_kb": 4151.2,
+    "pillar": "GACHA",
+    "label": "03 Reliquary of Golden Seals (Gacha Main)",
+    "file": "03_ext_wagakki_gacha_reliquary.mp3",
+    "tempo": "94 BPM \u00b7 D Hirajoshi / Yo",
+    "instruments": "Cascading Koto (+ Sararin Gliss), Sho, Ryuteki, Shakuhachi, Kokyu, Shamisen, Kotsuzumi, Shime-daiko, Orin, Kagura-suzu",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 126.32,
+    "rms_db": -9.77,
+    "peak_db": -1.0,
+    "size_kb": 3949.6,
+    "pillar": "GACHA",
+    "label": "04 Kitsune's Fortune Fever (Gacha Multi/Fever)",
+    "file": "04_ext_wagakki_gacha_fever.mp3",
+    "tempo": "114 BPM \u00b7 G Yo Festival",
+    "instruments": "Tsugaru Shamisen, Koto, Shinobue, Ryuteki, Shakuhachi, Odaiko, Okedo-daiko, Kane Lucky Bell, Chappa, Kagura-suzu",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 134.92,
+    "rms_db": -9.39,
+    "peak_db": -0.99,
+    "size_kb": 4219.0,
+    "pillar": "COMBAT",
+    "label": "05 Steel & Bamboo Ambush (Combat Jo-Ha-Kyu)",
+    "file": "05_ext_wagakki_combat_ambush.mp3",
+    "tempo": "112\u2192136 BPM \u00b7 E In-Sen",
+    "instruments": "Biwa Sawari, Tsugaru Shamisen, Full Kumi-Daiko, Kotsuzumi/Otsuzumi, Mokugyo, Hyoshigi Kizami, Shakuhachi, Kokyu, Nohkan",
+    "render_sec": 0.0
+  },
+  {
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\audio\\ost_wagakki_extended\\06_ext_wagakki_combat_hyakki.mp3",
+    "duration_sec": 132.17,
+    "size_kb": 4132.4,
+    "rms_db": -8.76,
+    "peak_db": -1.0,
+    "pillar": "COMBAT",
+    "label": "06 Hyakki Yagyo Storm (Horde / All-Out Combat)",
+    "file": "06_ext_wagakki_combat_hyakki.mp3",
+    "tempo": "138 BPM \u00b7 C In-Sen / Iwato",
+    "instruments": "Horagai War Conch, Odaiko/Okedo/Shime Barrage, 16th Tsugaru Shamisen, Biwa, Shakuhachi, Ryuteki, Nohkan Hishigi, Hichiriki, Dora",
+    "render_sec": 28.0
+  }
+]

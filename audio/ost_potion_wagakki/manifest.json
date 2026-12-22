@@ -1,0 +1,72 @@
+[
+  {
+    "duration_sec": 123.08,
+    "rms_db": -11.11,
+    "peak_db": -1.01,
+    "size_kb": 3848.4,
+    "label": "01 Lantern Shrine Parlor (Calm / Lobby)",
+    "file": "01_wagakki_lantern_parlor.mp3",
+    "tempo": "78 BPM \u00b7 D Miyako-bushi",
+    "instruments": "Koto, Jushichigen, Shakuhachi, Ryuteki, Kotsuzumi, Otsuzumi, Sho, Kagura-suzu",
+    "render_sec": 0.0
+  },
+  {
+    "duration_sec": 108.68,
+    "rms_db": -10.54,
+    "peak_db": -1.0,
+    "size_kb": 3398.6,
+    "label": "02 Kitsune's Sleight (Tipsy / Mind-Games)",
+    "file": "02_wagakki_kitsune_trickster.mp3",
+    "tempo": "106 BPM \u00b7 E In-Sen / Yo",
+    "instruments": "Tsugaru Shamisen (+ Tataki), Kotsuzumi, Otsuzumi, Shime-daiko, Hyoshigi, Shinobue, Shakuhachi",
+    "render_sec": 0.0
+  },
+  {
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\audio\\ost_potion_wagakki\\03_wagakki_spiritum_gambit.mp3",
+    "duration_sec": 112.48,
+    "size_kb": 3516.9,
+    "rms_db": -10.3,
+    "peak_db": -0.99,
+    "label": "03 Spiritum Gambit (High Stakes / Tension)",
+    "file": "03_wagakki_spiritum_gambit.mp3",
+    "tempo": "88\u2192116 BPM \u00b7 C# Hirajoshi",
+    "instruments": "Biwa Sawari, Kokyu, Sho, Shakuhachi, Nohkan, Hichiriki, Mokugyo, Otsuzumi, Hyoshigi Kizami",
+    "render_sec": 49.2
+  },
+  {
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\audio\\ost_potion_wagakki\\04_wagakki_matsuri_hearth.mp3",
+    "duration_sec": 107.59,
+    "size_kb": 3364.3,
+    "rms_db": -9.77,
+    "peak_db": -0.99,
+    "label": "04 Matsuri Hearth Showdown (Rivals / PvP)",
+    "file": "04_wagakki_matsuri_hearth.mp3",
+    "tempo": "116 BPM \u00b7 A Yo Matsuri",
+    "instruments": "Tsugaru Shamisen, Odaiko, Okedo-daiko, Kane Bell, Chappa, Kotsuzumi, Shinobue, Ryuteki",
+    "render_sec": 34.6
+  },
+  {
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\audio\\ost_potion_wagakki\\05_wagakki_bloodmoon_all_in.mp3",
+    "duration_sec": 100.88,
+    "size_kb": 3154.5,
+    "rms_db": -9.31,
+    "peak_db": -1.0,
+    "label": "05 Blood Moon All-In (Escalation / Co-Op Boss)",
+    "file": "05_wagakki_bloodmoon_all_in.mp3",
+    "tempo": "124\u2192140 BPM \u00b7 D In-Sen",
+    "instruments": "Full Kumi-Daiko (Odaiko/Okedo/Shime), Virtuoso Tsugaru Shamisen, Biwa, Shakuhachi, Nohkan, Dora",
+    "render_sec": 42.1
+  },
+  {
+    "path": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\audio\\ost_potion_wagakki\\06_wagakki_midnight_kanpai.mp3",
+    "duration_sec": 123.43,
+    "size_kb": 3859.0,
+    "rms_db": -10.84,
+    "peak_db": -1.0,
+    "label": "06 Midnight Kanpai (True / Secret Endings)",
+    "file": "06_wagakki_midnight_kanpai.mp3",
+    "tempo": "70 BPM \u00b7 G Yo / Ritsu",
+    "instruments": "Sho Halo, Cascading Koto (+ Oshide), Kokyu, Shakuhachi, Ryuteki, Jushichigen, Orin, Kagura-suzu",
+    "render_sec": 52.7
+  }
+]

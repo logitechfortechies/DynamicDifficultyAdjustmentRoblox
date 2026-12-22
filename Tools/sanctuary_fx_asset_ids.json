@@ -1,0 +1,42 @@
+{
+  "lootbox_models": {
+    "ShimokawaCase": {
+      "model": "119289526486591",
+      "color": "122355933492218",
+      "normal": "124105464967628",
+      "rough": "113000897910602",
+      "metal": "135664795317755"
+    },
+    "GrimoireCase": {
+      "model": "130067547395822",
+      "color": "109526897320479",
+      "normal": "137111218908906",
+      "rough": "101141795827439",
+      "metal": "90173709885660"
+    },
+    "OnmyoCase": {
+      "model": "81991361454178",
+      "color": "98724624586290",
+      "normal": "80370559612696",
+      "rough": "91054896010906",
+      "metal": "104714160596300"
+    }
+  },
+  "sfx": {
+    "gacha_tick": "86547422221098",
+    "gacha_chest_rattle": "116799425334409",
+    "gacha_seal_break": "114663340954004",
+    "gacha_reveal_rare": "104499221170407",
+    "gacha_reveal_covert": "84298568395471",
+    "gacha_reveal_mythic": "103508770843406",
+    "trade_slot_snap": "126230622101574",
+    "trade_seal_lock": "124483618065804",
+    "trade_countdown_tick": "110456077023812",
+    "trade_pact_complete": "110634996543457",
+    "pr_elixir_pour": "85428221738306",
+    "pr_gavel_slam": "92670473987218",
+    "pr_heartbeat_tense": "80696937241778",
+    "pr_ending_true_fanfare": "121510844074274",
+    "pr_ending_cursed_toll": "107012619210229"
+  }
+}

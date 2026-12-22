@@ -1,0 +1,44 @@
+[
+  {
+    "filename": "01_hmv_engine_cruise_loop.mp3",
+    "title": "HMV Diesel Cruise Loop",
+    "duration_sec": 4.0,
+    "size_kb": 95.7
+  },
+  {
+    "filename": "02_hmv_engine_stall_cough.mp3",
+    "title": "HMV Out-of-Fuel Stall Cough",
+    "duration_sec": 2.4,
+    "size_kb": 57.7
+  },
+  {
+    "filename": "03_hmv_spirit_fuel_hum.mp3",
+    "title": "Kegare Spirit Oil Turbo Hum",
+    "duration_sec": 4.0,
+    "size_kb": 95.7
+  },
+  {
+    "filename": "04_cargo_weld_snap.mp3",
+    "title": "Cargo Weld Snap & Spark",
+    "duration_sec": 1.2,
+    "size_kb": 29.5
+  },
+  {
+    "filename": "05_fuel_pour_glug.mp3",
+    "title": "Gasoline Jerrycan Pour",
+    "duration_sec": 2.2,
+    "size_kb": 53.4
+  },
+  {
+    "filename": "06_waystation_bonsho_toll.mp3",
+    "title": "10 km Torii Tunnel Bonsho",
+    "duration_sec": 6.5,
+    "size_kb": 153.8
+  },
+  {
+    "filename": "07_shrine_extract_bell.mp3",
+    "title": "Waystation Extraction Bell",
+    "duration_sec": 4.8,
+    "size_kb": 114.0
+  }
+]
