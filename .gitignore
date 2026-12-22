@@ -56,3 +56,25 @@ Assets/Skins/icons/_check.png
 Tools/anim/*_out*.txt
 Tools/anim/*_log*.json
 Tools/anim/render_log.txt
+
+# Studio sync working copies (src/ keeps the full exports)
+src/highway/
+src/shared_spells/
+Assets/_sync/src_a.*
+Assets/Props/Highway/pack.rbxm
+
+# Scratch, logs and check renders
+Tools/ward_kit/_*
+Tools/ward_kit/*.log
+Tools/ward_kit/*.err
+Tools/ward_kit/*_log*.txt
+Tools/ward_kit/preview/
+Assets/Spells_Unknown/preview/
+Assets/**/_s*.jpg
+Assets/Shop/Spell_Cards/old_*/
+Tools/npc/*.txt
+Tools/npc/edit_*.py
+Tools/npc/q_*.json
+
+# Roblox catalog thumbnails (other creators' items)
+Assets/NPC_HQ/cat/
