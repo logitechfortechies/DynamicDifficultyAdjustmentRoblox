@@ -1,0 +1,3 @@
+-- InventoryLogic: retired Dec 22 2026. The bag is the ITEMS page of the field menu now
+-- (StarterPlayerScripts.FieldMenu + Modules.FieldItems), which also sets every _G hook this script
+-- used to (OpenInventory, IsInventoryOpen, RefreshInventoryUI, AssignWeaponHotkey, ...).

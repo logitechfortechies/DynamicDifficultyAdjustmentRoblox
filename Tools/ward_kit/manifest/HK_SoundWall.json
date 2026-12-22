@@ -1,0 +1,1 @@
+{"name": "HK_SoundWall", "groups": {"Concrete": 12, "RailPost": 240, "Accent2": 352, "Dark": 384, "Glass": 36}, "colliders": [{"p": [0.0, 7.0, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [24.0, 14.0, 1.4]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Highway\\HK_SoundWall.fbx"}
