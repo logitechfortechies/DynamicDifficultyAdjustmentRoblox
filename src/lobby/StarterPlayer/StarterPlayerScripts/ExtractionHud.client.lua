@@ -150,7 +150,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	elseif nearest then
 		kicker.Text = H.track("EXTRACTION")
-		kicker.TextColor3 = AMBER
+		kicker.TextColor3 = BONE
 		line1.Text = nearest:GetAttribute("Label") or "Extraction"
 		line1.TextColor3 = BONE
 		line2.Text = Keybinds.fmt(("%d studs %s  \u{00B7}  hold [E] there to call evac"):format(nearestDist, direction(center(nearest)):lower()))
@@ -165,6 +165,6 @@ RunService.Heartbeat:Connect(function(dt)
 	riskRule.Visible = v > 0
 	risk.Visible = v > 0
 	if v > 0 then
-		risk.Text = ('CARRYING  <font color="#FFC446">%s%s</font>  \u{00B7}  lost if you die'):format(SYM, WardInfo.formatYen(v))
+		risk.Text = ('CARRYING  <font color="#CEAE74">%s%s</font>  \u{00B7}  lost if you die'):format(SYM, WardInfo.formatYen(v))
 	end
 end)

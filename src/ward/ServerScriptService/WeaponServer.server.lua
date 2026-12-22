@@ -348,6 +348,19 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 			if ev then ev:Fire(player, hitPart, hitPos) end
 			continue
 		end
+		-- riot shields (Anom_Riot, Dec 21 2026): the duralumin plate stops the round - a spark, no damage
+		if hitPart:GetAttribute("BulletShield") then
+			hitEffectEvent:FireAllClients({
+				position   = hitPos,
+				normal     = hitNormal,
+				isHumanoid = false,
+				hitPart    = hitPart,
+				skinId     = skinId,
+			})
+			local sm = hitPart:FindFirstAncestorOfClass("Model")
+			if sm then sm:SetAttribute("ShieldHits", (tonumber(sm:GetAttribute("ShieldHits")) or 0) + 1) end
+			continue
+		end
 		local targetHumanoid, enemyModel = getCharacterHumanoid(hitPart)
 		if not targetHumanoid or not enemyModel then
 			hitEffectEvent:FireAllClients({

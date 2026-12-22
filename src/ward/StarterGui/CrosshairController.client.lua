@@ -34,7 +34,7 @@ container.Parent      = screenGui
 -- where the gun is blocked; faded while sprinting / reloading (you can't shoot then)
 local WHITE = Color3.fromRGB(232, 224, 210) -- MenuKit BONE
 local BLACK = Color3.fromRGB(7, 8, 10)      -- MenuKit INK
-local AMBER = Color3.fromRGB(255, 196, 70)  -- MenuKit AMBER
+local AMBER = Color3.fromRGB(206, 174, 116)  -- MenuKit AMBER
 local RED   = Color3.fromRGB(226, 64, 52)   -- MenuKit RED
 
 local SPREAD_REST = 5

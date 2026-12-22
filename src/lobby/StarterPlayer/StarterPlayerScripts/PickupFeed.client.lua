@@ -25,7 +25,7 @@ if not okWT then WeaponThumb = nil end
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
 local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
 local BONE  = Color3.fromRGB(232, 224, 210)
-local AMBER = Color3.fromRGB(255, 196, 70)
+local AMBER = Color3.fromRGB(206, 174, 116) -- MenuKit.C.AMBER
 local RED   = Color3.fromRGB(226, 64, 52)
 local GREEN = Color3.fromRGB(140, 210, 150)
 

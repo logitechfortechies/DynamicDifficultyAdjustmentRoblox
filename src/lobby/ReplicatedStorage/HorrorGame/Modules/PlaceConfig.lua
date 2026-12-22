@@ -35,17 +35,27 @@ PlaceConfig.PVP = false
 -- Access); keep the two the same. The director's caps are tuned for this.
 PlaceConfig.MATCH_SERVER_SIZE = 12
 
+-- What DEPLOY and a new player's PLAY send you to. The open ward raid ("Survival") was replaced by
+-- the highway; anything that still asks for a mode that isn't in MODES gets this one, so a stale
+-- name can never leave a player standing in the lobby waiting for a convoy (Dec 22 2026).
+PlaceConfig.DEFAULT_MODE = "Endless"
+function PlaceConfig.resolveMode(name)
+	if type(name) == "string" and PlaceConfig.MODES[name] then return name end
+	return PlaceConfig.DEFAULT_MODE
+end
+
 PlaceConfig.MODES = {
-	Survival = {
-		placeId  = 99270090228231, -- the "Shimokawa Ward" place
+	Endless = {
+		placeId  = 85800212472359, -- the "Tokyo Death Highway" place
 		enabled  = true,
+		private  = true,
 		order    = 1,
-		map      = "SHIMOKAWA WARD",
-		kicker   = "MISSION 00   \u{00B7}   SURVIVAL",
-		title    = "THE FALLEN WARD",
-		blurb    = "Search the ward for supplies and stay quiet: gunfire draws the horde. Reach the LZ or the army convoy to get out. Die out there and everything you carried stays behind.",
+		map      = "TOKYO DEATH HIGHWAY",
+		kicker   = "ENDLESS CONVOY   \u{00B7}   0 – 80 KM+",
+		title    = "TOKYO DEATH HIGHWAY",
+		blurb    = "Crew an armored HMV & roof M2 turret down a cursed 80 km Japanese expressway. Scavenge fuel & relics, survive Nightfall Hyakki Yagyo chases, upgrade at 10 km Shrine Waystations, and breach Barrier Zero.",
 		squadMax = 4,
-		countdown = 10, -- Nov 23: a faster first deploy
+		countdown = 10,
 	},
 	-- Campaign runs in the same ward place, but in a PRIVATE (reserved) server
 	-- for the squad only: CampaignService drives the objectives, extraction is

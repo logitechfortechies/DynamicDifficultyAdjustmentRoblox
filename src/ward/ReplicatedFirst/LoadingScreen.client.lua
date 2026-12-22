@@ -20,7 +20,7 @@ local BONE = Color3.fromRGB(232, 224, 210)
 local DIM = Color3.fromRGB(116, 118, 122)
 local FAINT = Color3.fromRGB(40, 42, 46)
 local INK = Color3.fromRGB(7, 8, 10)
-local AMBER = Color3.fromRGB(255, 196, 70)
+local AMBER = Color3.fromRGB(192, 44, 40) -- the title screen's red (MenuKit.C.ACCENT)
 local function oswald(w) return Font.new("rbxasset://fonts/families/Oswald.json", w or Enum.FontWeight.Medium) end
 local function gotham(w) return Font.new("rbxasset://fonts/families/GothamSSm.json", w or Enum.FontWeight.Regular) end
 local function track(s)

@@ -62,10 +62,18 @@ local function snapshot(p, how)
 	local r = raid[p]
 	local prof = profile(p)
 	if not r or not prof then return end
+	if PlaceConfig.matchMode() == "Endless" and type(prof.ext) == "table" then
+		local km = math.floor((tonumber(p:GetAttribute("RaidKm")) or tonumber(workspace:GetAttribute("Highway_CurrentKm")) or 0) * 10) / 10
+		local hw = type(prof.ext.highway) == "table" and prof.ext.highway or {}
+		if km > (tonumber(hw.best) or 0) then hw.best = km p:SetAttribute("BestHighwayKm", km) end
+		prof.ext.highway = hw
+	end
 	prof.prog.last = {
 		how = how or ((r.deaths or 0) > 0 and "died" or "left"), xp = r.xp, kills = r.kills, heads = r.heads,
 		searches = r.searches, collapses = r.collapses, deaths = r.deaths or 0,
 		minutes = math.floor((os.clock() - r.t0) / 60), lvl0 = r.lvl0, lvl1 = (P.levelOf(prof.prog.xp)), seen = false,
+		map = PlaceConfig.matchMode(), yen = math.max(0, math.floor(r.yen or 0)),
+		km = PlaceConfig.matchMode() == "Endless" and math.floor((tonumber(p:GetAttribute("RaidKm")) or tonumber(workspace:GetAttribute("Highway_CurrentKm")) or 0) * 10) / 10 or nil,
 	}
 end
 
@@ -97,6 +105,8 @@ local function publish(p)
 	p:SetAttribute("RankNeed", need)
 	p:SetAttribute("RankTitle", P.title(lv))
 	p:SetAttribute("Contracts", P.encode(prof.prog.contracts.list))
+	local hw = type(prof.ext) == "table" and type(prof.ext.highway) == "table" and prof.ext.highway or nil
+	p:SetAttribute("BestHighwayKm", math.max(tonumber(p:GetAttribute("BestHighwayKm")) or 0, hw and tonumber(hw.best) or 0))
 	leaderstats(p, prof)
 end
 
@@ -289,12 +299,25 @@ local function onDeploy(p)
 	local prof = profile(p)
 	if not prof then return end
 	local lv = P.levelOf(prof.prog.xp)
-	raid[p] = { t0 = os.clock(), xp = 0, kills = 0, heads = 0, searches = 0, collapses = 0, lvl0 = lv, lives = 0 }
+	raid[p] = { t0 = os.clock(), xp = 0, kills = 0, heads = 0, searches = 0, collapses = 0, lvl0 = lv, lives = 0, yen = 0 }
+	-- yen picked up this raid (spending doesn't count against it)
+	do
+		local mine, was = raid[p], tonumber(p:GetAttribute("Yen"))
+		local c
+		c = p:GetAttributeChangedSignal("Yen"):Connect(function()
+			local v = tonumber(p:GetAttribute("Yen"))
+			if raid[p] ~= mine then c:Disconnect() return end
+			if v and was and v > was then mine.yen += v - was end
+			was = v or was
+		end)
+	end
 	p:SetAttribute("RaidXP", 0)
 	p:SetAttribute("RaidKills", 0)
 	p:SetAttribute("RaidSearches", 0)
+	if PlaceConfig.matchMode() ~= "Endless" then -- the Highway has no purge clock
 	p:SetAttribute("RaidStart", workspace:GetServerTimeNow())
 	p:SetAttribute("RaidEndsAt", workspace:GetServerTimeNow() + P.RAID_TIME)
+	end
 	p:SetAttribute("Rookie", (prof.stats.Raids or 0) <= P.ROOKIE_RAIDS)
 	task.delay(2.5, function()
 		if not p.Parent then return end

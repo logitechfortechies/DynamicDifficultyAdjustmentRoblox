@@ -1,3 +1,14 @@
+local _dmgDirRemote = nil
+local function _fireDmgDir(plr, srcPos, dmg, kind)
+	if not plr or typeof(srcPos) ~= "Vector3" then return end
+	if not _dmgDirRemote then
+		local hg = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorGame")
+		local rem = hg and hg:FindFirstChild("Remotes")
+		_dmgDirRemote = rem and rem:FindFirstChild("DamageDirection")
+	end
+	if _dmgDirRemote then _dmgDirRemote:FireClient(plr, srcPos, dmg or 10, kind or "acid") end
+end
+
 -- AnomalyAbilities (server)
 --
 -- Special behaviour for anomaly types whose EnemyConfig has an `Ability`.
@@ -227,8 +238,10 @@ local function makePuddle(pos, cfg, scale)
 				if root and hum and hum.Health > 0 and plr:GetAttribute("InGame") == true then
 					local d = root.Position - p.Position
 					if Vector3.new(d.X, 0, d.Z).Magnitude <= r and d.Y > -1 and d.Y < 5 then
-						hum:TakeDamage(dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) -- AdaptiveDifficulty
+						local _bd = dps * 0.5 * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+						hum:TakeDamage(_bd) -- AdaptiveDifficulty
 						fx:FireClient(plr, "burn")
+						_fireDmgDir(plr, p.Position, _bd, "acid")
 					end
 				end
 			end
@@ -327,9 +340,10 @@ function Spit:launch(origin, targetRoot)
 			local char = hit and charOf(hit.Instance)
 			if char then
 				local hum = char:FindFirstChildOfClass("Humanoid")
-				if hum and hum.Health > 0 then hum:TakeDamage((cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)) end -- AdaptiveDifficulty
+				local _sd = (cfg.SpitDamage or 14) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+				if hum and hum.Health > 0 then hum:TakeDamage(_sd) end -- AdaptiveDifficulty
 				local plr = Players:GetPlayerFromCharacter(char)
-				if plr then fx:FireClient(plr, "spithit") end
+				if plr then fx:FireClient(plr, "spithit"); _fireDmgDir(plr, (b and b.root and b.root.Position) or at, _sd, "spit") end
 			end
 			-- puddle on the ground below the impact
 			local groundParams = RaycastParams.new()
@@ -362,7 +376,70 @@ function Spit:onDeath()
 end
 
 ----------------------------------------------------------------------------
-local KINDS = { Shriek = Shriek, Spit = Spit }
+-- Burst (Anom_Hazmat, Dec 21 2026): no attack of its own. When it dies the
+-- suit tears: a gas burst hurts anyone close, leaves a wide burning puddle and
+-- makes a noise that calls the dead.
+----------------------------------------------------------------------------
+local Burst = setmetatable({}, { __index = Base })
+Burst.__index = Burst
+
+function Burst.new(brain)
+	return setmetatable({ brain = brain, token = 0, nextAt = 0 }, Burst)
+end
+
+function Burst:update()
+	return false
+end
+
+function Burst:onDeath()
+	local b, cfg = self.brain, self.brain.config
+	local pos = b.root and b.root.Position
+	if not pos then return end
+	playSound(b.root, cfg.BurstSound or cfg.SplatSound, 2, 110)
+	if _G.ReportEnemyNoise then _G.ReportEnemyNoise(pos, cfg.BurstNoise or 90) end
+	local holder = Instance.new("Part")
+	holder.Anchored = true; holder.CanCollide = false; holder.CanQuery = false; holder.CanTouch = false
+	holder.Transparency = 1; holder.Size = Vector3.one; holder.CFrame = CFrame.new(pos)
+	local att = Instance.new("Attachment"); att.Parent = holder
+	local p = Instance.new("ParticleEmitter")
+	p.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	p.Color = ColorSequence.new(Color3.fromRGB(26, 20, 30), Color3.fromRGB(58, 52, 40))
+	p.LightInfluence = 1
+	p.Speed = NumberRange.new(7, 15)
+	p.SpreadAngle = Vector2.new(180, 180)
+	p.Drag = 3
+	p.Lifetime = NumberRange.new(1.4, 2.4)
+	p.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 7) })
+	p.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
+	p.Enabled = false
+	p.Parent = att
+	holder.Parent = workspace
+	p:Emit(70)
+	Debris:AddItem(holder, 4)
+	local r = cfg.BurstRadius or 9
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local char = plr.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if root and hum and hum.Health > 0 and plr:GetAttribute("InGame") == true then
+			local d = (root.Position - pos).Magnitude
+			if d <= r then
+				local dmg = (cfg.BurstDamage or 24) * (1 - 0.5 * d / r) * (tonumber(char:GetAttribute("DDA_DamageScale")) or 1)
+				hum:TakeDamage(dmg) -- AdaptiveDifficulty
+				fx:FireClient(plr, "burn")
+				_fireDmgDir(plr, pos, dmg, "acid")
+			end
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { b.model }
+	local down = workspace:Raycast(pos, Vector3.new(0, -8, 0), params)
+	if down then makePuddle(down.Position, cfg, cfg.BurstPuddleScale or 2) end
+end
+
+----------------------------------------------------------------------------
+local KINDS = { Shriek = Shriek, Spit = Spit, Burst = Burst }
 
 function Abilities.attach(brain)
 	local kind = KINDS[brain.config.Ability]

@@ -33,6 +33,12 @@ S.HASTE_COST = 4 -- Kegare per haste (a body gives 6-11)
 S.HASTE_FACTOR = 0.5 -- remaining cooldown kept after a haste
 S.NOISE = 70 -- studs: anomalies within this hear every cast
 S.MAX_LEVEL = 5
+-- drop tiers a gachaOnly spell can have (gachaRarity): how the menus name them
+S.GACHA_TIERS = {
+	Covert = { short = "COVERT GACHA", long = "COVERT STRONG GACHA SPELL", color = Color3.fromRGB(235, 75, 75) },
+	Mythic = { short = "\u{2605} 0.5% GACHA", long = "\u{2605} MYTHIC SPELL  \u{00B7}  0.5% GACHA", color = Color3.fromRGB(255, 215, 0) },
+	Unknown = { short = "??? 0.5% GACHA", long = "??? SPELL  \u{00B7}  0.5% GACHA", color = Color3.fromRGB(236, 240, 255) },
+}
 
 -- three slots (B / N / H) chosen at the shrine (player attribute SpellLoadout "a,b,c"); one ultimate
 S.DEFAULT_LOADOUT = { "Kitsunebi", "Ibara", "Kekkai" }
@@ -46,6 +52,10 @@ S.ORDER = {
 	"Yaiba", "Inazuma", "Kanashibari", "Futsunushi",
 	-- Forbidden (4 — 0.5% Mythic Gacha Spells)
 	"YomiBaku", "Shikigami", "Amaterasu", "Tsukuyomi",
+	-- yokai and sacred beasts (5, Dec 22 2026; server: SpellYokai, looks: Modules.SpellYokaiFx)
+	"Tengu", "Bonsho", "Tsuchigumo", "Suzaku", "Kuchisake",
+	-- ??? (5 - the 0.5% tier above Mythic, Dec 22 2026; server: SpellUnknown, looks: Modules.SpellUnknownFx)
+	"Hyakki", "Katashiro", "Gashadokuro", "Oboroguruma", "Susanoo",
 }
 S.ELEMENTS = { "ALL", "FIRE", "WOOD", "EARTH", "WATER", "METAL", "FORBIDDEN" }
 
@@ -226,6 +236,107 @@ S.SPELLS = {
 		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
 			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
 	},
+	-- YOKAI AND SACRED BEASTS (5, Dec 22 2026: two Covert, three Mythic in the ONMYO GRIMOIRE CASE)
+	Tengu = {
+		name = "TENGU", jp = "天狗", glyph = "風", element = "WOOD", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Covert", cinematic = true,
+		cooldown = 22, range = 46, angle = 70, sweeps = 2, damage = 88, force = 60,
+		per = { damage = 0.18, range = 3, sweeps = 0.25, cooldown = -1.2 },
+		color = Color3.fromRGB(164, 190, 120),
+		desc = "Covert Grimoire Spell. The mountain goblin swings its feather fan: gales roll down the street, throw everything off its feet and carry any fire along with them.",
+		costs = { { kegare = 70, yen = 1100 }, { kegare = 100, yen = 1550 }, { kegare = 140, yen = 2150 }, { kegare = 190, yen = 3000 }, { kegare = 250, yen = 4000 } },
+	},
+	Bonsho = {
+		name = "BONSHO", jp = "梵鐘", glyph = "鐘", element = "METAL", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Covert", cinematic = true,
+		cooldown = 28, range = 85, radius = 20, tolls = 3, damage = 58, crush = 240,
+		per = { damage = 0.18, tolls = 0.5, radius = 1.2, crush = 45, cooldown = -1.4 },
+		color = Color3.fromRGB(206, 172, 108),
+		desc = "Covert Grimoire Spell. A temple bell drops out of the sky onto the strongest one near your mark, then tolls. Every stroke is a shockwave, and it is loudest inside.",
+		costs = { { kegare = 80, yen = 1300, specimens = 1 }, { kegare = 120, yen = 1900 }, { kegare = 165, yen = 2600 },
+			{ kegare = 220, yen = 3500, specimens = 1 }, { kegare = 285, yen = 4800, specimens = 1 } },
+	},
+	Tsuchigumo = {
+		name = "TSUCHIGUMO", jp = "土蜘蛛", glyph = "蛛", element = "EARTH", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 36, kegare = 10, range = 80, radius = 15, duration = 6.5, count = 6, damage = 70,
+		per = { damage = 0.2, count = 1, duration = 0.5, radius = 0.7, cooldown = -1.6 },
+		color = Color3.fromRGB(176, 140, 104),
+		desc = "★ 0.5% Mythic Spell. The earth spider digs itself out of the street, wraps the crowd in silk and stabs whatever is stuck. Silk burns: set the web alight and it all goes up.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	Suzaku = {
+		name = "SUZAKU", jp = "朱雀", glyph = "朱", element = "FIRE", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 34, kegare = 10, range = 95, width = 11, speed = 58, radius = 13, damage = 110, finish = 190, burnDps = 16, burnTime = 5, heal = 35,
+		per = { damage = 0.2, finish = 35, radius = 0.8, heal = 6, burnTime = 0.4, cooldown = -1.6 },
+		color = Color3.fromRGB(255, 96, 44),
+		desc = "★ 0.5% Mythic Spell. The vermilion bird rises from its own ashes and mends you, burns a lane down the street, climbs, then falls on the thickest crowd.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	Kuchisake = {
+		name = "KUCHISAKE", jp = "口裂け女", glyph = "裂", element = "FORBIDDEN", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Mythic", cinematic = true,
+		cooldown = 30, kegare = 10, range = 90, radius = 26, cuts = 4, damage = 125,
+		per = { damage = 0.2, cuts = 1, radius = 1.5, cooldown = -1.5 },
+		color = Color3.fromRGB(198, 44, 58),
+		desc = "★ 0.5% Forbidden Spell. The lights go out and she leans in to ask her question. Giant shears close on one anomaly after another; the badly hurt are cut in two.",
+		costs = { { kegare = 100, yen = 2000, specimens = 1 }, { kegare = 140, yen = 2600 }, { kegare = 190, yen = 3500 },
+			{ kegare = 250, yen = 4800, specimens = 1 }, { kegare = 320, yen = 6500, specimens = 2 } },
+	},
+	-- ??? SPELLS (5 - 0.5% in the ONMYO GRIMOIRE CASE, Dec 22 2026)
+	Hyakki = {
+		name = "HYAKKI", jp = "百鬼夜行", glyph = "軍", element = "FORBIDDEN", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Unknown", cinematic = true,
+		cooldown = 45, kegare = 12, range = 40, radius = 26, duration = 16, count = 6, damage = 60,
+		per = { damage = 0.2, count = 1, duration = 1.5, radius = 1.5, cooldown = -2 },
+		color = Color3.fromRGB(214, 52, 62),
+		desc = "??? Spell. Plant the standard of the Night Parade: anomalies around it take a command ofuda and fight for you. Press it again to send them where you aim. When the parade ends the ofuda burn.",
+		costs = { { kegare = 120, yen = 2400, specimens = 1 }, { kegare = 160, yen = 3200 }, { kegare = 210, yen = 4200 },
+			{ kegare = 280, yen = 5600, specimens = 1 }, { kegare = 350, yen = 7500, specimens = 2 } },
+	},
+	Katashiro = {
+		name = "KATASHIRO", jp = "形代", glyph = "形", element = "WOOD", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Unknown", cinematic = true,
+		cooldown = 38, kegare = 10, count = 4, hp = 120, life = 18, speed = 17, damage = 26,
+		per = { damage = 0.18, count = 0.5, hp = 25, life = 1.5, cooldown = -1.8 },
+		color = Color3.fromRGB(176, 200, 118),
+		desc = "??? Spell. Fold a squad of ofuda into spearmen. They march with you, run anomalies through and draw the dead onto themselves; torn, they burst into a storm of paper.",
+		costs = { { kegare = 120, yen = 2400, specimens = 1 }, { kegare = 160, yen = 3200 }, { kegare = 210, yen = 4200 },
+			{ kegare = 280, yen = 5600, specimens = 1 }, { kegare = 350, yen = 7500, specimens = 2 } },
+	},
+	Gashadokuro = {
+		name = "GASHADOKURO", jp = "餓者髑髏", glyph = "骨", element = "EARTH", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Unknown", cinematic = true,
+		cooldown = 48, kegare = 14, range = 90, slams = 3, radius = 9, damage = 120, crush = 400,
+		per = { damage = 0.18, slams = 0.5, radius = 0.5, crush = 90, cooldown = -2 },
+		color = Color3.fromRGB(214, 190, 150),
+		desc = "??? Spell. The starving giant climbs out of the ground, breaks the street with its fists wherever they are thickest, then closes its hand on the strongest one left.",
+		costs = { { kegare = 120, yen = 2400, specimens = 1 }, { kegare = 160, yen = 3200 }, { kegare = 210, yen = 4200 },
+			{ kegare = 280, yen = 5600, specimens = 1 }, { kegare = 350, yen = 7500, specimens = 2 } },
+	},
+	Oboroguruma = {
+		name = "OBOROGURUMA", jp = "朧車", glyph = "車", element = "FIRE", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Unknown", cinematic = true,
+		cooldown = 26, kegare = 8, speed = 62, length = 130, width = 12, damage = 170, force = 60, burnDps = 18, burnTime = 5,
+		per = { damage = 0.2, length = 10, burnTime = 0.5, cooldown = -1.4 },
+		color = Color3.fromRGB(255, 132, 62),
+		desc = "??? Spell. A demon-faced ox-cart on burning wheels charges down your line of sight, runs over everything in the road and dies in fire against the first wall.",
+		costs = { { kegare = 120, yen = 2400, specimens = 1 }, { kegare = 160, yen = 3200 }, { kegare = 210, yen = 4200 },
+			{ kegare = 280, yen = 5600, specimens = 1 }, { kegare = 350, yen = 7500, specimens = 2 } },
+	},
+	Susanoo = {
+		name = "SUSANOO", jp = "須佐之男", glyph = "嵐", element = "WATER", start = 0, isNew = true,
+		gachaOnly = true, gachaRarity = "Unknown", cinematic = true,
+		cooldown = 52, kegare = 14, range = 90, radius = 18, duration = 9, speed = 5, damage = 14, bolt = 70, finish = 160,
+		per = { damage = 0.2, duration = 0.7, radius = 1, bolt = 12, finish = 35, cooldown = -2.2 },
+		color = Color3.fromRGB(116, 180, 222),
+		desc = "??? Spell. A typhoon walks the street with the sword Kusanagi in its eye: it drags anomalies in, soaks them, strikes them with lightning, then the blade falls.",
+		costs = { { kegare = 120, yen = 2400, specimens = 1 }, { kegare = 160, yen = 3200 }, { kegare = 210, yen = 4200 },
+			{ kegare = 280, yen = 5600, specimens = 1 }, { kegare = 350, yen = 7500, specimens = 2 } },
+	},
 }
 
 -- the numbers a spell has at a level (fractional `per` on damage/pyre multiply, the rest add)
@@ -290,11 +401,21 @@ function S.describeNext(id, level)
 	add("damage", "Damage", "%d")
 	add("radius", "Radius", "%.1f")
 	add("lifetime", "Lasts", "%.1f", "s")
-	add("duration", "Breath", "%.1f", "s")
+	add("duration", "Lasts", "%.1f", "s")
+	local function whole(key, label) local x, y = math.floor(a[key] or 0), math.floor(b[key] or 0) if x ~= y then table.insert(parts, ("%s %d  >  %d"):format(label, x, y)) end end
+	whole("count", id == "Hyakki" and "Commands" or id == "Tsuchigumo" and "Webbed" or "Soldiers")
+	whole("sweeps", "Gales")
+	whole("tolls", "Tolls")
+	whole("cuts", "Cuts")
+	whole("slams", "Slams")
+	add("hp", "Endures", "%d")
+	add("crush", "Crush", "%d")
+	add("bolt", "Bolts", "%d")
+	add("finish", id == "Suzaku" and "Dive" or "Blade", "%d")
 	add("life", "Lives", "%.1f", "s")
 	add("hits", "Leaps", "%d")
 	add("blades", "Blades", "%d")
-	add("heal", "Heals", "%d", "/s")
+	add("heal", "Heals", "%d", id == "Suzaku" and "" or "/s")
 	add("lure", "Lure", "%d")
 	add("length", "Reach", "%d")
 	add("burnTime", "Burn", "%.1f", "s")
@@ -347,18 +468,53 @@ S.COMBOS = {
 		desc = "Amaterasu + Tsukuyomi. Sun and Blood-Moon collide inside the domain, detonating a blinding eclipse nova." },
 	DivineJudgment = { name = "DIVINE JUDGMENT", a = "Amaterasu", b = "Futsunushi", bonus = 110, color = Color3.fromRGB(255, 224, 96),
 		desc = "Amaterasu + Futsunushi. Solar fire supercharges the fallen Odachi into a heaven-cleaving eruption." },
+	-- YOKAI AND SACRED BEAST COMBOS (9, Dec 22 2026)
+	FireStorm = { name = "FIRE STORM", a = "Tengu", b = "Kitsunebi", anyFire = true, bonus = 45, color = Color3.fromRGB(255, 136, 56),
+		desc = "Tengu + any fire. Swing the fan across burning ground: the gale takes the flames down the street with it." },
+	MountainFlock = { name = "MOUNTAIN FLOCK", a = "Tengu", b = "Shikigami", mult = 1.4, color = Color3.fromRGB(206, 206, 150),
+		desc = "Tengu + Shikigami. Your crows ride the wind: faster, harder and longer." },
+	BurningWeb = { name = "BURNING WEB", a = "Tsuchigumo", b = "Kitsunebi", anyFire = true, bonus = 95, color = Color3.fromRGB(255, 128, 52),
+		desc = "Tsuchigumo + any fire. Silk burns: one spark and every cocoon goes up." },
+	SilkAndThorn = { name = "SILK AND THORN", a = "Tsuchigumo", b = "Ibara", bonus = 45, color = Color3.fromRGB(168, 178, 122),
+		desc = "Tsuchigumo + Ibara. Whatever the thorns already hold is wrapped too, however many there are." },
+	ThunderBell = { name = "THUNDER BELL", a = "Bonsho", b = "Inazuma", bonus = 60, color = Color3.fromRGB(176, 214, 240),
+		desc = "Bonsho + Inazuma. Lightning in the bronze: every toll strikes the ones nearest the bell." },
+	DragonAndPhoenix = { name = "DRAGON AND PHOENIX", a = "Suzaku", b = "Mizuchi", secret = true, bonus = 150, color = Color3.fromRGB(240, 186, 110),
+		desc = "Secret. Suzaku + Mizuchi. The bird falls where the dragon swam: fire and water, the wedding pair." },
+	NewYearsBell = { name = "NEW YEAR'S BELL", a = "Kekkai", b = "Bonsho", secret = true, color = Color3.fromRGB(236, 206, 140),
+		desc = "Secret. Bonsho inside a Kekkai. A hundred and eight, as on the last night of the year, and two strokes more." },
+	RedMoon = { name = "RED MOON", a = "Kuchisake", b = "Tsukuyomi", color = Color3.fromRGB(226, 40, 72),
+		desc = "Kuchisake + Tsukuyomi. Under the blood moon she never stops: twice the cuts, twice as fast." },
+	ThousandCuts = { name = "THOUSAND CUTS", a = "Kuchisake", b = "Yaiba", bonus = 40, color = Color3.fromRGB(216, 208, 214),
+		desc = "Kuchisake + Yaiba. Your knives follow her shears: every cut opens everything round it." },
+	-- ??? SPELL COMBOS (6, Dec 22 2026)
+	DemonArmy = { name = "DEMON ARMY", a = "Hyakki", b = "Katashiro", color = Color3.fromRGB(224, 84, 74),
+		desc = "Hyakki + Katashiro. The paper squad marches under the Night Parade's standard: its spears hit half again as hard." },
+	BoneQuake = { name = "BONE QUAKE", a = "Gashadokuro", b = "Iwanami", bonus = 90, color = Color3.fromRGB(222, 188, 138),
+		desc = "Gashadokuro + Iwanami. The giant's fist comes down on fresh stone and the whole field bursts." },
+	WheelsOfFire = { name = "WHEELS OF FIRE", a = "Oboroguruma", b = "Kitsunebi", anyFire = true, color = Color3.fromRGB(255, 116, 48),
+		desc = "Oboroguruma + any fire. Drive the cart through burning ground and it lays a road of flame behind it." },
+	HeavensWrath = { name = "HEAVEN'S WRATH", a = "Susanoo", b = "Inazuma", color = Color3.fromRGB(150, 214, 248),
+		desc = "Susanoo + Inazuma (or Kanashibari's chains). Iron in the storm: the sky answers twice as fast." },
+	PaperPyre = { name = "PAPER PYRE", a = "Katashiro", b = "Kitsunebi", anyFire = true, secret = true, color = Color3.fromRGB(255, 146, 70),
+		desc = "Secret. Katashiro + any fire. The soldiers catch fire and keep fighting: every thrust burns." },
+	NobleChildren = { name = "THREE NOBLE CHILDREN", a = "Susanoo", b = "Amaterasu", secret = true, bonus = 160, color = Color3.fromRGB(246, 222, 160),
+		desc = "Secret. Susanoo + Amaterasu or Tsukuyomi. Storm, sun and moon, born of the same father, stand in one sky." },
 }
 S.COMBO_ORDER = {
 	"Wildfire", "Pyre", "Magma", "Impale", "Landslide", "StoneCircle", "SacredFlame", "Sanctuary", "Lantern", "GhostRound",
 	"Scald", "Electrolysis", "Frostbind", "LightningRod", "BladeStorm", "MoltenSteel", "SoulEruption", "CursedFlock",
 	"SolarEclipse", "DivineJudgment",
+	"FireStorm", "MountainFlock", "BurningWeb", "SilkAndThorn", "ThunderBell", "RedMoon", "ThousandCuts", "NewYearsBell", "DragonAndPhoenix",
+	"DemonArmy", "BoneQuake", "WheelsOfFire", "HeavensWrath", "PaperPyre", "NobleChildren",
 }
+S.YOKAI = { Tengu = true, Bonsho = true, Tsuchigumo = true, Suzaku = true, Kuchisake = true } -- SpellYokai / SpellYokaiFx draw these
 S.GUN = { name = "GUN", glyph = "銃", color = Color3.fromRGB(220, 220, 220) } -- the banner icon for gun combos
 -- elemental sets (combos marked anyFire / anyWater accept any spell in that role)
-S.FIRE = { Kitsunebi = true, Onibi = true, Kagutsuchi = true, Amaterasu = true }
-S.WATER = { Kiri = true, Hisame = true, Suikyo = true, Mizuchi = true }
-S.METAL = { Yaiba = true, Inazuma = true, Kanashibari = true, Futsunushi = true }
-S.FORBIDDEN = { YomiBaku = true, Shikigami = true, Amaterasu = true, Tsukuyomi = true }
+S.FIRE = { Kitsunebi = true, Onibi = true, Kagutsuchi = true, Amaterasu = true, Oboroguruma = true, Suzaku = true }
+S.WATER = { Kiri = true, Hisame = true, Suikyo = true, Mizuchi = true, Susanoo = true }
+S.METAL = { Yaiba = true, Inazuma = true, Kanashibari = true, Futsunushi = true, Bonsho = true }
+S.FORBIDDEN = { YomiBaku = true, Shikigami = true, Amaterasu = true, Tsukuyomi = true, Hyakki = true, Kuchisake = true }
 local function nameOf(id) return (S.SPELLS[id] and S.SPELLS[id].name) or (id == "GUN" and "GUN") or tostring(id) end
 -- the combos a spell takes part in, in COMBO_ORDER: { key, name, partner = "IBARA", desc, secret }
 function S.combosFor(id)
@@ -382,6 +538,28 @@ function S.seen(player, key)
 end
 
 S.SOUNDS = {
+	-- Dec 22 2026: the five yokai (ProSoundEffects via the Creator Store, Roblox-licensed)
+	gong          = "rbxassetid://9114630556",  -- Gong Humming Metallic Whomping Impacts 2
+	birdCry       = "rbxassetid://9117889959",  -- Prehistoric Bird 1
+	birdCry2      = "rbxassetid://9117890291",  -- Prehistoric Bird 4
+	scissors      = "rbxassetid://9118830451",  -- Scissors Squeaky Snips 12
+	-- Dec 19 2026 spell impact layers (ProSoundEffects via the Creator Store, Roblox-licensed)
+	fireBlast     = "rbxassetid://9114554567",  -- Gas Fire Explosion (4.3s)
+	magicGlow     = "rbxassetid://9116395089",  -- Magic Glow (2.9s)
+	iceShatter    = "rbxassetid://9114855870",  -- Ice Shatter (2.1s)
+	chainRattle   = "rbxassetid://9113763639",  -- Chain Rattle (2.0s)
+	raven         = "rbxassetid://9118067220",  -- Raven Caw (1.5s)
+	wings         = "rbxassetid://9120769674",  -- Wing Flaps (3.7s)
+	rockImpact    = "rbxassetid://9118633662",  -- Rock Impacts Deep (6s)
+	rocksMove     = "rbxassetid://9118690959",  -- Rocks Movement (3.3s)
+	woodSplinter  = "rbxassetid://9120963881",  -- Wood Splinter (4.1s)
+	woodCracks    = "rbxassetid://9120826936",  -- Wood Cracks
+	electricBurst = "rbxassetid://9116277527",  -- Electric Burst (2.8s)
+	static        = "rbxassetid://9119588288",  -- Electric Static
+	splashDeep    = "rbxassetid://9119476512",  -- Splash Deep (3.6s)
+	splashHuge    = "rbxassetid://9116326720",  -- Logs Splash Huge (4.8s)
+	steam         = "rbxassetid://9116495722",  -- Air Release / steam hiss
+	distantBoom   = "rbxassetid://9113169432",  -- Artillery Distant (6.8s)
 	cast        = "rbxassetid://9114446852",      -- Fire Whoosh 15 (0.83s, ProSoundEffects)
 	burst       = "rbxassetid://9114446802",      -- Fire Whoosh 13 (1.15s, ProSoundEffects)
 	firePass    = "rbxassetid://9114428740",      -- Fireball Pass By 1 (3.99s, ProSoundEffects)
@@ -415,27 +593,37 @@ S.SOUNDS = {
 }
 
 -- 20 Uploaded Roblox-Safe Onmyodo Tarot Card Faces (Blender + Tarot Deck)
-S.CARD_IMAGES = {
-	Kitsunebi   = "rbxassetid://129829872592717",
-	Onibi       = "rbxassetid://89332142261131",
-	Kagutsuchi  = "rbxassetid://131762332435857",
-	Ibara       = "rbxassetid://99585259509492",
-	Kodama      = "rbxassetid://120925674360565",
-	Kekkai      = "rbxassetid://99798519694092",
-	Ishigaki    = "rbxassetid://70490912504951",
-	Iwanami     = "rbxassetid://106713885320455",
-	Kiri        = "rbxassetid://115217244987759",
-	Hisame      = "rbxassetid://105014729734277",
-	Suikyo      = "rbxassetid://88768135115811",
-	Mizuchi     = "rbxassetid://96849761459250",
-	Yaiba       = "rbxassetid://76057804589192",
-	Inazuma     = "rbxassetid://123363407019043",
-	Kanashibari = "rbxassetid://129750342833419",
-	Futsunushi  = "rbxassetid://89181667475883",
-	YomiBaku    = "rbxassetid://80457779281046",
-	Shikigami   = "rbxassetid://90994941196381",
-	Amaterasu   = "rbxassetid://76707392815796",
-	Tsukuyomi   = "rbxassetid://88738447203071",
+S.CARD_IMAGES = { -- drawn from the game's own models: Tools\build_all_cards.py (Dec 22 2026)
+	Kitsunebi   = "rbxassetid://102228606581955",
+	Onibi       = "rbxassetid://70666092643049",
+	Kagutsuchi  = "rbxassetid://139059670775977",
+	Ibara       = "rbxassetid://101747996099426",
+	Kodama      = "rbxassetid://78061394633493",
+	Kekkai      = "rbxassetid://104360122522815",
+	Ishigaki    = "rbxassetid://139760970695928",
+	Iwanami     = "rbxassetid://111297694840525",
+	Kiri        = "rbxassetid://87128194179207",
+	Hisame      = "rbxassetid://117789480002372",
+	Suikyo      = "rbxassetid://99445901647768",
+	Mizuchi     = "rbxassetid://84451571820893",
+	Yaiba       = "rbxassetid://92952990503240",
+	Inazuma     = "rbxassetid://90379153847504",
+	Kanashibari = "rbxassetid://128215657725412",
+	Futsunushi  = "rbxassetid://74897255915962",
+	YomiBaku    = "rbxassetid://97482189361770",
+	Shikigami   = "rbxassetid://103886905965290",
+	Amaterasu   = "rbxassetid://108486744947078",
+	Tsukuyomi   = "rbxassetid://127056574066600",
+	Tengu       = "rbxassetid://127898255061461",
+	Bonsho      = "rbxassetid://137941814810684",
+	Tsuchigumo  = "rbxassetid://109886212378909",
+	Suzaku      = "rbxassetid://82294968924407",
+	Kuchisake   = "rbxassetid://140620448761662",
+	Hyakki      = "rbxassetid://132717675349992", -- Tools\build_unknown_cards.py
+	Katashiro   = "rbxassetid://92419371944830",
+	Gashadokuro = "rbxassetid://86970700545251",
+	Oboroguruma = "rbxassetid://77147771191985",
+	Susanoo     = "rbxassetid://120888628060240",
 }
 
 -- Blender-authored R15 & R6 Spell Talisman Card-Throw Animations
@@ -457,7 +645,7 @@ end
 function S.isMythicCard(id)
 	local sp = S.SPELLS[id]
 	if not sp then return false end
-	return sp.ultimate == true or sp.gachaRarity == "Mythic" or sp.gachaRarity == "Covert" or sp.element == "FORBIDDEN"
+	return sp.ultimate == true or sp.gachaRarity == "Mythic" or sp.gachaRarity == "Unknown" or sp.gachaRarity == "Covert" or sp.element == "FORBIDDEN"
 end
 
 return S

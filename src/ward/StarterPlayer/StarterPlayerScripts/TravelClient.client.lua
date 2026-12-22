@@ -55,23 +55,38 @@ local WARD_SHOTS = {
 	{ img = "rbxassetid://120461829482020", spot = "THE OLD BRIDGE  \u{00B7}  WEST CROSSING" },
 	{ img = "rbxassetid://97556657607384",  spot = "SAKURA PARK  \u{00B7}  EVACUATION ROUTE" },
 }
+-- Dec 22 2026: one short line each; nobody reads a paragraph on a loading screen
 local HINTS_WARD = {
-	"Gunfire echoes across the ward. Every shot draws nearby anomalies to your position.",
-	"Press [F] right before an anomaly swings to parry and open them for a [G] kick finisher.",
-	"Hold [E] over fallen bodies to harvest Kegare — drained corpses cannot rise as Yomigaeri.",
-	"Press [Space] while moving toward low barriers, crates, or walls to vault or climb over.",
-	"Everything you carry into Shimokawa Ward drops if you die. Store valuables in your Sanctuary stash.",
-	"Bring Tainted Specimens back to the Purify Shrine to unlock permanent Ofuda blessings and Onmyodo spells.",
-	"Kestrel 2's door gunners provide suppressing fire at the EVAC LZ — hold the perimeter until touchdown.",
-	"Press [Q] to quick-heal with herbs or injectors, and [Tab] to open your inventory, crafting, and ward map.",
-	"Need heavy firepower? Raijin Priority Strike owners can press [U] once per raid for a gunship sweep.",
+	"Every shot is heard.",
+	"Press [F] just before they hit you. They stumble. Kick them.",
+	"What you carry is lost if you die. What is in the stash is safe.",
+	"No flare gun or radio, no ride home.",
+	"Aim for the head.",
+	"Hold [E] on a body. Bring what you find to the shrine and learn a spell.",
+	"[H] heals. [Tab] is your bag.",
+	"Hurt one of them and all of them know where you are.",
+}
+local HINTS_ROAD = {
+	"No fuel, no drive. Red cans are fuel.",
+	"Every 10 km there is a rest stop. It is safe there.",
+	"The farther you get, the more your loot is worth.",
+	"Press [P] at a rest stop to fly home with everything you carry.",
+	"At night they run. Keep driving.",
+	"Someone should be on the roof gun.",
+	"The truck can die too. Repair kits fix it.",
+}
+local HINTS_HOME = {
+	"Put your loot in the stash. It is safe there.",
+	"The shrine turns what you find into spells.",
+	"The workbench makes your guns better.",
+	"Press [P] when you want to go back out.",
 }
 local HINTS_CAMPAIGN = {
-	"CHAPTER 1: Start at the JGSDF Field Post in Hoshizora to read the last SITREP.",
-	"Starting the arcade generator lights up HOSHIZORA VISION — prepare to defend for 90 seconds.",
-	"Look for the \u{68EE} nameplate in Sakuragaoka Lane 2 to recover Dr. Mori's quarantine key.",
-	"Cross the Old Bridge carefully — anomalies ambush from both banks once you step onto the span.",
-	"The Oni of Shimokawa-jo guards the cursed castle well. Use courtyard braziers and barricades for cover.",
+	"Chapter 1 starts at the army post. Read what they left behind.",
+	"The arcade generator makes noise. Be ready before you start it.",
+	"Look for the name \u{68EE} in Sakuragaoka. The doctor's key is there.",
+	"They wait on both sides of the Old Bridge.",
+	"Something lives in the castle well.",
 }
 
 local function trackText(s)
@@ -87,7 +102,8 @@ local function buildLoading(title, kicker, note)
 	new("UIGradient", { Parent = black, Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(22, 24, 28), Color3.fromRGB(6, 7, 9)) })
 
 	local isCampaign = type(title) == "string" and (title:upper():find("LIGHT") or (type(note) == "string" and note:upper():find("LIGHT")))
-	local isSanctuary = type(title) == "string" and title:upper():find("SANCTUARY") ~= nil
+	local isSanctuary = type(title) == "string" and (title:upper():find("SANCTUARY") ~= nil or title:upper():find("HOME") ~= nil)
+	local isRoad = type(title) == "string" and title:upper():find("HIGHWAY") ~= nil
 	local shot = isCampaign and WARD_SHOTS[1] or WARD_SHOTS[math.random(1, #WARD_SHOTS)]
 	if not isSanctuary then
 		local bgImg = new("ImageLabel", { Name = "WardPhoto", Size = UDim2.fromScale(1.06, 1.06), Position = UDim2.fromScale(0.5, 0.5),
@@ -125,26 +141,26 @@ local function buildLoading(title, kicker, note)
 	text(rt, dispTitle, { name = "Title", font = MenuKit.oswald(Enum.FontWeight.Bold), size = 104, color = C.BONE,
 		sz = UDim2.fromOffset(1800, 120), pos = UDim2.fromOffset(960, 425), anchor = Vector2.new(0.5, 0.5),
 		x = Enum.TextXAlignment.Center, z = 4 })
-	local rule = frame(rt, { Name = "Rule", BackgroundColor3 = C.AMBER, AnchorPoint = Vector2.new(0.5, 0),
+	local rule = frame(rt, { Name = "Rule", BackgroundColor3 = C.ACCENT, AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromOffset(960, 520), Size = UDim2.fromOffset(220, 3), ZIndex = 4 })
 	rule:SetAttribute("To", 0)
 	text(rt, trackText((kicker and kicker ~= "" and kicker or "ZOMBIE SURVIVAL HORROR"):upper()), { name = "Sub",
 		font = MenuKit.oswald(Enum.FontWeight.Medium), size = 24, color = C.DIM,
 		sz = UDim2.fromOffset(1200, 32), pos = UDim2.fromOffset(960, 558), anchor = Vector2.new(0.5, 0),
 		x = Enum.TextXAlignment.Center, z = 4 })
-	text(rt, isSanctuary and "聖域  ·  THE SANCTUARY" or ("下川区  ·  " .. (note and note ~= "" and note:upper() or shot.spot)), { name = "Place",
+	text(rt, isSanctuary and "聖域  ·  THE SANCTUARY" or isRoad and "東京死道  ·  360 KM TO TOKYO" or ("下川区  ·  " .. (note and note ~= "" and note:upper() or shot.spot)), { name = "Place",
 		font = MenuKit.gotham(Enum.FontWeight.Bold), size = 14, color = Color3.fromRGB(165, 68, 58),
 		sz = UDim2.fromOffset(1200, 22), pos = UDim2.fromOffset(960, 604), anchor = Vector2.new(0.5, 0),
 		x = Enum.TextXAlignment.Center, z = 4 })
 
-	local hintPool = isCampaign and HINTS_CAMPAIGN or HINTS_WARD
+	local hintPool = isSanctuary and HINTS_HOME or isRoad and HINTS_ROAD or isCampaign and HINTS_CAMPAIGN or HINTS_WARD
 	local hintPick = Keybinds.fmt(hintPool[math.random(1, #hintPool)])
-	text(rt, "TIP", { name = "TipTag", font = MenuKit.oswald(Enum.FontWeight.Medium), size = 18, color = C.AMBER,
+	text(rt, "TIP", { name = "TipTag", font = MenuKit.oswald(Enum.FontWeight.Medium), size = 18, color = C.ACCENT,
 		sz = UDim2.fromOffset(60, 24), pos = UDim2.fromOffset(80, 948), x = Enum.TextXAlignment.Left, z = 4 })
 	text(rt, hintPick, { name = "Tip", font = MenuKit.gotham(), size = 19, color = Color3.fromRGB(180, 176, 168),
 		sz = UDim2.fromOffset(1620, 26), pos = UDim2.fromOffset(140, 948), x = Enum.TextXAlignment.Left, z = 4 })
 
-	text(rt, trackText(isSanctuary and "RETURNING TO THE SANCTUARY" or "DEPLOYING TO SHIMOKAWA WARD"), { name = "Status",
+	text(rt, trackText(isSanctuary and "GOING HOME" or "ON THE WAY"), { name = "Status",
 		font = MenuKit.oswald(), size = 14, color = C.DIM, sz = UDim2.fromOffset(700, 18),
 		pos = UDim2.fromOffset(80, 1004), x = Enum.TextXAlignment.Left, z = 4 })
 	text(rt, "32%", { name = "Pct", font = MenuKit.gotham(), size = 14, color = C.DIM, sz = UDim2.fromOffset(200, 18),
@@ -152,7 +168,7 @@ local function buildLoading(title, kicker, note)
 	local trackBar = frame(rt, { Name = "Track", BackgroundColor3 = Color3.fromRGB(40, 42, 46),
 		Position = UDim2.fromOffset(80, 1030), Size = UDim2.fromOffset(1760, 2), BackgroundTransparency = 1, ZIndex = 4 })
 	trackBar:SetAttribute("To", 0)
-	local fill = frame(trackBar, { Name = "Fill", BackgroundColor3 = C.AMBER, Size = UDim2.fromScale(0.08, 1), ZIndex = 5 })
+	local fill = frame(trackBar, { Name = "Fill", BackgroundColor3 = C.ACCENT, Size = UDim2.fromScale(0.08, 1), ZIndex = 5 })
 	fill:SetAttribute("To", 0)
 	tween(fill, 4.5, { Size = UDim2.fromScale(0.38, 1) }, Enum.EasingStyle.Quad)
 
@@ -175,7 +191,7 @@ local function buildLoading(title, kicker, note)
 			task.wait(5)
 			if not g.Parent then break end
 			idx = idx % #hintPool + 1
-			ht.Text = hintPool[idx]
+			ht.Text = Keybinds.fmt(hintPool[idx])
 		end
 	end)
 
@@ -490,25 +506,45 @@ local function convoyDeparture(pad, rollAt, def)
 end
 
 ---------------------------------------------------------------------------
--- Queue panel (lobby)
+-- Queue panel (lobby), Dec 22 2026: the countdown, large, at the top of the screen: where you
+-- are going, who with, [ENTER] go now, [X] get out. (It was a page of text on the right.)
 ---------------------------------------------------------------------------
-local panelGui, panel, accent, pKicker, pTitle, pBlurb, pStatus, pSquad, pNames, pFooter
+local panelGui, pRoot, pNum, pUnit, pTitle, pNames, pFill, pHints
+local hubDeploy = nil
+local function queueAction(what)
+	hubDeploy = hubDeploy or HG.Remotes:FindFirstChild("HubDeploy")
+	if hubDeploy then MenuKit.sound(MenuKit.SND.click, 0.3) hubDeploy:FireServer(what) end
+end
 if IS_LOBBY then
+	local KeyCapUI = require(HG.Modules:WaitForChild("KeyCapUI"))
 	panelGui = new("ScreenGui", { Name = "QueuePanel", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 30, Enabled = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = player:WaitForChild("PlayerGui") })
-	panel = frame(panelGui, { Name = "Panel", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0.5, 0),
-		Size = UDim2.fromOffset(400, 420), BackgroundColor3 = C.INK, BackgroundTransparency = 0.25 })
-	new("UIScale", { Name = "Scale", Parent = panel })
-	MenuKit.stroke(panel, C.LINE, 0.7)
-	accent = frame(panel, { Name = "Accent", Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = C.RED, ZIndex = 2 })
-	pKicker = text(panel, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 15, color = C.RED, sz = UDim2.fromOffset(350, 20), pos = UDim2.fromOffset(28, 24) })
-	pTitle = text(panel, "", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 34, sz = UDim2.fromOffset(350, 42), pos = UDim2.fromOffset(28, 46) })
-	pBlurb = text(panel, "", { size = 15, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(345, 100), pos = UDim2.fromOffset(28, 96) })
-	frame(panel, { Size = UDim2.fromOffset(345, 1), Position = UDim2.fromOffset(28, 206), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.6 })
-	pStatus = text(panel, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 26, color = C.AMBER, sz = UDim2.fromOffset(345, 34), pos = UDim2.fromOffset(28, 220) })
-	pSquad = text(panel, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 13, color = C.DIM, sz = UDim2.fromOffset(345, 18), pos = UDim2.fromOffset(28, 262) })
-	pNames = text(panel, "", { size = 17, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(345, 96), pos = UDim2.fromOffset(28, 284) })
-	pFooter = text(panel, "", { size = 14, color = C.DIM, sz = UDim2.fromOffset(345, 20), pos = UDim2.fromOffset(28, 386) })
+	pRoot = frame(panelGui, { Name = "Panel", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 76), Size = UDim2.fromOffset(860, 168), BackgroundColor3 = C.INK, BackgroundTransparency = 0.12 })
+	new("UIScale", { Name = "Scale", Parent = pRoot })
+	frame(pRoot, { Name = "Edge", Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = C.ACCENT, ZIndex = 2 })
+	pNum = text(pRoot, "", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 104, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(200, 116), pos = UDim2.fromOffset(0, 14), z = 3 })
+	pUnit = text(pRoot, MenuKit.track("LEAVING IN"), { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 16, color = C.DIM, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(200, 22), pos = UDim2.fromOffset(0, 130), z = 3 })
+	frame(pRoot, { Size = UDim2.fromOffset(1, 120), Position = UDim2.fromOffset(204, 26), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.75, ZIndex = 2 })
+	pTitle = text(pRoot, "", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 38, sz = UDim2.fromOffset(620, 46), pos = UDim2.fromOffset(232, 20), z = 3 })
+	pNames = text(pRoot, "", { size = 20, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(600, 50), pos = UDim2.fromOffset(233, 68), z = 3 })
+	pHints = frame(pRoot, { Name = "Hints", Position = UDim2.fromOffset(232, 118), Size = UDim2.fromOffset(600, 34), BackgroundTransparency = 1, ZIndex = 3 })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 30), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = pHints })
+	for i, h in ipairs({ { "Enter", "Go now", "__go" }, { "X", "Get out", "__leave" } }) do
+		local row = KeyCapUI.hint(pHints, h[1], h[2], 30)
+		row.LayoutOrder = i
+		for _, d in ipairs(row:GetChildren()) do
+			if d:IsA("GuiObject") then
+				local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 6, Parent = d })
+				hit.Activated:Connect(function() queueAction(h[3]) end)
+			end
+		end
+	end
+	pFill = frame(pRoot, { Name = "Time", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = C.ACCENT, ZIndex = 3 })
+	game:GetService("UserInputService").InputBegan:Connect(function(input, gp)
+		if gp or not panelGui.Enabled or not player:GetAttribute("QueuePad") then return end
+		if input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonA then queueAction("__go")
+		elseif input.KeyCode == Enum.KeyCode.X or input.KeyCode == Enum.KeyCode.ButtonB then queueAction("__leave") end
+	end)
 end
 
 local message, messageUntil = nil, 0
@@ -517,54 +553,57 @@ local function setMessage(msg)
 	message, messageUntil = msg, os.clock() + 7
 end
 
+local total, lastLeft = 10, nil
 local function refreshPanel()
 	local padName = player:GetAttribute("QueuePad")
 	local pads = workspace:FindFirstChild("Lobby") and workspace.Lobby:FindFirstChild("QueuePads")
 	local pad = padName and pads and pads:FindFirstChild(padName)
 	local hasMessage = message ~= nil and os.clock() < messageUntil
 	local show = (pad ~= nil or hasMessage) and not _G.MENU_OPEN and loading == nil and cinematic == nil
+		and not _G.FIELD_MENU_OPEN and not _G.HUB_OPEN and not _G.OVERLAY_OPEN
 	panelGui.Enabled = show
-	if not show then return end
-	panel.Scale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.6, 1.3)
-
+	if not show then lastLeft = nil return end
+	pRoot.Scale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.6, 1.3)
 	local mode = pad and pad:GetAttribute("Mode") or lastMode
 	local def = PlaceConfig.MODES[mode or ""] or {}
-	local color = pad and pad:GetAttribute("Color") or C.RED
-	accent.BackgroundColor3 = color
-	pKicker.TextColor3 = color
-	pKicker.Text = def.kicker or ""
-	pTitle.Text = def.title or mode or ""
-	pBlurb.Text = def.blurb or ""
-	pFooter.Text = pad and pad:GetAttribute("LeaveHint") or "Step out of the circle to leave"
-	local state = pad and pad:GetAttribute("State")
-	local count, max = pad and pad:GetAttribute("Count") or 0, pad and pad:GetAttribute("Max") or def.squadMax or 4
-
-	if state == "Locked" then
-		pStatus.Text, pStatus.TextColor3 = "IN DEVELOPMENT", C.DIM
-		pSquad.Text, pNames.Text = "", "Not open yet. Survival leaves with the army convoy waiting on the road."
-		pFooter.Visible = false
-		return
-	end
-	pFooter.Visible = pad ~= nil
-	pSquad.Text = ("SQUAD %d/%d"):format(count, max)
+	local chDef = mode == "Campaign" and PlaceConfig.getChapter and PlaceConfig.getChapter(pad and pad:GetAttribute("Chapter") or 1) or nil
+	pTitle.Text = MenuKit.track(chDef and (chDef.tag .. "  \u{00B7}  " .. chDef.title) or def.title or mode or "")
 	if hasMessage then
-		pStatus.Text, pStatus.TextColor3 = "COULDN'T DEPART", C.RED
+		pNum.Text, pNum.TextColor3 = "!", C.RED
+		pUnit.Text = MenuKit.track("NO LUCK")
 		pNames.Text = message
+		pHints.Visible, pFill.Visible = false, false
 		return
 	end
-	local endsAt = pad:GetAttribute("EndsAt")
-	if state == "Departing" then
-		pStatus.Text, pStatus.TextColor3 = "DEPARTING...", C.RED
-	elseif endsAt then
-		local left = math.max(0, math.ceil(endsAt - now()))
-		pStatus.Text = count >= max and ("SQUAD FULL   \u{00B7}   DEPARTING IN %d"):format(left) or ("DEPARTING IN %d"):format(left)
-		pStatus.TextColor3 = left <= 5 and C.RED or C.AMBER
-	else
-		pStatus.Text, pStatus.TextColor3 = "WAITING FOR THE SQUAD", C.SOFT
+	local state = pad:GetAttribute("State")
+	pHints.Visible = state == "Counting"
+	pFill.Visible = state == "Counting"
+	if state == "Locked" then
+		pNum.Text, pNum.TextColor3 = "\u{2013}", C.DIM
+		pUnit.Text = MenuKit.track("CLOSED")
+		pNames.Text = "Not open yet."
+		return
 	end
+	local count, max = pad:GetAttribute("Count") or 0, pad:GetAttribute("Max") or def.squadMax or 4
 	local list = {}
-	for name in string.gmatch(pad:GetAttribute("Names") or "", "[^\n]+") do table.insert(list, "\u{25CF}  " .. name) end
-	pNames.Text = table.concat(list, "\n")
+	for name in string.gmatch(pad:GetAttribute("Names") or "", "[^\n]+") do table.insert(list, name) end
+	pNames.Text = table.concat(list, ",  ") .. (count < max and ("     (%d of %d)"):format(count, max) or "     (full)")
+	local endsAt = pad:GetAttribute("EndsAt")
+	pUnit.Text = MenuKit.track(state == "Departing" and "MOVING OUT" or "LEAVING IN")
+	if state == "Departing" then
+		pNum.Text, pNum.TextColor3 = "0", C.RED
+	elseif endsAt then
+		local t = math.max(0, endsAt - now())
+		local left = math.ceil(t)
+		if lastLeft == nil then total = math.max(1, t) end
+		if lastLeft ~= nil and left ~= lastLeft and left <= 3 and left > 0 then MenuKit.sound(MenuKit.SND.hover, 0.35, 0.8) end
+		lastLeft = left
+		pNum.Text = tostring(left)
+		pNum.TextColor3 = left <= 3 and C.RED or C.BONE
+		pFill.Size = UDim2.new(math.clamp(t / total, 0, 1), 0, 0, 4)
+	else
+		pNum.Text, pNum.TextColor3 = "\u{2026}", C.DIM
+	end
 end
 
 if IS_LOBBY then
@@ -605,13 +644,13 @@ queueEvent.OnClientEvent:Connect(function(ev)
 		end
 	elseif ev.kind == "leaving" then
 		local extracted = ev.exit == "extract"
-		showLoading("THE SANCTUARY",
-			extracted and "EXTRACTED   \u{00B7}   CONVOY HOME" or "SAFE ZONE",
+		showLoading("GOING HOME",
+			extracted and "YOU MADE IT OUT" or "YOU DIED",
 			extracted and "Loot secured. Store what you brought back at the stash chest." or "You made it back. Your gear didn't.")
 	elseif ev.kind == "failed" then
 		setMessage(type(ev.message) == "string" and ev.message:sub(1, 200) or "The teleport failed.")
 		endCinematic()
 		task.spawn(hideLoading)
-		if _G.ShowHint and type(ev.message) == "string" then _G.ShowHint(ev.message:sub(1, 160), "locked") end
+		if not IS_LOBBY and _G.ShowHint and type(ev.message) == "string" then _G.ShowHint(ev.message:sub(1, 160), "locked") end
 	end
 end)

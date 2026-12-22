@@ -2,8 +2,8 @@
 -- ControlsHud (client, both places) - unified Nov 28 2026
 -- The controls card in the HUD's bottom-left corner (HudLayout), drawn with the RE UI kit's key caps
 -- (KeyCapUI). It follows what you're doing - gun out, bare-handed / melee, or in the Sanctuary - and
--- lists the general keys underneath. Rookies (first raids) see it open; everyone else gets a one-line
--- "CONTROLS [K]" header until they open it. [K] toggles it.
+-- lists the general keys underneath. Rookies (first raids) see the short list (Dec 22 2026: the few keys
+-- you can't play without); everyone else gets a one-line "CONTROLS [K]" header. [K] opens the full list.
 -- Keys come from Keybinds (Settings > CONTROLS); mouse, 1-8 and F1 are fixed. Owners:
 --   WeaponController LMB shoot, RMB aim, R reload, 1-8 weapons
 --   MeleeController  LMB / X attack, hold heavy, RMB shove (hold: charge), G grab, T Heat Action
@@ -32,17 +32,26 @@ local SETS = {
 		{ "#Melee", "Quick melee" }, { "#Parry", "Parry" },
 	} },
 	melee = { title = "MELEE", rows = {
-		{ "LMB", "Combo  \u{00B7}  hold: heavy" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
-		{ "#Grab", "Grab / throw" }, { "#HeatAction", "Heat Action" }, { "#Interact", "Kick a staggered anomaly" },
+		{ "LMB", "Hit  \u{00B7}  hold: hit hard" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
+		{ "#Grab", "Grab / throw" }, { "#HeatAction", "Finisher" }, { "#Interact", "Kick one that stumbles" },
 		{ "#WeaponCycle", "Next weapon  \u{00B7}  hold: wheel" },
+	} },
+	ride = { title = "RIDING", rows = {
+		{ "1-8", "Take out a gun" }, { "LMB", "Shoot from the window" }, { "#Interact", "Get out" },
 	} },
 	lobby = { title = "SANCTUARY", rows = {
 		{ "#OpsHub", "Ops Hub  \u{00B7}  deploy, stash, shop" }, { "#Interact", "Talk / interact" }, { "#FreeCursor", "Free the cursor" }, { "1-8", "Draw a weapon (range)" },
 	} },
 }
 local GENERAL_WARD = { { "#Sprint", "Sprint" }, { "#Crouch", "Crouch (quiet)" }, { "#Vault", "Vault / climb" }, { "#Heal", "Heal" },
-	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  extraction points" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
+	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  the way out" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
 local GENERAL_LOBBY = { { "#Sprint", "Sprint" }, { "#Inventory", "Inventory" }, { "F1", "Settings" } }
+local SHORT = {
+	gun = { { "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#Interact", "Use, pick up, get in" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
+	melee = { { "LMB", "Hit" }, { "#Parry", "Block" }, { "1-8", "Take out a gun" }, { "#Interact", "Use, pick up, get in" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
+	ride = { { "1-8", "Take out a gun" }, { "LMB", "Shoot" }, { "#Interact", "Get out" } },
+	lobby = { { "#OpsHub", "Go out, stash, shop" }, { "#Interact", "Talk, use" }, { "#Inventory", "Bag" } },
+}
 local function keyOf(k)
 	if k:sub(1, 1) == "#" then return Keybinds.keyName(k:sub(2)) or "?" end
 	return k
@@ -78,10 +87,13 @@ end
 
 local collapsed = nil   -- nil until we know whether this player is a rookie
 local userSet = false   -- once the player presses K, their choice sticks for the session
+local full = false      -- every key, or the short list
 local current = nil
 
 local function build(ctx)
 	clear()
+	card.Visible = ctx ~= "none"
+	if ctx == "none" then return end
 	local set = SETS[ctx]
 	local head = Instance.new("Frame")
 	head.Name = "Header"
@@ -89,13 +101,17 @@ local function build(ctx)
 	head.Size = UDim2.new(1, 0, 0, 18)
 	head.LayoutOrder = 0
 	head.Parent = body
-	local k = H.kicker(head, collapsed and "CONTROLS" or set.title, 0)
+	local k = H.kicker(head, (collapsed or not full) and "CONTROLS" or set.title, 0)
 	k.Size = UDim2.new(1, -70, 1, 0)
-	local hint = KeyCapUI.hint(head, Keybinds.keyName("Controls"), collapsed and "Show" or "Hide", 16)
+	local hint = KeyCapUI.hint(head, Keybinds.keyName("Controls"), collapsed and "Show" or (full and "Hide" or "All"), 16)
 	hint.AnchorPoint = Vector2.new(1, 0.5)
 	hint.Position = UDim2.new(1, 0, 0.5, 0)
 	if collapsed then return end
 	local o = 1
+	if not full then
+		for _, r in ipairs(SHORT[ctx]) do row(o, keyOf(r[1]), r[2]); o += 1 end
+		return
+	end
 	for _, r in ipairs(set.rows) do row(o, keyOf(r[1]), r[2]); o += 1 end
 	local rule = Instance.new("Frame")
 	rule.Name = "Rule"
@@ -110,6 +126,12 @@ local function build(ctx)
 end
 
 local function context()
+	-- (Dec 22) in a vehicle: the wheel and the roof gun have their own card; a passenger gets a short one
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = hum and hum.SeatPart
+	if seat and seat:GetAttribute("Role") then
+		return (seat:GetAttribute("Role") == "drive" or seat:GetAttribute("Mount")) and "none" or "ride"
+	end
 	if _G.EQUIPPED_WEAPON_SLOT ~= nil then return "gun" end
 	if IS_MATCH or player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true then return "melee" end
 	return "lobby"
@@ -118,7 +140,9 @@ end
 UIS.InputBegan:Connect(function(input, gp)
 	if gp then return end
 	if Keybinds.is(input, "Controls") then
-		collapsed = not collapsed
+		if collapsed then collapsed, full = false, true
+		elseif not full then full = true
+		else collapsed, full = true, false end
 		userSet = true
 		current = nil
 	end

@@ -104,7 +104,7 @@ function M.build(opts)
 		makePart(model, "Knob" .. i, {
 			Size = Vector3.new(0.14, 0.10, 0.12) * S,
 			Color = (i == 2) and C_GLOW or C_COPPER,
-			Material = (i == 2) and Enum.Material.Neon or Enum.Material.Metal,
+			Material = (i == 2) and Enum.Material.SmoothPlastic or Enum.Material.Metal,
 			CFrame = CFrame.new((0.52 + i * 0.22) * S, 0.64 * S, -1.09 * S),
 		})
 	end
@@ -112,7 +112,7 @@ function M.build(opts)
 	local halo = makePart(model, "MaskHalo", {
 		Size = Vector3.new(1.38, 1.50, 0.06) * S,
 		Color = C_CRIMSON,
-		Material = Enum.Material.Neon,
+		Material = Enum.Material.SmoothPlastic,
 		Transparency = 0.42,
 		CFrame = CFrame.new(0, 1.60 * S, -1.12 * S),
 	})
@@ -153,7 +153,7 @@ function M.build(opts)
 	makePart(model, "ForeheadMark", {
 		Size = Vector3.new(0.18, 0.18, 0.06) * S,
 		Color = C_CRIMSON,
-		Material = Enum.Material.Neon,
+		Material = Enum.Material.SmoothPlastic,
 		CFrame = CFrame.new(0, 2.08 * S, -1.31 * S) * CFrame.Angles(0, 0, math.rad(45)),
 	})
 	local eyes = {}
@@ -167,7 +167,7 @@ function M.build(opts)
 		local eye = makePart(model, side < 0 and "EyeL" or "EyeR", {
 			Size = Vector3.new(0.30, 0.11, 0.09) * S,
 			Color = C_GLOW,
-			Material = Enum.Material.Neon,
+			Material = Enum.Material.SmoothPlastic,
 			CFrame = CFrame.new(side * 0.31 * S, 1.76 * S, -1.33 * S) * CFrame.Angles(0, 0, math.rad(side * -14)),
 		})
 		table.insert(eyes, eye)
@@ -181,7 +181,7 @@ function M.build(opts)
 	local mouthBar = makePart(model, "MouthGlow", {
 		Size = Vector3.new(0.56, 0.08, 0.09) * S,
 		Color = C_CRIMSON,
-		Material = Enum.Material.Neon,
+		Material = Enum.Material.SmoothPlastic,
 		CFrame = CFrame.new(0, 1.24 * S, -1.31 * S),
 	})
 	for _, side in ipairs({ -1, 1 }) do
@@ -218,7 +218,7 @@ function M.build(opts)
 			Shape = Enum.PartType.Cylinder,
 			Size = Vector3.new(0.14 * S, 0.86 * S, 0.86 * S),
 			Color = C_CRIMSON,
-			Material = Enum.Material.Neon,
+			Material = Enum.Material.SmoothPlastic,
 			Transparency = 0.22,
 			CFrame = baseCF * CFrame.new(0, 0, -0.88 * S) * CFrame.Angles(0, math.rad(90), 0),
 		})
@@ -228,7 +228,7 @@ function M.build(opts)
 		local pl = Instance.new("PointLight")
 		pl.Name = "CRTGlow"
 		pl.Color = C_GLOW
-		pl.Brightness = 2.6
+		pl.Brightness = 0.5
 		pl.Range = 26 * S
 		pl.Parent = screen
 	end
@@ -280,7 +280,7 @@ function M.build(opts)
 		makePart(model, "OfudaInk" .. i, {
 			Size = Vector3.new(0.22, 0.78, 0.07) * S,
 			Color = C_CRIMSON,
-			Material = Enum.Material.Neon,
+			Material = Enum.Material.SmoothPlastic,
 			Transparency = 0.25,
 			CFrame = tcf * CFrame.new(0, 0, -0.015 * S),
 		})
@@ -316,7 +316,7 @@ function M.build(opts)
 				Shape = Enum.PartType.Cylinder,
 				Size = Vector3.new(1.15 * S, 0.78 * S, 0.78 * S),
 				Color = C_GLOW,
-				Material = Enum.Material.Neon,
+				Material = Enum.Material.SmoothPlastic,
 				Transparency = 0.08,
 				CFrame = CFrame.new(side * 2.8 * S, -1.6 * S, -0.4 * S) * CFrame.Angles(0, 0, math.rad(90)),
 			})
@@ -334,7 +334,7 @@ function M.build(opts)
 			})
 			local lLight = Instance.new("PointLight")
 			lLight.Color = C_GLOW
-			lLight.Brightness = 1.9
+			lLight.Brightness = 0.3
 			lLight.Range = 18 * S
 			lLight.Parent = body
 
@@ -346,13 +346,13 @@ function M.build(opts)
 			Shape = Enum.PartType.Cylinder,
 			Size = Vector3.new(26 * S, 9 * S, 9 * S),
 			Color = C_CRIMSON,
-			Material = Enum.Material.Neon,
-			Transparency = 0.90,
+			Material = Enum.Material.SmoothPlastic,
+			Transparency = 1, -- (Dec 22 2026) no light column
 			CFrame = CFrame.new(0, -15 * S, -1.2 * S) * CFrame.Angles(0, 0, math.rad(90)),
 		})
 		local sl = Instance.new("SpotLight")
 		sl.Color = C_GLOW
-		sl.Brightness = 3.6
+		sl.Brightness = 0.7
 		sl.Range = 55 * S
 		sl.Angle = 52
 		sl.Face = Enum.NormalId.Bottom
@@ -466,7 +466,7 @@ function M.buildOracle(opts)
 		local seg = makePart(model, "YataRing" .. i, {
 			Size = Vector3.new(0.24, 0.88, 0.14) * S,
 			Color = (i % 3 == 0) and O_CYAN or O_GOLD,
-			Material = (i % 3 == 0) and Enum.Material.Neon or Enum.Material.Metal,
+			Material = (i % 3 == 0) and Enum.Material.SmoothPlastic or Enum.Material.Metal,
 			CFrame = CFrame.new(rx, ry, 0.42 * S) * CFrame.Angles(0, 0, ang),
 		})
 		table.insert(haloGroup, { part = seg, baseAng = ang })
@@ -476,7 +476,7 @@ function M.buildOracle(opts)
 		Shape = Enum.PartType.Cylinder,
 		Size = Vector3.new(0.08 * S, 3.1 * S, 3.1 * S),
 		Color = O_CYAN,
-		Material = Enum.Material.Neon,
+		Material = Enum.Material.SmoothPlastic,
 		Transparency = 0.78,
 		CFrame = CFrame.new(0, 1.62 * S, 0.52 * S) * CFrame.Angles(0, math.rad(90), 0),
 	})
@@ -533,7 +533,7 @@ function M.buildOracle(opts)
 	makePart(model, "CrestGem", {
 		Size = Vector3.new(0.12, 0.12, 0.10) * S,
 		Color = O_CYAN_HI,
-		Material = Enum.Material.Neon,
+		Material = Enum.Material.SmoothPlastic,
 		CFrame = CFrame.new(0, 2.08 * S, -1.03 * S) * CFrame.Angles(0, 0, math.rad(45)),
 	})
 
@@ -572,7 +572,7 @@ function M.buildOracle(opts)
 		local eye = makePart(model, side < 0 and "OracleEyeL" or "OracleEyeR", {
 			Size = Vector3.new(0.32, 0.09, 0.09) * S,
 			Color = O_CYAN,
-			Material = Enum.Material.Neon,
+			Material = Enum.Material.SmoothPlastic,
 			CFrame = CFrame.new(side * 0.34 * S, 1.72 * S, -1.02 * S) * CFrame.Angles(0, 0, math.rad(side * 14)),
 		})
 		table.insert(eyes, eye)
@@ -582,7 +582,7 @@ function M.buildOracle(opts)
 	local voiceBar = makePart(model, "VoiceWave", {
 		Size = Vector3.new(0.60, 0.07, 0.09) * S,
 		Color = O_CYAN,
-		Material = Enum.Material.Neon,
+		Material = Enum.Material.SmoothPlastic,
 		CFrame = CFrame.new(0, 1.18 * S, -1.22 * S),
 	})
 
@@ -622,14 +622,14 @@ function M.buildOracle(opts)
 			Shape = Enum.PartType.Ball,
 			Size = Vector3.new(0.32, 0.32, 0.32) * S,
 			Color = (i % 2 == 1) and O_CYAN_HI or O_GOLD,
-			Material = Enum.Material.Neon,
+			Material = Enum.Material.SmoothPlastic,
 			Transparency = 0.08,
 			CFrame = CFrame.new(0, 1.5 * S, 0),
 		})
 		if not forViewport then
 			local pl = Instance.new("PointLight")
 			pl.Color = O_CYAN
-			pl.Brightness = 2.0
+			pl.Brightness = 0.3
 			pl.Range = 20 * S
 			pl.Parent = w
 		end
@@ -640,7 +640,7 @@ function M.buildOracle(opts)
 		local mainLight = Instance.new("PointLight")
 		mainLight.Name = "OracleLight"
 		mainLight.Color = O_CYAN
-		mainLight.Brightness = 3.0
+		mainLight.Brightness = 0.5
 		mainLight.Range = 32 * S
 		mainLight.Parent = spiritDisc
 	end

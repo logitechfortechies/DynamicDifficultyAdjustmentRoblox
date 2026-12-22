@@ -47,50 +47,75 @@ end
 
 -- { key = string (changes only when the objective really changes),
 --   title = string, urgent = bool, steps = { { text = string, optional = bool } } }
+local MODE = require(game:GetService("ReplicatedStorage").HorrorGame.Modules.PlaceConfig).matchMode()
+
+-- Tokyo Death Highway: the truck, the next rest stop, the way home
+local function road()
+	local function n(a) return tonumber(workspace:GetAttribute(a)) or 0 end
+	if workspace:GetAttribute("Highway_Extracting") == true then
+		local boarding = workspace:GetAttribute("Highway_HeliState") == "Boarding"
+		return { key = boarding and "heliboard" or "heli", title = boarding and "Get on the helicopter" or "Hold out", urgent = true, steps = {
+			{ text = boarding and "Stand on the pad" or "Stay by the red smoke until it lands" } } }
+	end
+	if workspace:GetAttribute("HMV_Stalled") == true then
+		return { key = "stalled", title = "Find fuel", urgent = true, steps = { { text = "Look for a red jerrycan and carry it to the truck" } } }
+	end
+	if n("HMV_HullMax") > 0 and n("HMV_HullHP") <= 0 then
+		return { key = "wreck", title = "Fix the truck", urgent = true, steps = { { text = "Carry a repair kit to the truck" } } }
+	end
+	if workspace:GetAttribute("Highway_InWaystation") == true and n("Highway_CurrentKm") > 1 then
+		return { key = "stop", title = "You made it to a rest stop", steps = {
+			{ text = "Fix the truck, trade, eat" }, { text = Keybinds.fmt("Fly home with your loot [P], or keep going"), optional = true } } }
+	end
+	local left = 10 - (n("Highway_CurrentKm") % 10)
+	return { key = "drive:" .. math.floor(n("Highway_CurrentKm") / 10), title = "Reach the next rest stop", steps = {
+		{ text = ("%.1f km to go"):format(left) }, { text = "Search buildings on the way", optional = true } } }
+end
+
+-- { key = string (changes only when the objective really changes),
+--   title = string, urgent = bool, steps = { { text = string, optional = bool } } }
 local function compute()
 	if _G.MENU_OPEN then return nil end
 	local char = player.Character
 	if player:GetAttribute("InGame") ~= true and (player:GetAttribute("QueuePad") or player:GetAttribute("Boarded")) then
-		return { key = "convoy", title = "Deploying to Shimokawa Ward", steps = {
-			{ text = "Stay in the boarding box - the convoy leaves when the countdown ends" },
-			{ text = "Step out to stay in the Sanctuary", optional = true },
+		return { key = "convoy", title = "Leaving soon", steps = {
+			{ text = "Stay in the box. Step out to cancel." },
 		} }
 	end
 	if player:GetAttribute("InGame") ~= true then
-		return { key = "sanctuary", title = "Prepare in the Sanctuary", steps = {
-			{ text = "Store or take gear at the stash chest", optional = true },
-			{ text = "Board the army convoy on the road to deploy" },
+		return { key = "sanctuary", title = Keybinds.fmt("Press P to go out"), steps = {
+			{ text = "Your saved gear is in the stash", optional = true },
 		} }
 	end
 	if char and char:GetAttribute("Downed") then
 		local left = (char:GetAttribute("BleedOutAt") or 0) - now()
-		return { key = "downed", title = "You're down", urgent = true, steps = {
-			{ text = "Hold on - a teammate can still revive you" .. (left > 0 and ("  (" .. mmss(left) .. ")") or "") },
+		return { key = "downed", title = "You are down", urgent = true, steps = {
+			{ text = "A teammate can still pick you up" .. (left > 0 and ("  (" .. mmss(left) .. ")") or "") },
 		} }
 	end
+	if MODE == "Endless" then return road() end
 	local ready, calling = extractionInfo()
 	if calling then
-		local label = calling:GetAttribute("Label") or "the extraction point"
+		local label = calling:GetAttribute("Label") or "the exit"
 		local left = (calling:GetAttribute("EndsAt") or 0) - now()
-		return { key = "hold:" .. calling.Name, title = "Hold the extraction zone", urgent = true, steps = {
-			{ text = ("Stay inside the circle at %s until evac arrives  (%s)"):format(label, mmss(left)) },
-			{ text = "Survive the horde" },
+		return { key = "hold:" .. calling.Name, title = "Hold out", urgent = true, steps = {
+			{ text = ("Stay in the circle at %s. Help lands in %s"):format(label, mmss(left)) },
 		} }
 	end
 	local steps = {}
 	local stepKey
 	if ready > 0 then
-		steps[1] = { text = Keybinds.fmt(("Reach an extraction point and call evac  (%d ready - see map [M])"):format(ready)) }
+		steps[1] = { text = Keybinds.fmt(("Go to an exit and call for help  (%d open - see map [M])"):format(ready)) }
 		stepKey = "ready"
 	else
-		steps[1] = { text = "Extraction is recharging - stay alive" }
+		steps[1] = { text = "No exit is open yet. Stay alive" }
 		stepKey = "cooldown"
 	end
 	local left, total = cachesLeft()
 	if total > 0 then
-		steps[2] = { text = ("Search supply caches  (%d of %d left)"):format(left, total), optional = true }
+		steps[2] = { text = ("Search for loot  (%d of %d left)"):format(left, total), optional = true }
 	end
-	return { key = "escape:" .. stepKey, title = "Escape Shimokawa Ward", steps = steps }
+	return { key = "escape:" .. stepKey, title = "Get out alive", steps = steps }
 end
 _G.GetObjective = compute
 

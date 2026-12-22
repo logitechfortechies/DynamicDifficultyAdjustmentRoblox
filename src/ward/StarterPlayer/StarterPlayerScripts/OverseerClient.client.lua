@@ -39,13 +39,14 @@ if not broadcastRem then return end
 local player = Players.LocalPlayer
 local pg     = player:WaitForChild("PlayerGui")
 
-local CRIMSON     = Color3.fromRGB(228, 42, 38)
-local ORACLE_CYAN = Color3.fromRGB(88, 228, 246)
-local ORACLE_GOLD = Color3.fromRGB(238, 198, 108)
-local AMBER       = C.AMBER
-local GREEN       = C.GREEN
-local CYAN        = C.CYAN
-local INK         = Color3.fromRGB(9, 8, 11)
+-- Dec 22 2026: one style. Every voice on the radio gets the same card; the portrait says who it is.
+local CRIMSON     = C.ACCENT
+local ORACLE_CYAN = C.BONE
+local ORACLE_GOLD = C.BONE
+local AMBER       = C.BONE
+local GREEN       = C.BONE
+local CYAN        = C.BONE
+local INK         = C.PANEL
 
 -- ------------------------------------------------------------------ AUDIO PIPELINE
 local ttsContainer = Instance.new("Folder")
@@ -225,10 +226,10 @@ local card = MenuKit.frame(gui, {
 	Position = UDim2.new(0, -440, 0.42, 0),
 	Size = UDim2.fromOffset(416, 114),
 	BackgroundColor3 = INK,
-	BackgroundTransparency = 0.14,
+	BackgroundTransparency = 0.2,
 	Visible = false,
 })
-local cardStroke = MenuKit.stroke(card, CRIMSON, 0.25, 1.5)
+local cardStroke = MenuKit.stroke(card, C.LINE, 0.78, 1)
 local accentBar = MenuKit.frame(card, {
 	Name = "AccentBar",
 	Size = UDim2.new(0, 4, 1, 0),
@@ -242,7 +243,7 @@ local vpWrap = MenuKit.frame(card, {
 	BackgroundColor3 = Color3.fromRGB(16, 10, 12),
 	BackgroundTransparency = 0.1,
 })
-local vpStroke = MenuKit.stroke(vpWrap, CRIMSON, 0.45, 1)
+local vpStroke = MenuKit.stroke(vpWrap, C.LINE, 0.7, 1)
 
 local vp = Instance.new("ViewportFrame")
 vp.Size = UDim2.fromScale(1, 1)
@@ -478,13 +479,13 @@ local function showPortrait(kind, callsign, accentCol)
 	if raijinRig and raijinRig.model then raijinRig.model.Parent = nil end
 	if activeNpcModel then activeNpcModel.Parent = nil; activeNpcModel = nil end
 
-	vpStroke.Color = accentCol or CRIMSON
+	vpStroke.Color = C.LINE
 	if kind == "oracle" and oraclePortraitRig then
 		activePortraitKind = "oracle"
 		oraclePortraitRig.model.Parent = worldModel
-		vpWrap.BackgroundColor3 = Color3.fromRGB(10, 18, 22)
-		vp.Ambient = Color3.fromRGB(115, 148, 158)
-		vp.LightColor = Color3.fromRGB(224, 250, 255)
+		vpWrap.BackgroundColor3 = Color3.fromRGB(14, 14, 16)
+		vp.Ambient = Color3.fromRGB(140, 138, 134)
+		vp.LightColor = Color3.fromRGB(255, 246, 232)
 		vp.LightDirection = Vector3.new(-0.32, -0.35, 0.85)
 		vpCam.FieldOfView = 35
 		vpCam.CFrame = CFrame.lookAt(Vector3.new(0.42, 1.88, -6.35), Vector3.new(0, 1.56, 0))
@@ -492,8 +493,8 @@ local function showPortrait(kind, callsign, accentCol)
 		activePortraitKind = "overseer"
 		portraitRig.model.Parent = worldModel
 		vpWrap.BackgroundColor3 = Color3.fromRGB(16, 10, 12)
-		vp.Ambient = Color3.fromRGB(110, 82, 86)
-		vp.LightColor = Color3.fromRGB(255, 195, 185)
+		vp.Ambient = Color3.fromRGB(132, 126, 122)
+		vp.LightColor = Color3.fromRGB(255, 240, 226)
 		vp.LightDirection = Vector3.new(-0.35, -0.35, 0.85)
 		vpCam.FieldOfView = 34
 		vpCam.CFrame = CFrame.lookAt(Vector3.new(0.45, 1.85, -6.2), Vector3.new(0, 1.55, 0))
@@ -586,7 +587,7 @@ local bodyLbl = MenuKit.text(card, "", {
 	sz = UDim2.new(1, -122, 0, 52),
 })
 
-local footerLbl = MenuKit.text(card, "[I] REQUEST WARD INTEL", {
+local footerLbl = MenuKit.text(card, "", {
 	font = MenuKit.oswald(Enum.FontWeight.Medium),
 	size = 10,
 	color = C.DIM,
@@ -616,8 +617,8 @@ MenuKit.stroke(muteBtn, C.LINE, 0.55, 1)
 local function refreshMuteBtn()
 	local muted = isNarratorMuted()
 	muteBtn.Text = muted and "MUTED" or "VOICE"
-	muteBtn.TextColor3 = muted and CRIMSON or ORACLE_CYAN
-	muteBtn.BackgroundColor3 = muted and Color3.fromRGB(36, 14, 16) or Color3.fromRGB(14, 24, 28)
+	muteBtn.TextColor3 = muted and C.DIM or C.BONE
+	muteBtn.BackgroundColor3 = C.BTN
 end
 refreshMuteBtn()
 
@@ -710,9 +711,9 @@ local currentGen = 0
 
 local MOOD_COLOR = {
 	smug    = CRIMSON,
-	alert   = Color3.fromRGB(255, 76, 46),
+	alert   = CRIMSON,
 	amused  = AMBER,
-	annoyed = Color3.fromRGB(215, 34, 68),
+	annoyed = CRIMSON,
 	oracle  = ORACLE_CYAN,
 	blessing = ORACLE_GOLD,
 	jgsdf   = AMBER,
@@ -735,15 +736,15 @@ local function pumpQueue()
 			activeItemIsOverseer = isNarrator
 
 			local col = item.color or MOOD_COLOR[item.mood] or (narratorKind == "oracle" and ORACLE_CYAN or CRIMSON)
-			cardStroke.Color = col
-			accentBar.BackgroundColor3 = col
-			headerLbl.TextColor3 = col
-			recDot.BackgroundColor3 = col
+			col = C.BONE
+			accentBar.BackgroundColor3 = C.ACCENT
+			headerLbl.TextColor3 = C.BONE
+			recDot.BackgroundColor3 = C.ACCENT
 			for _, b in ipairs(eqBars) do b.BackgroundColor3 = col end
 
 			headerLbl.Text = item.banner or (narratorKind == "oracle" and "88.8 MHz · ORACLE KAGURA" or "121.5 MHz · THE BROADCASTER")
 			jpLbl.Text = item.jp or (narratorKind == "oracle" and "神託 · 神楽" or "放送主")
-			footerLbl.Text = isNarrator and "[I] REQUEST WARD INTEL" or "SQUAD RADIO NET · LIVE"
+			footerLbl.Text = isNarrator and "[I] ASK FOR INTEL" or ""
 			bodyLbl.Text = ""
 
 			showPortrait(narratorKind == "ally" and "npc" or narratorKind, item.callsign, col)
@@ -846,7 +847,7 @@ if hintRem then
 		if kit == "medic" or kit == "doctor" or up:find("DR.") or up:find("MEDIC") then
 			return "ally", "衛生班", GREEN, up .. " · MED NET"
 		elseif kit == "firefighter" then
-			return "ally", "下川消防", Color3.fromRGB(255, 138, 62), up .. " · FIRE BRIGADE"
+			return "ally", "下川消防", AMBER, up .. " · FIRE BRIGADE"
 		elseif kit == "police" or up:find("OFFICER") then
 			return "ally", "交番無線", CYAN, up .. " · WARD NET"
 		elseif kit == "worker" then

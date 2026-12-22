@@ -93,8 +93,15 @@ local ROLE = {
 	Doctor      = { unit = "下川診療所 · CLINIC", service = "treat", cooldown = 120, medic = true },
 	Keeper      = { unit = "神山神社 · SHRINE KEEPER", service = "shrine" },
 	Civilian    = { unit = "避難民 · SANCTUARY", service = nil },
+	-- Dec 21 2026 cast
+	Hunter      = { unit = "下川猟友会 · HUNTERS' CLUB", weapon = "Shotgun", service = "follow" },
+	Marksman    = { unit = "陸上自衛隊 · MARKSMAN", weapon = "M4", service = "follow" },
+	Riot        = { unit = "下川警察 · RIOT SQUAD", weapon = "Handgun", service = "rounds", cooldown = 180 },
+	Paramedic   = { unit = "下川消防 · AMBULANCE 1", service = "treat", cooldown = 140, medic = true },
+	Mechanic    = { unit = "陸自 輸送隊 · MOTOR POOL", service = "supplies", cooldown = 240 },
+	Cook        = { unit = "避難所 · FIELD KITCHEN", service = nil },
 }
-local SALUTES_OFFICER = { Soldier = true, Medic = true, Police = true }
+local SALUTES_OFFICER = { Soldier = true, Medic = true, Police = true, Marksman = true, Riot = true }
 
 local LINES = {
 	Soldier = {
@@ -198,6 +205,73 @@ local LINES = {
 		lobby = { "Stay safe out there in the Ward.", "Check your loadout before boarding the convoy." },
 		ward = { "Keep moving! Stay behind cover!" },
 	},
+	Hunter = {
+		lobby = {
+			"Forty years I hunted bear on Kamiyama. Bears had the decency to stay dead.",
+			"Slugs, not buckshot. Buckshot just makes them angry.",
+			"The hunters' club met every Sunday. I'm the club now.",
+		},
+		ward = {
+			"Walk where I walk. I know these hills.",
+			"Wind's in our favour. They'll smell the town before they smell us.",
+			"Aim for the head. Same as anything else.",
+		},
+	},
+	Marksman = {
+		lobby = {
+			"Kuroda, 3rd Platoon's marksman. I wasn't at the relay mast. I should have been.",
+			"From the water tower you can see the whole ward. You don't want to.",
+			"One shot, one quiet. The noise brings the rest.",
+		},
+		ward = {
+			"I've got your back from up here. Move.",
+			"Anything that crosses the street is mine.",
+			"Keep the shots far apart. Spacing is everything.",
+		},
+	},
+	Riot = {
+		lobby = {
+			"Inoue, riot squad. We held the Hoshizora barricade for six hours. Shields don't get tired. People do.",
+			"Some of my squad are still down there. Still holding the line, in a way.",
+			"If you see a shield with a number on it, it isn't one of us anymore.",
+		},
+		ward = {
+			"Behind the shield. Now.",
+			"They don't flank. You should.",
+			"Rounds? I'll split what I have.",
+		},
+	},
+	Paramedic = {
+		lobby = {
+			"Saki, Ambulance 1. Everyone says we never came back. We came back. Just not all of us.",
+			"Pressure on the wound, count to sixty. Works on everything except Kegare.",
+			"Sit down. You're grey.",
+		},
+		ward = {
+			"Hold still, I've got you.",
+			"Black veins means the shrine. I can only buy you time.",
+			"Stay close. I'm not armed.",
+		},
+	},
+	Mechanic = {
+		lobby = {
+			"Daichi, motor pool. The trucks run because I don't sleep.",
+			"Bring me scrap. Every engine on this hill is held together with it.",
+			"The HMVs are loud. Loud is fine. Loud and stopped is the problem.",
+		},
+		ward = {
+			"Cover me, I need two minutes on this engine.",
+			"Take the scrap. You'll need it more than me.",
+		},
+	},
+	Cook = {
+		lobby = {
+			"Goro. I had an izakaya on Hoshizora-dori. Now I have a pot and a lot of hungry people.",
+			"Eat first. The dead will still be there after.",
+			"Miso, rice, pickles. Same as my mother made. Same as the end of the world.",
+		},
+		ward = { "Keep your strength up out there." },
+	},
 }
 local GREET = {
 	Soldier = { "Survivor.", "Keep your head down.", "You made it up the hill. Good." },
@@ -209,6 +283,12 @@ local GREET = {
 	Doctor = { "Are you hurt?", "Sit down if you need to." },
 	Keeper = { "Welcome back, child.", "Be at peace here." },
 	Civilian = { "Hey there.", "Good to see you.", "Watch your six out there." },
+	Hunter = { "Hm.", "Still walking? Good." },
+	Marksman = { "Saw you coming a mile off.", "Survivor." },
+	Riot = { "Stay behind me.", "Evening." },
+	Paramedic = { "Are you hurt?", "Let me look at you." },
+	Mechanic = { "Mind the oil.", "Yo." },
+	Cook = { "Hungry?", "Sit, sit." },
 }
 -- idle chatter between two allies: { first speaker, reply }
 local CHATTER = {
@@ -351,7 +431,22 @@ local function buildAlly(tpl, post, kit, role)
 	-- the R15 template body: an explicit R15Template, the Keeper, or Rig = "R15" without a friend. A friend
 	-- whose avatar can't be loaded falls back to the post's normal kit, not to someone else's body
 	local atFolder = ServerStorage:FindFirstChild("AllyTemplates")
-	local tplName = r15TplName or ((kit == "Keeper" or (rigAttr == "R15" and not uid)) and "Keeper_R15" or nil)
+	local tplName = r15TplName or (kit == "Keeper" and "Keeper_R15" or nil)
+	-- (Dec 21 2026) every ally is R15 by default: the kit's R15 bodies (R15_<Kit>, R15_<Kit>_2, ...), one picked
+	-- per callsign so a squad isn't a row of clones. Rig = "R6" on a post keeps the old R6 kit body.
+	if not tplName and rigAttr ~= "R6" and not uid and atFolder then
+		local opts = {}
+		for _, c in ipairs(atFolder:GetChildren()) do
+			if c:IsA("Model") and (c.Name == "R15_" .. kit or c.Name:match("^R15_" .. kit .. "_%d+$")) then table.insert(opts, c.Name) end
+		end
+		table.sort(opts)
+		if #opts > 0 then
+			local h = 0
+			for i = 1, #callsign do h = (h * 31 + callsign:byte(i)) % 100003 end
+			tplName = opts[h % #opts + 1]
+		end
+	end
+	if not tplName and rigAttr == "R15" and not uid then tplName = "Keeper_R15" end
 	local r15Src = tplName and atFolder and (atFolder:FindFirstChild(tplName) or atFolder:FindFirstChild("Keeper_R15")) or nil
 
 	local m = nil
@@ -436,6 +531,14 @@ local function buildAlly(tpl, post, kit, role)
 	local hum = m:FindFirstChildOfClass("Humanoid")
 	hum.MaxHealth = 1e6
 	hum.Health = 1e6
+	-- (Dec 21 2026) in the ward the cast can be hurt: anomalies hunt them too (EnemyBrain targets
+	-- Targetable allies). They're knocked down, never killed - a medic or a survivor gets them up.
+	if not IS_LOBBY and not post:GetAttribute("Invulnerable") then
+		local hp = role.hp or (role.medic and 220 or 300)
+		hum.MaxHealth = hp
+		hum.Health = hp
+		m:SetAttribute("Targetable", true)
+	end
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	hum.BreakJointsOnDeath = false
 	hum.WalkSpeed = isR15 and 6.8 or 7
@@ -444,6 +547,25 @@ local function buildAlly(tpl, post, kit, role)
 	m:SetAttribute("Ally", true)
 	m:SetAttribute("Kit", kit)
 	m:SetAttribute("Callsign", callsign)
+	-- (Dec 21 2026) the riot squad carry their duralumin shields (the same Blender mesh as the anomalies')
+	if kit == "Riot" then
+		local kitF = ServerStorage:FindFirstChild("KegareCorruption")
+		local src = kitF and kitF:FindFirstChild("GR_RiotShield")
+		local body = src and src:FindFirstChild("Shield_Body")
+		local larm = m:FindFirstChild("LeftLowerArm") or m:FindFirstChild("Left Arm")
+		if body and larm then
+			local p = body:Clone()
+			p.Name = "RiotShield"
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
+			local rel = CFrame.new(body.Position) * body.CFrame.Rotation
+			if larm.Name == "LeftLowerArm" then rel = CFrame.new(0, 0.45, 0) * rel end
+			p.CFrame = larm.CFrame * rel
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = larm, p, rel
+			w.Parent = p
+			p.Parent = m
+		end
+	end
 	m:SetAttribute("PostName", post.Name)
 	if post:GetAttribute("SummonedFriend") then m:SetAttribute("SummonedFriend", true) end -- ;dismiss sends it home
 	local arm = isR15 and (m:FindFirstChild("RightHand") or m:FindFirstChild("RightLowerArm")) or m:FindFirstChild("Right Arm")
@@ -519,18 +641,18 @@ local function buildAlly(tpl, post, kit, role)
 	local head = m:FindFirstChild("Head")
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "AllyTag"
-	bb.Size = UDim2.fromOffset(220, 40)
+	bb.Size = UDim2.fromOffset(170, 32)
 	bb.StudsOffset = Vector3.new(0, 2.6, 0)
-	bb.MaxDistance = 45
+	bb.MaxDistance = 24
 	bb.AlwaysOnTop = false
 	bb.Adornee = head
 	local t1 = Instance.new("TextLabel")
 	t1.BackgroundTransparency = 1
 	t1.Size = UDim2.new(1, 0, 0.6, 0)
-	t1.Font = Enum.Font.GothamBold
+	t1.Font = Enum.Font.Oswald
 	t1.TextScaled = true
-	t1.TextColor3 = Color3.fromRGB(226, 220, 196)
-	t1.TextStrokeTransparency = 0.4
+	t1.TextColor3 = Color3.fromRGB(236, 230, 216)
+	t1.TextStrokeTransparency = 0.6
 	t1.Text = callsign:upper()
 	t1.Parent = bb
 	local t2 = Instance.new("TextLabel")
@@ -539,8 +661,8 @@ local function buildAlly(tpl, post, kit, role)
 	t2.Size = UDim2.new(1, 0, 0.4, 0)
 	t2.Font = Enum.Font.Gotham
 	t2.TextScaled = true
-	t2.TextColor3 = Color3.fromRGB(120, 200, 150)
-	t2.TextStrokeTransparency = 0.5
+	t2.TextColor3 = Color3.fromRGB(178, 170, 154)
+	t2.TextStrokeTransparency = 0.7
 	t2.Text = post:GetAttribute("Unit") or role.unit
 	t2.Parent = bb
 	bb.Parent = head
@@ -617,6 +739,7 @@ local function greetLine(e, p, kit)
 end
 
 local function liveEnemy(e)
+	if (e:GetAttribute("ThrallUntil") or 0) > workspace:GetServerTimeNow() then return nil end -- under a command ofuda (HYAKKI): it fights for us
 	if e:GetAttribute("Spar") or e:GetAttribute("Sparring") then return nil end
 	local h = e:FindFirstChildOfClass("Humanoid")
 	return h and h.Health > 0 and h or nil
@@ -662,14 +785,17 @@ local function run(post, tpl)
 	m.Parent = allies
 	m:SetAttribute("AllyState", "guard")
 
-	-- animations: official Roblox built-in R15 animations for R15 NPCs; shared R6 LocalAnimations for R6 allies
+	-- animations (Dec 21 2026): every ally plays the PLAYERS' clips through LocalAnimations, which hands an R15
+	-- rig the published R15 retargets (AnimIdsR15: rifle / pistol holds, aim, reload, walk set, sprint, crouch,
+	-- salute, melee) and an R6 rig the R6 originals. BuiltinR15Anims = true on a post keeps Roblox's stock R15 set.
+	local builtinR15 = isR15 and post:GetAttribute("BuiltinR15Anims") == true
 	local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
 	local idle, aim, shoot, reload, walk, runT, walkB, walkL, walkR, crouchT, equipT
 	local walkFL, walkFR, walkBL, walkBR
 	local legTracks = {}
 	local curLeg, pendLeg = nil, nil   -- the leg clip playing now / a different one waiting to be confirmed
 	local A = {}
-	if isR15 then
+	if builtinR15 then
 		local function playR15(animId, looped, prio)
 			local a = Instance.new("Animation")
 			a.AnimationId = animId
@@ -766,9 +892,9 @@ local function run(post, tpl)
 	-- callout bubble over the head
 	local bubble = Instance.new("BillboardGui")
 	bubble.Name = "AllyCallout"
-	bubble.Size = UDim2.fromOffset(230, 28)
-	bubble.StudsOffset = Vector3.new(0, 3.9, 0)
-	bubble.MaxDistance = 90
+	bubble.Size = UDim2.fromOffset(176, 22)
+	bubble.StudsOffset = Vector3.new(0, 4.1, 0)
+	bubble.MaxDistance = workspace:FindFirstChild("Lobby") and 28 or 90
 	bubble.Enabled = false
 	bubble.Adornee = head
 	local bl = Instance.new("TextLabel")
@@ -777,7 +903,7 @@ local function run(post, tpl)
 	bl.BackgroundTransparency = 0.3
 	bl.Font = Enum.Font.GothamBold
 	bl.TextScaled = true
-	bl.TextColor3 = Color3.fromRGB(240, 212, 140)
+	bl.TextColor3 = Color3.fromRGB(236, 230, 216)
 	bl.Parent = bubble
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 4), UDim.new(0, 4)
@@ -1046,13 +1172,33 @@ local function run(post, tpl)
 					if d < sight then
 						local to = Vector3.new(pos.X - root.Position.X, 0, pos.Z - root.Position.Z)
 						local inCone = to.Magnitude < 0.1 or fwd:Dot(to.Unit) > COS_FOV
-						if inCone or d < 22 then table.insert(cands, { e, d, pos }) end
+						if inCone or d < 22 then
+							-- (Dec 21 2026) threat priority: whatever has a survivor in its hands first, then the
+							-- specials, then whatever is on a survivor; never pop a Bloater next to one; a riot
+							-- shield facing us waits its turn (we go round it instead)
+							local score = d
+							local b = EnemyBrain and EnemyBrain.getByModel and EnemyBrain.getByModel(e)
+							if b then
+								local cfg = b.config or {}
+								if b.state == "Grab" then score -= 80 end
+								if cfg.Ability == "Shriek" or cfg.Ability == "Spit" then score -= 15 end
+								if b.targetRoot and b.root and Players:GetPlayerFromCharacter(b.targetRoot.Parent)
+									and (b.targetRoot.Position - b.root.Position).Magnitude < 10 then score -= 12 end
+								if cfg.Ability == "Burst" and b.root then
+									for _, p in ipairs(nearbyPlayers(b.root.Position, 10)) do score += 200 break end
+								end
+								if cfg.Shielded and b.root and b.root.CFrame.LookVector:Dot((root.Position - b.root.Position).Unit) > 0.35 then
+									score += 25
+								end
+							end
+							table.insert(cands, { e, d, pos, score })
+						end
 						if d < 22 and (not heard or d < heard[2]) then heard = { pos, d } end
 					end
 				end
 			end
 		end
-		table.sort(cands, function(a, b) return a[2] < b[2] end)
+		table.sort(cands, function(a, b) return (a[4] or a[2]) < (b[4] or b[2]) end)
 		for k = 1, math.min(#cands, 3) do
 			if canSee(cands[k][1], cands[k][3]) then return cands[k][1], cands[k][3], heard and heard[1] end
 		end
@@ -1086,6 +1232,7 @@ local function run(post, tpl)
 	local lingerBase = home.Rotation
 	local wasBusy = false
 	local fleeUntil = 0
+	local flankUntil, calledOut, nextSpecialHint = 0, setmetatable({}, { __mode = "k" }), 0
 	local nextMelee, parryReady = 0, 0
 	local strikeStep, lastStrike, stanceUntil = 0, 0, 0 -- the string, and the guard after it
 	local nextSocial = os.clock() + 8 + math.random() * 20
@@ -1121,6 +1268,64 @@ local function run(post, tpl)
 	-- go and check a spot (a survivor's POINT shout): the same as answering a radio contact
 	function entry.alert(pos, secs)
 		alertPos, alertUntil, alertKind = pos, os.clock() + (secs or 8), "radio"
+	end
+	-- (Dec 21 2026) knocked down / revived (ward only): a downed ally drops, can't fight, and gets back up
+	-- when a medic reaches them (2.5 s), a survivor holds E on them, or after 45 s on their own
+	entry.downed = false
+	local downPrompt
+	function entry.revive(frac, by)
+		if not entry.downed then return end
+		entry.downed = false
+		entry.reviveProgress = 0
+		m:SetAttribute("Downed", nil)
+		hum.Health = math.max(hum.MaxHealth * (frac or 0.5), 2)
+		if downPrompt then downPrompt.Enabled = false end
+		if A.downed and A.downed.IsPlaying then A.downed:Stop(0.3) end
+		for _, o in pairs(cast) do if o.reviveTarget == m then o.reviveTarget = nil end end
+		callout(by and ("Thanks, " .. by .. ". Back in it.") or pick({ "I'm up. I'm up.", "...Still here.", "Back on my feet." }), true)
+	end
+	if not IS_LOBBY and m:GetAttribute("Targetable") then
+		downPrompt = Instance.new("ProximityPrompt")
+		downPrompt.Name = "AllyRevive"
+		downPrompt.ActionText = "Revive"
+		downPrompt.ObjectText = callsign
+		downPrompt.HoldDuration = 2.2
+		downPrompt.MaxActivationDistance = 8
+		downPrompt.RequiresLineOfSight = false
+		downPrompt.Enabled = false
+		downPrompt.Parent = root
+		downPrompt.Triggered:Connect(function(p)
+			if entry.downed then entry.revive(0.5, p.DisplayName) end
+		end)
+		hum.HealthChanged:Connect(function(h)
+			if entry.downed or not m.Parent then return end
+			if h <= 1 then
+				entry.downed = true
+				entry.downedUntil = os.clock() + 45
+				entry.reviveProgress = 0
+				m:SetAttribute("Downed", true)
+				hum.Health = 1
+				downPrompt.Enabled = true
+				callout(pick({ "I'm hit - I'm down!", "Man down! Help!", "Can't... get up..." }), true)
+				if gameHint then
+					for _, p in ipairs(nearbyPlayers(root.Position, 70)) do
+						gameHint:FireClient(p, ("%s is down! Hold E on them to revive."):format(callsign), "warn")
+					end
+				end
+				-- the nearest free medic comes running
+				local best, bd = nil, 70
+				for om, o in pairs(cast) do
+					if om ~= m and om.Parent and o.role.medic and not o.downed and not o.reviveTarget then
+						local d = flatDist(o.root.Position, root.Position)
+						if d < bd then best, bd = o, d end
+					end
+				end
+				if best then
+					best.reviveTarget = m
+					best.say(pick({ "Hold on, I'm coming!", "Medic moving!", "Stay with me!" }), true)
+				end
+			end
+		end)
 	end
 
 	local function setState(st)
@@ -1487,6 +1692,28 @@ local function run(post, tpl)
 
 	while m.Parent and post.Parent do
 		local now = os.clock()
+		if entry.downed then
+			if goal then stop() end
+			if aim and aim.IsPlaying then aim:Stop(0.2) end
+			target, lastKnown = nil, nil
+			entry.engaged = false
+			setState("downed")
+			if not A.downed then A.downed = play(animator, "Player/Downed", true) end
+			if A.downed and not A.downed.IsPlaying then A.downed:Play(0.3) end
+			for om, o in pairs(cast) do
+				if om ~= m and om.Parent and o.role.medic and not o.downed and flatDist(o.root.Position, root.Position) < 6 then
+					entry.reviveProgress = (entry.reviveProgress or 0) + 0.1
+					break
+				end
+			end
+			if (entry.reviveProgress or 0) >= 2.5 then
+				entry.revive(0.6, "doc")
+			elseif now >= (entry.downedUntil or 0) then
+				entry.revive(0.3)
+			end
+			task.wait(0.1)
+			continue
+		end
 		-- perception (every 0.3 s)
 		if sight > 0 and combat and now >= nextPerceive and not entry.rush then -- (a Director run ignores contacts)
 			nextPerceive = now + 0.3
@@ -1509,6 +1736,28 @@ local function run(post, tpl)
 				end
 				target = seen
 				lastKnown, lastSeenAt = pos, now
+				-- name the dangerous ones once, so the survivors know what's coming
+				if not calledOut[seen] and (armedGun or armedMelee) then
+					calledOut[seen] = true
+					local b = EnemyBrain and EnemyBrain.getByModel and EnemyBrain.getByModel(seen)
+					local SPECIAL = {
+						Screamer = "Screamer! Drop her before she calls them!", Hanayome = "The bride! Kill her before she screams!",
+						Spitter = "Gaki - watch the spit!", Bloater = "Bloater! Don't pop it up close!",
+						Riot = "Riot shield - get around it!", Tank = "Brute! Keep your distance!",
+						Smokeeater = "Firefighter - fire won't stop that one!", Crawler = "Crawler, low! Watch your feet!",
+						Enforcer = "Fast one coming!", Drowned = "Drowned! Don't let it grab you!",
+					}
+					local line = b and SPECIAL[b.enemyType]
+					if line then
+						callout(line, true)
+						if gameHint and now >= nextSpecialHint then
+							nextSpecialHint = now + 20
+							for _, p in ipairs(nearbyPlayers(root.Position, 60)) do
+								gameHint:FireClient(p, ("%s: \"%s\""):format(callsign, line), "warn")
+							end
+						end
+					end
+				end
 			elseif not target then
 				if heard then
 					if not alertPos or now > alertUntil then callout(pick(CHECK_LINES)) end
@@ -1592,10 +1841,10 @@ local function run(post, tpl)
 				if tooClose then
 					local away = (root.Position - pos) * Vector3.new(1, 0, 1)
 					if away.Magnitude > 0.1 then moveTo(leashed(root.Position + away.Unit * 8) or root.Position, 9, 24) end
-				elseif goal then
+				elseif goal and now >= flankUntil then
 					stop()
 				end
-				setCrouch(not tooClose and d > 30)
+				setCrouch(not tooClose and d > 30 and now >= flankUntil)
 				if aim and not aim.IsPlaying then aim:Play(0.2) end
 				face(pos, 0.35)
 				if ammo <= 0 then
@@ -1617,6 +1866,21 @@ local function run(post, tpl)
 					local hits = 0
 					for _ = 1, pellets do if math.random() < chance then hits += 1 end end
 					local th = target:FindFirstChildOfClass("Humanoid")
+					-- a riot shield facing us eats the rounds: go round it
+					local tb = EnemyBrain and EnemyBrain.getByModel and EnemyBrain.getByModel(target)
+					if tb and tb.config and tb.config.Shielded and tb.root
+						and tb.root.CFrame.LookVector:Dot((root.Position - tb.root.Position).Unit) > 0.35 then
+						hits = 0
+						if mobile and leash > 0 and now >= flankUntil then
+							flankUntil = now + 2.2
+							local to = (root.Position - tb.root.Position) * Vector3.new(1, 0, 1)
+							local side = to.Magnitude > 0.1 and Vector3.new(-to.Z, 0, to.X).Unit or Vector3.xAxis
+							if math.random() < 0.5 then side = -side end
+							local g = tb.root.Position + side * 12 + to.Unit * 4
+							moveTo(leashed(g) or g, 12, leash * 2)
+							callout(pick({ "Shield! Going around!", "Can't get through - flanking!", "Get round the shield!" }))
+						end
+					end
 					if hits > 0 and th then th:TakeDamage(dmg * hits) end
 					local from = muzzle and muzzle.Position or head.Position
 					local to = pos + (hits > 0 and Vector3.zero or Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 4)
@@ -1639,7 +1903,20 @@ local function run(post, tpl)
 		if not engaged then
 			if aim and aim.IsPlaying then aim:Stop(0.3) end
 			setCrouch(false)
-			if talking(now) then
+			local rvT = entry.reviveTarget
+			local rvR = rvT and rvT.Parent and rvT:GetAttribute("Downed") == true and rvT:FindFirstChild("HumanoidRootPart")
+			if rvT and not rvR then entry.reviveTarget = nil end
+			if rvR and role.medic then
+				-- a medic on the way to a downed ally (the downed ally counts the seconds once we're close)
+				setState("revive")
+				if flatDist(rvR.Position, root.Position) > 3.5 then
+					moveTo(rvR.Position, 14, 300)
+				else
+					if goal then stop() end
+					face(rvR.Position, 0.3)
+					if A.heal and not A.heal.IsPlaying then A.heal:Play(0.2) end
+				end
+			elseif talking(now) then
 				setState("talk")
 			elseif now < entry.busyUntil then
 				if goal and now >= actionUntil then stop() end
@@ -1715,7 +1992,7 @@ local function run(post, tpl)
 			-- (Dec 15 2026) the R6 clips are authored for the player's speeds (walk 13, sprint 19 studs/s,
 			-- built in Blender with the planted foot rolling at ground speed), so the same bases keep an
 			-- ally's feet from sliding; Roblox's built-in R15 clips keep their old bases
-			if isR15 then
+			if builtinR15 then
 				legT:AdjustSpeed(legT == runT and math.clamp(spd / 16, 0.7, 1.4) or math.clamp(spd / 9, 0.6, 1.6))
 			else
 				legT:AdjustSpeed(legT == runT and math.clamp(spd / 19, 0.5, 1.4) or math.clamp(spd / 13, 0.35, 1.6))

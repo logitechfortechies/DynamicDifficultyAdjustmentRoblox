@@ -11,7 +11,7 @@ return {
 		{ text = "FIELD POST", x = 296, z = 2, size = 0.60 },
 		{ text = "SAKURAGAOKA", x = 290, z = 395, size = 1.05 },
 		{ text = "DR. MORI", x = 200, z = 440, size = 0.55 },
-		{ text = "EVAC LZ", x = 262, z = -228, size = 0.90 },
+		{ text = "HELICOPTER PAD", x = 262, z = -228, size = 0.90 },
 		{ text = "CONVOY YARD", x = 285, z = 205, size = 0.80 },
 		{ text = "SHIMOKAWA GENERAL", x = 9, z = -275, size = 0.85 },
 		{ text = "KAMIYAMA STREET", x = 3, z = 6, size = 0.85 },

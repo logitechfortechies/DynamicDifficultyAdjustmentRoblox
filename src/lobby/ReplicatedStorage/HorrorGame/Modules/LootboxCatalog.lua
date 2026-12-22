@@ -57,21 +57,23 @@ Catalog.CASES = {
 		jp = "陰陽霊装箱",
 		price = 50000,
 		accent = Color3.fromRGB(92, 224, 255),
-		tag = "FORBIDDEN SPELLS · 0.5% MYTHIC",
-		desc = "Unbox 19 Spell VFX/SFX Skins, 2 Covert Strong Spells (Mizuchi, Futsunushi) & 4 ★ 0.5% Mythic Forbidden Spells (YomiBaku, Shikigami, Amaterasu, Tsukuyomi)!",
+		tag = "FORBIDDEN SPELLS · 0.5% MYTHIC · 0.5% ???",
+		desc = "Unbox 19 Spell VFX/SFX Skins, 4 Covert Strong Spells (Mizuchi, Futsunushi, Tengu, Bonsho), 7 ★ Mythic Spells at 0.5% (YomiBaku, Shikigami, Amaterasu, Tsukuyomi, Tsuchigumo, Suzaku, Kuchisake) & 5 ??? Spells at 0.5%.",
 		odds = {
-			{ rarity = "MilSpec",    weight = 48.0 },
+			{ rarity = "MilSpec",    weight = 47.5 },
 			{ rarity = "Restricted", weight = 29.0 },
 			{ rarity = "Classified", weight = 17.0 },
 			{ rarity = "Covert",     weight = 5.5  },
 			{ rarity = "Mythic",     weight = 0.5  },
+			{ rarity = "Unknown",    weight = 0.5  }, -- (Dec 22) the five ??? spells
 		},
 		pool = {
 			MilSpec    = { "SS_Kiri_BloodMist", "SS_Yaiba_NeonForge", "SS_Ishigaki_Obsidian", "SS_Kodama_AutumnGold" },
 			Restricted = { "SS_Kitsunebi_Soulfire", "SS_Ibara_BloodBriar", "SS_Hisame_BloodMoon" },
 			Classified = { "SS_Onibi_Sakura", "SS_Suikyo_Moonlight", "SS_Kanashibari_Hellfire", "SS_Kekkai_Imperial", "SS_Mizuchi_JadeDragon", "SS_Inazuma_VoidThunder" },
-			Covert     = { "SPELL_Mizuchi", "SPELL_Futsunushi", "SS_Kagutsuchi_VoidEclipse", "SS_Futsunushi_Celestial", "SS_YomiBaku_SolarNova", "SS_Shikigami_AstralCrow", "SS_Amaterasu_BlackSun", "SS_Tsukuyomi_SilverMoon" },
-			Mythic     = { "SPELL_YomiBaku", "SPELL_Shikigami", "SPELL_Amaterasu", "SPELL_Tsukuyomi" },
+			Covert     = { "SPELL_Mizuchi", "SPELL_Futsunushi", "SPELL_Tengu", "SPELL_Bonsho", "SS_Kagutsuchi_VoidEclipse", "SS_Futsunushi_Celestial", "SS_YomiBaku_SolarNova", "SS_Shikigami_AstralCrow", "SS_Amaterasu_BlackSun", "SS_Tsukuyomi_SilverMoon" },
+			Mythic     = { "SPELL_YomiBaku", "SPELL_Shikigami", "SPELL_Amaterasu", "SPELL_Tsukuyomi", "SPELL_Tsuchigumo", "SPELL_Suzaku", "SPELL_Kuchisake" },
+			Unknown    = { "SPELL_Hyakki", "SPELL_Katashiro", "SPELL_Gashadokuro", "SPELL_Oboroguruma", "SPELL_Susanoo" },
 		},
 	},
 	{

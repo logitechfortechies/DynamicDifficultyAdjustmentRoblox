@@ -71,20 +71,21 @@ local function setProgress(p, msg)
 end
 
 local shownAt = os.clock()
-setProgress(0.42, "CONNECTING TO SECTOR")
+local WHERE = "LOADING " .. (workspace:GetAttribute("PlaceMode") == "Endless" and "THE HIGHWAY" or (workspace:GetAttribute("PlaceRole") == "Match" and "SHIMOKAWA WARD" or "THE SANCTUARY"))
+setProgress(0.42, WHERE)
 if not game:IsLoaded() then game.Loaded:Wait() end
 
-setProgress(0.55, "LOADING SHIMOKAWA WARD")
+setProgress(0.55, WHERE)
 local startQueue = math.max(1, ContentProvider.RequestQueueSize)
 local t0 = os.clock()
 while os.clock() - t0 < 12 do
 	local q = ContentProvider.RequestQueueSize
-	setProgress(0.55 + 0.30 * (1 - math.clamp(q / startQueue, 0, 1)), "LOADING SHIMOKAWA WARD")
+	setProgress(0.55 + 0.30 * (1 - math.clamp(q / startQueue, 0, 1)), WHERE)
 	if q <= 2 and os.clock() - t0 > 1.2 then break end
 	task.wait(0.15)
 end
 
-setProgress(0.88, "STREAMING DISTRICT")
+setProgress(0.88, "ALMOST THERE")
 local char = player.Character or player.CharacterAdded:Wait()
 local hrp = char:WaitForChild("HumanoidRootPart", 15)
 if hrp then

@@ -18,6 +18,7 @@ local HG = RS:WaitForChild("HorrorGame")
 local Modules = HG:WaitForChild("Modules")
 local Remotes = HG:WaitForChild("Remotes")
 local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
+local Kit = require(Modules:WaitForChild("SpellFxKit")) -- flipbook fire / smoke / embers + building hits (Dec 19 2026)
 -- the ward, plus the Sanctuary's sparring ring (BoxingService): there spells are practice -
 -- only inside Lobby.Ring.RingZone (player attribute InRing), aimed inside the ring, no Kegare spent
 local IN_LOBBY = PlaceConfig.isLobby()
@@ -241,6 +242,8 @@ end
 
 local burning = {} -- model -> { untilT, dps, player, fx = {...} }
 local function ignite(e, player, dps, dur, color)
+	local fr = tonumber(e:GetAttribute("FireResist")) -- Anom_Firefighter (Dec 21 2026): turnout gear
+	if fr then dps = dps * fr; dur = dur * 0.6 end
 	local b = burning[e]
 	if b then
 		b.untilT = math.max(b.untilT, now() + dur)
@@ -251,26 +254,15 @@ local function ignite(e, player, dps, dur, color)
 	local tp = e:FindFirstChild("Torso") or e:FindFirstChild("HumanoidRootPart")
 	if not tp then return end
 	color = color or S.SPELLS.Kitsunebi.color
-	local pe = Instance.new("ParticleEmitter")
-	pe.Name = "SpellBurn"
-	pe.Texture = "rbxasset://textures/particles/fire_main.dds"
-	pe.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
-	pe.LightEmission = 1
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0.2) })
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
-	pe.Lifetime = NumberRange.new(0.45, 0.8)
-	pe.Rate = 28
-	pe.Speed = NumberRange.new(2, 4)
-	pe.SpreadAngle = Vector2.new(25, 25)
-	pe.Acceleration = Vector3.new(0, 6, 0)
-	pe.Parent = tp
+	local pe = Kit.fire(tp, color, 2, 24, { Name = "SpellBurn", Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume })
+	local sm = Kit.smoke(tp, Color3.fromRGB(40, 36, 34), 2, 4, { Name = "SpellBurnSmoke" })
 	local pl = Instance.new("PointLight")
 	pl.Name = "SpellBurnLight"
 	pl.Color = color
 	pl.Range = 10
 	pl.Brightness = 1.4
 	pl.Parent = tp
-	burning[e] = { untilT = now() + dur, dps = dps, player = player, fx = { pe, pl } }
+	burning[e] = { untilT = now() + dur, dps = dps, player = player, fx = { pe, pl, sm } }
 	e:SetAttribute("Burning", true)
 end
 local function extinguish(e)
@@ -336,19 +328,9 @@ local function addGroundFire(pos, radius, dur, player, color)
 	part.Transparency = 1
 	part.Size = Vector3.new(radius * 2, 0.4, radius * 2)
 	part.CFrame = CFrame.new(pos + Vector3.new(0, 0.3, 0))
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = "rbxasset://textures/particles/fire_main.dds"
-	pe.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
-	pe.LightEmission = 1
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 0.4) })
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
-	pe.Lifetime = NumberRange.new(0.5, 1.1)
-	pe.Rate = math.floor(radius * radius * 1.4)
-	pe.Speed = NumberRange.new(1, 3)
-	pe.Acceleration = Vector3.new(0, 7, 0)
-	pe.EmissionDirection = Enum.NormalId.Top
-	pe.Shape = Enum.ParticleEmitterShape.Box
-	pe.Parent = part
+	Kit.fire(part, color, math.clamp(radius * 0.45, 1.4, 3.4), math.floor(math.clamp(radius * radius * 0.8, 10, 70)), { Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume })
+	Kit.smoke(part, Color3.fromRGB(44, 40, 38), math.clamp(radius * 0.7, 2, 6), math.clamp(radius * 0.5, 2, 8), { Shape = Enum.ParticleEmitterShape.Box })
+	Kit.embers(part, color, math.clamp(radius * 2, 4, 20), { Shape = Enum.ParticleEmitterShape.Box })
 	local pl = Instance.new("PointLight")
 	pl.Color = color
 	pl.Range = radius * 2.2
@@ -367,20 +349,7 @@ local function comboBanner(player, key, pos, a, b)
 	comboSeen:Fire(player, key)
 end
 local function fireEmitter(parent, color, rate, shape)
-	local pe = Instance.new("ParticleEmitter")
-	pe.Name = "SpellFire"
-	pe.Texture = "rbxasset://textures/particles/fire_main.dds"
-	pe.Color = ColorSequence.new(Color3.fromRGB(255, 230, 170), color)
-	pe.LightEmission = 1
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0.2) })
-	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
-	pe.Lifetime = NumberRange.new(0.4, 0.8)
-	pe.Rate = rate or 30
-	pe.Speed = NumberRange.new(1, 3)
-	pe.Acceleration = Vector3.new(0, 6, 0)
-	if shape then pe.Shape = shape pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface end
-	pe.Parent = parent
-	return pe
+	return Kit.fire(parent, color, 1.8, rate or 30, shape and { Shape = shape, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface } or nil)
 end
 
 local function wildfire(player, z, src)
@@ -398,16 +367,10 @@ local function wildfire(player, z, src)
 	for _, v in ipairs(z.models) do
 		for _, p in ipairs(v.m:GetChildren()) do
 			if p:IsA("BasePart") then
-				local pe = Instance.new("ParticleEmitter")
-				pe.Texture = "rbxasset://textures/particles/fire_main.dds"
-				pe.Color = ColorSequence.new(Color3.fromRGB(255, 220, 140), fire)
-				pe.LightEmission = 1
-				pe.Size = NumberSequence.new(1.2, 0.2)
-				pe.Lifetime = NumberRange.new(0.4, 0.8)
-				pe.Rate = 18
-				pe.Speed = NumberRange.new(1, 3)
-				pe.Acceleration = Vector3.new(0, 6, 0)
-				pe.Parent = p
+				Kit.fire(p, fire, 1.4, 18, { Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface })
+				Kit.smoke(p, Color3.fromRGB(40, 36, 34), 2, 3)
+				local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+				if sa then sa.Color = Color3.fromRGB(70, 56, 50) end
 				p.Color = Color3.fromRGB(30, 22, 18)
 			end
 		end
@@ -424,8 +387,14 @@ local function magma(player, w, src)
 	w.untilT += 2
 	for _, p in ipairs(w.model:GetChildren()) do
 		if p:IsA("BasePart") then
-			p.Material = Enum.Material.CrackedLava
-			p.Color = p.Name:find("Moss") and Color3.fromRGB(40, 20, 10) or Color3.fromRGB(255, 96, 36)
+			local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+			if sa then
+				sa.Color = p.Name:find("Moss") and Color3.fromRGB(60, 40, 30) or Color3.fromRGB(255, 150, 110)
+			else
+				p.Material = Enum.Material.Basalt
+				p.Color = Color3.fromRGB(70, 34, 22)
+			end
+			if p.Size.Magnitude > 4 then Kit.embers(p, Color3.fromRGB(255, 110, 40), 6, { Shape = Enum.ParticleEmitterShape.Box }) end
 		end
 	end
 	if w.collider and w.collider.Parent then
@@ -445,8 +414,9 @@ local function sacredFlame(player, w, src)
 	w.flame = true
 	for _, p in ipairs(w.model:GetDescendants()) do
 		if p:IsA("BasePart") and p.Name:find("Rope") then
-			p.Color = Color3.fromRGB(255, 150, 60)
-			p.Material = Enum.Material.Neon
+			local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+			if sa then sa.Color = Color3.fromRGB(150, 96, 70) else p.Color = Color3.fromRGB(70, 44, 30) end
+			Kit.fire(p, Color3.fromRGB(255, 160, 70), 1.4, 26, { Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface })
 		end
 	end
 	if w.dome.Parent then fireEmitter(w.dome, Color3.fromRGB(255, 170, 70), 90, Enum.ParticleEmitterShape.Sphere) end
@@ -580,6 +550,7 @@ local function landslide(player, w)
 	if w.model.Parent then w.model:Destroy() end
 	if w.collider and w.collider.Parent then w.collider:Destroy() end
 	fx:FireAllClients("landslide", { pos = c, cf = w.cf, size = w.size })
+	Kit.serverBlast(c, 16, 300, player)
 	noise(c, 110)
 	comboBanner(player, "Landslide", c)
 end
@@ -694,7 +665,7 @@ SPELL.Kekkai = function(player, char, _, sp)
 	dome.CFrame = CFrame.new(g)
 	dome.Material = Enum.Material.ForceField
 	dome.Color = sp.color
-	dome.Transparency = 0.15
+	dome.Transparency = 0.82 -- a breath of light, not a bubble
 	dome.Anchored = true
 	dome.CanCollide = false
 	dome.CanQuery = false
@@ -704,7 +675,7 @@ SPELL.Kekkai = function(player, char, _, sp)
 	local pl = Instance.new("PointLight")
 	pl.Color = sp.color
 	pl.Range = sp.radius * 2
-	pl.Brightness = 1.2
+	pl.Brightness = 0.6
 	pl.Parent = dome
 	-- eight ofuda float round the rope
 	for k = 1, 8 do
@@ -886,6 +857,7 @@ SPELL.Iwanami = function(player, char, aimPos, sp)
 		end
 	end
 	fx:FireAllClients("spikes", fxPack(sp, { pos = base, dir = fwd, length = sp.length }))
+	for k = 1, 3 do Kit.serverBlast(base + fwd * (sp.length * k / 3), 7, 140, player) end
 	noise(base, S.NOISE)
 	-- STONE CIRCLE: cast from inside your Kekkai
 	for _, w in ipairs(wards) do
@@ -970,6 +942,7 @@ SPELL.Kagutsuchi = function(player, char, aimPos, sp)
 							pyred[t[1]] = true
 							hurt(t[1], t[2], sp.pyre, player, o, 60)
 							fx:FireAllClients("pyre", fxPack(sp, { pos = p }))
+							Kit.serverBlast(p, 6, 90, player)
 							if not banner then banner = true comboBanner(player, "Pyre", p) end
 						end
 						if t[2].Health > 0 then ignite(t[1], player, S.SPELLS.Kitsunebi.burnDps, 3, sp.color) end
@@ -1220,6 +1193,7 @@ SPELL.Inazuma = function(player, char, aimPos, sp)
 		table.insert(pts, curPos)
 	end
 	fx:FireAllClients("lightning", fxPack(sp, { points = pts }))
+	if pts[2] then Kit.serverBlast(pts[2], 6, 120, player) end
 	noise(ground, S.NOISE * 1.2)
 end
 
@@ -1286,6 +1260,7 @@ SPELL.Futsunushi = function(player, char, aimPos, sp)
 			end
 		end
 		fx:FireAllClients("greatsword", fxPack(sp, { pos = ground, radius = sp.radius }))
+		Kit.serverBlast(ground, sp.radius, 420, player)
 		noise(ground, S.NOISE * 1.45)
 	end)
 end
@@ -1335,6 +1310,7 @@ SPELL.YomiBaku = function(player, char, aimPos, sp)
 		end
 		if soulBonus then comboBanner(player, "SoulEruption", ground, "YomiBaku", "Kanashibari") end
 		fx:FireAllClients("yomi", fxPack(sp, { pos = ground, radius = sp.radius, phase = "blast" }))
+		Kit.serverBlast(ground, sp.radius, 520, player)
 		noise(ground, S.NOISE * 1.65)
 		if m and m.Parent then Debris:AddItem(m, 0.6) end
 	end)
@@ -1438,6 +1414,7 @@ SPELL.Amaterasu = function(player, char, aimPos, sp)
 			end
 		end
 		fx:FireAllClients("amaterasu", fxPack(sp, { pos = ground, radius = sp.radius, phase = "strike" }))
+		Kit.serverBlast(ground, sp.radius, 800, player)
 		noise(ground, S.NOISE * 1.85)
 	end)
 end
@@ -1463,6 +1440,30 @@ SPELL.Tsukuyomi = function(player, char, aimPos, sp)
 	table.insert(tsukuyomiZones, tz)
 	fx:FireAllClients("tsukuyomi", fxPack(sp, { pos = ground, radius = sp.radius, duration = sp.duration or 4.2, phase = "open" }))
 	noise(ground, S.NOISE * 1.75)
+end
+
+---------------------------------------------------------------------------- the ??? spells (Dec 22 2026)
+local Unknown = nil
+do
+	local m = script.Parent:FindFirstChild("SpellUnknown")
+	local ok, U = pcall(function() return m and require(m) end)
+	if ok and U then
+		local api = {
+			SPELL = SPELL, S = S, fx = fx, fxPack = fxPack, Assets = Assets, folder = fxFolder, now = now, flat = flat, noise = noise,
+			enemies = enemies, bodyPos = bodyPos, aimImpact = aimImpact, groundAt = groundAt, skipList = skipList, hurt = hurt,
+			ignite = ignite, soak = soak, pin = pin, knock = knock, comboBanner = comboBanner, fireTouch = fireTouch,
+			addGroundFire = addGroundFire, Kit = Kit, EnemyBrain = EnemyBrain,
+			zones = { groundFires = groundFires, chainZones = chainZones, vineZones = vineZones, wards = wards, crows = crows, tsukuyomiZones = tsukuyomiZones },
+		}
+		-- the yokai and sacred beasts (Dec 22 2026): Tengu, Tsuchigumo, Bonsho, Suzaku, Kuchisake
+		local ym = script.Parent:FindFirstChild("SpellYokai")
+		local yok, Y = pcall(function() return ym and require(ym) end)
+		if yok and Y then Y.attach(api, U.lib) else warn("[SpellService] SpellYokai: " .. tostring(Y)) end
+		U.attach(api)
+		Unknown = U
+	else
+		warn("[SpellService] SpellUnknown: " .. tostring(U))
+	end
 end
 
 ---------------------------------------------------------------------------- the world tick
@@ -1852,6 +1853,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 		return
 	end
 	if action ~= "cast" then return end
+	if Unknown and Unknown.command(p, id, char, aimPos) then return end -- HYAKKI while its standard stands: send the parade
 	if t < r - 0.15 then return end
 	local lv = S.level(p, id)
 	if lv <= 0 then

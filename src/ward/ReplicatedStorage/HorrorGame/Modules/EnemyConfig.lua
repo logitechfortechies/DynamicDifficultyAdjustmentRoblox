@@ -421,6 +421,86 @@ do
 	EnemyConfig.Types.Yomigaeri = y
 end
 
+-- Dec 21 2026 roster. like() is a shallow clone, so each new type shares its base
+-- type's Animations table and picks up the clips ZombieRoundDirector registers for it.
+local function like(baseName, overrides)
+	local s = table.clone(EnemyConfig.Types[baseName])
+	for k, v in pairs(overrides) do s[k] = v end
+	return s
+end
+
+-- Izakaya cook (Anom_Chef): heavier hands, still swings like a cleaver.
+EnemyConfig.Types.Cook = like("Ganado", {
+	MaxHealth = 120, AttackDamage = 17, AttackCooldown = 1.9, KickDamage = 45,
+	LootTable = {
+		{ itemId = "GreenHerb", chance = 0.5, minQty = 1, maxQty = 1, beamColor = Color3.fromRGB(80, 220, 80) },
+		{ itemId = "Scrap",     chance = 0.6, minQty = 1, maxQty = 3, beamColor = Color3.fromRGB(180, 180, 180) },
+		{ itemId = "Ammo9mm",   chance = 0.3, minQty = 5, maxQty = 12, beamColor = Color3.fromRGB(255, 220, 60) },
+	},
+})
+
+-- Drowned fisherman (Anom_Drowned): up from the river. Slow, half-blind,
+-- but it hears everything and it never lets go.
+EnemyConfig.Types.Drowned = like("Ganado", {
+	MaxHealth = 150, WalkSpeed = 6.5, RunSpeed = 10, SightRange = 32, HearingRange = 110,
+	AttackDamage = 13, GrabChance = 0.5, GrabWindup = 0.45, GrabDamagePerSecond = 5, GrabEscapeThreshold = 18,
+	LootTable = {
+		{ itemId = "GreenHerb", chance = 0.35, minQty = 1, maxQty = 1, beamColor = Color3.fromRGB(80, 220, 80) },
+		{ itemId = "GunPowder", chance = 0.6,  minQty = 1, maxQty = 3, beamColor = Color3.fromRGB(180, 180, 180) },
+	},
+})
+
+-- Kumi enforcer (Anom_Yakuza): fast, mean, carries a full mag on him.
+EnemyConfig.Types.Enforcer = like("GanadoSprint", {
+	MaxHealth = 190, RunSpeed = 14, AttackDamage = 20, KickDamage = 35, GrabChance = 0.25,
+	LootTable = {
+		{ itemId = "Ammo9mm",        chance = 0.7,  minQty = 8, maxQty = 18, beamColor = Color3.fromRGB(255, 220, 60) },
+		{ itemId = "HealthInjector", chance = 0.12, minQty = 1, maxQty = 1,  beamColor = Color3.fromRGB(255, 80, 80) },
+	},
+})
+
+-- Kidotai riot officer (Anom_Riot): the duralumin shield on its left arm stops
+-- rounds (WeaponServer, BulletShield parts). Flank it, or shoot over the shield.
+EnemyConfig.Types.Riot = like("Ganado", {
+	MaxHealth = 180, WalkSpeed = 7, RunSpeed = 10, AttackDamage = 18, KickDamage = 30, GrabChance = 0,
+	AttackSlotWeight = 2, Shielded = true,
+	LootTable = {
+		{ itemId = "Ammo9mm",     chance = 0.7, minQty = 8, maxQty = 16, beamColor = Color3.fromRGB(255, 220, 60) },
+		{ itemId = "AmmoShotgun", chance = 0.3, minQty = 2, maxQty = 4,  beamColor = Color3.fromRGB(220, 100, 50) },
+	},
+})
+
+-- JGSDF decon trooper (Anom_Hazmat): swollen with Kegare under the suit. When it
+-- dies the suit tears: gas burst, a wide burning puddle and a noise (AnomalyAbilities.Burst).
+EnemyConfig.Types.Bloater = like("Ganado", {
+	MaxHealth = 150, WalkSpeed = 6, RunSpeed = 9, AttackDamage = 12, GrabChance = 0.1,
+	Ability = "Burst", BurstRadius = 9, BurstDamage = 24, BurstNoise = 90, BurstPuddleScale = 2.1,
+	PuddleDps = 10, PuddleTime = 9, PuddleRadius = 3.6,
+	BurstSound = "rbxassetid://9116326720", SplatSound = "rbxassetid://9120590829",
+	LootTable = {
+		{ itemId = "HealthInjector", chance = 0.2,  minQty = 1, maxQty = 1, beamColor = Color3.fromRGB(255, 80, 80) },
+		{ itemId = "GreenHerb",      chance = 0.45, minQty = 1, maxQty = 1, beamColor = Color3.fromRGB(80, 220, 80) },
+	},
+})
+
+-- Station 2 firefighter (Anom_Firefighter): turnout gear and an air tank. A
+-- slow wall of a thing; fire barely touches it (FireResist, SpellService).
+EnemyConfig.Types.Smokeeater = like("Tank", {
+	MaxHealth = 360, WalkSpeed = 5.5, AttackDamage = 26, FireResist = 0.25,
+	LootTable = {
+		{ itemId = "Scrap",          chance = 0.9,  minQty = 3, maxQty = 6, beamColor = Color3.fromRGB(180, 180, 180) },
+		{ itemId = "GunPowder",      chance = 0.8,  minQty = 2, maxQty = 4, beamColor = Color3.fromRGB(180, 180, 180) },
+		{ itemId = "HealthInjector", chance = 0.25, minQty = 1, maxQty = 1, beamColor = Color3.fromRGB(255, 80, 80) },
+	},
+})
+
+-- Hanayome, the bride (Anom_Bride): an onryo in her shiromuku. Faster than the
+-- screamer, louder, and she reaches for you.
+EnemyConfig.Types.Hanayome = like("Screamer", {
+	MaxHealth = 90, WalkSpeed = 8.5, RunSpeed = 13, CanRun = true, AttackDamage = 11, GrabChance = 0.25,
+	ShriekCooldown = 14, ShriekRadius = 170,
+})
+
 function EnemyConfig.get(enemyType)
 	local resolved = enemyType or EnemyConfig.DefaultType
 	local cfg = EnemyConfig.Types[resolved]

@@ -6,6 +6,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
+local DataStoreService = game:GetService("DataStoreService")
 local TextChatService = game:GetService("TextChatService")
 local RunService = game:GetService("RunService")
 
@@ -90,6 +91,24 @@ task.spawn(syncSwappableKeeperTemplate)
 -- Available to ALL players (no admin required) — private to each player's booth!
 ---------------------------------------------------------------------------
 local NPC_PRESETS = {
+	aoi         = { tpl = "NPC_Aoi_R15",         display = "Aoi" },
+	hana        = { tpl = "NPC_Hana_R15",        display = "Hana" },
+	fumiko      = { tpl = "NPC_Fumiko_R15",      display = "Fumiko" },
+	ono         = { tpl = "NPC_Ono_R15",         display = "Cpl. Ono" },
+	daichi      = { tpl = "R15_Mechanic",        display = "Daichi" },
+	mechanic    = { tpl = "R15_Mechanic",        display = "Daichi" },
+	goro        = { tpl = "R15_Cook",            display = "Goro" },
+	cook        = { tpl = "R15_Cook",            display = "Goro" },
+	inoue       = { tpl = "R15_Riot",            display = "Inoue" },
+	riot        = { tpl = "R15_Riot",            display = "Inoue" },
+	kuroda      = { tpl = "R15_Marksman",        display = "Kuroda" },
+	marksman    = { tpl = "R15_Marksman",        display = "Kuroda" },
+	genzo       = { tpl = "R15_Hunter",          display = "Genzo" },
+	hunter      = { tpl = "R15_Hunter",          display = "Genzo" },
+	saki        = { tpl = "R15_Paramedic",       display = "Saki" },
+	paramedic   = { tpl = "R15_Paramedic",       display = "Saki" },
+	ishida      = { tpl = "R15_Doctor_1",        display = "Dr. Ishida" },
+	mori        = { tpl = "R15_Doctor_2",        display = "Dr. Ayako Mori" },
 	haruka      = { tpl = "NPC_Haruka_R15",      display = "Haruka" },
 	kenji       = { tpl = "NPC_Kenji_R15",       display = "Kenji" },
 	mina        = { tpl = "NPC_Mina_R15",        display = "Mina" },
@@ -98,15 +117,15 @@ local NPC_PRESETS = {
 	watanabe    = { tpl = "NPC_Watanabe_R15",    display = "Watanabe" },
 	keeper      = { tpl = "Keeper_R15",          display = "The Keeper" },
 	keeper_r6   = { tpl = "Catalog_Keeper",      display = "The Keeper" },
-	soldier     = { tpl = "Catalog_Soldier",     display = "Soldier" },
-	officer     = { tpl = "Catalog_Officer",     display = "Officer" },
-	police      = { tpl = "Catalog_Police",      display = "Police Officer" },
-	medic       = { tpl = "Catalog_Medic",       display = "Field Medic" },
-	doctor      = { tpl = "Catalog_Doctor",      display = "Doctor" },
-	firefighter = { tpl = "Catalog_Firefighter", display = "Firefighter" },
-	worker      = { tpl = "Catalog_Worker",      display = "Worker" },
+	soldier     = { tpl = "R15_Soldier_1",       display = "Soldier" },
+	officer     = { tpl = "R15_Officer",         display = "Officer" },
+	police      = { tpl = "R15_Police_1",        display = "Police Officer" },
+	medic       = { tpl = "R15_Medic",           display = "Field Medic" },
+	doctor      = { tpl = "R15_Doctor_1",        display = "Dr. Ishida" },
+	firefighter = { tpl = "R15_Firefighter",     display = "Firefighter" },
+	worker      = { tpl = "R15_Worker_1",        display = "Worker" },
 }
-local NPC_PRESET_NAMES = "me, Haruka, Kenji, Mina, Ren, Sora, Watanabe, Soldier, Officer, Police, Medic, Doctor, Firefighter, Worker"
+local NPC_PRESET_NAMES = "me, Aoi, Hana, Fumiko, Ono, Daichi, Goro, Inoue, Kuroda, Genzo, Saki, Ishida, Mori, Haruka, Kenji, Mina, Ren, Sora, Watanabe, Soldier, Medic"
 
 local customKeepersFolder = nil
 local function getCustomKeepersFolder()
@@ -399,6 +418,54 @@ local sessions = {}      -- player -> match table
 local freeGachaCd = {}   -- userId -> os.clock() when free Shimokawa gacha is ready again
 local winStreaks = {}    -- userId -> { wins, losses, streak }
 local actionRate = {}    -- player -> last action os.clock()
+local playerEndings = {} -- userId -> { [endingId] = true }
+local endingsDirty = {}  -- userId -> true
+local endingsStore = nil
+pcall(function() endingsStore = DataStoreService:GetDataStore("TLN_PR_Endings_v1") end)
+
+local function loadPlayerEndings(player)
+	local uid = player.UserId
+	if playerEndings[uid] then return playerEndings[uid] end
+	local map = {}
+	if endingsStore and uid > 0 then
+		local ok, raw = pcall(function() return endingsStore:GetAsync("u_" .. uid) end)
+		if ok and type(raw) == "table" then
+			for k, v in pairs(raw) do
+				if v == true and Data.ENDINGS and Data.ENDINGS[k] then
+					map[k] = true
+				end
+			end
+		end
+	end
+	playerEndings[uid] = map
+	return map
+end
+
+local function savePlayerEndings(uid)
+	if not endingsDirty[uid] or not endingsStore or uid <= 0 then return end
+	local map = playerEndings[uid]
+	if not map then return end
+	endingsDirty[uid] = nil
+	local snap = table.clone(map)
+	pcall(function() endingsStore:SetAsync("u_" .. uid, snap) end)
+end
+
+local function countUnlockedEndings(map)
+	local n = 0
+	for _, eid in ipairs(Data.ENDING_ORDER or {}) do
+		if map and map[eid] then n += 1 end
+	end
+	return n
+end
+
+for _, p in ipairs(Players:GetPlayers()) do task.spawn(loadPlayerEndings, p) end
+Players.PlayerAdded:Connect(function(p) task.spawn(loadPlayerEndings, p) end)
+game:BindToClose(function()
+	for _, p in ipairs(Players:GetPlayers()) do
+		task.spawn(savePlayerEndings, p.UserId)
+	end
+	task.wait(RunService:IsStudio() and 0.6 or 3)
+end)
 
 local function getRecord(player)
 	local r = winStreaks[player.UserId]
@@ -475,6 +542,9 @@ local function snapshot(s, dialogueText)
 	for _, rid in ipairs(Data.RULE_ORDER) do
 		if s.rules[rid] then table.insert(rulesList, rid) end
 	end
+	local pRatio = s.playerTox / math.max(1, s.playerLimit)
+	local kRatio = s.keeperTox / math.max(1, s.keeperLimit)
+	local canPact = (s.phase == "player_turn") and (not s.busy) and (s.round >= 2) and (pRatio >= 0.70) and (kRatio >= 0.70)
 	return {
 		tierId = s.tier.id,
 		tierName = s.tier.name,
@@ -496,6 +566,7 @@ local function snapshot(s, dialogueText)
 		pendingRule = s.pendingRule,
 		dialogue = dialogueText or s.lastDialogue,
 		busy = s.busy,
+		canPact = canPact,
 	}
 end
 
@@ -516,6 +587,7 @@ local runKeeperTurn
 local function pourRound(s, isFirstRound)
 	s.round += 1
 	s.roundTurnsTaken = 0
+	s.usedTrapThisRound = false
 	s.glasses = {}
 	local spiritumActive = s.rules.Spiritum == true
 	local heavyActive = s.rules.HeavyCup == true
@@ -573,7 +645,7 @@ end
 ---------------------------------------------------------------------------
 -- Victory / Defeat Resolution + Real Reliquary Gacha Roll!
 ---------------------------------------------------------------------------
-local function finishMatch(s, playerWon, reasonText)
+local function finishMatch(s, playerWon, reasonText, forcedEndingId)
 	if not s or not s.active then return end
 	s.phase = "gameover"
 	s.busy = false
@@ -589,12 +661,41 @@ local function finishMatch(s, playerWon, reasonText)
 	local gachaResult = nil
 	local gachaCooldownMsg = nil
 
+	-- Classify which of the 6 Kegare Cup Endings the player achieved!
+	local endingId = forcedEndingId
+	if not endingId then
+		if not playerWon then
+			endingId = "overload"
+		elseif s.spiritumDrunkByPlayer or (s.tier.id == "spiritum" and (s.rulesAccepted or 0) >= 2) then
+			endingId = "true_spiritum"
+		elseif s.playerTox <= 5 then
+			endingId = "flawless"
+		elseif s.wonByTrickCard or s.usedTrapThisRound then
+			endingId = "trickster"
+		else
+			endingId = "victor"
+		end
+	end
+
+	local endingDef = Data.getEnding(endingId)
+	local unlockedMap = loadPlayerEndings(player)
+	local isNewEnding = not unlockedMap[endingId]
+	local endingBonusYen = 0
+	local endingBonusXP = 0
+	if isNewEnding then
+		unlockedMap[endingId] = true
+		endingsDirty[player.UserId] = true
+		task.spawn(savePlayerEndings, player.UserId)
+		endingBonusYen = endingDef.bonusYen or 0
+		endingBonusXP = endingDef.bonusXP or 0
+	end
+
 	if playerWon then
 		rec.wins += 1
 		rec.streak += 1
 		local tier = s.tier
 		local canRollGacha = true
-		if tier.ante == 0 then
+		if tier.ante == 0 and not (endingId == "secret_pact" and isNewEnding) then
 			local left = freeCooldownLeft(player)
 			if left > 0 then
 				canRollGacha = false
@@ -611,25 +712,50 @@ local function finishMatch(s, playerWon, reasonText)
 			yenReward = tier.cooldownYen + s.bonusYen
 		end
 		xpReward = tier.winXP
-		if yenReward > 0 then addYen(player, yenReward) end
-		if xpReward > 0 then addXP(player, xpReward, "POTION ROULETTE VICTORY") end
 	else
 		rec.losses += 1
 		rec.streak = 0
 	end
 
-	local endLine = Data.pick(playerWon and Data.DIALOG.playerWin or Data.DIALOG.keeperWin)
-	pushState(s, endLine, {
+	local totalYen = yenReward + endingBonusYen
+	local totalXP = xpReward + endingBonusXP
+	if totalYen > 0 then addYen(player, totalYen) end
+	if totalXP > 0 then addXP(player, totalXP, "KEGARE CUP · " .. endingDef.title) end
+
+	local quoteLine = endingDef.quote or Data.pick(playerWon and Data.DIALOG.playerWin or Data.DIALOG.keeperWin)
+	if endingId == "overload" and s.bustedBySpiritum then
+		quoteLine = "SPIRITUM COMA!! Oh my stars, Level 9 hit you all at once! Here — warm cedar tea until the lanterns stop spinning!"
+	end
+
+	pushState(s, quoteLine, {
 		kind = "gameover",
 		playerWon = playerWon,
 		reason = reasonText,
-		yenReward = yenReward,
-		xpReward = xpReward,
+		yenReward = totalYen,
+		xpReward = totalXP,
 		gacha = gachaResult,
 		gachaCooldownMsg = gachaCooldownMsg,
 		streak = rec.streak,
 		wins = rec.wins,
 		losses = rec.losses,
+		ending = {
+			id = endingDef.id,
+			numeral = endingDef.numeral,
+			title = endingDef.title,
+			jp = endingDef.jp,
+			tag = endingDef.tag,
+			epilogue = endingDef.epilogue,
+			quote = quoteLine,
+			keeperAnim = endingDef.keeperAnim,
+			camPreset = endingDef.camPreset,
+			color = { endingDef.color.R, endingDef.color.G, endingDef.color.B },
+		},
+		isNewEnding = isNewEnding,
+		endingBonusYen = endingBonusYen,
+		endingBonusXP = endingBonusXP,
+		unlockedEndings = table.clone(unlockedMap),
+		unlockedCount = countUnlockedEndings(unlockedMap),
+		totalEndings = #(Data.ENDING_ORDER or {}),
 	})
 end
 
@@ -841,6 +967,11 @@ local function startMatch(player, tierId)
 		bonusYen = 0,
 		pendingRule = nil,
 		lastDialogue = "",
+		rulesAccepted = 0,
+		spiritumDrunkByPlayer = false,
+		wonByTrickCard = false,
+		usedTrapThisRound = false,
+		bustedBySpiritum = false,
 	}
 	sessions[player] = s
 	player:SetAttribute("InPotionRoulette", true)
@@ -896,6 +1027,10 @@ event.OnServerEvent:Connect(function(player, action, a1, a2)
 			halved = true
 		end
 		s.playerTox += eff
+		if g.isSpiritum or raw >= 9 then
+			s.spiritumDrunkByPlayer = true
+			if s.playerTox > s.playerLimit then s.bustedBySpiritum = true end
+		end
 
 		local m = keeperMood(s)
 		local dLine
@@ -974,6 +1109,7 @@ event.OnServerEvent:Connect(function(player, action, a1, a2)
 			-- Scrambles Keeper's knowledge of all remaining cups!
 			for _, sl in ipairs(rem) do s.glasses[sl].knownByKeeper = false end
 			table.remove(s.playerHand, handIdx)
+			s.usedTrapThisRound = true
 			pushState(s, Data.pickMood("cardSleightSwap", m), { kind = "card", actor = "player", cardId = cardId, slot = targetSlot, slotB = slotB })
 
 		elseif cardId == "DoublePour" then
@@ -982,6 +1118,7 @@ event.OnServerEvent:Connect(function(player, action, a1, a2)
 			table.remove(s.playerHand, handIdx)
 			g.potency *= 2
 			g.doubled = true
+			s.usedTrapThisRound = true
 			pushState(s, Data.pickMood("cardDoublePour", m), { kind = "card", actor = "player", cardId = cardId, slot = targetSlot })
 
 		elseif cardId == "KeepersToast" then
@@ -1009,6 +1146,7 @@ event.OnServerEvent:Connect(function(player, action, a1, a2)
 			task.delay(1.65, function()
 				if not s.active or s.phase == "gameover" then return end
 				if s.keeperTox > s.keeperLimit then
+					s.wonByTrickCard = true
 					finishMatch(s, true, ("Your Offering pushed The Keeper over her spirit limit (%d / %d)!"):format(s.keeperTox, s.keeperLimit))
 				else
 					-- Keeper drank your chosen cup INSTEAD OF YOU, so your turn is complete and now Keeper takes her own turn!
@@ -1016,6 +1154,22 @@ event.OnServerEvent:Connect(function(player, action, a1, a2)
 				end
 			end)
 		end
+
+	elseif action == "midnightPact" and s.phase == "player_turn" then
+		local pRatio = s.playerTox / math.max(1, s.playerLimit)
+		local kRatio = s.keeperTox / math.max(1, s.keeperLimit)
+		if s.round < 2 or pRatio < 0.70 or kRatio < 0.70 then
+			event:FireClient(player, "toast", "Both you and The Keeper must reach 70%+ overload (Round 2+) for a Midnight Pact!")
+			return
+		end
+		s.busy = true
+		s.phase = "resolving"
+		pushState(s, "Raising your cup for peace instead of fighting...? Hehe. Under the shrine lanterns — Kanpai, traveler!", { kind = "pactToast" })
+		task.delay(1.55, function()
+			if s.active and s.phase ~= "gameover" then
+				finishMatch(s, true, "You and The Keeper sealed a Midnight Pact under the glowing shrine lanterns!", "secret_pact")
+			end
+		end)
 
 	elseif action == "ruleChoice" and s.phase == "rule_offer" then
 		local accept = (a1 == true)
@@ -1025,6 +1179,7 @@ event.OnServerEvent:Connect(function(player, action, a1, a2)
 
 		if accept then
 			s.rules[rid] = true
+			s.rulesAccepted = (s.rulesAccepted or 0) + 1
 			s.bonusYen += (rDef.winBonusYen or 1000)
 			if rid == "ThinBlood" then
 				s.playerLimit = math.max(8, s.playerLimit - 2)
@@ -1076,6 +1231,7 @@ infoFn.OnServerInvoke = function(player)
 		caseOdds[tid] = c and c.odds or {}
 	end
 	local kMeta = playerKeeperMeta[player]
+	local unlockedMap = loadPlayerEndings(player)
 	return {
 		yen = tonumber(player:GetAttribute("Yen")) or 0,
 		freeGachaCooldown = freeCooldownLeft(player),
@@ -1087,6 +1243,9 @@ infoFn.OnServerInvoke = function(player)
 		keeperName = kMeta and kMeta.name or Data.DEFAULT_KEEPER_NAME,
 		keeperRig = kMeta and kMeta.rig or "R15",
 		keeperIsCustom = (kMeta ~= nil and kMeta.isCustom == true),
+		unlockedEndings = table.clone(unlockedMap),
+		unlockedCount = countUnlockedEndings(unlockedMap),
+		totalEndings = #(Data.ENDING_ORDER or {}),
 	}
 end
 
@@ -1108,6 +1267,8 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	endSession(player)
+	savePlayerEndings(player.UserId)
+	playerEndings[player.UserId] = nil
 	actionRate[player] = nil
 	keeperSwapCd[player] = nil
 	playerKeeperMeta[player] = nil

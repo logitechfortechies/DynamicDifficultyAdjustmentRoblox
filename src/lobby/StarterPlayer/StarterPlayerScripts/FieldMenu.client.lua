@@ -1,7 +1,10 @@
 -- FieldMenu
 local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 --
--- RE-style full-screen menu with three pages:
+-- RE-style full-screen menu. [Tab] opens it on your ITEMS and closes it again from any page;
+-- [M] opens it on the MAP. Q / E step through the pages.
+--   ITEMS     the attache case (Modules.FieldItems, Dec 22 2026)
+--   SETTINGS  the same settings as the title screen
 --   FILES     notes, logs and letters found in the ward (WardFiles keeps the
 --             collection; [Enter] or clicking a selected file opens the reader).
 --   MAP       Shimokawa Ward from above (baked into Modules.MapData by the map
@@ -10,10 +13,7 @@ local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("Horr
 --   CRAFTING  recipe tree + crafting list with on-hand counts. The inventory's
 --             CRAFT tab opens it. Crafting is validated by the server
 --             (ItemUseServer) and mirrored into _G.INVENTORY like before.
--- ITEMS in the tab bar goes back to the inventory panel.
---
 -- Map: drag to move, mouse wheel / + - to zoom, [H] current location.
--- Pages: click the tabs or use the arrow keys. Close: [M], [Backspace], [Esc].
 
 local Players            = game:GetService("Players")
 local RunService         = game:GetService("RunService")
@@ -33,24 +33,23 @@ local MapData      = require(Modules:WaitForChild("MapData"))
 local ItemRegistry = require(Modules:WaitForChild("ItemRegistry"))
 local ItemPayload  = require(Modules:WaitForChild("ItemPayload"))
 local craftRemote  = HG:WaitForChild("Remotes"):WaitForChild("CraftItem")
+local MK           = require(Modules:WaitForChild("MenuKit"))
+local FieldItems   = require(Modules:WaitForChild("FieldItems"))
+local FieldCraft   = require(Modules:WaitForChild("FieldCraft"))
+-- the map is of the ward: there is nothing on it for you while you are in the Sanctuary
+local IS_LOBBY     = require(Modules:WaitForChild("PlaceConfig")).isLobby()
+local IS_ROAD      = not IS_LOBBY and require(Modules.PlaceConfig).matchMode() == "Endless" -- Tokyo Death Highway: the MAP page is the road
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
 local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
 local function oswald(w) return Font.new(OSWALD, w or Enum.FontWeight.Medium) end
 local function gotham(w) return Font.new(GOTHAM, w or Enum.FontWeight.Regular) end
 
-local BONE   = Color3.fromRGB(232, 224, 210)
-local SOFT   = Color3.fromRGB(180, 176, 168)
-local DIM    = Color3.fromRGB(116, 118, 122)
-local FAINT  = Color3.fromRGB(62, 64, 68)
-local LINE   = Color3.fromRGB(150, 154, 158)
-local INK    = Color3.fromRGB(7, 8, 10)
-local PANEL  = Color3.fromRGB(13, 14, 16)
-local AMBER  = Color3.fromRGB(255, 196, 70)
-local RED    = Color3.fromRGB(226, 64, 52)
-local GREEN  = Color3.fromRGB(120, 200, 140)
-local CYAN   = Color3.fromRGB(110, 190, 220)
-local ORANGE = Color3.fromRGB(232, 128, 80)
+-- the shared palette (MenuKit.C)
+local BONE, SOFT, DIM, FAINT, LINE = MK.C.BONE, MK.C.SOFT, MK.C.DIM, MK.C.FAINT, MK.C.LINE
+local INK, PANEL, AMBER, RED, GREEN, CYAN = MK.C.INK, MK.C.PANEL, MK.C.AMBER, MK.C.RED, MK.C.GREEN, MK.C.CYAN
+local ACCENT = MK.C.ACCENT
+local ORANGE = Color3.fromRGB(202, 122, 84)
 
 local SND_HOVER = "rbxassetid://119354387183704"
 local SND_CLICK = "rbxassetid://135724757332905"
@@ -94,7 +93,7 @@ local function text(parent, t, p)
 	l.BackgroundTransparency = 1
 	l.Text = t or ""
 	l.FontFace = p.font or gotham()
-	l.TextSize = p.size or 16
+	l.TextSize = math.max(p.size or 16, MK.MIN_TEXT)
 	l.TextColor3 = p.color or BONE
 	l.TextXAlignment = p.x or Enum.TextXAlignment.Left
 	l.TextYAlignment = p.y or Enum.TextYAlignment.Center
@@ -192,44 +191,58 @@ camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 
 local blur = Lighting:FindFirstChild("FieldMenuBlur") or new("BlurEffect", { Name = "FieldMenuBlur", Size = 0, Enabled = false, Parent = Lighting })
 
--- objective, top-left
-local objBox = frame(root, { Name = "Objective", Position = UDim2.fromOffset(64, 30), Size = UDim2.fromOffset(1100, 96), BackgroundTransparency = 1 })
-local objIcon = frame(objBox, { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(4, 16), Rotation = 45, BackgroundTransparency = 1 })
+-- objective: on the map, where you need it (parented to the map window below)
+local objBox = frame(root, { Name = "Objective", Position = UDim2.fromOffset(16, 16), Size = UDim2.fromOffset(620, 100), BackgroundColor3 = INK, BackgroundTransparency = 0.12 })
+frame(objBox, { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = ACCENT })
+local objIcon = frame(objBox, { Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(22, 20), Rotation = 45, BackgroundTransparency = 1 })
 local objIconStroke = stroke(objIcon, BONE, 0, 1.5)
-local objTitle = text(objBox, "", { font = oswald(), size = 26, sz = UDim2.fromOffset(1000, 34), pos = UDim2.fromOffset(28, 4) })
+local objTitle = text(objBox, "", { font = oswald(), size = 26, sz = UDim2.fromOffset(560, 34), pos = UDim2.fromOffset(48, 8) })
+objTitle.TextTruncate = Enum.TextTruncate.AtEnd
 local objSteps = {}
 for i = 1, 2 do
-	objSteps[i] = text(objBox, "", { size = 17, color = SOFT, sz = UDim2.fromOffset(1000, 24), pos = UDim2.fromOffset(28, 40 + (i - 1) * 25) })
+	objSteps[i] = text(objBox, "", { size = 17, color = SOFT, sz = UDim2.fromOffset(560, 24), pos = UDim2.fromOffset(48, 42 + (i - 1) * 25) })
+	objSteps[i].TextTruncate = Enum.TextTruncate.AtEnd
 end
 
--- tab bar, top-right
-local tabBar = frame(root, { Name = "Tabs", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(1856, 32), Size = UDim2.fromOffset(680, 70), BackgroundTransparency = 1 })
-local TABS = { "map", "items", "craft", "files" }
-local TAB_LABEL = { map = "MAP", items = "ITEMS", craft = "CRAFTING", files = "FILES" }
+-- tab bar, top: Q [ITEMS] [CRAFTING] [MAP] [FILES] [SETTINGS] E
+local KeyCapUI = require(Modules:WaitForChild("KeyCapUI"))
+local tabBar = frame(root, { Name = "Tabs", Position = UDim2.fromOffset(150, 50), Size = UDim2.fromOffset(1300, 60), BackgroundTransparency = 1 })
+new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 44), SortOrder = Enum.SortOrder.LayoutOrder, Parent = tabBar })
+local TABS = IS_LOBBY and { "items", "craft", "files", "settings" } or { "items", "craft", "map", "files", "settings" }
+local TAB_LABEL = { map = "MAP", items = "ITEMS", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
 local tabButtons = {}
-local prevBtn = button(tabBar, "\u{2039}", { font = gotham(Enum.FontWeight.Bold), size = 30, color = DIM, bgT = 1, sz = UDim2.fromOffset(40, 44) })
-local nextBtn = button(tabBar, "\u{203A}", { font = gotham(Enum.FontWeight.Bold), size = 30, color = DIM, bgT = 1, sz = UDim2.fromOffset(40, 44), pos = UDim2.fromOffset(640, 0) })
+local prevBtn = KeyCapUI.make(tabBar, "Q", 32, { button = true })
+prevBtn.LayoutOrder = 0
+local nextBtn = KeyCapUI.make(tabBar, "E", 32, { button = true })
+nextBtn.LayoutOrder = 99
 for i, id in ipairs(TABS) do
-	local b = button(tabBar, TAB_LABEL[id], { font = oswald(), size = 22, color = DIM, bgT = 1, sz = UDim2.fromOffset(150, 44), pos = UDim2.fromOffset(40 + (i - 1) * 150, 0) })
+	local b = button(tabBar, MK.track(TAB_LABEL[id]), { font = oswald(Enum.FontWeight.Bold), size = 32, color = DIM, bgT = 1, sz = UDim2.fromOffset(0, 60) })
+	b.AutomaticSize = Enum.AutomaticSize.X
+	b.LayoutOrder = i
 	b.Name = id
-	frame(b, { Name = "Under", Size = UDim2.fromOffset(54, 2), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 2), BackgroundColor3 = BONE, Visible = false })
+	frame(b, { Name = "Under", Size = UDim2.new(1, 0, 0, 4), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = ACCENT, Visible = false })
 	tabButtons[id] = b
 end
-text(tabBar, "ARROW KEYS TO SWITCH", { size = 11, color = FAINT, font = gotham(Enum.FontWeight.Bold), sz = UDim2.fromOffset(680, 14), pos = UDim2.fromOffset(0, 54), x = Enum.TextXAlignment.Center })
+frame(root, { Name = "TabRule", Position = UDim2.fromOffset(150, 111), Size = UDim2.fromOffset(1620, 1), BackgroundColor3 = LINE, BackgroundTransparency = 0.8 })
+-- yen, top right (the same place on every screen)
+local yenBig = text(root, "", { font = oswald(), size = 40, color = AMBER, sz = UDim2.fromOffset(400, 48), pos = UDim2.fromOffset(1770, 56), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right })
 
--- footer
-local footer = text(root, "", { size = 15, color = DIM, sz = UDim2.fromOffset(1400, 22), pos = UDim2.fromOffset(1856, 1038), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right })
-local closeBtn = button(root, "\u{00D7}  CLOSE", { size = 15, color = SOFT, bgT = 1, sz = UDim2.fromOffset(120, 30), pos = UDim2.fromOffset(64, 1038), anchor = Vector2.new(0, 0.5) })
-closeBtn.TextXAlignment = Enum.TextXAlignment.Left
+-- footer: [TAB] BACK, then this page's keys
+local setHints = MK.footer(root, {}, function() if _G.CloseFieldMenu then _G.CloseFieldMenu() end end)
 
 local pageMap = frame(root, { Name = "MapPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
 local pageCraft = frame(root, { Name = "CraftPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 local pageFiles = frame(root, { Name = "FilesPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
+local pageItems = frame(root, { Name = "ItemsPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
+local pageSettings = frame(root, { Name = "SettingsPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
+local settingsScroll = new("ScrollingFrame", { Name = "Scroll", Position = UDim2.fromOffset(150, 140), Size = UDim2.fromOffset(1620, 825), BackgroundTransparency = 1,
+	BorderSizePixel = 0, ScrollBarThickness = 7, ScrollBarImageColor3 = BONE, ScrollingDirection = Enum.ScrollingDirection.Y, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+	ElasticBehavior = Enum.ElasticBehavior.Never, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = pageSettings })
 
 ---------------------------------------------------------------------------
 -- MAP page
 ---------------------------------------------------------------------------
-local WIN = { x = 214, y = 132, w = 1480, h = 860 }
+local WIN = { x = 150, y = 136, w = 1560, h = 826 }
 local win = frame(pageMap, { Name = "MapWindow", Position = UDim2.fromOffset(WIN.x, WIN.y), Size = UDim2.fromOffset(WIN.w, WIN.h),
 	BackgroundColor3 = Color3.fromRGB(9, 10, 12), ClipsDescendants = true, Active = true })
 stroke(win, LINE, 0.55)
@@ -240,6 +253,9 @@ for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
 	frame(pageMap, { Size = UDim2.fromOffset(2, 22), Position = UDim2.fromOffset(c[1] == 0 and ox or ox - 2, c[2] == 0 and oy or oy - 22), BackgroundColor3 = BONE, BackgroundTransparency = 0.3 })
 end
 
+objBox.Parent = win
+objBox.ZIndex = 40
+for _, d in ipairs(objBox:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex = 41 end end
 local content = frame(win, { Name = "Content", BackgroundColor3 = MAP_BASE })
 local markerLayer = frame(content, { Name = "Markers", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 20 })
 
@@ -280,13 +296,13 @@ local function buildMap()
 		new("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 7), Parent = t })
 	end
 end
-task.delay(4, buildMap)
+if not IS_LOBBY and not IS_ROAD then task.delay(4, buildMap) end
 
 -- window furniture (on its own plate: the baked map runs under this corner)
 local titlePlate = frame(win, { Name = "TitlePlate", Position = UDim2.new(0, 12, 1, -78), Size = UDim2.fromOffset(300, 66), BackgroundColor3 = INK, ZIndex = 39 })
 stroke(titlePlate, LINE, 0.75)
 text(win, "SHIMOKAWA WARD", { font = oswald(), size = 30, transp = 0.1, sz = UDim2.fromOffset(500, 36), pos = UDim2.new(0, 22, 1, -66), z = 40 })
-text(win, "AREA MAP   \u{00B7}   GRID 50 STUDS", { font = gotham(Enum.FontWeight.Bold), size = 12, color = DIM, sz = UDim2.fromOffset(500, 18), pos = UDim2.new(0, 24, 1, -30), z = 40 })
+text(win, "ONE SQUARE IS 12 METRES", { font = gotham(Enum.FontWeight.Bold), size = 12, color = DIM, sz = UDim2.fromOffset(500, 18), pos = UDim2.new(0, 24, 1, -30), z = 40 })
 
 local statusBox = frame(win, { Name = "Status", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Size = UDim2.fromOffset(250, 92),
 	BackgroundColor3 = INK, BackgroundTransparency = 0, ZIndex = 40 })
@@ -298,7 +314,7 @@ local function statusRow(i, name)
 end
 local stRound = statusRow(1, "ROUND")
 local stThreat = statusRow(2, "NOISE")
-local stEvac = statusRow(3, "EVAC")
+local stEvac = statusRow(3, "WAYS HOME")
 
 -- marker glyphs (also used by the legend)
 local function glyph(kind, parent, z)
@@ -323,8 +339,8 @@ local function glyph(kind, parent, z)
 	return f
 end
 
-local LEGEND = { { "you", "You" }, { "squad", "Squad" }, { "evac", "Extraction" }, { "supply", "Supply crate" },
-	{ "medical", "Medical cabinet" }, { "weapon", "Munitions case" }, { "searched", "Searched" }, { "bag", "Dropped bag" } }
+local LEGEND = { { "you", "You" }, { "squad", "Squad" }, { "evac", "Way home" }, { "supply", "Supply crate" },
+	{ "medical", "Medical cabinet" }, { "weapon", "Weapon case" }, { "searched", "Searched" }, { "bag", "Dropped bag" } }
 local legend = frame(win, { Name = "Legend", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), Size = UDim2.fromOffset(200, 16 + #LEGEND * 24),
 	BackgroundColor3 = INK, BackgroundTransparency = 0, ZIndex = 40 })
 stroke(legend, LINE, 0.75)
@@ -336,7 +352,7 @@ for i, e in ipairs(LEGEND) do
 end
 
 -- zoom column
-local zoomCol = frame(pageMap, { Position = UDim2.fromOffset(WIN.x + WIN.w + 30, WIN.y + 150), Size = UDim2.fromOffset(40, 430), BackgroundTransparency = 1 })
+local zoomCol = frame(pageMap, { Position = UDim2.fromOffset(WIN.x + WIN.w + 20, WIN.y + 150), Size = UDim2.fromOffset(40, 430), BackgroundTransparency = 1 })
 text(zoomCol, "IN", { size = 12, color = DIM, font = gotham(Enum.FontWeight.Bold), sz = UDim2.fromOffset(40, 16), x = Enum.TextXAlignment.Center })
 local zoomInBtn = button(zoomCol, "+", { size = 20, sz = UDim2.fromOffset(32, 32), pos = UDim2.fromOffset(4, 22) })
 stroke(zoomInBtn, LINE, 0.6)
@@ -465,10 +481,10 @@ local function refreshMarkers()
 	end
 	if player:GetAttribute("InGame") == true then
 		if calling then
-			stEvac.Text = "INBOUND " .. mmss((calling:GetAttribute("EndsAt") or 0) - now())
+			stEvac.Text = "COMING " .. mmss((calling:GetAttribute("EndsAt") or 0) - now())
 			stEvac.TextColor3 = RED
 		else
-			stEvac.Text = ready .. " / " .. total .. " READY"
+			stEvac.Text = ready .. " OPEN"
 			stEvac.TextColor3 = ready > 0 and BONE or DIM
 		end
 		stRound.Text = tostring(workspace:GetAttribute("SurvivalRound") or 0)
@@ -486,7 +502,7 @@ local function refreshMarkers()
 		stRound.Text = "SANCTUARY"
 		stThreat.Text = "SAFE"
 		stThreat.TextColor3 = GREEN
-		stEvac.Text = total .. " SITES"
+		stEvac.Text = total .. " PLACES"
 		stEvac.TextColor3 = BONE
 	end
 
@@ -554,341 +570,23 @@ local function refreshMarkers()
 end
 
 ---------------------------------------------------------------------------
--- CRAFTING page
----------------------------------------------------------------------------
-local recipes = ItemRegistry.Recipes or {}
-local selected, amount = 1, 1
-local statusMsg, statusUntil, statusColor = nil, 0, SOFT
-
-local function GRID() return _G.INVENTORY_SLOTS or 15 end
-
-local function have(id)
-	local t = 0
-	local inv = _G.INVENTORY or {}
-	for i = 1, GRID() do
-		local s = inv[i]
-		if s and s.id == id then t += tonumber(s.quantity) or 1 end
-	end
-	return t
-end
-
-local function maxTimes(r)
-	local m = math.huge
-	for _, ing in ipairs(r.ingredients) do m = math.min(m, math.floor(have(ing.id) / ing.quantity)) end
-	return m == math.huge and 0 or m
-end
-
-local function maxStackOf(id)
-	local reg = ItemRegistry.get(id)
-	if not reg or not reg.stackable then return 1 end
-	return math.max(1, math.floor(tonumber(reg.maxStack) or 10))
-end
-
--- Works out the inventory after one craft (ingredients out, result stacked in
--- the same way pickups stack). Returns the new slot list, or nil + reason.
-local function planCraft(r)
-	local inv = _G.INVENTORY or {}
-	local slots = {}
-	for i = 1, GRID() do
-		local s = inv[i]
-		slots[i] = s and { id = s.id, q = tonumber(s.quantity) or 1, max = tonumber(s.maxStack) or maxStackOf(s.id) } or false
-	end
-	for _, ing in ipairs(r.ingredients) do
-		local rem = ing.quantity
-		for i = GRID(), 1, -1 do
-			local s = slots[i]
-			if s and s.id == ing.id and rem > 0 then
-				local take = math.min(s.q, rem)
-				s.q -= take
-				rem -= take
-				if s.q <= 0 then slots[i] = false end
-			end
-		end
-		if rem > 0 then return nil, "materials" end
-	end
-	local id, q = r.result.id, r.result.quantity
-	local max = maxStackOf(id)
-	local reg = ItemRegistry.get(id)
-	if reg and reg.stackable then
-		for i = 1, GRID() do
-			local s = slots[i]
-			if q <= 0 then break end
-			if s and s.id == id and s.q < s.max then
-				local add = math.min(q, s.max - s.q)
-				s.q += add
-				q -= add
-			end
-		end
-	end
-	while q > 0 do
-		local empty
-		for i = 1, GRID() do if not slots[i] then empty = i break end end
-		if not empty then return nil, "room" end
-		local add = math.min(q, max)
-		slots[empty] = { id = id, q = add, max = max, new = true }
-		q -= add
-	end
-	return slots
-end
-
-local function applyPlan(slots)
-	local inv = _G.INVENTORY
-	for i = 1, GRID() do
-		local s = slots[i]
-		if not s then
-			inv[i] = nil
-		elseif s.new or not inv[i] or inv[i].id ~= s.id then
-			local item = ItemPayload.build(s.id, s.q)
-			if item then item.maxStack = s.max end
-			inv[i] = item
-		else
-			inv[i].quantity = s.q
-		end
-	end
-end
-
--- left: recipe tree
-local recipePanel = frame(pageCraft, { Name = "Recipe", Position = UDim2.fromOffset(214, 150), Size = UDim2.fromOffset(800, 800), BackgroundColor3 = PANEL, BackgroundTransparency = 0.15 })
-stroke(recipePanel, LINE, 0.6)
-text(recipePanel, "RECIPE", { size = 13, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.fromOffset(18, 9), sz = UDim2.fromOffset(200, 18) })
-frame(recipePanel, { Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = FAINT })
-local tree = frame(recipePanel, { Name = "Tree", Position = UDim2.fromOffset(20, 52), Size = UDim2.fromOffset(760, 430), BackgroundTransparency = 1, ClipsDescendants = true })
-for gx = 0, 760, 38 do frame(tree, { Size = UDim2.new(0, 1, 1, 0), Position = UDim2.fromOffset(gx, 0), BackgroundColor3 = BONE, BackgroundTransparency = 0.95 }) end
-for gy = 0, 430, 38 do frame(tree, { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, gy), BackgroundColor3 = BONE, BackgroundTransparency = 0.95 }) end
-
-local function node(w, h)
-	local n = frame(tree, { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Color3.fromRGB(20, 21, 24), ZIndex = 3 })
-	local s = stroke(n, LINE, 0.55)
-	local img = new("ImageLabel", { Size = UDim2.fromOffset(h - 30, h - 30), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-		BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 4, Parent = n })
-	local qty = text(n, "", { size = 20, font = gotham(Enum.FontWeight.Medium), anchor = Vector2.new(1, 1), pos = UDim2.new(1, -8, 1, -4), sz = UDim2.fromOffset(100, 24), x = Enum.TextXAlignment.Right, z = 5 })
-	return { frame = n, stroke = s, img = img, qty = qty }
-end
-
-local resultNode = node(170, 130)
-resultNode.frame.Position = UDim2.fromOffset(380, 24)
-local lineDown = frame(tree, { Size = UDim2.fromOffset(2, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(380, 154), BackgroundColor3 = BONE, BackgroundTransparency = 0.35, ZIndex = 2 })
-local lineAcross = frame(tree, { Size = UDim2.fromOffset(2, 2), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(380, 204), BackgroundColor3 = BONE, BackgroundTransparency = 0.35, ZIndex = 2 })
-local plus = text(tree, "+", { size = 22, font = gotham(Enum.FontWeight.Bold), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(380, 204), sz = UDim2.fromOffset(26, 26), x = Enum.TextXAlignment.Center, z = 3 })
-plus.BackgroundTransparency = 0
-plus.BackgroundColor3 = PANEL
-local ingNodes = {}
-for i = 1, 3 do
-	local nd = node(150, 116)
-	nd.drop = frame(tree, { Size = UDim2.fromOffset(2, 40), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = BONE, BackgroundTransparency = 0.35, ZIndex = 2 })
-	nd.count = text(tree, "", { size = 24, font = gotham(Enum.FontWeight.Medium), rich = true, anchor = Vector2.new(0.5, 0), sz = UDim2.fromOffset(200, 30), x = Enum.TextXAlignment.Center, z = 3 })
-	nd.name = text(tree, "", { size = 14, color = SOFT, anchor = Vector2.new(0.5, 0), sz = UDim2.fromOffset(200, 20), x = Enum.TextXAlignment.Center, z = 3 })
-	ingNodes[i] = nd
-end
-
-local descBox = frame(recipePanel, { Position = UDim2.fromOffset(20, 500), Size = UDim2.fromOffset(760, 280), BackgroundColor3 = INK, BackgroundTransparency = 0.3 })
-stroke(descBox, LINE, 0.75)
-local dName = text(descBox, "", { font = oswald(), size = 28, pos = UDim2.fromOffset(22, 16), sz = UDim2.fromOffset(716, 36) })
-local dDesc = text(descBox, "", { size = 18, color = SOFT, wrap = true, y = Enum.TextYAlignment.Top, pos = UDim2.fromOffset(22, 62), sz = UDim2.fromOffset(716, 140) })
-local dInfo = text(descBox, "", { size = 15, color = DIM, pos = UDim2.fromOffset(22, 236), sz = UDim2.fromOffset(716, 24) })
-
--- right: crafting list
-local listPanel = frame(pageCraft, { Name = "List", Position = UDim2.fromOffset(1086, 150), Size = UDim2.fromOffset(620, 630), BackgroundTransparency = 1 })
-text(listPanel, "CRAFTING", { size = 13, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.fromOffset(8, 0), sz = UDim2.fromOffset(300, 30) })
-text(listPanel, "ON HAND", { size = 13, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.new(1, -14, 0, 0), anchor = Vector2.new(1, 0), sz = UDim2.fromOffset(200, 30), x = Enum.TextXAlignment.Right })
-frame(listPanel, { Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = LINE, BackgroundTransparency = 0.6 })
-local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 1, -46), BackgroundTransparency = 1, BorderSizePixel = 0,
-	ScrollBarThickness = 4, ScrollBarImageColor3 = LINE, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = listPanel })
-new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll })
-
--- list order: recipes for the same item sit together (9mm from powder, then 9mm from Kegare),
--- in the order each item first appears. `selected` stays a Recipes index (the server's key).
-local firstSeen = {}
-for i, r in ipairs(recipes) do if not firstSeen[r.result.id] then firstSeen[r.result.id] = i end end
-local order = {}
-for i in ipairs(recipes) do order[i] = i end
-table.sort(order, function(a, b)
-	local fa, fb = firstSeen[recipes[a].result.id], firstSeen[recipes[b].result.id]
-	if fa ~= fb then return fa < fb end
-	return a < b
-end)
-local orderPos = {}
-for p, i in ipairs(order) do orderPos[i] = p end
-local function ingredientLine(r)
-	local parts = {}
-	for _, ing in ipairs(r.ingredients) do
-		local ireg = ItemRegistry.get(ing.id)
-		table.insert(parts, (ireg and ireg.name or ing.id) .. " \u{00D7}" .. ing.quantity)
-	end
-	return table.concat(parts, "   +   ")
-end
-
-local rows = {}
-local selectRecipe -- forward
-for i, r in ipairs(recipes) do
-	local reg = ItemRegistry.get(r.result.id)
-	local row = new("TextButton", { Name = "Recipe" .. i, Size = UDim2.new(1, -10, 0, 66), BackgroundColor3 = Color3.fromRGB(18, 19, 22),
-		AutoButtonColor = false, Text = "", LayoutOrder = orderPos[i], BorderSizePixel = 0, Parent = scroll })
-	local rs = stroke(row, FAINT)
-	local ready = frame(row, { Name = "Ready", Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = AMBER, Visible = false }) -- craftable now
-	local iconBg = frame(row, { Position = UDim2.fromOffset(8, 7), Size = UDim2.fromOffset(52, 52), BackgroundColor3 = INK })
-	local img = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Parent = iconBg })
-	setIcon(img, reg and reg.icon)
-	local label = (reg and reg.name or r.result.id) .. (r.result.quantity > 1 and ("  \u{00D7}" .. r.result.quantity) or "")
-	local nm = text(row, label, { size = 20, font = gotham(Enum.FontWeight.Medium), pos = UDim2.fromOffset(74, 9), sz = UDim2.new(1, -170, 0, 26) })
-	local sub = text(row, ingredientLine(r), { size = 14, color = DIM, pos = UDim2.fromOffset(74, 36), sz = UDim2.new(1, -170, 0, 20) })
-	local handBox = frame(row, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(78, 50), BackgroundColor3 = INK })
-	stroke(handBox, FAINT)
-	local hand = text(handBox, "0", { size = 22, font = gotham(Enum.FontWeight.Medium), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center })
-	rows[i] = { row = row, stroke = rs, img = img, name = nm, hand = hand, sub = sub, ready = ready }
-	row.MouseEnter:Connect(function() if selected ~= i then sound(SND_HOVER, 0.15) end end)
-	row.Activated:Connect(function() sound(SND_CLICK, 0.3); selectRecipe(i) end)
-end
-
-local ctl = frame(pageCraft, { Position = UDim2.fromOffset(1086, 806), Size = UDim2.fromOffset(620, 144), BackgroundTransparency = 1 })
-local amtBox = frame(ctl, { Size = UDim2.fromOffset(200, 58), BackgroundColor3 = PANEL })
-stroke(amtBox, LINE, 0.6)
-local amtMinus = button(amtBox, "\u{2039}", { size = 28, color = SOFT, bgT = 1, sz = UDim2.fromOffset(50, 58) })
-local amtText = text(amtBox, "\u{00D7}1", { size = 24, font = gotham(Enum.FontWeight.Bold), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center })
-local amtPlus = button(amtBox, "\u{203A}", { size = 28, color = SOFT, bgT = 1, sz = UDim2.fromOffset(50, 58), pos = UDim2.fromOffset(150, 0) })
-local craftBtn = button(ctl, "CRAFT", { font = oswald(), size = 26, bg = Color3.fromRGB(44, 46, 50), sz = UDim2.fromOffset(404, 58), pos = UDim2.fromOffset(216, 0) })
-local craftStroke = stroke(craftBtn, BONE, 0.3)
-local craftHint = text(ctl, "Select an item to craft.", { size = 17, color = SOFT, pos = UDim2.fromOffset(0, 72), sz = UDim2.fromOffset(620, 26), x = Enum.TextXAlignment.Right })
-
-local function refreshCraft()
-	for i, r in ipairs(recipes) do
-		local row = rows[i]
-		local can = maxTimes(r) > 0
-		row.hand.Text = tostring(have(r.result.id))
-		row.name.TextColor3 = can and BONE or Color3.fromRGB(104, 104, 108)
-		row.img.ImageTransparency = can and 0 or 0.55
-		row.ready.Visible = can
-		row.sub.TextColor3 = can and SOFT or Color3.fromRGB(84, 86, 90)
-		local sel = i == selected
-		row.row.BackgroundColor3 = sel and Color3.fromRGB(40, 42, 47) or Color3.fromRGB(18, 19, 22)
-		row.stroke.Color = sel and BONE or FAINT
-		row.stroke.Transparency = sel and 0.15 or 0
-	end
-	local r = recipes[selected]
-	if not r then return end
-	local reg = ItemRegistry.get(r.result.id)
-	setIcon(resultNode.img, reg and reg.icon)
-	resultNode.qty.Text = r.result.quantity > 1 and ("\u{00D7}" .. r.result.quantity) or ""
-	local n = #r.ingredients
-	local minx, maxx = math.huge, -math.huge
-	for i, nd in ipairs(ingNodes) do
-		local ing = r.ingredients[i]
-		local vis = ing ~= nil
-		nd.frame.Visible = vis
-		nd.drop.Visible = vis
-		nd.count.Visible = vis
-		nd.name.Visible = vis
-		if vis then
-			local x = 380 + (i - (n + 1) / 2) * 220
-			minx, maxx = math.min(minx, x), math.max(maxx, x)
-			nd.frame.Position = UDim2.fromOffset(x, 244)
-			nd.drop.Position = UDim2.fromOffset(x, 204)
-			nd.count.Position = UDim2.fromOffset(x, 366)
-			nd.name.Position = UDim2.fromOffset(x, 398)
-			local ireg = ItemRegistry.get(ing.id)
-			setIcon(nd.img, ireg and ireg.icon)
-			nd.name.Text = ireg and ireg.name or ing.id
-			local h = have(ing.id)
-			local ok = h >= ing.quantity
-			nd.count.Text = ('<font color="%s">%d</font><font color="#74767A">  /  %d</font>'):format(ok and "#E8E0D2" or "#E24034", h, ing.quantity) -- have / need, like RE
-			nd.stroke.Color = ok and LINE or RED
-			nd.drop.BackgroundColor3 = ok and BONE or RED
-		end
-	end
-	lineAcross.Size = UDim2.fromOffset(math.max(2, maxx - minx + 2), 2)
-	lineAcross.Position = UDim2.fromOffset((minx + maxx) / 2, 204)
-	plus.Visible = n > 1
-
-	local times = maxTimes(r)
-	dName.Text = reg and reg.name or r.result.id
-	dDesc.Text = reg and reg.description or ""
-	dInfo.Text = ("Makes %d   \u{00B7}   On hand %d   \u{00B7}   Enough materials for %d"):format(r.result.quantity, have(r.result.id), times)
-
-	amount = math.clamp(amount, 1, math.max(1, times))
-	amtText.Text = "\u{00D7}" .. amount
-	local plan = times > 0 and planCraft(r)
-	local can = plan ~= nil and plan ~= false
-	resultNode.stroke.Color = can and BONE or LINE
-	craftBtn.Text = can and (amount > 1 and ("CRAFT  \u{00D7}" .. amount) or "CRAFT") or (times == 0 and "MISSING MATERIALS" or "NO ROOM")
-	craftBtn.TextColor3 = can and BONE or DIM
-	craftBtn.BackgroundColor3 = can and Color3.fromRGB(44, 46, 50) or PANEL
-	craftStroke.Color = can and BONE or FAINT
-	if statusMsg and os.clock() < statusUntil then
-		craftHint.Text = statusMsg
-		craftHint.TextColor3 = statusColor
-	else
-		craftHint.TextColor3 = SOFT
-		craftHint.Text = can and "Select an item to craft." or (times == 0 and "You need more materials for this." or "Make room in your inventory first.")
-	end
-end
-
-selectRecipe = function(i)
-	if not recipes[i] then return end
-	selected = i
-	amount = 1
-	refreshCraft()
-end
-
-local function setStatus(msg, color)
-	statusMsg, statusUntil, statusColor = msg, os.clock() + 3, color or SOFT
-end
-
-local function doCraft()
-	local r = recipes[selected]
-	if not r then return end
-	local made, why = 0, nil
-	for _ = 1, math.max(1, amount) do
-		local plan, reason = planCraft(r)
-		if not plan then why = reason break end
-		applyPlan(plan)
-		made += 1
-	end
-	-- one request for the whole batch (server re-checks and applies it): the server
-	-- rate-limits crafts, so one request per item dropped all but the first
-	if made > 0 then craftRemote:FireServer(selected, made) end
-	local reg = ItemRegistry.get(r.result.id)
-	if made > 0 then
-		sound(SND_CRAFT, 0.45)
-		if _G.RefreshInventoryUI then pcall(_G.RefreshInventoryUI) end
-		if _G.PushPickupFeed then pcall(_G.PushPickupFeed, r.result.id, r.result.quantity * made, { crafted = true }) end
-		setStatus(("Crafted %s \u{00D7}%d"):format(reg and reg.name or r.result.id, r.result.quantity * made), GREEN)
-		resultNode.frame.BackgroundColor3 = Color3.fromRGB(64, 72, 58)
-		tween(resultNode.frame, 0.6, { BackgroundColor3 = Color3.fromRGB(20, 21, 24) })
-	else
-		sound(SND_CLICK, 0.2)
-		setStatus(why == "room" and "No room in your inventory." or "Not enough materials.", RED)
-	end
-	amount = 1
-	refreshCraft()
-end
-
-craftBtn.Activated:Connect(doCraft)
-amtMinus.Activated:Connect(function() amount = math.max(1, amount - 1); sound(SND_HOVER, 0.15); refreshCraft() end)
-amtPlus.Activated:Connect(function()
-	local r = recipes[selected]
-	amount = math.min(math.max(1, r and maxTimes(r) or 1), amount + 1)
-	sound(SND_HOVER, 0.15)
-	refreshCraft()
-end)
-
----------------------------------------------------------------------------
 -- Open / close / pages
 ---------------------------------------------------------------------------
 ---------------------------------------------------------------------------
 -- FILES page (the collection lives in _G.WARD_FILES, kept by WardFiles)
 ---------------------------------------------------------------------------
-local fileListPanel = frame(pageFiles, { Name = "List", Position = UDim2.fromOffset(214, 150), Size = UDim2.fromOffset(560, 800),
+local fileListPanel = frame(pageFiles, { Name = "List", Position = UDim2.fromOffset(150, 150), Size = UDim2.fromOffset(560, 800),
 	BackgroundColor3 = INK, BackgroundTransparency = 0.35 })
-stroke(fileListPanel, LINE, 0.65)
+stroke(fileListPanel, LINE, 0.85)
 local filesCount = text(fileListPanel, "", { font = oswald(), size = 24, pos = UDim2.fromOffset(24, 14), sz = UDim2.fromOffset(500, 32) })
 local fileScroll = new("ScrollingFrame", { Position = UDim2.fromOffset(12, 60), Size = UDim2.new(1, -24, 1, -72), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = LINE, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = fileListPanel })
 new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = fileScroll })
 
-local readPanel = frame(pageFiles, { Name = "Read", Position = UDim2.fromOffset(814, 150), Size = UDim2.fromOffset(892, 800),
+local readPanel = frame(pageFiles, { Name = "Read", Position = UDim2.fromOffset(750, 150), Size = UDim2.fromOffset(1020, 800),
 	BackgroundColor3 = INK, BackgroundTransparency = 0.35 })
-stroke(readPanel, LINE, 0.65)
+stroke(readPanel, LINE, 0.85)
 local rCategory = text(readPanel, "", { font = gotham(Enum.FontWeight.Bold), size = 13, color = DIM, pos = UDim2.fromOffset(40, 34), sz = UDim2.fromOffset(812, 18) })
 local rTitle = text(readPanel, "", { font = oswald(), size = 34, pos = UDim2.fromOffset(40, 56), sz = UDim2.fromOffset(812, 44) })
 local rRule = frame(readPanel, { Size = UDim2.fromOffset(812, 1), Position = UDim2.fromOffset(40, 112), BackgroundColor3 = LINE, BackgroundTransparency = 0.6 })
@@ -898,9 +596,7 @@ local rScroll = new("ScrollingFrame", { Position = UDim2.fromOffset(40, 130), Si
 local rBody = text(rScroll, "", { size = 20, color = SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.new(1, -24, 0, 0) })
 rBody.AutomaticSize = Enum.AutomaticSize.Y
 rBody.LineHeight = 1.18
-local viewBtn = button(readPanel, "VIEW DOCUMENT", { font = oswald(), size = 22, bg = Color3.fromRGB(44, 46, 50),
-	sz = UDim2.fromOffset(300, 52), pos = UDim2.fromOffset(40, 718) })
-stroke(viewBtn, BONE, 0.3)
+local viewBtn = MK.primary(readPanel, "Read", { key = "Enter", sz = UDim2.fromOffset(420, 66), pos = UDim2.fromOffset(40, 706) })
 local rEmpty = text(readPanel, "No files yet.\n\nNotes, logs and letters are scattered around the ward. Read one and it's kept here.",
 	{ size = 20, color = DIM, wrap = true, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(600, 200),
 	pos = UDim2.fromScale(0.5, 0.45), anchor = Vector2.new(0.5, 0.5) })
@@ -982,11 +678,20 @@ local function stepFile(dir)
 end
 viewBtn.Activated:Connect(openSelectedFile)
 
+local road = nil
+if IS_ROAD then
+	for _, c in ipairs(pageMap:GetChildren()) do if c:IsA("GuiObject") then c.Visible = false end end
+	local okRoad, RoadMap = pcall(require, Modules:WaitForChild("RoadMap", 5))
+	if okRoad and RoadMap then road = RoadMap.build(pageMap) end
+end
 local isOpen, page = false, "map"
 local dragging, dragLast = false, nil
-local FILES_HINT = "[Up / Down] Select     [Enter] View document     [Backspace] Close"
-local MAP_HINT = "[H] Current location     [Drag] Move     [Wheel] Zoom in / out     [M] Close"
-local CRAFT_HINT = "[Click / Enter] Craft     [Up / Down] Select     [\u{2039}  \u{203A}] Amount     [Backspace] Close"
+local craft = FieldCraft.build(pageCraft)
+local setPage   -- forward
+local items = FieldItems.build(pageItems, gui, {
+	close = function() if _G.CloseFieldMenu then _G.CloseFieldMenu() end end,
+	craft = function(id) sound(SND_CLICK, 0.3) craft.selectFor(id) craft.keep = true setPage("craft") end,
+})
 
 local function renderObjective()
 	local obj = _G.GetObjective and _G.GetObjective()
@@ -1004,18 +709,29 @@ local function renderObjective()
 	end
 end
 
-local function setPage(p)
+setPage = function(p)
+	if not tabButtons[p] then p = "items" end
 	page = p
 	pageMap.Visible = p == "map"
-	pageCraft.Visible = p == "craft"
+	pageSettings.Visible = p == "settings"
+	items.setVisible(p == "items")
+	craft.setVisible(p == "craft")
 	pageFiles.Visible = p == "files"
 	for id, b in pairs(tabButtons) do
 		local on = id == p
 		b.TextColor3 = on and BONE or DIM
 		b.Under.Visible = on
 	end
-	footer.Text = p == "map" and MAP_HINT:gsub("%[M%]", "[" .. Keybinds.label("Map") .. "]") or (p == "files" and FILES_HINT or CRAFT_HINT)
-	if p == "craft" then refreshCraft() elseif p == "files" then refreshFiles() else buildMap(); refreshMarkers() end
+	setHints(p == "items" and items.hints()
+		or p == "map" and not IS_ROAD and { { "H", "Find me", function() centerOnPlayer(math.max(view.zoom, 2.4)) end }, { "Drag", "Move" }, { "Wheel", "Zoom" } }
+		or p == "craft" and craft.hints()
+		or p == "files" and { { "W/S", "Choose" } }
+		or {})
+	if p == "files" then refreshFiles() elseif p == "map" then if road then road.step() else buildMap(); refreshMarkers() end
+	elseif p == "settings" and not settingsScroll:GetAttribute("Built") and _G.PopulateRESettings then
+		settingsScroll:SetAttribute("Built", true)
+		_G.PopulateRESettings(settingsScroll, false)
+	end
 end
 
 local SINK_KEYS = { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D, Enum.KeyCode.Up, Enum.KeyCode.Down,
@@ -1023,8 +739,8 @@ local SINK_KEYS = { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode
 
 local function open(p)
 	if _G.MENU_OPEN or player:GetAttribute("IsDead") == true then return end
-	if _G.CloseInventory then pcall(_G.CloseInventory) end
 	if not isOpen then
+		pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) end)
 		isOpen = true
 		_G.FIELD_MENU_OPEN = true
 		_G.INVENTORY_OPEN = true -- blocks weapons, melee and the camera like the inventory does
@@ -1036,27 +752,27 @@ local function open(p)
 		root.Position = UDim2.new(0.5, 0, 0.5, 14)
 		tween(root, 0.3, { Position = UDim2.fromScale(0.5, 0.5) }, Enum.EasingStyle.Quint)
 		sound(SND_CLICK, 0.3)
-		pcall(function()
-			require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Disable()
-		end)
+		MK.setMovement(false)
 		ContextActionService:BindActionAtPriority("FieldMenuSink", function() return Enum.ContextActionResult.Sink end,
 			false, Enum.ContextActionPriority.High.Value + 100, table.unpack(SINK_KEYS))
 		centerOnPlayer(player:GetAttribute("InGame") == true and 2.2 or 2.8)
 		renderObjective()
 	end
-	setPage(p or "map")
+	setPage(p or "items")
 end
 
 local function close()
 	if not isOpen then return end
 	isOpen = false
 	dragging = false
+	items.setVisible(false)
+	craft.setVisible(false)
 	_G.FIELD_MENU_OPEN = false
-	local invOpen = _G.IsInventoryOpen and _G.IsInventoryOpen() or false
-	_G.INVENTORY_OPEN = invOpen
+	local invOpen = false
+	_G.INVENTORY_OPEN = _G.OVERLAY_OPEN == true
 	ContextActionService:UnbindAction("FieldMenuSink")
 	if not _G.OVERLAY_OPEN then
-		pcall(function() require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Enable() end)
+		MK.setMovement(true)
 	end
 	gui.Enabled = false
 	tween(blur, 0.15, { Size = 0 }).Completed:Connect(function() if not isOpen then blur.Enabled = false end end)
@@ -1067,30 +783,34 @@ end
 
 _G.OpenFieldMenu = open
 _G.CloseFieldMenu = close
+-- the old side panel's hooks (InventoryLogic), now all this menu
+_G.OpenInventory = function(p) open(p or "items") end
+_G.CloseInventory = close
+_G.IsInventoryOpen = function() return isOpen and page == "items" end
+_G.OpenInventoryToSettings = function() open("settings") end
+-- the camera settings' field of view (Settings > CAMERA), every frame as before
+_G.CAM_CFG = _G.CAM_CFG or { FOV = 70, PullbackZ = 5.4, ShoulderX = 1.6, HeightY = 1.7 }
+RunService.Heartbeat:Connect(function()
+	local cam = workspace.CurrentCamera
+	if cam and _G.CAM_CFG and _G.CAM_CFG.FOV then cam.FieldOfView = _G.CAM_CFG.FOV end
+end)
 
 -- the WardFiles sync refreshes the FILES page if it's showing
 _G.OnWardFilesChanged = function() if isOpen and page == "files" then refreshFiles() end end
 
--- arrow keys / chevrons cycle MAP -> CRAFTING -> FILES (ITEMS is the inventory panel)
-local PAGE_ORDER = { "map", "craft", "files" }
+local PAGE_ORDER = TABS
 local function otherPage(dir)
 	local i = table.find(PAGE_ORDER, page) or 1
 	setPage(PAGE_ORDER[(i - 1 + (dir or 1)) % #PAGE_ORDER + 1])
 	sound(SND_CLICK, 0.25)
 end
 
-tabButtons.map.Activated:Connect(function() if page ~= "map" then sound(SND_CLICK, 0.3); setPage("map") end end)
-tabButtons.craft.Activated:Connect(function() if page ~= "craft" then sound(SND_CLICK, 0.3); setPage("craft") end end)
-tabButtons.files.Activated:Connect(function() if page ~= "files" then sound(SND_CLICK, 0.3); setPage("files") end end)
-tabButtons.items.Activated:Connect(function()
-	sound(SND_CLICK, 0.3)
-	close()
-	if _G.OpenInventory then _G.OpenInventory("items") end
-end)
+for id, b in pairs(tabButtons) do
+	b.Activated:Connect(function() if page ~= id then sound(SND_CLICK, 0.3); setPage(id) end end)
+end
 for _, b in pairs(tabButtons) do b.MouseEnter:Connect(function() sound(SND_HOVER, 0.15) end) end
 prevBtn.Activated:Connect(function() otherPage(-1) end)
 nextBtn.Activated:Connect(function() otherPage(1) end)
-closeBtn.Activated:Connect(close)
 zoomInBtn.Activated:Connect(function() zoomAt(1.35) end)
 zoomOutBtn.Activated:Connect(function() zoomAt(1 / 1.35) end)
 
@@ -1129,19 +849,27 @@ UIS.InputBegan:Connect(function(input, gp)
 	-- an overlay (file reader, inspect, safe, shop) is up or just closed on this key
 	if _G.OVERLAY_OPEN or os.clock() - (_G.OVERLAY_CLOSED_AT or 0) < 0.2 then return end
 	if Keybinds.is(input, "Map") then
-		if gp then return end
+		if gp or IS_LOBBY then return end
 		if isOpen and page == "map" then close() else open("map") end
 		return
 	end
-	if not isOpen then return end
-	if k == Enum.KeyCode.Escape or k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB or Keybinds.is(input, "Inventory") then
-		close() -- Tab: InventoryLogic opens the inventory on the same key press
-	elseif k == Enum.KeyCode.Right or k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonR1 or k == Enum.KeyCode.ButtonL1 then
-		otherPage((k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonL1) and -1 or 1)
+	if Keybinds.is(input, "Inventory") then
+		-- the lobby hub and the settings window have their own way out
+		if isOpen then close()
+		elseif not _G.IS_RELOADING and not _G.HUB_OPEN and not UIS:GetFocusedTextBox() then open("items") end
+		return
+	end
+	if not isOpen or Keybinds.capturing then return end
+	if k == Enum.KeyCode.Escape or k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB then
+		close()
+	elseif k == Enum.KeyCode.Q or k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonR1 or k == Enum.KeyCode.ButtonL1 then
+		otherPage((k == Enum.KeyCode.Q or k == Enum.KeyCode.ButtonL1) and -1 or 1)
+	elseif page == "items" then
+		items.key(k)
 	elseif page == "files" then
-		if k == Enum.KeyCode.Up or k == Enum.KeyCode.DPadUp then
+		if k == Enum.KeyCode.Up or k == Enum.KeyCode.W or k == Enum.KeyCode.DPadUp then
 			stepFile(-1)
-		elseif k == Enum.KeyCode.Down or k == Enum.KeyCode.DPadDown then
+		elseif k == Enum.KeyCode.Down or k == Enum.KeyCode.S or k == Enum.KeyCode.DPadDown then
 			stepFile(1)
 		elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA then
 			openSelectedFile()
@@ -1156,13 +884,7 @@ UIS.InputBegan:Connect(function(input, gp)
 			zoomAt(1 / 1.35)
 		end
 	elseif page == "craft" then
-		if k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA then
-			doCraft()
-		elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.DPadUp then
-			selectRecipe(order[((orderPos[selected] or 1) - 2) % #order + 1]); sound(SND_HOVER, 0.15)
-		elseif k == Enum.KeyCode.Down or k == Enum.KeyCode.DPadDown then
-			selectRecipe(order[(orderPos[selected] or 0) % #order + 1]); sound(SND_HOVER, 0.15)
-		end
+		craft.key(k)
 	end
 end)
 
@@ -1177,7 +899,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if _G.MENU_OPEN then close() return end
 	UIS.MouseBehavior = Enum.MouseBehavior.Default
 	UIS.MouseIconEnabled = true
-	if page == "map" then
+	if page == "map" and not IS_ROAD then
 		local r = myRoot()
 		mePin.Visible = r ~= nil
 		if r then
@@ -1189,23 +911,15 @@ RunService.RenderStepped:Connect(function(dt)
 		pulse.Size = UDim2.fromOffset(30 + 50 * t, 30 + 50 * t)
 		pulseStroke.Transparency = 0.15 + 0.85 * t
 	end
+	if page == "items" then items.step(dt) elseif page == "craft" then craft.step(dt) end
 	acc += dt
 	if acc < 0.25 then return end
 	acc = 0
+	local y = tonumber(player:GetAttribute("Yen"))
+	yenBig.Text = y and ("\u{00A5} " .. tostring(math.floor(y)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")) or ""
 	renderObjective()
 	if page == "map" then
-		refreshMarkers()
-	elseif page == "craft" then
-		-- refresh if the inventory changed (pickups while the menu is open)
-		local parts = {}
-		local inv = _G.INVENTORY or {}
-		for i = 1, GRID() do local s = inv[i]; parts[i] = s and (s.id .. "=" .. tostring(s.quantity)) or "-" end
-		local h = table.concat(parts, ",")
-		if h ~= lastInvHash or (statusMsg and os.clock() > statusUntil) then
-			lastInvHash = h
-			if statusMsg and os.clock() > statusUntil then statusMsg = nil end
-			refreshCraft()
-		end
+		if road then road.step() else refreshMarkers() end
 	end
 end)
 

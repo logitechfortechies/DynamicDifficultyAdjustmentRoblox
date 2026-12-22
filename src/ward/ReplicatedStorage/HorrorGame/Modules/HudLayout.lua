@@ -30,8 +30,8 @@ H.MARGIN = 24
 H.TOP = 20
 H.WIDTH = 300
 H.GAP = 10
-H.PANEL_T = 0.18     -- card background transparency
-H.STROKE_T = 0.55    -- card outline transparency
+H.PANEL_T = 0.2      -- card background transparency
+H.STROKE_T = 0.78    -- card outline transparency
 
 function H.oswald(w) return MK.oswald(w or Enum.FontWeight.Medium) end
 function H.gotham(w) return MK.gotham(w or Enum.FontWeight.Medium) end
@@ -215,9 +215,21 @@ function H.text(parent, t, o)
 	return l
 end
 
--- the amber tracked caps line at the top of every card ("CONTRACTS · DAILY")
+-- the header line at the top of every card ("CONTRACTS · DAILY"): bone caps behind a red tick,
+-- the same header the full-screen menus use
 function H.kicker(parent, t, order, color)
-	return H.text(parent, H.track(t), { size = 14, color = color or C.AMBER, font = H.oswald(Enum.FontWeight.Bold), order = order or 0, h = 18, name = "Kicker" })
+	local l = H.text(parent, H.track(t), { size = 15, color = color or C.BONE, font = H.oswald(Enum.FontWeight.Bold), order = order or 0, h = 18, name = "Kicker" })
+	local p = Instance.new("UIPadding")
+	p.PaddingLeft = UDim.new(0, 12)
+	p.Parent = l
+	local tick = Instance.new("Frame")
+	tick.Name = "Tick"
+	tick.BorderSizePixel = 0
+	tick.BackgroundColor3 = C.ACCENT
+	tick.Size = UDim2.fromOffset(3, 14)
+	tick.Position = UDim2.fromOffset(-12, 2)
+	tick.Parent = l
+	return l
 end
 
 -- a thin progress bar (track + amber fill); returns the track and the fill

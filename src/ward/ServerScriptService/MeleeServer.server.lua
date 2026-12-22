@@ -149,6 +149,7 @@ local function canAct(player)
 	-- deployed in a match, or sparring in the Sanctuary's ring (BoxingService)
 	return (player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true)
 		and hum ~= nil and hum.Health > 0
+		and hum.SeatPart == nil -- (Dec 22) nobody fights with fists from a vehicle seat or the roof gun
 		and char:GetAttribute("Downed") ~= true
 		and char:GetAttribute("IsGrabbed") ~= true
 		and player:GetAttribute("IsGrabbed") ~= true

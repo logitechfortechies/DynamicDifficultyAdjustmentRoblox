@@ -146,6 +146,7 @@ local function depart(pad)
 	end
 	pad.state = "Idle"
 	pad.endsAt = nil
+	pad.ready = nil
 	pad.model:SetAttribute("DepartedAt", nil) -- the convoy is back at the kerb
 	pad.cooldownUntil = os.clock() + RETRY_COOLDOWN
 	publish(pad)
@@ -183,6 +184,7 @@ local function tick(pad)
 	-- countdown
 	if #pad.members == 0 then
 		pad.endsAt = nil
+		pad.ready = nil
 	elseif not pad.endsAt and os.clock() >= pad.cooldownUntil then
 		-- a squad of first-timers (sent straight here by the title screen) doesn't wait the full
 		-- countdown: the first zombie should be seconds away, not minutes (Nov 28 2026)
@@ -252,8 +254,30 @@ end
 local lastDeploy = {}
 hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
 	if type(mode) ~= "string" then return end
+	-- while you wait in the box: "__go" leaves as soon as everyone in it has said so, "__leave" steps out
+	if mode == "__go" or mode == "__leave" then
+		for _, pad in pairs(pads) do
+			if table.find(pad.members, player) and pad.state == "Counting" and pad.endsAt then
+				if mode == "__go" then
+					pad.ready = pad.ready or {}
+					pad.ready[player] = true
+					for _, p in ipairs(pad.members) do if not pad.ready[p] then return end end
+					pad.endsAt = math.min(pad.endsAt, now() + 1.2)
+				else
+					local char = player.Character
+					local a = pad.model:FindFirstChild("Arrival")
+					if not char then return end
+					local out = a and a.CFrame or (pad.zone or pad.center).CFrame * CFrame.new(0, 3.2, 14)
+					if standingIn(player, pad) then char:PivotTo(out) end
+				end
+				return
+			end
+		end
+		return
+	end
 	if os.clock() - (lastDeploy[player] or 0) < 2 then return end
 	lastDeploy[player] = os.clock()
+	mode = PlaceConfig.resolveMode(mode)
 	if player:GetAttribute("Mode") ~= "Lobby" or player:GetAttribute("Boarded") or player:GetAttribute("QueuePad") then return end
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")

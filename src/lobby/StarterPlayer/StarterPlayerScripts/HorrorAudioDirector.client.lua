@@ -389,6 +389,9 @@ local function setTargets(state, insideInt, blackout, combatIntensity)
 
 	if isLobby then
 		zeroAll()
+		if _G.PR_OST_ACTIVE == true or (Players.LocalPlayer and Players.LocalPlayer:GetAttribute("PR_OST_ACTIVE") == true) then
+			return
+		end
 		if state == "GACHA" and tracks.gacha then
 			tracks.gacha.target = tracks.gacha.base * radioDuck
 			if tracks.wind then tracks.wind.target = tracks.wind.base * 0.25 * radioDuck end

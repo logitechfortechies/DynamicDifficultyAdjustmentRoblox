@@ -28,6 +28,12 @@ if not tradeEvent then
 	tradeEvent.Name = "TradeEvent"
 	tradeEvent.Parent = Remotes
 end
+local worldFxEvent = Remotes:FindFirstChild("SanctuaryWorldFx")
+if not worldFxEvent then
+	worldFxEvent = Instance.new("RemoteEvent")
+	worldFxEvent.Name = "SanctuaryWorldFx"
+	worldFxEvent.Parent = Remotes
+end
 
 local MAX_SLOTS      = 6
 local COUNTDOWN_SECS = 4.0
@@ -232,6 +238,9 @@ local function commitTrade(sess)
 	if netA ~= 0 then addYen(pA, netA) end
 	if netB ~= 0 then addYen(pB, netB) end
 
+	local itemsForA = cloneItems(sess.b.items)
+	local itemsForB = cloneItems(sess.a.items)
+
 	sess.closed = true
 	sessions[pA] = nil
 	sessions[pB] = nil
@@ -240,12 +249,22 @@ local function commitTrade(sess)
 		pA.Name, #sess.a.items, yenA, pB.Name, #sess.b.items, yenB
 	))
 
+	pcall(function()
+		worldFxEvent:FireAllClients("tradeSealed", {
+			userA = pA.UserId,
+			userB = pB.UserId,
+		})
+	end)
+
 	if pA.Parent then
 		tradeEvent:FireClient(pA, "completed", {
 			msg = "Trade with " .. (pB.DisplayName or pB.Name) .. " completed!",
 			partnerName = pB.DisplayName or pB.Name,
 			cosmetics = snapA,
 			yenDelta = netA,
+			receivedItems = itemsForA,
+			receivedYen = yenB,
+			givenYen = yenA,
 		})
 	end
 	if pB.Parent then
@@ -254,6 +273,9 @@ local function commitTrade(sess)
 			partnerName = pA.DisplayName or pA.Name,
 			cosmetics = snapB,
 			yenDelta = netB,
+			receivedItems = itemsForB,
+			receivedYen = yenA,
+			givenYen = yenB,
 		})
 	end
 	return true, "Trade completed!"

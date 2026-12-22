@@ -94,10 +94,10 @@ local ZOMBIE_MODES = {
 }
 
 local HUMAN_MODES = {
-	JGSDF  = { label = "JGSDF SQUAD",   kits = { "Soldier", "Soldier", "Officer", "Medic" } },
-	KOBAN  = { label = "POLICE & FIRE", kits = { "Police", "Officer", "Firefighter", "Police" } },
-	SHRINE = { label = "SANCTUARY CAST",kits = { "Keeper", "Doctor", "Worker", "Medic" } },
-	ALL    = { label = "ALL ALLY CAST", kits = { "Soldier", "Officer", "Police", "Medic", "Firefighter", "Worker", "Doctor", "Keeper" } },
+	JGSDF  = { label = "JGSDF SQUAD",   kits = { "Soldier", "Soldier", "Officer", "Medic", "Marksman" } },
+	KOBAN  = { label = "POLICE & FIRE", kits = { "Police", "Riot", "Officer", "Firefighter", "Police", "Paramedic" } },
+	SHRINE = { label = "SANCTUARY CAST",kits = { "Keeper", "Doctor", "Worker", "Medic", "Cook", "Mechanic", "Hunter" } },
+	ALL    = { label = "ALL ALLY CAST", kits = { "Soldier", "Officer", "Police", "Medic", "Firefighter", "Worker", "Doctor", "Keeper", "Riot", "Marksman", "Hunter", "Paramedic", "Cook", "Mechanic" } },
 }
 
 -- Fair, fun tactical balance (85-110 HP, 4-7 dmg/hit, exact player & AllyService weapons!)
@@ -110,6 +110,13 @@ local HUMAN_KIT_GEAR = {
 	Worker      = { weapon = "Handgun",  unit = "SIM HOSTILE · TUNNEL WORKS",hp = 85,  speed = 11.0, dmg = 5, mag = 7,  burst = 2 },
 	Doctor      = { weapon = "Judge",    unit = "SIM HOSTILE · CLINIC",      hp = 85,  speed = 11.0, dmg = 6, mag = 5,  burst = 1 },
 	Keeper      = { weapon = "Magnum44", unit = "SIM HOSTILE · SHRINE",      hp = 100, speed = 11.5, dmg = 7, mag = 6,  burst = 1, preferR15 = true },
+	-- Dec 22 2026: the rest of the R15 cast (ServerStorage.AllyR15Kits)
+	Riot        = { weapon = "Handgun",  unit = "SIM HOSTILE · RIOT SQUAD",  hp = 130, speed = 9.6,  dmg = 5, mag = 7,  burst = 2 },
+	Marksman    = { weapon = "M4",       unit = "SIM HOSTILE · 3RD PLATOON", hp = 85,  speed = 10.8, dmg = 6, mag = 8,  burst = 1 },
+	Hunter      = { weapon = "Shotgun",  unit = "SIM HOSTILE · KAMIYAMA",    hp = 100, speed = 11.0, dmg = 7, mag = 4,  burst = 1 },
+	Paramedic   = { weapon = "SMG",      unit = "SIM HOSTILE · AMBULANCE 1", hp = 85,  speed = 12.0, dmg = 4, mag = 12, burst = 2 },
+	Cook        = { melee  = "FireAxe",  unit = "SIM HOSTILE · FIELD KITCHEN", hp = 105, speed = 11.6, dmg = 10 },
+	Mechanic    = { weapon = "Handgun",  unit = "SIM HOSTILE · MOTOR POOL",  hp = 95,  speed = 11.0, dmg = 5, mag = 7,  burst = 2 },
 }
 
 local DUEL_WIN_SCORE   = 3
@@ -170,7 +177,7 @@ local function registerSimZombie(name, base, over, moves)
 	EnemyConfig.Types[name] = cfg
 end
 
-local SIM_Z_BASE = { GrabChance = 0, PatrolEnabled = false, SightRange = 240, SightFovDegrees = 360, HearingRange = 260, LoseSightTime = 999 }
+local SIM_Z_BASE = { LootTable = false, --[[ (Dec 22) no free ammo out of the simulation ]] GrabChance = 0, PatrolEnabled = false, SightRange = 240, SightFovDegrees = 360, HearingRange = 260, LoseSightTime = 999 }
 local function withBase(extra)
 	local o = table.clone(SIM_Z_BASE)
 	for k, v in pairs(extra) do o[k] = v end
@@ -521,7 +528,7 @@ local function spawnHumveeAt(cf, index)
 		hl.Name = "Headlight"
 		hl.Size = Vector3.new(0.7, 0.5, 0.2)
 		hl.CFrame = chassisCF * CFrame.new(sx, 1.3, -7.25)
-		hl.Material = Enum.Material.Neon
+		hl.Material = Enum.Material.Glass
 		hl.Color = Color3.fromRGB(255, 236, 188)
 		hl.CanCollide = false; hl.Massless = true
 		hl.Parent = m
@@ -808,8 +815,17 @@ local function spawnOneHostileHuman()
 	if gear.preferR15 then
 		tpl = atFolder:FindFirstChild("Keeper_R15")
 	end
+	-- Dec 22 2026: every human in the sim is R15 (R15_<Kit> or a random R15_<Kit>_<n>), playing the players' clips
 	if not tpl then
-		tpl = atFolder:FindFirstChild("Catalog_" .. kit)
+		local pool = {}
+		for _, c in ipairs(atFolder:GetChildren()) do
+			if c.Name == "R15_" .. kit or c.Name:match("^R15_" .. kit .. "_%d+$") then table.insert(pool, c) end
+		end
+		tpl = #pool > 0 and pool[math.random(1, #pool)] or nil
+	end
+	if not tpl then
+		tpl = atFolder:FindFirstChild("R15_Soldier_1")
+			or atFolder:FindFirstChild("Catalog_" .. kit)
 			or atFolder:FindFirstChild("Catalog_Soldier")
 			or atFolder:FindFirstChild("AK_" .. kit)
 	end
@@ -844,6 +860,25 @@ local function spawnOneHostileHuman()
 	hum.WalkSpeed = gear.speed
 	hum.BreakJointsOnDeath = false
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+	-- the riot officer carries the duralumin shield (Blender GR_RiotShield) on the left forearm
+	if kit == "Riot" then
+		local kf = ServerStorage:FindFirstChild("KegareCorruption")
+		local sm = kf and kf:FindFirstChild("GR_RiotShield")
+		local body = sm and sm:FindFirstChild("Shield_Body")
+		local larm = m:FindFirstChild("LeftLowerArm")
+		if body and larm then
+			local p = body:Clone()
+			p.Name = "RiotShield"
+			stripPart(p)
+			local rel = CFrame.new(0, 0.45, 0) * CFrame.new(body.Position) * body.CFrame.Rotation
+			p.CFrame = larm.CFrame * rel
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = larm, p, rel
+			w.Parent = p
+			p.Parent = m
+		end
+	end
 
 	-- Equip the EXACT SAME player / AllyService weapon models & grip C0s (gun OR FireAxe melee)!
 	local weaponId = gear.weapon

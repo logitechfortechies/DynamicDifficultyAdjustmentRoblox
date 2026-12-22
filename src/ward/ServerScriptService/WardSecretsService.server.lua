@@ -203,6 +203,11 @@ local function cleanSpells(t)
 		local n = tonumber(t[id])
 		if n and n == n and n >= 1 then out[id] = math.clamp(math.floor(n), 0, SpellData.MAX_LEVEL) end
 	end
+	-- (Dec 22 2026) a spell another place already has and this one doesn't: carry it through, or saving here would erase it
+	for id, v in pairs(t) do
+		local n = type(id) == "string" and #id <= 24 and not SpellData.SPELLS[id] and tonumber(v)
+		if n and n == n and n >= 1 then out[id] = math.clamp(math.floor(n), 0, SpellData.MAX_LEVEL) end
+	end
 	return out
 end
 
@@ -1199,9 +1204,8 @@ spellEquip.OnServerInvoke = function(player, id, slot)
 	slot = math.floor(slot)
 	local sp = SpellData.SPELLS[id]
 	if not sp or sp.ultimate or slot < 1 or slot > 3 then return false, "That can't go in a slot." end
-	if player:GetAttribute("InGame") == true then return false, "Spells are slotted at the shrine." end
-	local altar = shrineAltar()
-	if not altar or not near(player, altar:GetPivot().Position, WardInfo.Shrine.range) then return false, "You're too far from the shrine." end
+	-- (Dec 22 2026) slots are set from the shrine or the Operations Hub's Armory, anywhere in the Sanctuary; not mid-operation
+	if player:GetAttribute("InGame") == true then return false, "Spells are slotted in the Sanctuary, before you deploy." end
 	if (prof.spells[id] or sp.start or 0) <= 0 then return false, sp.name .. " is still sealed." end
 	local lo = loadoutOf(prof)
 	local was = table.find(lo, id)

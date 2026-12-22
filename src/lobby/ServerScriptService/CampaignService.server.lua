@@ -116,11 +116,11 @@ local function marker(name, pos, color, size)
 	p.Name = name
 	p.Anchored = true; p.CanCollide = false; p.CanQuery = true
 	p.Size = size or Vector3.new(1.4, 0.5, 2.2)
-	p.Material = Enum.Material.Neon
+	p.Material = Enum.Material.Metal
 	p.Color = color or Color3.fromRGB(255, 196, 70)
 	p.CFrame = CFrame.new(pos + Vector3.new(0, (p.Size.Y / 2) + 0.05, 0))
 	local light = Instance.new("PointLight")
-	light.Color = p.Color; light.Range = 14; light.Brightness = 1.6; light.Parent = p
+	light.Color = p.Color; light.Range = 9; light.Brightness = 0.6; light.Parent = p
 	p.Parent = props
 	return p
 end

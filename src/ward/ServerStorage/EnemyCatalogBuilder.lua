@@ -187,6 +187,53 @@ M.VARIANTS = {
 	},
 }
 
+-- Dec 21 2026 roster: ten more of the ward's dead. Real catalog UGC outfits + the Blender kit v2 pieces
+-- (KH_DeadEyes, KH_JawRot, KH_ChestBurst, KH_ShoulderMass, KH_RiverWeed, GR_RiotShield). No glow anywhere.
+local LEFT = CFrame.Angles(0, math.pi, 0) -- mirror an arm piece onto the left arm
+M.VARIANTS.OfficeLady = { type = "Ganado", skin = rgb(164, 168, 158), face = 12467159,
+	shirt = 130385470328685, pants = 113370147798310, hair = "75731984577214",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_HeadIchor", limb = "Head", noEyes = true },
+		{ piece = "KH_ClawArm", limb = "Right Arm", scale = 0.9 } } }
+M.VARIANTS.Chef = { type = "Cook", skin = rgb(150, 152, 140), face = 12467159,
+	shirt = 79838604687360, pants = 11722775839, hat = "18711027885", hair = "128660233600965",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_JawRot", limb = "Head" },
+		{ piece = "KH_ClawArm", limb = "Right Arm" } } }
+M.VARIANTS.Tourist = { type = "Ganado", skin = rgb(158, 150, 136), face = 12467159,
+	shirt = 80929034406603, pants = 1356713347, hair = "139952763739095", back = "17817037993",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_JawRot", limb = "Head" },
+		{ piece = "KH_ShoulderMass", limb = "Left Arm", offset = LEFT } } }
+M.VARIANTS.Courier = { type = "GanadoSprint", skin = rgb(146, 150, 140), face = 12467159,
+	shirt = 105777828644062, pants = 17340640230, hair = "82513768344536", front = "140040435238034",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_HeadIchor", limb = "Head", noEyes = true },
+		{ piece = "KH_ClawArm", limb = "Right Arm" }, { piece = "KH_ClawArm", limb = "Left Arm", offset = LEFT } } }
+M.VARIANTS.Drowned = { type = "Drowned", skin = rgb(118, 134, 130), face = 12467159,
+	shirt = 420779621, pants = 13206851097, hat = "117465320728918",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_RiverWeed", limb = "Head" },
+		{ piece = "KH_JawRot", limb = "Head" } } }
+M.VARIANTS.Yakuza = { type = "Enforcer", skin = rgb(150, 142, 130), face = 12467159,
+	shirt = 138577439957570, pants = 89686747871117, hair = "72356233084125", faceAcc = "91711460320813",
+	kegare = { { piece = "KH_CrownGrowth", limb = "Head", scale = 0.8 }, { piece = "KH_ChestBurst", limb = "Torso" },
+		{ piece = "KH_ClawArm", limb = "Right Arm" } } }
+M.VARIANTS.Riot = { type = "Riot", skin = rgb(140, 146, 138), face = 12467159,
+	shirt = 5115962786, pants = 11331276504, hat = "123842849047779", front = "121743019951377",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" },
+		{ piece = "GR_RiotShield", limb = "Left Arm", query = true, attrs = { BulletShield = true } },
+		{ piece = "KH_ShoulderMass", limb = "Right Arm", scale = 0.9 } } }
+M.VARIANTS.Hazmat = { type = "Bloater", skin = rgb(150, 150, 140), face = 12467159,
+	shirt = 120950404214055, pants = 94745347027940, faceAcc = "86266585734894", back = "132723194831550",
+	kegare = { { piece = "KH_ChestBurst", limb = "Torso", scale = 1.05 },
+		{ piece = "KH_ShoulderMass", limb = "Right Arm" }, { piece = "KH_ShoulderMass", limb = "Left Arm", offset = LEFT } } }
+M.VARIANTS.Firefighter = { type = "Smokeeater", skin = rgb(140, 134, 124), face = 12467159, scale = 1.1,
+	shirt = 100587795486391, pants = 139893788997291, hat = "122065780413591", back = "140258742723374",
+	attrs = { FireResist = 0.25 },
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_JawRot", limb = "Head" },
+		{ piece = "KH_ShoulderMass", limb = "Right Arm" }, { piece = "KH_ClawArm", limb = "Left Arm", offset = LEFT } } }
+
+M.VARIANTS.Bride = { type = "Hanayome", skin = rgb(204, 206, 208), face = 12467159,
+	shirt = 121383675327368, pants = 115986060634132, hat = "127592829599373", hair = "137596356247581",
+	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_HeadIchor", limb = "Head", noEyes = true },
+		{ piece = "KH_ClawArm", limb = "Right Arm", scale = 0.9 }, { piece = "KH_ClawArm", limb = "Left Arm", scale = 0.9, offset = LEFT } } }
+
 local function makeDescription(spec)
 	local d = Instance.new("HumanoidDescription")
 	local sk = spec.skin or rgb(152, 160, 142)
@@ -203,6 +250,7 @@ local function makeDescription(spec)
 	if spec.front   then d.FrontAccessory = spec.front end
 	if spec.back    then d.BackAccessory  = spec.back end
 	if spec.waist   then d.WaistAccessory = spec.waist end
+	if spec.shoulder then d.ShoulderAccessory = spec.shoulder end
 	return d
 end
 
@@ -225,7 +273,8 @@ local function attachKegare(rig, spec)
 				if bp:IsA("BasePart") and bp.Name ~= "Handle" then
 					local isEye = (bp.Name == "Head_Eye")
 					local isGlow = bp.Name:find("_Glow") ~= nil
-					if not (entry.eyesOnly and not isEye) then
+					-- (Dec 21 2026) no glowing parts at all; entry.noEyes drops a piece's own eye mesh
+					if not isGlow and not (entry.eyesOnly and not isEye) and not (entry.noEyes and isEye) then
 						local p = bp:Clone()
 						p.Anchored = false
 						p.CanCollide = false
@@ -241,14 +290,15 @@ local function attachKegare(rig, spec)
 						p.CFrame = limb.CFrame * c0
 						if isEye then
 							p.Name = "Head_Eye"
-							p.Material = Enum.Material.Neon
-							p.Color = spec.eyeColor or rgb(255, 200, 92)
-							p.CastShadow = false
-						elseif isGlow then
-							p.Material = Enum.Material.Neon
-							p.Color = spec.glowColor or rgb(210, 42, 68)
-							p.CastShadow = false
+							if not p:FindFirstChildOfClass("SurfaceAppearance") then
+								p.Material = Enum.Material.SmoothPlastic
+								p.Color = rgb(34, 26, 24)
+								p.Reflectance = 0.3
+							end
 						end
+						-- gear the bullets should hit (the riot shield): queryable + tagged
+						if entry.query then p.CanQuery = true end
+						for k, v in pairs(entry.attrs or {}) do p:SetAttribute(k, v) end
 						local w = Instance.new("WeldConstraint")
 						w.Part0 = limb
 						w.Part1 = p
@@ -326,6 +376,8 @@ function M.buildVariant(variantName, targetFolder)
 
 	snapAccessories(rig)
 	local kegCount = attachKegare(rig, spec)
+	for k, v in pairs(spec.attrs or {}) do rig:SetAttribute(k, v) end
+	if spec.scale and spec.scale ~= 1 then rig:ScaleTo(spec.scale) end
 
 	local old = targetFolder:FindFirstChild(rig.Name)
 	if old then old:Destroy() end

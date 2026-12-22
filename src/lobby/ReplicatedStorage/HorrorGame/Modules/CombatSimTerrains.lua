@@ -159,7 +159,7 @@ local function buildStreets(root, cx, y0, cz)
 			local bh = 14
 			mk(root, { Name = "ShopBuilding", Size = Vector3.new(34, bh, 26), CFrame = CFrame.new(bx + sx * 6, y0 + 0.5 + bh * 0.5, bz + sz * 6), Material = Enum.Material.Concrete, Color = bCols[idx] })
 			-- Glowing storefront signage strip
-			mk(root, { Name = "ShopSign", Size = Vector3.new(22, 2.2, 0.5), CFrame = CFrame.new(bx + sx * 6, y0 + 9.2, bz + sz * 6 - sz * 13.2), Material = Enum.Material.Neon, Color = (idx % 2 == 0) and Color3.fromRGB(240, 176, 78) or Color3.fromRGB(224, 88, 72), CanCollide = false })
+			mk(root, { Name = "ShopSign", Size = Vector3.new(22, 2.2, 0.5), CFrame = CFrame.new(bx + sx * 6, y0 + 9.2, bz + sz * 6 - sz * 13.2), Material = Enum.Material.SmoothPlastic, Color = (idx % 2 == 0) and Color3.fromRGB(240, 176, 78) or Color3.fromRGB(224, 88, 72), CanCollide = false })
 			-- Rooftop parapet waist-cover
 			mk(root, { Name = "RoofParapet", Size = Vector3.new(34, 3.0, 1.0), CFrame = CFrame.new(bx + sx * 6, y0 + bh + 2.0, bz + sz * 6 - sz * 12.5), Material = Enum.Material.Concrete, Color = Color3.fromRGB(64, 64, 68) })
 			-- Exterior tactical staircase/ramp up onto rooftop!

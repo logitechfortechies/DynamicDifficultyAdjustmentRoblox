@@ -25,10 +25,21 @@ MenuKit.C = {
 	LINE   = Color3.fromRGB(150, 154, 158),
 	INK    = Color3.fromRGB(7, 8, 10),
 	PANEL  = Color3.fromRGB(13, 14, 16),
-	AMBER  = Color3.fromRGB(255, 196, 70),
-	RED    = Color3.fromRGB(226, 64, 52),
-	GREEN  = Color3.fromRGB(120, 200, 140),
-	CYAN   = Color3.fromRGB(110, 190, 220),
+	-- One style everywhere (Dec 22 2026), after the title screen and Resident Evil's menus:
+	--   ACCENT (blood red)  the thing to press, the thing that is selected, danger
+	--   AMBER (aged brass)  what you earn: yen, XP, progress. (It was tactical yellow; the name
+	--                       stays so every screen that uses it follows.)
+	--   BONE / SOFT / DIM   everything else
+	AMBER  = Color3.fromRGB(206, 174, 116),
+	RED    = Color3.fromRGB(214, 58, 48),
+	GREEN  = Color3.fromRGB(132, 182, 138),
+	CYAN   = Color3.fromRGB(138, 176, 194),
+	ACCENT      = Color3.fromRGB(192, 44, 40),
+	ACCENT_DEEP = Color3.fromRGB(128, 24, 24),
+	ACCENT_HI   = Color3.fromRGB(196, 46, 40),
+	BTN         = Color3.fromRGB(44, 46, 50),
+	ROW_ON      = Color3.fromRGB(40, 41, 45),
+	BAD         = Color3.fromRGB(158, 84, 76),
 	PAPER  = Color3.fromRGB(226, 220, 206),
 	PENINK = Color3.fromRGB(40, 38, 36),
 }
@@ -42,6 +53,17 @@ local function family(name) return "rbxasset://fonts/families/" .. name .. ".jso
 function MenuKit.font(name, weight) return Font.new(family(name), weight or Enum.FontWeight.Regular) end
 function MenuKit.oswald(w) return Font.new(family("Oswald"), w or Enum.FontWeight.Medium) end
 function MenuKit.gotham(w) return Font.new(family("GothamSSm"), w or Enum.FontWeight.Regular) end
+function MenuKit.typewriter() return Font.new(family("SpecialElite"), Enum.FontWeight.Regular) end
+
+-- thin spaces between letters: the tracked caps of the title screen (Roblox has no letter spacing)
+function MenuKit.track(s)
+	local out = {}
+	for _, cp in utf8.codes(s) do table.insert(out, utf8.char(cp)) end
+	return table.concat(out, "\u{2009}")
+end
+
+-- nothing in the kit is drawn smaller than this on the 1920x1080 canvas
+MenuKit.MIN_TEXT = 14
 
 function MenuKit.new(class, props)
 	local o = Instance.new(class)
@@ -64,7 +86,7 @@ function MenuKit.text(parent, t, p)
 	l.BackgroundTransparency = 1
 	l.Text = t or ""
 	l.FontFace = p.font or MenuKit.gotham()
-	l.TextSize = p.size or 16
+	l.TextSize = math.max(p.size or 16, p.tiny and 1 or MenuKit.MIN_TEXT)
 	l.TextColor3 = p.color or MenuKit.C.BONE
 	l.TextXAlignment = p.x or Enum.TextXAlignment.Left
 	l.TextYAlignment = p.y or Enum.TextYAlignment.Center
@@ -162,6 +184,153 @@ function MenuKit.screen(name, order)
 end
 
 ---------------------------------------------------------------------------
+-- Screen parts: every full-screen menu is put together from these, so a player who has learned
+-- one screen has learned them all.
+--   MenuKit.title(root, "VENDING MACHINE", "typed caption")      top left, red rule
+--   MenuKit.primary(parent, "BUY", { key = "Enter", ... })       the one red button
+--   MenuKit.styleButton(btn, primary) / MenuKit.setEnabled(btn, on)   the same look on a TextButton
+--   MenuKit.row(btn, stroke, on)                                 a selected list row
+--   MenuKit.footer(root, hints, onBack)                          key caps, [TAB] BACK on the left
+---------------------------------------------------------------------------
+function MenuKit.title(root, title, caption, o)
+	o = o or {}
+	local C = MenuKit.C
+	local x, y = o.x or 150, o.y or 62
+	local t = MenuKit.text(root, MenuKit.track(title:upper()), { font = MenuKit.oswald(Enum.FontWeight.Bold), size = o.size or 44,
+		sz = UDim2.fromOffset(1100, 54), pos = UDim2.fromOffset(x, y), z = 5, name = "Title" })
+	MenuKit.frame(root, { Name = "TitleRule", Size = UDim2.fromOffset(56, 3), Position = UDim2.fromOffset(x + 2, y + 68), BackgroundColor3 = C.ACCENT, ZIndex = 5 })
+	local c = MenuKit.text(root, caption or "", { font = MenuKit.typewriter(), size = 18, color = C.SOFT,
+		sz = UDim2.fromOffset(o.capW or 720, 24), pos = UDim2.fromOffset(x + 72, y + 58), z = 5, name = "Caption" })
+	return t, c
+end
+
+function MenuKit.setEnabled(b, on)
+	local C = MenuKit.C
+	local primary = b:GetAttribute("Primary") == true
+	if b:GetAttribute("Off") == (not on) then return end
+	b:SetAttribute("Off", not on)
+	b.TextColor3 = on and C.BONE or C.DIM
+	b.BackgroundColor3 = primary and (on and C.ACCENT_DEEP or Color3.fromRGB(34, 34, 37)) or C.BTN
+	b.BackgroundTransparency = primary and 0 or (on and 0.35 or 0.7)
+	local l = b:FindFirstChild("Label")
+	if l then l.TextColor3 = on and C.BONE or C.DIM end
+	local s = b:FindFirstChildOfClass("UIStroke")
+	if s then s.Transparency = on and 0.6 or 0.88 end
+end
+
+function MenuKit.styleButton(b, primary)
+	local C = MenuKit.C
+	b:SetAttribute("Primary", primary == true)
+	b.AutoButtonColor = false
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = primary and C.ACCENT_DEEP or C.BTN
+	b.BackgroundTransparency = primary and 0 or 0.35
+	b.TextColor3 = C.BONE
+	local s = b:FindFirstChildOfClass("UIStroke") or MenuKit.stroke(b, C.BONE, 0.6)
+	s.Color = primary and C.ACCENT_HI or C.BONE
+	s.Transparency = 0.6
+	b.MouseEnter:Connect(function()
+		if b:GetAttribute("Off") then return end
+		MenuKit.sound(MenuKit.SND.hover, 0.12)
+		MenuKit.tween(b, 0.1, primary and { BackgroundColor3 = C.ACCENT_HI } or { BackgroundTransparency = 0.05 })
+		MenuKit.tween(s, 0.1, { Transparency = 0.15 })
+	end)
+	b.MouseLeave:Connect(function()
+		local off = b:GetAttribute("Off")
+		MenuKit.tween(b, 0.18, primary and { BackgroundColor3 = off and Color3.fromRGB(34, 34, 37) or C.ACCENT_DEEP } or { BackgroundTransparency = off and 0.7 or 0.35 })
+		MenuKit.tween(s, 0.18, { Transparency = off and 0.88 or 0.6 })
+	end)
+	return b, s
+end
+
+-- the one thing to press on a screen. o: key (key cap on the right), size, sz, pos, anchor, z, name, plain
+function MenuKit.primary(parent, label, o)
+	local KeyCapUI = require(script.Parent:WaitForChild("KeyCapUI"))
+	local z = o.z or 5
+	local b = MenuKit.new("TextButton", { Name = o.name or label, Text = "", Size = o.sz or UDim2.fromOffset(420, 72), Position = o.pos or UDim2.new(),
+		AnchorPoint = o.anchor or Vector2.zero, ZIndex = z, Parent = parent })
+	MenuKit.styleButton(b, not o.plain)
+	local l = MenuKit.text(b, MenuKit.track(label:upper()), { font = MenuKit.oswald(Enum.FontWeight.Bold), size = o.size or 28,
+		x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = z + 1, name = "Label" })
+	local cap = nil
+	if o.key then
+		local h = math.floor((o.sz and o.sz.Y.Offset or 72) * 0.46)
+		cap = KeyCapUI.make(b, o.key, h)
+		cap.AnchorPoint = Vector2.new(1, 0.5)
+		cap.Position = UDim2.new(1, -16, 0.5, 0)
+		cap.ZIndex = z + 1
+		l.Size = UDim2.new(1, -(cap.Size.X.Offset + 26), 1, 0) -- keep clear of the key cap
+		for _, d in ipairs(cap:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex = z + 2 end end
+	end
+	return b, l, cap
+end
+function MenuKit.setLabel(b, t)
+	local l = b:FindFirstChild("Label")
+	if l then l.Text = MenuKit.track(t:upper()) else b.Text = t end
+end
+
+-- a list row: lit with a red edge when selected
+function MenuKit.row(b, stroke, on)
+	local C = MenuKit.C
+	b.BackgroundColor3 = on and C.ROW_ON or C.PANEL
+	b.BackgroundTransparency = on and 0 or 0.35
+	if stroke then
+		stroke.Color = C.BONE
+		stroke.Transparency = on and 0.55 or 0.9
+	end
+	local e = b:FindFirstChild("Edge")
+	if on and not e then
+		e = MenuKit.frame(b, { Name = "Edge", Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = C.ACCENT, ZIndex = b.ZIndex + 1 })
+	end
+	if e then e.Visible = on end
+end
+
+-- hints = { { "Enter", "Buy", fn }, ... }; a hint with fn can be clicked. Returns set(hints).
+function MenuKit.footer(root, hints, onBack, backLabel)
+	local KeyCapUI = require(script.Parent:WaitForChild("KeyCapUI"))
+	local C = MenuKit.C
+	local bar = MenuKit.frame(root, { Name = "Footer", Position = UDim2.fromOffset(150, 984), Size = UDim2.fromOffset(1620, 60), BackgroundTransparency = 1, ZIndex = 6 })
+	MenuKit.frame(bar, { Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.8, ZIndex = 6 })
+	local function group(name, align)
+		local g = MenuKit.frame(bar, { Name = name, Position = UDim2.fromOffset(0, 14), Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, ZIndex = 6 })
+		MenuKit.new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = align, VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 30), SortOrder = Enum.SortOrder.LayoutOrder, Parent = g })
+		return g
+	end
+	local leftG, rightG = group("Back", Enum.HorizontalAlignment.Left), group("Hints", Enum.HorizontalAlignment.Right)
+	local function add(g, i, h)
+		local row = KeyCapUI.hint(g, h[1], h[2], 30)
+		row.LayoutOrder = i
+		for _, d in ipairs(row:GetDescendants()) do
+			if d:IsA("GuiObject") then d.ZIndex = 7 end
+			if d:IsA("TextLabel") and d.Name == "Action" then d.TextColor3 = C.SOFT; d.TextStrokeTransparency = 1 end
+		end
+		if h[3] then
+			-- the row lays its children out, so the hit area sits on the cap itself and on the label
+			for _, d in ipairs(row:GetChildren()) do
+				if d:IsA("GuiObject") then
+					local hit = MenuKit.new("TextButton", { Name = "Hit", Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 8, 1, 12), Position = UDim2.fromOffset(-4, -6), ZIndex = 9, Parent = d })
+					hit.Activated:Connect(h[3])
+					hit.MouseEnter:Connect(function() local a = row:FindFirstChild("Action") if a then a.TextColor3 = C.BONE end end)
+					hit.MouseLeave:Connect(function() local a = row:FindFirstChild("Action") if a then a.TextColor3 = C.SOFT end end)
+				end
+			end
+		end
+	end
+	local function set(list)
+		for _, c in ipairs(rightG:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+		for i, h in ipairs(list or {}) do add(rightG, i, h) end
+	end
+	if onBack then add(leftG, 1, { "Tab", backLabel or "Back", onBack }) end
+	set(hints)
+	return set, bar
+end
+-- the keys that leave any screen
+function MenuKit.isBack(k)
+	return k == Enum.KeyCode.Tab or k == Enum.KeyCode.Backspace or k == Enum.KeyCode.Escape or k == Enum.KeyCode.ButtonB
+end
+
+---------------------------------------------------------------------------
 -- Focus: free mouse, block movement / weapons / camera while overlays are up
 ---------------------------------------------------------------------------
 local SINK_KEYS = { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D, Enum.KeyCode.Space,
@@ -190,10 +359,13 @@ local focusConn = nil
 local controls = nil
 local function getControls()
 	if controls then return controls end
-	local ok, pm = pcall(function()
-		return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5))
-	end)
-	if ok and pm then controls = pm:GetControls() end
+	-- Roblox keeps it in PlayerScripts, or (newer engine) under StarterPlayer. Never wait for it: a menu
+	-- that waits here never finishes opening or closing.
+	local ps = player:FindFirstChild("PlayerScripts")
+	local m = ps and ps:FindFirstChild("PlayerModule") or game:GetService("StarterPlayer"):FindFirstChild("PlayerModule")
+	local ok, pm = false, nil
+	if m then ok, pm = pcall(require, m) end
+	if ok and type(pm) == "table" and pm.GetControls then controls = pm:GetControls() end
 	return controls
 end
 function MenuKit.setMovement(on)

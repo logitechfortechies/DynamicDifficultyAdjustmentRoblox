@@ -55,9 +55,7 @@ local function specimens() return carried("TaintedSpecimen") end
 local gui, root = MenuKit.screen("ShrineMenu", 38)
 local backdrop = frame(gui, { Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.15, ZIndex = 1 })
 
-text(root, WardInfo.Shrine.title, { font = MenuKit.oswald(), size = 40, sz = UDim2.fromOffset(900, 48), pos = UDim2.fromOffset(150, 70), z = 3 })
-text(root, "Offer what you drew out of the dead. The shrine burns it clean, and keeps what it gives you.", { size = 17, color = C.DIM,
-	sz = UDim2.fromOffset(1000, 24), pos = UDim2.fromOffset(150, 120), z = 3 })
+MenuKit.title(root, WardInfo.Shrine.title, "Offer what you took from the dead. It gives you power back.")
 local walletBig = text(root, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 40, color = C.AMBER, sz = UDim2.fromOffset(500, 48),
 	pos = UDim2.fromOffset(1770, 70), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 local specBig = text(root, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 13, color = C.DIM, sz = UDim2.fromOffset(600, 16),
@@ -75,10 +73,10 @@ new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = U
 local filterBtns = {}
 local applySpellFilter
 for fi, el in ipairs(SpellData.ELEMENTS or { "ALL", "FIRE", "WOOD", "EARTH", "WATER", "METAL", "FORBIDDEN" }) do
-	local fb = MenuKit.button(filterBar, el, { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 13, color = el == "ALL" and C.AMBER or C.DIM,
+	local fb = MenuKit.button(filterBar, el, { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 13, color = el == "ALL" and C.BONE or C.DIM,
 		bg = C.PANEL, bgT = el == "ALL" and 0.1 or 0.45, sz = UDim2.fromOffset(el == "FORBIDDEN" and 104 or (el == "ALL" and 56 or 78), 28), z = 5 })
 	fb.LayoutOrder = fi
-	local fst = MenuKit.stroke(fb, el == "ALL" and C.AMBER or C.LINE, el == "ALL" and 0.2 or 0.72)
+	local fst = MenuKit.stroke(fb, el == "ALL" and C.ACCENT or C.LINE, el == "ALL" and 0.2 or 0.82)
 	fb.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.1) end)
 	fb.Activated:Connect(function()
 		MenuKit.sound(MenuKit.SND.click, 0.2)
@@ -90,7 +88,7 @@ end
 
 local spellList = new("ScrollingFrame", {
 	Name = "SpellList", Position = UDim2.fromOffset(12, 100), Size = UDim2.new(1, -24, 1, -112),
-	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = C.AMBER,
+	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = C.LINE,
 	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Visible = false, Parent = listPanel,
 })
 new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = spellList })
@@ -100,7 +98,7 @@ local tabs = {}
 local function tabButton(i, label, key)
 	local b = MenuKit.button(listPanel, label, { font = MenuKit.oswald(), size = 22, bgT = 1, sz = UDim2.fromOffset(150, 40),
 		pos = UDim2.fromOffset(12 + (i - 1) * 160, 12), z = 4 })
-	local bar = frame(b, { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = C.AMBER, ZIndex = 5 })
+	local bar = frame(b, { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = C.ACCENT, ZIndex = 5 })
 	tabs[key] = { btn = b, bar = bar }
 	return b
 end
@@ -193,6 +191,7 @@ local dYen = text(detail, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), s
 local riteBtn = MenuKit.button(detail, "PURIFY", { font = MenuKit.oswald(), size = 26, bg = Color3.fromRGB(44, 46, 50),
 	sz = UDim2.fromOffset(700, 58), pos = UDim2.fromOffset(50, 610), z = 3 })
 local riteStroke = MenuKit.stroke(riteBtn, C.BONE, 0.3)
+MenuKit.styleButton(riteBtn, true)
 local statusText = text(detail, "", { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 18, color = C.SOFT, wrap = true,
 	sz = UDim2.fromOffset(700, 48), pos = UDim2.fromOffset(50, 690), z = 3 })
 
@@ -216,13 +215,13 @@ for i = 1, 3 do
 	equipBtns[i] = { btn = b, stroke = st }
 end
 
-local FOOT_OFUDA = "[Left / Right] Ofuda / Spells     [Up / Down] Select     [Enter] Purify     [Backspace] Leave"
-local FOOT_SPELLS = "[Left / Right] Ofuda / Spells     [Up / Down] Select     [1 - 3] Equip     [Enter] Purify     [Backspace] Leave"
-local footer = text(root, FOOT_OFUDA, { size = 15, color = C.DIM, sz = UDim2.fromOffset(900, 22),
-	pos = UDim2.fromOffset(1770, 1010), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right, z = 3 })
-local closeBtn = MenuKit.button(root, "\u{00D7}  LEAVE", { size = 15, color = C.SOFT, bgT = 1, sz = UDim2.fromOffset(120, 30),
-	pos = UDim2.fromOffset(150, 1010), anchor = Vector2.new(0, 0.5), z = 3 })
-closeBtn.TextXAlignment = Enum.TextXAlignment.Left
+local close, rite, setMode -- forward (the footer's hints can be clicked)
+local setHints = MenuKit.footer(root, {}, function() close() end)
+local function hintsFor(m)
+	setHints(m == "spells" and { { "W/S", "Choose" }, { "A/D", "Ofuda", function() setMode("ofuda") end }, { "1-3", "Equip" }, { "Enter", "Purify", function() rite() end } }
+		or { { "W/S", "Choose" }, { "A/D", "Spells", function() setMode("spells") end }, { "Enter", "Purify", function() rite() end } })
+end
+hintsFor("ofuda")
 
 local specReg = ItemRegistry.get("TaintedSpecimen")
 if specReg then MenuKit.setIcon(specIcon, specReg.icon) end
@@ -292,7 +291,7 @@ for i, id in ipairs(SpellData.ORDER) do
 	frame(tile, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = sp.color, ZIndex = 6 })
 	text(btn, sp.name .. "   " .. sp.jp, { size = 21, sz = UDim2.fromOffset(410, 28), pos = UDim2.fromOffset(66, 8), z = 4 })
 	if sp.isNew then
-		local nb = frame(btn, { Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(466, 13), BackgroundColor3 = Color3.fromRGB(48, 36, 18), ZIndex = 5 })
+		local nb = frame(btn, { Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(466, 13), BackgroundColor3 = Color3.fromRGB(44, 46, 50), ZIndex = 5 })
 		MenuKit.stroke(nb, C.AMBER, 0.25)
 		text(nb, "NEW", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 10, color = C.AMBER, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 6 })
 	end
@@ -334,10 +333,11 @@ applySpellFilter = function()
 	local curStillVis = false
 	for el, f in pairs(filterBtns) do
 		local on = el == elemFilter
-		f.btn.TextColor3 = on and C.AMBER or C.DIM
-		f.btn.BackgroundTransparency = on and 0.1 or 0.45
-		f.stroke.Color = on and C.AMBER or C.LINE
-		f.stroke.Transparency = on and 0.2 or 0.72
+		f.btn.TextColor3 = on and C.BONE or C.DIM
+		f.btn.BackgroundColor3 = on and C.ACCENT_DEEP or C.PANEL
+		f.btn.BackgroundTransparency = on and 0 or 0.45
+		f.stroke.Color = on and C.ACCENT_HI or C.LINE
+		f.stroke.Transparency = on and 0.4 or 0.82
 	end
 	for i, r in ipairs(spellRows) do
 		local show = (elemFilter == "ALL") or (r.elem == elemFilter)
@@ -386,14 +386,13 @@ local function refreshSpells(yen)
 	specBig.Text = ("KEGARE CARRIED: %d      TAINTED SPECIMENS: %d"):format(keg, spec)
 	for i, r in ipairs(spellRows) do
 		local on = i == spellSel
-		r.btn.BackgroundColor3 = on and Color3.fromRGB(38, 40, 44) or C.PANEL
-		r.btn.BackgroundTransparency = on and 0 or 0.3
-		r.stroke.Transparency = on and 0.15 or 0.85
+		MenuKit.row(r.btn, r.stroke, on)
 		local lv = SpellData.level(player, r.id)
 		local rsp = SpellData.SPELLS[r.id]
 		if lv <= 0 and rsp.gachaOnly then
-			r.lvl.Text = rsp.gachaRarity == "Mythic" and "\u{2605} 0.5% GACHA" or "COVERT GACHA"
-			r.lvl.TextColor3 = rsp.gachaRarity == "Mythic" and Color3.fromRGB(255, 215, 0) or Color3.fromRGB(235, 75, 75)
+			local tier = SpellData.GACHA_TIERS[rsp.gachaRarity] or SpellData.GACHA_TIERS.Covert
+			r.lvl.Text = tier.short
+			r.lvl.TextColor3 = tier.color
 		else
 			r.lvl.Text = lv <= 0 and "SEALED" or (lv >= SpellData.MAX_LEVEL and "COMPLETE" or ("LV %d / %d"):format(lv, SpellData.MAX_LEVEL))
 			r.lvl.TextColor3 = lv <= 0 and C.DIM or (lv >= SpellData.MAX_LEVEL and C.AMBER or C.BONE)
@@ -449,7 +448,7 @@ local function refreshSpells(yen)
 	dName.Text = sp.name .. "  " .. sp.jp
 	dEffect.Text = (sp.ultimate and "ULTIMATE  \u{00B7}  " or "") .. sp.element .. " SPELL  \u{00B7}  " .. keyLabel(id)
 	dLevel.Text = (lv <= 0 and sp.gachaOnly)
-		and (sp.gachaRarity == "Mythic" and "\u{2605} 0.5% FORBIDDEN GACHA SPELL  \u{00B7}  ONMYO GRIMOIRE CASE" or "COVERT STRONG GACHA SPELL  \u{00B7}  ONMYO GRIMOIRE CASE")
+		and ((SpellData.GACHA_TIERS[sp.gachaRarity] or SpellData.GACHA_TIERS.Covert).long .. "  \u{00B7}  ONMYO GRIMOIRE CASE")
 		or (lv <= 0 and "SEALED - NOT YET LEARNED" or ("LEVEL %d OF %d"):format(lv, SpellData.MAX_LEVEL))
 	setPips(lv, SpellData.MAX_LEVEL)
 	local cur = statsLine(id, SpellData.stats(id, math.max(1, lv)))
@@ -471,7 +470,7 @@ local function refreshSpells(yen)
 			if c.secret and not seen then
 				l.Text = '<font color="#74767A">???   \u{00B7}   a secret</font>'
 			elseif seen then
-				l.Text = ('<font color="#FFC446">%s</font><font color="#74767A">   \u{00B7}   with %s</font>'):format(c.name, c.partner)
+				l.Text = ('<font color="#CEAE74">%s</font><font color="#74767A">   \u{00B7}   with %s</font>'):format(c.name, c.partner)
 			else
 				l.Text = ('<font color="#B4B0A8">???</font><font color="#74767A">   \u{00B7}   with %s</font>'):format(c.partner)
 			end
@@ -485,18 +484,19 @@ local function refreshSpells(yen)
 		e.btn.Visible = not sp.ultimate
 		e.btn.Text = "[" .. Keybinds.label("Spell" .. i) .. "]"
 		local on = slotted == i
-		e.stroke.Color = on and C.AMBER or C.LINE
-		e.stroke.Transparency = on and 0 or 0.55
-		e.btn.TextColor3 = (lv > 0) and (on and C.AMBER or C.BONE) or C.FAINT
+		e.stroke.Color = on and C.ACCENT_HI or C.LINE
+		e.stroke.Transparency = on and 0.2 or 0.7
+		e.btn.BackgroundColor3 = on and C.ACCENT_DEEP or C.PANEL
+		e.btn.TextColor3 = (lv > 0) and C.BONE or C.FAINT
 	end
 	equipTitle.Text = sp.ultimate and ("ALWAYS READY   \u{00B7}   HOLD [" .. SpellData.ULT_LABEL .. "]") or (lv > 0 and "EQUIP TO" or (sp.gachaOnly and "UNBOX IN GRIMOIRE CASE TO EQUIP" or "UNSEAL TO EQUIP"))
 	local cost = SpellData.cost(id, lv + 1)
 	local can = false
 	if lv <= 0 and sp.gachaOnly then
-		dSpec.Text = '<font color="#FFD700">Unbox in Onmyo Grimoire Case (Reliquary Cases) to unlock Lv 1. Duplicates auto-grant +1 Lv!</font>'
+		dSpec.Text = '<font color="#B4B0A8">Found in the Onmyo Grimoire Case. Every copy adds a level.</font>'
 		dYen.Text = SYM .. " 50,000"
-		dYen.TextColor3 = Color3.fromRGB(92, 224, 255)
-		riteBtn.Text = "\u{2605} UNBOX IN ONMYO GRIMOIRE CASE"
+		dYen.TextColor3 = C.AMBER
+		riteBtn.Text = "FOUND IN THE GRIMOIRE CASE"
 		can = false
 	elseif cost then
 		local needK, needS, needY = cost.kegare or 0, cost.specimens or 0, cost.yen or 0
@@ -515,8 +515,7 @@ local function refreshSpells(yen)
 		dYen.Text = ""
 		riteBtn.Text = "COMPLETE"
 	end
-	riteBtn.TextColor3 = can and C.BONE or C.DIM
-	riteStroke.Transparency = can and 0.3 or 0.8
+	MenuKit.setEnabled(riteBtn, can)
 	if os.clock() > statusUntil then
 		statusText.Text = (cost and keg < (cost.kegare or 0)) and "Kegare comes from draining bodies in the ward. Extract with it and bring it here." or ""
 		statusText.TextColor3 = C.DIM
@@ -531,9 +530,7 @@ local function refresh()
 	specBig.Text = ("TAINTED SPECIMENS CARRIED: %d"):format(spec)
 	for i, r in ipairs(rows) do
 		local on = i == selected
-		r.btn.BackgroundColor3 = on and Color3.fromRGB(38, 40, 44) or C.PANEL
-		r.btn.BackgroundTransparency = on and 0 or 0.3
-		r.stroke.Transparency = on and 0.15 or 0.85
+		MenuKit.row(r.btn, r.stroke, on)
 		local have, max = levelOf(r.ofuda.key), #r.ofuda.levels
 		r.lvl.Text = have >= max and "COMPLETE" or ("LV %d / %d"):format(have, max)
 		r.lvl.TextColor3 = have >= max and C.AMBER or (have > 0 and C.BONE or C.DIM)
@@ -563,8 +560,7 @@ local function refresh()
 		dYen.Text = ""
 		riteBtn.Text = "COMPLETE"
 	end
-	riteBtn.TextColor3 = can and C.BONE or C.DIM
-	riteStroke.Transparency = can and 0.3 or 0.8
+	MenuKit.setEnabled(riteBtn, can)
 	if os.clock() > statusUntil then
 		if cost and spec < cost.specimens then
 			statusText.Text = "Tainted Specimens come from bodies in the ward, now and then. Extract with them and bring them here."
@@ -636,7 +632,7 @@ equipSelected = function(slot)
 end
 
 local kegReg = ItemRegistry.get(SpellData.KEGARE_ITEM)
-local function setMode(m)
+function setMode(m)
 	if mode == m then return end
 	mode = m
 	list.Visible = m == "ofuda"
@@ -670,7 +666,7 @@ local function setMode(m)
 	comboTitle.Size = UDim2.fromOffset(colW, 16)
 	for _, cl in ipairs(comboLines) do cl.Size = UDim2.fromOffset(colW, 17) end
 	spellExtras.Visible = isSpells
-	footer.Text = isSpells and FOOT_SPELLS or FOOT_OFUDA
+	hintsFor(m)
 	statusUntil = 0
 	MenuKit.sound(MenuKit.SND.click, 0.25)
 	refresh()
@@ -680,7 +676,7 @@ tabSpells.Activated:Connect(function() setMode("spells") end)
 tabs.spells.btn.TextColor3 = C.DIM
 tabs.spells.bar.Visible = false
 
-local function rite()
+function rite()
 	if mode == "spells" then spellRite() return end
 	local r = rows[selected]
 	if busy or not r then return end
@@ -776,7 +772,7 @@ end)
 -- Open / close
 ---------------------------------------------------------------------------
 local altarPart = nil
-local function close()
+function close()
 	if not open_ then return end
 	open_ = false
 	spellDemo:setActive(false)
@@ -813,7 +809,6 @@ local function open(part)
 	if mode == "spells" then spellDemo:replay() end
 	MenuKit.sound(MenuKit.SND.click, 0.3)
 end
-closeBtn.Activated:Connect(close)
 _G.OpenShrine = open
 
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
@@ -823,11 +818,11 @@ end)
 UIS.InputBegan:Connect(function(input)
 	if not open_ then return end
 	local k = input.KeyCode
-	if k == Enum.KeyCode.Backspace or k == Enum.KeyCode.Escape or k == Enum.KeyCode.ButtonB then
+	if MenuKit.isBack(k) then
 		close()
 	elseif mode == "spells" and (k == Enum.KeyCode.One or k == Enum.KeyCode.Two or k == Enum.KeyCode.Three) then
 		equipSelected(k == Enum.KeyCode.One and 1 or (k == Enum.KeyCode.Two and 2 or 3))
-	elseif k == Enum.KeyCode.Left or k == Enum.KeyCode.Right or k == Enum.KeyCode.ButtonL1 or k == Enum.KeyCode.ButtonR1 then
+	elseif k == Enum.KeyCode.Left or k == Enum.KeyCode.Right or k == Enum.KeyCode.A or k == Enum.KeyCode.D or k == Enum.KeyCode.ButtonL1 or k == Enum.KeyCode.ButtonR1 then
 		setMode(mode == "ofuda" and "spells" or "ofuda")
 	elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.W or k == Enum.KeyCode.DPadUp then
 		if mode == "spells" then

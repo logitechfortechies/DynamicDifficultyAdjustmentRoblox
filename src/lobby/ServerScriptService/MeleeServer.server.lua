@@ -152,6 +152,7 @@ local function canAct(player)
 	end
 	return (player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true or player:GetAttribute("InPvP") == true)
 		and hum ~= nil and hum.Health > 0
+		and hum.SeatPart == nil -- (Dec 22) nobody fights with fists from a vehicle seat or the roof gun
 		and char:GetAttribute("Downed") ~= true
 		and char:GetAttribute("IsGrabbed") ~= true
 		and player:GetAttribute("IsGrabbed") ~= true

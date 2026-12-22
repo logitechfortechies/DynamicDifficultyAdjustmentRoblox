@@ -29,7 +29,7 @@ new("UIGradient", { Parent = shade, Rotation = 90, Transparency = NumberSequence
 local panel = frame(root, { Name = "Panel", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(960, 1020),
 	Size = UDim2.fromOffset(1240, 250), BackgroundColor3 = C.INK, BackgroundTransparency = 0.22, ZIndex = 2 })
 MenuKit.stroke(panel, C.LINE, 0.65)
-frame(panel, { Size = UDim2.new(0, 3, 1, -36), Position = UDim2.fromOffset(0, 18), BackgroundColor3 = C.AMBER, ZIndex = 3 })
+frame(panel, { Size = UDim2.new(0, 3, 1, -36), Position = UDim2.fromOffset(0, 18), BackgroundColor3 = C.ACCENT, ZIndex = 3 })
 
 local nameL = text(panel, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 34, sz = UDim2.fromOffset(640, 40),
 	pos = UDim2.fromOffset(40, 22), z = 3 })

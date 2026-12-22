@@ -229,6 +229,10 @@ local function makeDescription(spec)
 		if spec.scales.BodyType   then d.BodyTypeScale   = spec.scales.BodyType end
 	end
 
+	-- (Dec 21 2026) real R15 body parts (Man / Woman bodies) instead of the default blocks
+	if spec.bodyParts then
+		for k, v in pairs(spec.bodyParts) do d[k] = v end
+	end
 	if spec.layered and #spec.layered > 0 then
 		local accs = d:GetAccessories(true)
 		for _, l in ipairs(spec.layered) do

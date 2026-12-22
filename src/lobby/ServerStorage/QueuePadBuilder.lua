@@ -17,7 +17,7 @@
 local Builder = {}
 
 local PADS = {
-	{ kind = "convoy", name = "SurvivalConvoy", mode = "Survival",
+	{ kind = "convoy", name = "SurvivalConvoy", mode = "Endless",
 	  road = Vector3.new(-97, 0, 177),     -- the rear (boarding) Humvee's centre, on the road
 	  face = Vector3.new(0, 0, -1),        -- the convoy faces north, out of town
 	  gap = 20,                            -- the lead Humvee's centre is this far ahead
@@ -25,7 +25,7 @@ local PADS = {
 	  bay = { minX = -110, maxX = -86, minZ = 146, maxZ = 192.5 }, -- walled loading bay
 	  drive = 90,                          -- studs it drives before it's gone
 	  color = Color3.fromRGB(205, 52, 44),
-	  title = "SURVIVAL", sub = "Army convoy into the ward  \u{00B7}  board at the rear" },
+	  title = "TOKYO DEATH HIGHWAY", sub = "0-80 km+ Endless Convoy  \u{00B7}  board at the rear" },
 	{ kind = "convoy", name = "CampaignConvoy", mode = "Campaign",
 	  road = Vector3.new(100, 0, 99),     -- market lane (MarketBuilder), rear Humvee's centre
 	  face = Vector3.new(1, 0, 0),        -- drives east out through the checkpoint gap in the T-walls

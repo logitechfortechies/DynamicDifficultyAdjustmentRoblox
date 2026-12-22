@@ -155,8 +155,8 @@ remote.OnClientEvent:Connect(function(d)
 	if d.kind == "flare" then
 		if typeof(d.pos) == "Vector3" then flare(d.pos) end
 		task.delay(2.4, function()
-			say("KESTREL 2", "Red flare on the clinic roof, I see it. Inbound. Keep that pad clear.", KESTREL, 4.2)
-			say("KESTREL 2", "Door gunners are hot. Get down if you're near the edge.", KESTREL, 3.4)
+			say("KESTREL 2", "I see your red flare. I am coming. Keep the pad clear.", KESTREL, 4.2)
+			say("KESTREL 2", "We are shooting from the doors. Stay away from the edge.", KESTREL, 3.4)
 		end)
 	elseif d.kind == "radio" then
 		say(who, "Convoy, convoy, this is the marshalling yard. Survivors need pick-up, over.", C.AMBER, 3.8)

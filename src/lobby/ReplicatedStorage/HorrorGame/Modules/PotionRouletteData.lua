@@ -27,7 +27,12 @@ Data.KEEPER_ANIMS = {
 		drink = "rbxassetid://84626371969081",  -- PR_R15_Keeper_Drink
 		tipsy = "rbxassetid://114084026238341", -- PR_R15_Keeper_SwayIdle
 		dance = "rbxassetid://112493709283353", -- PR_R15_Keeper_TauntDance
-		bust  = "rbxassetid://74597206261044",  -- PR_R15_Keeper_Bust
+		bust       = "rbxassetid://74597206261044",  -- PR_R15_Keeper_Bust
+		suspicious = "rbxassetid://107325454674789", -- PR_R15_Keeper_Suspicious
+		shock      = "rbxassetid://94987251279813",  -- PR_R15_Keeper_Shock
+		smug       = "rbxassetid://124731366556779", -- PR_R15_Keeper_SmugLaugh
+		gavel      = "rbxassetid://113109201345486", -- PR_R15_Keeper_GavelSlam
+		nervous    = "rbxassetid://78041305327549",  -- PR_R15_Keeper_Nervous
 	},
 	R6 = {
 		idle  = "rbxassetid://84265218978570",  -- PR_R6_Keeper_Idle
@@ -36,7 +41,12 @@ Data.KEEPER_ANIMS = {
 		drink = "rbxassetid://103965489417557", -- PR_R6_Keeper_Drink
 		tipsy = "rbxassetid://110954031215419", -- PR_R6_Keeper_SwayIdle
 		dance = "rbxassetid://83283013067773",  -- PR_R6_Keeper_TauntDance
-		bust  = "rbxassetid://75969560810709",  -- PR_R6_Keeper_Bust
+		bust       = "rbxassetid://75969560810709",  -- PR_R6_Keeper_Bust
+		suspicious = "rbxassetid://90011926915092",  -- PR_R6_Keeper_Suspicious
+		shock      = "rbxassetid://133800361357864", -- PR_R6_Keeper_Shock
+		smug       = "rbxassetid://89963896537387",  -- PR_R6_Keeper_SmugLaugh
+		gavel      = "rbxassetid://140040512328951", -- PR_R6_Keeper_GavelSlam
+		nervous    = "rbxassetid://123775305117536", -- PR_R6_Keeper_Nervous
 	},
 }
 
@@ -57,6 +67,11 @@ Data.ANIM_CLIP_NAMES = {
 	tipsy       = "Keeper_TipsyIdle",
 	dance       = "Keeper_TauntDance",
 	bust        = "Keeper_Bust",
+	suspicious  = "Keeper_Suspicious",
+	shock       = "Keeper_Shock",
+	smug        = "Keeper_SmugLaugh",
+	gavel       = "Keeper_GavelSlam",
+	nervous     = "Keeper_Nervous",
 	playerDrink = "Player_Drink",
 }
 
@@ -291,18 +306,143 @@ Data.RULE_ORDER = { "Spiritum", "HeavyCup", "ThinBlood", "BlindPour" }
 -- Verified Roblox Audio Asset IDs (already active in The Last Noobian)
 ---------------------------------------------------------------------------
 Data.SOUNDS = {
-	bell       = "rbxassetid://186311262",       -- Mystic Shrine Bell / Turn cue
-	chime      = "rbxassetid://131598496122789", -- Purification / Victory chime
-	celestial  = "rbxassetid://136408311261279", -- High rarity gacha drop!
-	pour       = "rbxassetid://9117866003",      -- Pour Tea, From Pot Into Cup, Liquid (ProSoundEffects)
-	sip        = "rbxassetid://9114171955",      -- Drinking / gentle elixir sip (ProSoundEffects)
-	clink      = "rbxassetid://137212568357148", -- Crisp crystal clink / frost prism
-	gavel      = "rbxassetid://9114589313",      -- Bust / Judge Gavel slam
-	rulePulse  = "rbxassetid://9114795437",      -- Forbidden Rule Change hum
-	taiko      = "rbxassetid://1846266639",      -- New round drum
-	cardWhoosh = "rbxassetid://9114446852",      -- Card play swoosh
-	hover      = "rbxassetid://119354387183704",
-	click      = "rbxassetid://135724757332905",
+	bell         = "rbxassetid://186311262",       -- Mystic Shrine Bell / Turn cue
+	chime        = "rbxassetid://131598496122789", -- Purification / Victory chime
+	celestial    = "rbxassetid://136408311261279", -- High rarity gacha drop!
+	pour         = "rbxassetid://85428221738306",  -- Custom Shrine Elixir Pour (Studio SFX)
+	sip          = "rbxassetid://9114171955",      -- Drinking / gentle elixir sip
+	clink        = "rbxassetid://137212568357148", -- Crisp crystal clink / frost prism
+	gavel        = "rbxassetid://92670473987218",  -- Custom Shrine Gavel Slam (Studio SFX)
+	heartbeat    = "rbxassetid://80696937241778",  -- Tense Heartbeat Pulse (near overload!)
+	endingTrue   = "rbxassetid://121510844074274", -- Grand Japanese True/Special Ending Fanfare
+	endingCursed = "rbxassetid://107012619210229", -- Ominous Cursed Bell Toll (Bad Ending)
+	rulePulse    = "rbxassetid://9114795437",      -- Forbidden Rule Change hum
+	taiko        = "rbxassetid://1846266639",      -- New round drum
+	cardWhoosh   = "rbxassetid://9114446852",      -- Card play swoosh
+	hover        = "rbxassetid://119354387183704",
+	click        = "rbxassetid://135724757332905",
+}
+
+---------------------------------------------------------------------------
+-- 6 Unlockable Kegare Cup Endings (First-Clear Yen/XP + Endings Gallery!)
+---------------------------------------------------------------------------
+Data.ENDING_ORDER = { "victor", "flawless", "trickster", "true_spiritum", "secret_pact", "overload" }
+
+Data.ENDINGS = {
+	victor = {
+		id = "victor",
+		numeral = "ENDING I",
+		title = "SHIMOKAWA VICTOR",
+		jp = "銀盃の勝者",
+		tag = "STANDARD ENDING",
+		color = Color3.fromRGB(255, 212, 72),
+		bonusYen = 1000,
+		bonusXP = 100,
+		hint = "Outlast The Keeper in any Kegare Cup trial.",
+		keeperAnim = "bust",
+		camPreset = "victor",
+		epilogue = "The lacquer counter settles beneath warm lantern light. You kept your balance while The Keeper yielded — earning the Shrine's sealed reliquary.",
+		quote = "You held steady all the way through... alright, traveler, this reliquary belongs to you tonight.",
+	},
+	flawless = {
+		id = "flawless",
+		numeral = "ENDING II",
+		title = "IRON SPIRIT · FLAWLESS",
+		jp = "鉄心無傷",
+		tag = "MASTERY ENDING",
+		color = Color3.fromRGB(98, 244, 178),
+		bonusYen = 3500,
+		bonusXP = 250,
+		hint = "Win a trial while finishing at 5 Spirit Overload or less.",
+		keeperAnim = "shock",
+		camPreset = "flawless",
+		epilogue = "Not a single tremor in your hand, barely a ripple in your spirit gauge. Even the shrine chimes fall hushed in respect.",
+		quote = "Wait — your spirit gauge barely even moved?! What ARE you made of, cold Hokkaido cedar?!",
+	},
+	trickster = {
+		id = "trickster",
+		numeral = "ENDING III",
+		title = "TRICKSTER'S GAMBIT",
+		jp = "狐の罠",
+		tag = "SCHEMER ENDING",
+		color = Color3.fromRGB(196, 114, 255),
+		bonusYen = 4000,
+		bonusXP = 280,
+		hint = "Defeat The Keeper with Keeper's Offering, or after setting a Double Pour / Sleight Swap trap.",
+		keeperAnim = "shock",
+		camPreset = "trickster",
+		epilogue = "Sleight of hand, inverted seals, and a smiling offer across the mat. Even an Onmyo Shrine Keeper can be outfoxed by a clever challenger.",
+		quote = "YOU—! You swapped and doubled that right under my nose!! Hehe... okay, fine, that was wickedly smart.",
+	},
+	true_spiritum = {
+		id = "true_spiritum",
+		numeral = "ENDING IV",
+		title = "TRUE ENDING · MASTER OF SPIRITUM",
+		jp = "真終幕 · 禁霊制覇",
+		tag = "TRUE ENDING",
+		color = Color3.fromRGB(255, 68, 148),
+		bonusYen = 7500,
+		bonusXP = 500,
+		hint = "Drink Lv.9 Spiritum Elixir yourself and still win, OR conquer the Spiritum Tier with 2+ accepted rules.",
+		keeperAnim = "bust",
+		camPreset = "true_spiritum",
+		epilogue = "Crimson Black Well lightning arcs through your veins — and bends to your will. The Keeper leans closer and whispers the truth of Shimokawa's sealed well before handing over the shrine's highest relic.",
+		quote = "You swallowed Black Well Spiritum and DIDN'T fall... Listen closely, survivor: the seal beneath the ward answers only to a will like yours.",
+	},
+	secret_pact = {
+		id = "secret_pact",
+		numeral = "ENDING V",
+		title = "SECRET ENDING · MIDNIGHT PACT",
+		jp = "秘終幕 · 深夜の契り",
+		tag = "SECRET ENDING",
+		color = Color3.fromRGB(108, 224, 255),
+		bonusYen = 5000,
+		bonusXP = 350,
+		hint = "When BOTH you and The Keeper reach 70%+ overload (Round 2+), choose 'TOAST TOGETHER · 乾杯' instead of fighting.",
+		keeperAnim = "smug",
+		camPreset = "secret_pact",
+		epilogue = "At the brink of mutual collapse, you lower your talismans and raise your cup in peace. Crystal clinks beneath the glowing lanterns — no winner, no loser, only an oath sealed before dawn.",
+		quote = "A truce when we're both one sip from falling? ...Hehehe. Kanpai, traveler. Take a reliquary on the house — and come back alive from the ward.",
+	},
+	overload = {
+		id = "overload",
+		numeral = "ENDING VI",
+		title = "BAD ENDING · SPIRIT OVERLOAD",
+		jp = "凶終幕 · 霊酔の夢",
+		tag = "BAD ENDING",
+		color = Color3.fromRGB(235, 74, 74),
+		bonusYen = 500,
+		bonusXP = 60,
+		hint = "Exceed your Spirit Overload limit during any Kegare Cup trial.",
+		keeperAnim = "dance",
+		camPreset = "overload",
+		epilogue = "Lantern halos spin into violet constellations as your aura spills over. The Keeper catches your shoulder with a sly laugh and brews soothing temple tea to bring you back.",
+		quote = "Oops~ straight past your limit! Drink this cool temple tea, catch your breath, and come rematch me whenever you're ready!",
+	},
+}
+
+function Data.getEnding(id)
+	return Data.ENDINGS[tostring(id or "")] or Data.ENDINGS.victor
+end
+
+---------------------------------------------------------------------------
+-- Kegare Cup Original Parlor Soundtrack (8 Uploaded Tracks + Mood Mapping)
+---------------------------------------------------------------------------
+Data.OST_TRACKS = {
+	{ id = "03_velvet_kitsune_lounge",    name = "Velvet Kitsune Lounge",       mood = "calm",     asset = "rbxassetid://111542546983550", vol = 0.42 },
+	{ id = "01_parlor_jazz",              name = "Kegare Parlor Jazz",          mood = "calm",     asset = "rbxassetid://107155527901192", vol = 0.42 },
+	{ id = "06_sakura_midnight_bossa",    name = "Sakura Midnight Bossa",       mood = "calm",     asset = "rbxassetid://131800104292566", vol = 0.42 },
+	{ id = "04_yakuza_backalley_funk",    name = "Yakuza Back-Alley Funk",      mood = "tipsy",    asset = "rbxassetid://75284677942190",  vol = 0.44 },
+	{ id = "07_onmyo_fox_trickster_swing",name = "Onmyo Fox Trickster Swing",   mood = "tipsy",    asset = "rbxassetid://111516433556542", vol = 0.44 },
+	{ id = "05_kegare_candle_and_dice",   name = "Kegare Candle & Dice",        mood = "tipsy",    asset = "rbxassetid://94621768896242",  vol = 0.44 },
+	{ id = "02_spiritum_overcharged",     name = "Spiritum Overcharged Jazz",   mood = "unhinged", asset = "rbxassetid://126421939477860", vol = 0.48 },
+	{ id = "08_blood_moon_all_in_bigband",name = "Blood Moon All-In Big-Band",  mood = "unhinged", asset = "rbxassetid://117108397464376", vol = 0.48 },
+}
+
+Data.OST_BY_MOOD = {
+	calm     = { 1, 2, 3 },
+	tipsy    = { 4, 5, 6 },
+	unhinged = { 7, 8 },
 }
 
 ---------------------------------------------------------------------------

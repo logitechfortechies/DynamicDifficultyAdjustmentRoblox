@@ -93,8 +93,15 @@ local ROLE = {
 	Doctor      = { unit = "下川診療所 · CLINIC", service = "treat", cooldown = 120, medic = true },
 	Keeper      = { unit = "神山神社 · SHRINE KEEPER", service = "shrine" },
 	Civilian    = { unit = "避難民 · SANCTUARY", service = nil },
+	-- Dec 21 2026 cast
+	Hunter      = { unit = "下川猟友会 · HUNTERS' CLUB", weapon = "Shotgun", service = "follow" },
+	Marksman    = { unit = "陸上自衛隊 · MARKSMAN", weapon = "M4", service = "follow" },
+	Riot        = { unit = "下川警察 · RIOT SQUAD", weapon = "Handgun", service = "rounds", cooldown = 180 },
+	Paramedic   = { unit = "下川消防 · AMBULANCE 1", service = "treat", cooldown = 140, medic = true },
+	Mechanic    = { unit = "陸自 輸送隊 · MOTOR POOL", service = "supplies", cooldown = 240 },
+	Cook        = { unit = "避難所 · FIELD KITCHEN", service = nil },
 }
-local SALUTES_OFFICER = { Soldier = true, Medic = true, Police = true }
+local SALUTES_OFFICER = { Soldier = true, Medic = true, Police = true, Marksman = true, Riot = true }
 
 local LINES = {
 	Soldier = {
@@ -198,6 +205,73 @@ local LINES = {
 		lobby = { "Stay safe out there in the Ward.", "Check your loadout before boarding the convoy." },
 		ward = { "Keep moving! Stay behind cover!" },
 	},
+	Hunter = {
+		lobby = {
+			"Forty years I hunted bear on Kamiyama. Bears had the decency to stay dead.",
+			"Slugs, not buckshot. Buckshot just makes them angry.",
+			"The hunters' club met every Sunday. I'm the club now.",
+		},
+		ward = {
+			"Walk where I walk. I know these hills.",
+			"Wind's in our favour. They'll smell the town before they smell us.",
+			"Aim for the head. Same as anything else.",
+		},
+	},
+	Marksman = {
+		lobby = {
+			"Kuroda, 3rd Platoon's marksman. I wasn't at the relay mast. I should have been.",
+			"From the water tower you can see the whole ward. You don't want to.",
+			"One shot, one quiet. The noise brings the rest.",
+		},
+		ward = {
+			"I've got your back from up here. Move.",
+			"Anything that crosses the street is mine.",
+			"Keep the shots far apart. Spacing is everything.",
+		},
+	},
+	Riot = {
+		lobby = {
+			"Inoue, riot squad. We held the Hoshizora barricade for six hours. Shields don't get tired. People do.",
+			"Some of my squad are still down there. Still holding the line, in a way.",
+			"If you see a shield with a number on it, it isn't one of us anymore.",
+		},
+		ward = {
+			"Behind the shield. Now.",
+			"They don't flank. You should.",
+			"Rounds? I'll split what I have.",
+		},
+	},
+	Paramedic = {
+		lobby = {
+			"Saki, Ambulance 1. Everyone says we never came back. We came back. Just not all of us.",
+			"Pressure on the wound, count to sixty. Works on everything except Kegare.",
+			"Sit down. You're grey.",
+		},
+		ward = {
+			"Hold still, I've got you.",
+			"Black veins means the shrine. I can only buy you time.",
+			"Stay close. I'm not armed.",
+		},
+	},
+	Mechanic = {
+		lobby = {
+			"Daichi, motor pool. The trucks run because I don't sleep.",
+			"Bring me scrap. Every engine on this hill is held together with it.",
+			"The HMVs are loud. Loud is fine. Loud and stopped is the problem.",
+		},
+		ward = {
+			"Cover me, I need two minutes on this engine.",
+			"Take the scrap. You'll need it more than me.",
+		},
+	},
+	Cook = {
+		lobby = {
+			"Goro. I had an izakaya on Hoshizora-dori. Now I have a pot and a lot of hungry people.",
+			"Eat first. The dead will still be there after.",
+			"Miso, rice, pickles. Same as my mother made. Same as the end of the world.",
+		},
+		ward = { "Keep your strength up out there." },
+	},
 }
 local GREET = {
 	Soldier = { "Survivor.", "Keep your head down.", "You made it up the hill. Good." },
@@ -209,6 +283,12 @@ local GREET = {
 	Doctor = { "Are you hurt?", "Sit down if you need to." },
 	Keeper = { "Welcome back, child.", "Be at peace here." },
 	Civilian = { "Hey there.", "Good to see you.", "Watch your six out there." },
+	Hunter = { "Hm.", "Still walking? Good." },
+	Marksman = { "Saw you coming a mile off.", "Survivor." },
+	Riot = { "Stay behind me.", "Evening." },
+	Paramedic = { "Are you hurt?", "Let me look at you." },
+	Mechanic = { "Mind the oil.", "Yo." },
+	Cook = { "Hungry?", "Sit, sit." },
 }
 -- idle chatter between two allies: { first speaker, reply }
 local CHATTER = {
@@ -351,7 +431,22 @@ local function buildAlly(tpl, post, kit, role)
 	-- the R15 template body: an explicit R15Template, the Keeper, or Rig = "R15" without a friend. A friend
 	-- whose avatar can't be loaded falls back to the post's normal kit, not to someone else's body
 	local atFolder = ServerStorage:FindFirstChild("AllyTemplates")
-	local tplName = r15TplName or ((kit == "Keeper" or (rigAttr == "R15" and not uid)) and "Keeper_R15" or nil)
+	local tplName = r15TplName or (kit == "Keeper" and "Keeper_R15" or nil)
+	-- (Dec 21 2026) every ally is R15 by default: the kit's R15 bodies (R15_<Kit>, R15_<Kit>_2, ...), one picked
+	-- per callsign so a squad isn't a row of clones. Rig = "R6" on a post keeps the old R6 kit body.
+	if not tplName and rigAttr ~= "R6" and not uid and atFolder then
+		local opts = {}
+		for _, c in ipairs(atFolder:GetChildren()) do
+			if c:IsA("Model") and (c.Name == "R15_" .. kit or c.Name:match("^R15_" .. kit .. "_%d+$")) then table.insert(opts, c.Name) end
+		end
+		table.sort(opts)
+		if #opts > 0 then
+			local h = 0
+			for i = 1, #callsign do h = (h * 31 + callsign:byte(i)) % 100003 end
+			tplName = opts[h % #opts + 1]
+		end
+	end
+	if not tplName and rigAttr == "R15" and not uid then tplName = "Keeper_R15" end
 	local r15Src = tplName and atFolder and (atFolder:FindFirstChild(tplName) or atFolder:FindFirstChild("Keeper_R15")) or nil
 
 	local m = nil
@@ -444,6 +539,25 @@ local function buildAlly(tpl, post, kit, role)
 	m:SetAttribute("Ally", true)
 	m:SetAttribute("Kit", kit)
 	m:SetAttribute("Callsign", callsign)
+	-- (Dec 21 2026) the riot squad carry their duralumin shields (the same Blender mesh as the anomalies')
+	if kit == "Riot" then
+		local kitF = ServerStorage:FindFirstChild("KegareCorruption")
+		local src = kitF and kitF:FindFirstChild("GR_RiotShield")
+		local body = src and src:FindFirstChild("Shield_Body")
+		local larm = m:FindFirstChild("LeftLowerArm") or m:FindFirstChild("Left Arm")
+		if body and larm then
+			local p = body:Clone()
+			p.Name = "RiotShield"
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
+			local rel = CFrame.new(body.Position) * body.CFrame.Rotation
+			if larm.Name == "LeftLowerArm" then rel = CFrame.new(0, 0.45, 0) * rel end
+			p.CFrame = larm.CFrame * rel
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1, w.C0 = larm, p, rel
+			w.Parent = p
+			p.Parent = m
+		end
+	end
 	m:SetAttribute("PostName", post.Name)
 	if post:GetAttribute("SummonedFriend") then m:SetAttribute("SummonedFriend", true) end -- ;dismiss sends it home
 	local arm = isR15 and (m:FindFirstChild("RightHand") or m:FindFirstChild("RightLowerArm")) or m:FindFirstChild("Right Arm")
@@ -519,18 +633,18 @@ local function buildAlly(tpl, post, kit, role)
 	local head = m:FindFirstChild("Head")
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "AllyTag"
-	bb.Size = UDim2.fromOffset(220, 40)
+	bb.Size = UDim2.fromOffset(170, 32)
 	bb.StudsOffset = Vector3.new(0, 2.6, 0)
-	bb.MaxDistance = 45
+	bb.MaxDistance = 24
 	bb.AlwaysOnTop = false
 	bb.Adornee = head
 	local t1 = Instance.new("TextLabel")
 	t1.BackgroundTransparency = 1
 	t1.Size = UDim2.new(1, 0, 0.6, 0)
-	t1.Font = Enum.Font.GothamBold
+	t1.Font = Enum.Font.Oswald
 	t1.TextScaled = true
-	t1.TextColor3 = Color3.fromRGB(226, 220, 196)
-	t1.TextStrokeTransparency = 0.4
+	t1.TextColor3 = Color3.fromRGB(236, 230, 216)
+	t1.TextStrokeTransparency = 0.6
 	t1.Text = callsign:upper()
 	t1.Parent = bb
 	local t2 = Instance.new("TextLabel")
@@ -539,8 +653,8 @@ local function buildAlly(tpl, post, kit, role)
 	t2.Size = UDim2.new(1, 0, 0.4, 0)
 	t2.Font = Enum.Font.Gotham
 	t2.TextScaled = true
-	t2.TextColor3 = Color3.fromRGB(120, 200, 150)
-	t2.TextStrokeTransparency = 0.5
+	t2.TextColor3 = Color3.fromRGB(178, 170, 154)
+	t2.TextStrokeTransparency = 0.7
 	t2.Text = post:GetAttribute("Unit") or role.unit
 	t2.Parent = bb
 	bb.Parent = head
@@ -618,6 +732,7 @@ end
 
 local function liveEnemy(e)
 	if e:GetAttribute("Spar") or e:GetAttribute("Sparring") then return nil end
+	if (e:GetAttribute("ThrallUntil") or 0) > workspace:GetServerTimeNow() then return nil end -- under a HYAKKI command ofuda: on our side
 	local h = e:FindFirstChildOfClass("Humanoid")
 	return h and h.Health > 0 and h or nil
 end
@@ -662,14 +777,17 @@ local function run(post, tpl)
 	m.Parent = allies
 	m:SetAttribute("AllyState", "guard")
 
-	-- animations: official Roblox built-in R15 animations for R15 NPCs; shared R6 LocalAnimations for R6 allies
+	-- animations (Dec 21 2026): every ally plays the PLAYERS' clips through LocalAnimations, which hands an R15
+	-- rig the published R15 retargets (AnimIdsR15: rifle / pistol holds, aim, reload, walk set, sprint, crouch,
+	-- salute, melee) and an R6 rig the R6 originals. BuiltinR15Anims = true on a post keeps Roblox's stock R15 set.
+	local builtinR15 = isR15 and post:GetAttribute("BuiltinR15Anims") == true
 	local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
 	local idle, aim, shoot, reload, walk, runT, walkB, walkL, walkR, crouchT, equipT
 	local walkFL, walkFR, walkBL, walkBR
 	local legTracks = {}
 	local curLeg, pendLeg = nil, nil   -- the leg clip playing now / a different one waiting to be confirmed
 	local A = {}
-	if isR15 then
+	if builtinR15 then
 		local function playR15(animId, looped, prio)
 			local a = Instance.new("Animation")
 			a.AnimationId = animId
@@ -766,9 +884,9 @@ local function run(post, tpl)
 	-- callout bubble over the head
 	local bubble = Instance.new("BillboardGui")
 	bubble.Name = "AllyCallout"
-	bubble.Size = UDim2.fromOffset(230, 28)
-	bubble.StudsOffset = Vector3.new(0, 3.9, 0)
-	bubble.MaxDistance = 90
+	bubble.Size = UDim2.fromOffset(176, 22)
+	bubble.StudsOffset = Vector3.new(0, 4.1, 0)
+	bubble.MaxDistance = workspace:FindFirstChild("Lobby") and 28 or 90
 	bubble.Enabled = false
 	bubble.Adornee = head
 	local bl = Instance.new("TextLabel")
@@ -777,7 +895,7 @@ local function run(post, tpl)
 	bl.BackgroundTransparency = 0.3
 	bl.Font = Enum.Font.GothamBold
 	bl.TextScaled = true
-	bl.TextColor3 = Color3.fromRGB(240, 212, 140)
+	bl.TextColor3 = Color3.fromRGB(236, 230, 216)
 	bl.Parent = bubble
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 4), UDim.new(0, 4)
@@ -1715,7 +1833,7 @@ local function run(post, tpl)
 			-- (Dec 15 2026) the R6 clips are authored for the player's speeds (walk 13, sprint 19 studs/s,
 			-- built in Blender with the planted foot rolling at ground speed), so the same bases keep an
 			-- ally's feet from sliding; Roblox's built-in R15 clips keep their old bases
-			if isR15 then
+			if builtinR15 then
 				legT:AdjustSpeed(legT == runT and math.clamp(spd / 16, 0.7, 1.4) or math.clamp(spd / 9, 0.6, 1.6))
 			else
 				legT:AdjustSpeed(legT == runT and math.clamp(spd / 19, 0.5, 1.4) or math.clamp(spd / 13, 0.35, 1.6))

@@ -179,7 +179,7 @@ local function pickMythicPreferUnowned(player, caseDef)
 	return list[rng:NextInteger(1, #list)]
 end
 
-local function executeCaseOpen(player, caseDef, chargeYen, sourceTag)
+local function executeCaseOpen(player, caseDef, chargeYen, sourceTag, skipSave)
 	local st = stats[player]
 	if not st then loadPlayer(player); st = stats[player] end
 
@@ -234,7 +234,9 @@ local function executeCaseOpen(player, caseDef, chargeYen, sourceTag)
 	end
 	st.dirty = true
 	publish(player)
-	task.spawn(savePlayer, player)
+	if not skipSave then
+		task.spawn(savePlayer, player)
+	end
 
 	-- Grant atomically with STACKABLE DUPLICATES & TRADABLE SPELL SCROLLS!
 	local cat = LootboxCatalog.resolveCategory(winSkinId, caseDef.category or "WeaponSkins")
@@ -351,6 +353,74 @@ remote.OnServerInvoke = function(player, action, caseId)
 		}
 	end
 
+	local function broadcastRareDrop(plr, result)
+		if not result or not result.ok or not result.winner then return end
+		local r = result.winner.rarity
+		if r ~= "Covert" and r ~= "Mythic" and r ~= "Unknown" then return end
+		local hint = Remotes:FindFirstChild("GameHint")
+		local fxEv = Remotes:FindFirstChild("SanctuaryWorldFx")
+		if not fxEv then
+			fxEv = Instance.new("RemoteEvent")
+			fxEv.Name = "SanctuaryWorldFx"
+			fxEv.Parent = Remotes
+		end
+		local rarTag = result.winner.rarityShort or r
+		local msg = ("\u{2605} %s UNSEALED [%s] %s!"):format(plr.DisplayName or plr.Name, rarTag, result.winner.name or result.winner.skinId)
+		task.delay(3.2, function()
+			if not plr.Parent then return end
+			if hint then
+				pcall(function() hint:FireAllClients(msg, "unlock") end)
+			end
+			pcall(function()
+				fxEv:FireAllClients("gachaRare", {
+					userId = plr.UserId,
+					rarity = r,
+					color = result.winner.rarityColor,
+					itemName = result.winner.name,
+				})
+			end)
+		end)
+	end
+
+	if action == "openMulti" then
+		if busy[player] then
+			return { ok = false, msg = "Reliquary is already opening." }
+		end
+		local caseDef = LootboxCatalog.getCase(tostring(caseId or ""))
+		if not caseDef then
+			return { ok = false, msg = "Unknown reliquary case." }
+		end
+		local count = 3
+		local totalCost = caseDef.price * count
+		local yen = tonumber(player:GetAttribute("Yen")) or 0
+		if yen < totalCost then
+			return { ok = false, msg = ("Need \u{00A5}%d to unseal 3\u{00D7} %s."):format(totalCost, caseDef.name) }
+		end
+		busy[player] = true
+		local results = {}
+		local lastCos = nil
+		for k = 1, count do
+			local r = executeCaseOpen(player, caseDef, true, "Multi3", k < count)
+			if not r.ok then
+				busy[player] = nil
+				if #results == 0 then return r end
+				break
+			end
+			table.insert(results, r)
+			if r.cosmetics then lastCos = r.cosmetics end
+			broadcastRareDrop(player, r)
+		end
+		task.delay(1.0, function() busy[player] = nil end)
+		return {
+			ok = true,
+			multi = true,
+			caseId = caseDef.id,
+			caseName = caseDef.name,
+			results = results,
+			cosmetics = lastCos,
+		}
+	end
+
 	if action ~= "open" then
 		return { ok = false, msg = "Invalid action." }
 	end
@@ -364,6 +434,9 @@ remote.OnServerInvoke = function(player, action, caseId)
 
 	busy[player] = true
 	local result = executeCaseOpen(player, caseDef, true, nil)
+	if result and result.ok then
+		broadcastRareDrop(player, result)
+	end
 	task.delay(result.ok and 0.8 or 0.1, function() busy[player] = nil end)
 	return result
 end

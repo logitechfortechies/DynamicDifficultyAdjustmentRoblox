@@ -125,7 +125,7 @@ local function buildCard(mt)
 	local col = H.column("BottomLeft")
 	card = H.card(col, -20, nil, "MountedGunCard")
 	H.stack(card, 5)
-	H.kicker(card, mt.data.label .. "  ·  " .. (mt.data.yawLimit and "DOOR GUN" or "TURRET"), 1)
+	H.kicker(card, mt.data.label .. "  ·  " .. (mt.data.yawLimit and "DOOR GUN" or "ROOF GUN"), 1)
 	titleText = H.text(card, mt.data.kana or "", { size = 12, color = C.DIM, order = 2, h = 14 })
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
@@ -147,7 +147,7 @@ local function buildCard(mt)
 	l.Parent = keys
 	H.keyHint(keys, "MouseButton1", "Fire", 18, 1)
 	H.keyHint(keys, "MouseButton2", "Zoom", 18, 2)
-	H.keyHint(keys, "Space", "Get out", 18, 3)
+	H.keyHint(keys, require(Modules:WaitForChild("Keybinds")).keyName("Interact"), "Get out", 18, 3)
 end
 
 local function enter(model, mt, seat)
@@ -239,7 +239,7 @@ local function stepMine(dt)
 		local over = mine.model:GetAttribute("Overheat_" .. mt.name) == true
 		heatFill.Size = UDim2.fromScale(math.clamp(heat, 0, 1), 1)
 		heatFill.BackgroundColor3 = over and C.RED or (heat > 0.75 and C.RED:Lerp(C.AMBER, 0.4) or C.AMBER)
-		heatText.Text = H.track(over and "OVERHEATED — COOLING" or "HEAT")
+		heatText.Text = H.track(over and "TOO HOT. WAIT" or "HEAT")
 		heatText.TextColor3 = over and C.RED or C.SOFT
 		if over and firing then setFiring(false) end
 	end
@@ -272,7 +272,16 @@ end)
 -- each shoulder Motor6D is turned so the hand points at its grip on the gun. Done on every client
 -- for every manned mount nearby, so everyone sees the gunner holding the gun.
 local ARMS = { { "Right Arm", "Right Shoulder", "RightGripAttachment", "GripR" }, { "Left Arm", "Left Shoulder", "LeftGripAttachment", "GripL" } }
+local LimbReach = require(Modules:WaitForChild("LimbReach"))
 local function aimArm(char, gun, a)
+	-- (Dec 22) R15 gunners hold the grips too: elbow and wrist bend, the real hand lands on the grip
+	local upper = char:FindFirstChild("UpperTorso")
+	if upper then
+		local rig = LimbReach.rig(char)
+		local g = gun:FindFirstChild(a[4])
+		if rig and g and not (_G.VEHICLE_BOARDING and char == player.Character) then LimbReach.arm(rig, a[4] == "GripR" and "Right" or "Left", upper.CFrame, g.WorldPosition, 1) end
+		return
+	end
 	local torso = char:FindFirstChild("Torso")
 	local arm = char:FindFirstChild(a[1])
 	local joint = torso and torso:FindFirstChild(a[2])

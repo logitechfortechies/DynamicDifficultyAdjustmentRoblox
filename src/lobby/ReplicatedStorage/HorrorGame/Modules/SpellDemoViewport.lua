@@ -18,22 +18,80 @@ local localPlayer = Players.LocalPlayer
 
 local M = {}
 
+-- (Dec 22 2026) the ??? models are kept in pieces, each in its own joint space (SpellUnknownFx animates them): pose[group]
+-- = where that piece stands in the showcase, once per copy. They face -Z, the camera looks from +Z.
+local poseOf = {}
+do
+	local CF, rad = CFrame.new, math.rad
+	local R = CFrame.Angles(0, math.pi, 0)
+	poseOf.Hyakki = { Standard = { R }, Mask = { R }, Drum = { R } }
+	poseOf.Katashiro = { Body = { R }, ArmR = { R * CF(0.98, 4.34, 0) }, ArmL = { R * CF(-0.98, 4.34, 0) } }
+	poseOf.Oboroguruma = { Cart = { R }, Roof = { R }, Face = { R }, Wheel = { R * CF(4.62, 4.2, 0.2), R * CF(-4.62, 4.2, 0.2) } }
+	local ring = {}
+	for i = 1, 6 do
+		local a = i / 6 * math.pi * 2
+		ring[i] = R * CF(math.cos(a) * 3.1, 11, math.sin(a) * 3.1) * CFrame.Angles(0, -a, 0)
+	end
+	poseOf.Susanoo = { Kusanagi = { R }, Magatama = ring }
+	local b = R * CF(0, 12.8, 0) * CFrame.Angles(rad(-9), 0, 0)
+	local skull = b * CF(0, 5.2, -1.4) * CFrame.Angles(rad(-4), 0, 0) * CFrame.Angles(0, rad(-12), 0)
+	local g = { Spine = { b }, Ribs = { b }, Skull = { skull }, Jaw = { skull * CF(0, -0.72, 0.2) * CFrame.Angles(rad(-16), 0, 0) }, UpperArm = {}, ForeArm = {} }
+	for _, q in ipairs({ { 1, 100, 58, -8 }, { -1, 34, 84, -30 } }) do
+		local a = b * CF(q[1] * 6.64, -0.2, 0) * CFrame.Angles(0, 0, rad(q[4])) * CFrame.Angles(rad(q[2]), 0, 0)
+		local f = a * CF(0, -9.2, 0) * CFrame.Angles(rad(q[3]), 0, 0)
+		table.insert(g.UpperArm, a)
+		table.insert(g.ForeArm, f)
+		g[q[1] == 1 and "HandR" or "HandL"] = { f * CF(0, -8.2, 0) * CFrame.Angles(rad(22), 0, 0) }
+	end
+	poseOf.Gashadokuro = g
+	-- yokai and sacred beasts
+	poseOf.Tengu = { Mask = { R * CF(0, 5.4, -1.0) * CFrame.Angles(rad(-4), 0, 0) }, Fan = { R * CF(0, 6.2, 2.0) * CFrame.Angles(rad(6), 0, rad(-14)) } }
+	poseOf.Bonsho = { Bell = { R * CFrame.Angles(0, math.pi, 0) }, Striker = { R * CF(0, 1.82, 7.9) } }
+	poseOf.Suzaku = { Body = { R * CFrame.Angles(rad(14), 0, 0) }, WingR = { R * CFrame.Angles(rad(14), 0, 0) * CF(0.75, 0.42, -0.65) * CFrame.Angles(0, 0, rad(30)) },
+		WingL = { R * CFrame.Angles(rad(14), 0, 0) * CF(-0.75, 0.42, -0.65) * CFrame.Angles(0, 0, rad(-30)) }, Tail = { R * CFrame.Angles(rad(14), 0, 0) * CF(0, 0.05, 1.55) * CFrame.Angles(rad(8), 0, 0) } }
+	poseOf.Kuchisake = { Face = { R * CF(0, 8.6, -0.4) * CFrame.Angles(rad(-4), 0, rad(9)) * CFrame.new(0, 0, 0) },
+		BladeR = { R * CF(0, 0.4, 1.4) * CFrame.Angles(0, 0, rad(-24)) }, BladeL = { R * CF(0, 0.4, 1.15) * CFrame.Angles(0, 0, rad(24)) } }
+	local fan = {}
+	for i = -2, 2 do fan[i + 3] = R * CFrame.Angles(rad(68), 0, 0) * CFrame.Angles(0, rad(-19 * i), 0) * CF(0, 0, -3.6) end
+	poseOf.Yaiba = { Kunai = fan }
+	do -- the spider stands on eight bent legs (same joints as SpellYokaiFx)
+		local b = CF(0, 2.3, 0.4) * CFrame.Angles(rad(-5), 0, 0)
+		local skull = b * CF(0, 1.45, -2.35) * CFrame.Angles(rad(8), 0, 0)
+		local sp = { Body = { R * b * CF(0, -0.55, 0) }, Skull = { R * skull }, Jaw = { R * skull * CFrame.Angles(rad(-20), 0, 0) }, LegUpper = {}, LegLower = {} }
+		for k, q in ipairs({ { 26, 7.6 }, { 58, 7.4 }, { 104, 7.2 }, { 146, 7.9 } }) do
+			for side = -1, 1, 2 do
+				local a, r = rad(q[1]), q[2]
+				local joint = (b * CF(side * 1.02, 1.05, -1.25 + (k - 1) * 0.55)).Position
+				local tip = Vector3.new(side * math.sin(a) * r, 0.05, -math.cos(a) * r)
+				local d = tip - joint
+				local L1, L2, dist, dir = 4.6, 6.45, math.min(d.Magnitude, 11), d.Unit
+				local along = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist)
+				local pole = Vector3.yAxis - dir * dir.Y
+				local knee = joint + dir * along + pole.Unit * math.sqrt(math.max(0, L1 * L1 - along * along))
+				table.insert(sp.LegUpper, R * CFrame.lookAt(joint, knee))
+				table.insert(sp.LegLower, R * CFrame.lookAt(knee, joint + dir * dist, Vector3.new(knee.X, 0, knee.Z).Unit))
+			end
+		end
+		poseOf.Tsuchigumo = sp
+	end
+end
+
 -- Maps every spell ID (current 8 + 10 new Gogyo/Forbidden spells) to its SpellAssets model & animation style
 M.CONFIG = {
-	Kitsunebi   = { asset = "SK_Ofuda",       anim = "foxfire",   pitch = 16, dist = 1.18, yOff = 0.05 },
+	Kitsunebi   = { asset = "SK_Kitsunebi",       anim = "foxfire",   pitch = 16, dist = 1.18, yOff = 0.05 },
 	Onibi       = { asset = "SK_Onibi",       anim = "float",     pitch = 16, dist = 1.25, yOff = 0.05 },
 	Ibara       = { asset = "SK_Ibara",       anim = "erupt",     pitch = 24, dist = 1.22, yOff = 0.0 },
 	Kodama      = { asset = "SK_Kodama",      anim = "pulse",     pitch = 18, dist = 1.18, yOff = 0.0 },
 	Kekkai      = { asset = "SK_Shimenawa",   anim = "ward",      pitch = 38, dist = 1.08, yOff = -0.05 },
 	Ishigaki    = { asset = "SK_Ishigaki",    anim = "erupt",     pitch = 16, dist = 1.12, yOff = 0.0 },
 	Iwanami     = { asset = "SK_Iwanami",     anim = "wave",      pitch = 24, dist = 1.25, yOff = 0.0 },
-	Kagutsuchi  = { asset = "SK_Ofuda",       anim = "breath",    pitch = 18, dist = 1.20, yOff = 0.0 },
+	Kagutsuchi  = { asset = "SK_Kagutsuchi",  anim = "float",     pitch = 8,  dist = 1.12, yOff = 0.0 },
 	-- 10 New Gogyo & Forbidden Spells (ready immediately when added to SpellData)
 	Kiri        = { asset = "SK_Kiri",        anim = "float",     pitch = 22, dist = 1.22, yOff = 0.0 },
 	Hisame      = { asset = "SK_Hisame",      anim = "volley",    pitch = 16, dist = 1.18, yOff = 0.0 },
 	Suikyo      = { asset = "SK_Suikyo",      anim = "pulse",     pitch = 28, dist = 1.18, yOff = 0.0 },
 	Mizuchi     = { asset = "SK_Mizuchi",     anim = "float",     pitch = 16, dist = 1.16, yOff = 0.0 },
-	Yaiba       = { asset = "SK_Yaiba",       anim = "volley",    pitch = 18, dist = 1.22, yOff = 0.0 },
+	Yaiba       = { asset = "SK_Yaiba",       anim = "volley",    pitch = 10, dist = 1.16, yOff = 0.0, pose = poseOf.Yaiba },
 	Inazuma     = { asset = "SK_Inazuma",     anim = "pulse",     pitch = 18, dist = 1.18, yOff = 0.0 },
 	Kanashibari = { asset = "SK_Kanashibari", anim = "spinfast",  pitch = 18, dist = 1.22, yOff = 0.0 },
 	Futsunushi  = { asset = "SK_Futsunushi",  anim = "plunge",    pitch = 16, dist = 1.15, yOff = 0.0 },
@@ -41,11 +99,34 @@ M.CONFIG = {
 	Shikigami   = { asset = "SK_Shikigami",   anim = "glide",     pitch = 26, dist = 1.20, yOff = 0.0 },
 	Amaterasu   = { asset = "SK_Amaterasu",   anim = "spinfast",  pitch = 12, dist = 1.22, yOff = 0.0 },
 	Tsukuyomi   = { asset = "SK_Tsukuyomi",   anim = "spinfast",  pitch = 16, dist = 1.22, yOff = 0.0 },
+	Tengu       = { asset = "SK_Tengu",       anim = "float",     pitch = 4,  dist = 1.10, yOff = 0.0,  pose = poseOf.Tengu },
+	Bonsho      = { asset = "SK_Bonsho",      anim = "plunge",    pitch = 8,  dist = 1.10, yOff = 0.0,  pose = poseOf.Bonsho },
+	Tsuchigumo  = { asset = "SK_Tsuchigumo",  anim = "erupt",     pitch = 14, dist = 1.06, yOff = 0.0,  pose = poseOf.Tsuchigumo },
+	Suzaku      = { asset = "SK_Suzaku",      anim = "glide",     pitch = 12, dist = 1.06, yOff = 0.0,  pose = poseOf.Suzaku },
+	Kuchisake   = { asset = "SK_Kuchisake",   anim = "pulse",     pitch = 2,  dist = 1.10, yOff = 0.0,  pose = poseOf.Kuchisake },
+	Hyakki      = { asset = "SK_Hyakki",      anim = "pulse",     pitch = 6,  dist = 1.12, yOff = 0.02, pose = poseOf.Hyakki },
+	Katashiro   = { asset = "SK_Katashiro",   anim = "pulse",     pitch = 10, dist = 1.12, yOff = 0.02, pose = poseOf.Katashiro },
+	Gashadokuro = { asset = "SK_Gashadokuro", anim = "erupt",     pitch = 4,  dist = 1.08, yOff = 0.06, pose = poseOf.Gashadokuro },
+	Oboroguruma = { asset = "SK_Oboroguruma", anim = "pulse",     pitch = 14, dist = 1.10, yOff = 0.0,  pose = poseOf.Oboroguruma },
+	Susanoo     = { asset = "SK_Susanoo",     anim = "plunge",    pitch = 8,  dist = 1.12, yOff = 0.0,  pose = poseOf.Susanoo },
 }
 
 -- Make a clean ViewportFrame-ready clone (converts metallic SurfaceAppearances to TextureID so they never render pitch-black)
-local function prepareClone(src)
-	local clone = src:Clone()
+local function prepareClone(src, pose)
+	local clone
+	if pose then
+		clone = Instance.new("Model")
+		clone.Name = src.Name
+		for _, p in ipairs(src:GetChildren()) do
+			for _, at in ipairs(p:IsA("BasePart") and pose[p.Name:match("^(.-)_%d+$") or p.Name] or {}) do
+				local q = p:Clone()
+				q.CFrame = at * p.CFrame
+				q.Parent = clone
+			end
+		end
+	else
+		clone = src:Clone()
+	end
 	for _, d in ipairs(clone:GetDescendants()) do
 		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ProximityPrompt") or d:IsA("Light") then
 			d:Destroy()
@@ -248,53 +329,18 @@ function M.create(parentFrame, opts)
 		hero.Name = "HeroSpell"
 
 		if cfg.anim == "foxfire" then
-			-- Kitsunebi: blazing foxfire core orb + 2 orbiting SK_Ofuda talismans!
-			local orb = makePart({
-				Name = "FoxfireOrb", Shape = Enum.PartType.Ball, Size = Vector3.one * 1.15,
-				Material = Enum.Material.Neon, Color = col, CFrame = CFrame.new(0, 1.35, 0),
-			})
-			orb.Parent = hero
-			local inner = makePart({
-				Name = "FoxfireCore", Shape = Enum.PartType.Ball, Size = Vector3.one * 0.65,
-				Material = Enum.Material.Neon, Color = coreCol, CFrame = CFrame.new(0, 1.35, 0),
-			})
-			inner.Parent = hero
-			for k = 1, 2 do
-				local ofuda = prepareClone(src)
+			-- Kitsunebi: the fox mask with two ofuda circling it
+			local mask = prepareClone(src)
+			mask:PivotTo(CFrame.new(0, 2.6, 0) * CFrame.Angles(0, math.pi, 0))
+			mask.Parent = hero
+			local ofudaSrc = SpellAssets:FindFirstChild("SK_Ofuda")
+			for k = 1, ofudaSrc and 2 or 0 do
+				local ofuda = prepareClone(ofudaSrc)
 				ofuda.Name = "OrbitOfuda" .. k
-				ofuda:PivotTo(CFrame.new(k == 1 and 1.25 or -1.25, 1.35, 0))
+				ofuda:PivotTo(CFrame.new(k == 1 and 2.3 or -2.3, 2.2, 0))
 				ofuda.Parent = hero
-				table.insert(self.animParts, { kind = "orbit", model = ofuda, phase = (k - 1) * math.pi, radius = 1.22, y = 1.35 })
+				table.insert(self.animParts, { kind = "orbit", model = ofuda, phase = (k - 1) * math.pi, radius = 2.3, y = 2.2 })
 			end
-			table.insert(self.animParts, { kind = "orb", part = orb, baseSize = 1.15 })
-			hero.Parent = world
-		elseif cfg.anim == "breath" then
-			-- Kagutsuchi Ultimate: 3 orbiting sacred ofuda focusing a blazing flame river beam!
-			local core = makePart({
-				Name = "FlameCore", Shape = Enum.PartType.Ball, Size = Vector3.one * 1.1,
-				Material = Enum.Material.Neon, Color = sk and coreCol or Color3.fromRGB(255, 210, 120), CFrame = CFrame.new(0, 1.5, 0.9),
-			})
-			core.Parent = hero
-			local beam = makePart({
-				Name = "FlameBeam", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4.2, 0.72, 0.72),
-				Material = Enum.Material.Neon, Color = col, Transparency = 0.12,
-				CFrame = CFrame.new(0, 1.5, -1.2) * CFrame.Angles(0, math.pi * 0.5, 0),
-			})
-			beam.Parent = hero
-			local outer = makePart({
-				Name = "FlameSheath", Shape = Enum.PartType.Cylinder, Size = Vector3.new(4.4, 1.18, 1.18),
-				Material = Enum.Material.Neon, Color = sk and col2 or Color3.fromRGB(255, 96, 32), Transparency = 0.58,
-				CFrame = CFrame.new(0, 1.5, -1.2) * CFrame.Angles(0, math.pi * 0.5, 0),
-			})
-			outer.Parent = hero
-			for k = 1, 3 do
-				local ofuda = prepareClone(src)
-				ofuda.Name = "UltOfuda" .. k
-				ofuda:PivotTo(CFrame.new(0, 1.5, 0.9))
-				ofuda.Parent = hero
-				table.insert(self.animParts, { kind = "orbitZ", model = ofuda, phase = (k - 1) * (math.pi * 2 / 3), radius = 1.05, z = 0.85, y = 1.5 })
-			end
-			table.insert(self.animParts, { kind = "beam", inner = beam, outer = outer, core = core })
 			hero.Parent = world
 		elseif cfg.anim == "ward" then
 			-- Kekkai: braided SK_Shimenawa + 4 floating orbiting SK_Ofuda around the rope!
@@ -325,8 +371,8 @@ function M.create(parentFrame, opts)
 			end
 			hero.Parent = world
 		else
-			local cl = prepareClone(src)
-			cl:PivotTo(CFrame.identity)
+			local cl = prepareClone(src, cfg.pose)
+			cl:PivotTo(cfg.pose and CFrame.identity or CFrame.Angles(0, math.pi, 0)) -- the models face -Z, the camera looks from +Z
 			cl.Parent = hero
 			hero.Parent = world
 		end
@@ -378,7 +424,7 @@ function M.create(parentFrame, opts)
 		local ring = makePart({
 			Name = "PulseRing", Shape = Enum.PartType.Cylinder,
 			Size = Vector3.new(0.03, radius * 1.8, radius * 1.8),
-			Material = Enum.Material.Neon, Color = col, Transparency = 0.78,
+			Material = Enum.Material.SmoothPlastic, Color = col, Transparency = 0.78,
 			CFrame = CFrame.new(0, 0.02, 0) * CFrame.Angles(0, 0, math.pi * 0.5),
 		})
 		ring.Parent = world

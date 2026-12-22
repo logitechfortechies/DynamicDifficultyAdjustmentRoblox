@@ -37,7 +37,7 @@ body.Size = UDim2.new(1, 0, 0, 0)
 body.AutomaticSize = Enum.AutomaticSize.Y
 body.Parent = box
 H.stack(body, 3)
-local kicker = H.kicker(body, "EXTRACTION", 1)
+local kicker = H.kicker(body, "WAY HOME", 1)
 local line1 = H.text(body, "", { size = 18, font = H.oswald(Enum.FontWeight.Medium), order = 2, h = 22 })
 local line2 = H.text(body, "", { size = 13, color = C.SOFT, order = 3 })
 local riskRule = Instance.new("Frame")
@@ -49,6 +49,39 @@ riskRule.Size = UDim2.new(1, 0, 0, 1)
 riskRule.LayoutOrder = 4
 riskRule.Parent = body
 local risk = H.text(body, "", { size = 13, color = C.SOFT, order = 5, rich = true })
+
+-- the big countdown, the same one the Highway shows when the helicopter is on its way (HighwayHud)
+local MK = require(Modules:WaitForChild("MenuKit"))
+local alert = Instance.new("Frame")
+alert.Name = "RideAlert"
+alert.AnchorPoint = Vector2.new(0.5, 0)
+alert.Position = UDim2.new(0.5, 0, 0, 142)
+alert.Size = UDim2.fromOffset(560, 86)
+alert.BackgroundColor3 = C.PANEL
+alert.BackgroundTransparency = 0.12
+alert.BorderSizePixel = 0
+alert.Visible = false
+alert.Parent = H.canvas()
+MK.stroke(alert, C.LINE, 0.7)
+local tick = Instance.new("Frame")
+tick.Size = UDim2.new(0, 4, 1, 0)
+tick.BackgroundColor3 = C.ACCENT or RED
+tick.BorderSizePixel = 0
+tick.Parent = alert
+local function big(size, font, x, y, w, h, align)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Position, l.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+	l.FontFace, l.TextSize, l.TextColor3 = font, size, BONE
+	l.TextXAlignment = align
+	l.Text = ""
+	l.Parent = alert
+	return l
+end
+local alertN = big(52, H.oswald(Enum.FontWeight.Bold), 6, 0, 120, 86, Enum.TextXAlignment.Center)
+local alertT = big(26, H.oswald(Enum.FontWeight.Bold), 132, 12, 420, 34, Enum.TextXAlignment.Left)
+local alertS = big(17, MK.typewriter(), 132, 48, 420, 24, Enum.TextXAlignment.Left)
+alertS.TextColor3 = C.SOFT
 
 local function now() return workspace:GetServerTimeNow() end
 local function mmss(s) s = math.max(0, math.floor(s)); return ("%d:%02d"):format(s // 60, s % 60) end
@@ -66,8 +99,8 @@ local function direction(toPos)
 	f, d = f.Unit, d.Unit
 	local dot = f:Dot(d)
 	local cross = f.X * d.Y - f.Y * d.X
-	if dot > 0.7 then return "AHEAD" elseif dot < -0.7 then return "BEHIND" end
-	return cross > 0 and "RIGHT" or "LEFT"
+	if dot > 0.7 then return "ahead" elseif dot < -0.7 then return "behind you" end
+	return cross > 0 and "to your right" or "to your left"
 end
 
 -- yen value of everything in the bag (what the Sanctuary's machines would pay for it)
@@ -106,16 +139,16 @@ RunService.Heartbeat:Connect(function(dt)
 			if status then
 				local far = root and c and (Vector2.new(c.X, c.Z) - Vector2.new(root.Position.X, root.Position.Z)).Magnitude or 0
 				if state == "Calling" then
-					status.Text = "INBOUND  " .. mmss((point:GetAttribute("EndsAt") or 0) - now())
+					status.Text = "COMING  " .. mmss((point:GetAttribute("EndsAt") or 0) - now())
 					status.TextColor3 = RED
 				elseif state == "Boarding" then
-					status.Text = "BOARDING"
+					status.Text = "GET ON"
 					status.TextColor3 = AMBER
 				elseif state == "Cooldown" then
-					status.Text = "RECHARGING  " .. mmss((point:GetAttribute("ReadyAt") or 0) - now())
+					status.Text = "WAIT  " .. mmss((point:GetAttribute("ReadyAt") or 0) - now())
 					status.TextColor3 = BONE
 				elseif far > 45 then
-					status.Text = ("%d STUDS"):format(far) -- the prompt only matters up close
+					status.Text = ("%d M"):format(far / 4) -- the prompt only matters up close
 					status.TextColor3 = BONE
 				else
 					status.Text = Keybinds.fmt("HOLD [E] TO CALL")
@@ -135,36 +168,49 @@ RunService.Heartbeat:Connect(function(dt)
 	-- Campaign: the objective HUD (CampaignHud) owns the screen until evac opens
 	local campaign = workspace:GetAttribute("MatchMode") == "Campaign"
 	box.Visible = inWard and root ~= nil and not (campaign and not calling and not nearest)
+	alert.Visible = box.Visible and calling ~= nil and player:GetAttribute("Boarded") ~= true
 	if not box.Visible then return end
 	if calling then
 		local r = calling.point:GetAttribute("Radius") or 16
 		local left = (calling.point:GetAttribute("EndsAt") or 0) - now()
-		kicker.Text = H.track("EXTRACTION INBOUND")
+		kicker.Text = H.track("YOUR RIDE IS COMING")
 		kicker.TextColor3 = RED
 		line1.Text = H.track(mmss(left))
 		line1.TextColor3 = (os.clock() % 1 < 0.6) and RED or AMBER
-		if calling.dist <= r then
-			line2.Text = "You're in the circle - hold on"
+		local truck = calling.point:GetAttribute("Vehicle") == "Truck"
+		local inside = calling.dist <= r
+		alertN.Text = tostring(math.max(0, math.ceil(left)))
+		alertN.TextColor3 = left < 10 and RED or BONE
+		alertT.Text = inside and "HOLD OUT" or "GET IN THE CIRCLE"
+		alertS.Text = inside and (truck and "The trucks stop right here." or "The helicopter lands right here.") or ("%d m, %s."):format(calling.dist / 4, direction(calling.c))
+		if inside then
+			line2.Text = "Stay in the circle until it lands."
 		else
-			line2.Text = ("Get to %s  \u{00B7}  %d studs %s"):format(calling.point:GetAttribute("Label") or "the extraction", calling.dist, direction(calling.c):lower())
+			line2.Text = ("Get in the circle. %d m, %s."):format(calling.dist / 4, direction(calling.c))
 		end
 	elseif nearest then
-		kicker.Text = H.track("EXTRACTION")
-		kicker.TextColor3 = AMBER
-		line1.Text = nearest:GetAttribute("Label") or "Extraction"
+		kicker.Text = H.track("WAY HOME")
+		kicker.TextColor3 = BONE
+		line1.Text = ("%s   %d m"):format(nearest:GetAttribute("Label") or "Exit", nearestDist / 4)
 		line1.TextColor3 = BONE
-		line2.Text = Keybinds.fmt(("%d studs %s  \u{00B7}  hold [E] there to call evac"):format(nearestDist, direction(center(nearest)):lower()))
+		-- what it takes to call it, and whether you have that
+		local need = nearest:GetAttribute("RequiresItem")
+		local have = need == nil
+		for _, it in pairs(_G.INVENTORY or {}) do if type(it) == "table" and it.id == need then have = true break end end
+		local thing = need == "FlareGun" and "flare gun" or need == "FieldRadio" and "field radio" or nil
+		line2.Text = Keybinds.fmt(have and ("It is %s. Hold [E] there."):format(direction(center(nearest))) or ("You need a %s first."):format(thing or "way to call it"))
+		line2.TextColor3 = have and C.SOFT or AMBER
 	else
-		kicker.Text = H.track("EXTRACTION")
+		kicker.Text = H.track("WAY HOME")
 		kicker.TextColor3 = C.DIM
-		line1.Text = "Evac unavailable - stand by"
+		line1.Text = "No ride right now"
 		line1.TextColor3 = BONE
-		line2.Text = "Extraction is recharging"
+		line2.Text = "Stay alive. It will be back."
 	end
 	local v = atRisk()
 	riskRule.Visible = v > 0
 	risk.Visible = v > 0
 	if v > 0 then
-		risk.Text = ('CARRYING  <font color="#FFC446">%s%s</font>  \u{00B7}  lost if you die'):format(SYM, WardInfo.formatYen(v))
+		risk.Text = ('CARRYING  <font color="#CEAE74">%s%s</font>  \u{00B7}  lost if you die'):format(SYM, WardInfo.formatYen(v))
 	end
 end)

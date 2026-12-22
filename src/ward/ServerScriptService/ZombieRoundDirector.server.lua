@@ -194,6 +194,17 @@ local ZOMBIE_WEIGHTS = {
 	{ name = "Anom_Crawler",   weight = 2, perRound = 1 / 4, minRound = 1, heavy = true },
 	{ name = "Anom_Screamer",  weight = 1, perRound = 1 / 4, minRound = 2, heavy = true },
 	{ name = "Anom_Gaki",      weight = 1, perRound = 1 / 4, minRound = 3, heavy = true },
+	-- Dec 21 2026 roster: more of the ward's residents, and five new specials
+	{ name = "Anom_OfficeLady",  weight = 3 },
+	{ name = "Anom_Tourist",     weight = 2 },
+	{ name = "Anom_Chef",        weight = 2 },
+	{ name = "Anom_Courier",     weight = 2, perRound = 1 / 3 },
+	{ name = "Anom_Drowned",     weight = 1, perRound = 1 / 4, minRound = 1 },
+	{ name = "Anom_Yakuza",      weight = 1, perRound = 1 / 4, minRound = 2 },
+	{ name = "Anom_Riot",        weight = 1, perRound = 1 / 4, minRound = 2, heavy = true },
+	{ name = "Anom_Hazmat",      weight = 1, perRound = 1 / 4, minRound = 3, heavy = true },
+	{ name = "Anom_Firefighter", weight = 1, perRound = 1 / 5, minRound = 3, heavy = true },
+	{ name = "Anom_Bride",       weight = 1, perRound = 1 / 5, minRound = 4, heavy = true },
 }
 
 local function pickWeighted(round)
@@ -236,14 +247,21 @@ local function kegareBorn(model)
 	if vis then
 		for _, p in ipairs(vis:GetChildren()) do
 			if p:IsA("BasePart") then
+				-- (Dec 21 2026) no glow: the risen get bloodshot, blood-filled eyes instead of Neon
 				if p.Name == "Head_Eye" then
-					p.Color = Color3.fromRGB(220, 30, 30)
-					p.Material = Enum.Material.Neon
+					local sa = p:FindFirstChildOfClass("SurfaceAppearance")
+					if sa then
+						sa.Color = Color3.fromRGB(255, 120, 110)
+					else
+						p.Color = Color3.fromRGB(120, 14, 16)
+						p.Material = Enum.Material.SmoothPlastic
+						p.Reflectance = 0.25
+					end
 				elseif p.Name:find("_Skin$") then
 					p.Color = p.Color:Lerp(Color3.fromRGB(60, 48, 62), 0.45)
 				elseif p.Name:find("_Glow") then
-					p.Color = Color3.fromRGB(255, 36, 42)
-					p.Material = Enum.Material.Neon
+					p.Color = Color3.fromRGB(70, 10, 14)
+					p.Material = Enum.Material.SmoothPlastic
 				end
 			end
 		end

@@ -54,9 +54,7 @@ table.sort(WEAPONS, function(a, b) return a.spec.price < b.spec.price end)
 local gui, root = MenuKit.screen("GunsmithMenu", 38)
 local backdrop = frame(gui, { Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.15, ZIndex = 1 })
 
-text(root, "THE GUNSMITH'S BENCH", { font = MenuKit.oswald(), size = 40, sz = UDim2.fromOffset(900, 48), pos = UDim2.fromOffset(150, 70), z = 3 })
-text(root, "Bring the gun and the scrap to work it with. What you change here stays changed.", { size = 17, color = C.DIM,
-	sz = UDim2.fromOffset(1000, 24), pos = UDim2.fromOffset(150, 120), z = 3 })
+MenuKit.title(root, "Workbench", "Upgrades are permanent. Bring the gun, yen and scrap.")
 local walletBig = text(root, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 40, color = C.AMBER, sz = UDim2.fromOffset(500, 48),
 	pos = UDim2.fromOffset(1770, 70), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 local scrapBig = text(root, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 13, color = C.DIM, sz = UDim2.fromOffset(600, 16),
@@ -104,11 +102,9 @@ end
 local statusText = text(detail, "", { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 18, color = C.SOFT, wrap = true,
 	sz = UDim2.fromOffset(900, 48), pos = UDim2.fromOffset(40, 680), z = 3 })
 
-text(root, "[Up / Down] Weapon     [Left / Right] Stat     [Enter] Upgrade     [Backspace] Leave", { size = 15, color = C.DIM,
-	sz = UDim2.fromOffset(1100, 22), pos = UDim2.fromOffset(1770, 1010), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right, z = 3 })
-local closeBtn = MenuKit.button(root, "\u{00D7}  LEAVE", { size = 15, color = C.SOFT, bgT = 1, sz = UDim2.fromOffset(120, 30),
-	pos = UDim2.fromOffset(150, 1010), anchor = Vector2.new(0, 0.5), z = 3 })
-closeBtn.TextXAlignment = Enum.TextXAlignment.Left
+local refresh, work, close -- forward (rows and the footer's hints call them)
+MenuKit.footer(root, { { "W/S", "Weapon" }, { "A/D", "Stat" }, { "Enter", "Upgrade", function() work() end } }, function() close() end)
+for _, r in ipairs(statRows) do MenuKit.styleButton(r.btn, true) end
 
 ---------------------------------------------------------------------------
 -- Rows
@@ -172,16 +168,14 @@ local function totals(id)
 	return have, max
 end
 
-local function refresh()
+function refresh()
 	local yen = tonumber(player:GetAttribute("Yen")) or 0
 	local scrap = carried("Scrap")
 	walletBig.Text = SYM .. " " .. fmt(yen)
 	scrapBig.Text = ("SCRAP CARRIED: %d"):format(scrap)
 	for i, r in ipairs(rows) do
 		local on = i == selected
-		r.btn.BackgroundColor3 = on and Color3.fromRGB(38, 40, 44) or C.PANEL
-		r.btn.BackgroundTransparency = on and 0 or 0.3
-		r.stroke.Transparency = on and 0.15 or 0.85
+		MenuKit.row(r.btn, r.stroke, on)
 		local have, max = totals(r.w.id)
 		r.lvl.Text = have >= max and "MAX" or ("%d / %d"):format(have, max)
 		r.lvl.TextColor3 = have >= max and C.AMBER or (have > 0 and C.BONE or C.DIM)
@@ -211,9 +205,7 @@ local function refresh()
 		local have, max = levels[key], WeaponUpgrades.maxLevel(w.id, key)
 		local on = i == selStat
 		r.row.Visible = max > 0
-		r.row.BackgroundColor3 = on and Color3.fromRGB(38, 40, 44) or C.PANEL
-		r.row.BackgroundTransparency = on and 0 or 0.3
-		r.stroke.Transparency = on and 0.15 or 0.85
+		MenuKit.row(r.row, r.stroke, on)
 		setPips(r, have, max)
 		r.lvl.Text = have >= max and "FULLY TUNED" or ("LEVEL %d OF %d"):format(have, max)
 		local yenCost, scrapCost = WeaponUpgrades.cost(w.id, key, have + 1)
@@ -221,15 +213,14 @@ local function refresh()
 			local nextLv = table.clone(levels)
 			nextLv[key] = have + 1
 			local after = WeaponUpgrades.stats(w.id, w.reg, nextLv)
-			r.val.Text = ('%s<font color="#74767A">  \u{2192}  </font><font color="#E8B860">%s</font>'):format(
+			r.val.Text = ('%s<font color="#74767A">  \u{2192}  </font><font color="#CEAE74">%s</font>'):format(
 				WeaponUpgrades.format(key, now), WeaponUpgrades.format(key, after))
 			local okYen, okScrap = yen >= yenCost, scrap >= scrapCost
 			r.cost.Text = ('<font color="%s">%s %s</font><font color="#74767A">   +   </font><font color="%s">%d Scrap</font>'):format(
-				okYen and "#E8B860" or "#96504A", SYM, fmt(yenCost), okScrap and "#E8E0D2" or "#E24034", scrapCost)
+				okYen and "#CEAE74" or "#9E544C", SYM, fmt(yenCost), okScrap and "#E8E0D2" or "#E24034", scrapCost)
 			local can = here and okYen and okScrap
 			r.btn.Text = "UPGRADE"
-			r.btn.TextColor3 = can and C.BONE or C.DIM
-			r.bStroke.Transparency = can and 0.3 or 0.8
+			MenuKit.setEnabled(r.btn, can)
 			if on and not hint then
 				hint = (not here and "The gunsmith can only work on a gun you've brought to the bench.")
 					or (not okScrap and "Scrap turns up in the ward. Carry it back here.") or nil
@@ -238,8 +229,8 @@ local function refresh()
 			r.val.Text = WeaponUpgrades.format(key, now)
 			r.cost.Text = ""
 			r.btn.Text = "MAX"
+			MenuKit.setEnabled(r.btn, false)
 			r.btn.TextColor3 = C.AMBER
-			r.bStroke.Transparency = 0.8
 		end
 	end
 	if os.clock() > statusUntil then
@@ -248,7 +239,7 @@ local function refresh()
 	end
 end
 
-local function work(statIndex)
+function work(statIndex)
 	local w = rows[selected] and rows[selected].w
 	local r = statRows[statIndex or selStat]
 	if busy or not w or not r or not r.row.Visible then return end
@@ -293,7 +284,7 @@ end
 -- Open / close
 ---------------------------------------------------------------------------
 local benchPart = nil
-local function close()
+function close()
 	if not open_ then return end
 	open_ = false
 	gui.Enabled = false
@@ -322,7 +313,6 @@ local function open(part)
 	refresh()
 	MenuKit.sound(MenuKit.SND.click, 0.3)
 end
-closeBtn.Activated:Connect(close)
 _G.OpenGunsmith = open
 
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
@@ -332,7 +322,7 @@ end)
 UIS.InputBegan:Connect(function(input)
 	if not open_ then return end
 	local k = input.KeyCode
-	if k == Enum.KeyCode.Backspace or k == Enum.KeyCode.Escape or k == Enum.KeyCode.ButtonB then
+	if MenuKit.isBack(k) then
 		close()
 	elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.W or k == Enum.KeyCode.DPadUp then
 		selected = (selected - 2) % #rows + 1; MenuKit.sound(MenuKit.SND.hover, 0.15)

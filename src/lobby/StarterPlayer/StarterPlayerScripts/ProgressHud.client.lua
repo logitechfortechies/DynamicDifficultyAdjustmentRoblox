@@ -166,12 +166,24 @@ end
 local ordersClosed = false
 local objCloseBtn = closeButton(objCard, function() ordersClosed = true end)
 
-local ORDERS = {
-	{ "Search a container", function() return (player:GetAttribute("RaidSearches") or 0) >= 1 end },
-	{ "Put down 5 anomalies", function() return (player:GetAttribute("RaidKills") or 0) >= 5 end },
-	{ "Find a flare gun or a field radio", function() return player:GetAttribute("HasExitItem") == true end },
-	{ "Extract at the EVAC LZ or the convoy", function() return player:GetAttribute("Mode") == "Extracted" end },
+-- first raids: one thing at a time. { what to do, how, done? }
+local MODE = require(Modules:WaitForChild("PlaceConfig")).matchMode()
+local function ws(a) return tonumber(workspace:GetAttribute(a)) or 0 end
+local ORDERS = MODE == "Endless" and {
+	{ "Get in the truck", "Walk up to it and press [E]", function()
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		return (hum and hum.SeatPart ~= nil) or ws("Highway_CurrentKm") > 0.4 end },
+	{ "Drive", "W to go, S to stop. Watch the fuel", function() return ws("Highway_CurrentKm") >= 0.6 end },
+	{ "Stop and search something", "Shops and gas stations hold fuel, ammo and guns", function() return (player:GetAttribute("RaidSearches") or 0) >= 1 end },
+	{ "Reach the rest stop", "It is safe there. Fix the truck, trade, eat", function() return ws("Highway_CurrentKm") >= 9.9 end },
+	{ "Fly home, or keep going", "Press [P] at the rest stop to take your loot home", function() return player:GetAttribute("Mode") == "Extracted" end },
+} or {
+	{ "Search something", "Crates, shelves, cars. Hold [E]", function() return (player:GetAttribute("RaidSearches") or 0) >= 1 end },
+	{ "Put down five of them", "Aim for the head", function() return (player:GetAttribute("RaidKills") or 0) >= 5 end },
+	{ "Find a flare gun or a radio", "It calls your ride out", function() return player:GetAttribute("HasExitItem") == true end },
+	{ "Get out", "Open the map [M] and go to an exit", function() return player:GetAttribute("Mode") == "Extracted" end },
 }
+local orderDone = {}
 
 local OBJ_SHOW = 8
 local lastObjKey, objShownAt = nil, 0
@@ -190,18 +202,25 @@ local function renderObjective(deployed)
 	local obj = _G.GetObjective and _G.GetObjective() or nil
 	local rookie = H.isRookie()
 	if IS_MATCH and deployed and rookie and not ordersClosed and not (obj and obj.urgent) then
-		objKicker.Text = H.track("FIELD ORDERS  \u{00B7}  FIRST RAIDS")
-		objKicker.TextColor3 = C.AMBER
+		objKicker.TextColor3 = C.BONE
 		objStroke.Color = C.LINE
-		local done, first, steps = 0, true, {}
+		local cur = nil
 		for i, o in ipairs(ORDERS) do
-			local ok = o[2]()
-			if ok then done += 1 end
-			steps[i] = { text = (ok and "\u{2713}  " or (first and "\u{25B8}  " or "\u{00B7}  ")) .. o[1],
-				color = ok and C.DIM or (first and C.BONE or C.SOFT) }
-			if not ok then first = false end
+			if not orderDone[i] and o[3]() then
+				orderDone[i] = true
+				snd(MK.SND.click, 0.4)
+			end
+			if not orderDone[i] and not cur then cur = i end
 		end
-		objTitle.Text = ("Survive your first night  (%d/%d)"):format(done, #ORDERS)
+		if not cur then ordersClosed = true objCard.Visible = false return end
+		if cur ~= lastObjKey then
+			lastObjKey = cur
+			objStroke.Transparency = 0
+			tw(objStroke, 1.6, { Transparency = H.STROKE_T })
+		end
+		objKicker.Text = H.track(("DO THIS  \u{00B7}  %d OF %d"):format(cur, #ORDERS))
+		objTitle.Text = ORDERS[cur][1]
+		local steps = { { text = Keybinds.fmt(ORDERS[cur][2]), color = C.SOFT } }
 		setSteps(steps)
 		objCloseBtn.Visible = true
 		objCard.Visible = true
@@ -245,7 +264,7 @@ cHead.Text = ""
 cHead.Size = UDim2.new(1, 0, 0, 18)
 cHead.LayoutOrder = 1
 cHead.Parent = cBody
-local cKick = H.kicker(cHead, "CONTRACTS  \u{00B7}  DAILY", 0)
+local cKick = H.kicker(cHead, "TODAY'S TASKS", 0)
 cKick.Size = UDim2.new(1, -60, 1, 0)
 local cCount = label(cHead, "", UDim2.fromOffset(60, 18), UDim2.new(1, -18, 0, 0), 14, C.SOFT, Enum.FontWeight.Medium, Enum.TextXAlignment.Right)
 cCount.AnchorPoint = Vector2.new(1, 0)
@@ -319,12 +338,12 @@ RunService.Heartbeat:Connect(function(dt)
 	local deployed = false
 	local ends = player:GetAttribute("RaidEndsAt")
 	if IS_MATCH then
-		deployed = player:GetAttribute("InGame") == true and type(ends) == "number"
-		clock.Visible = deployed and not hide
+		deployed = player:GetAttribute("InGame") == true and (type(ends) == "number" or MODE == "Endless")
+		clock.Visible = deployed and type(ends) == "number" and not hide
 		if clock.Visible then
 			local leftT = ends - workspace:GetServerTimeNow()
 			if leftT > 0 then
-				clock.Text = H.track("RAID  " .. mmss(leftT))
+				clock.Text = H.track("TIME LEFT  " .. mmss(leftT))
 				clock.TextColor3 = leftT < 300 and C.AMBER or C.SOFT
 				clock.TextTransparency = 0
 			else
@@ -402,81 +421,114 @@ if fx then
 			banner("RANK UP", ("RANK %d  ·  %s"):format(d.level or 0, d.title or ""), (d.reward and (d.reward .. "   ·   ") or "") .. "¥" .. tostring(d.yen or 0))
 		elseif d.kind == "contract" then
 			snd(MK.SND.click, 0.6)
-			banner("CONTRACT COMPLETE", d.text or "", ("+%d XP   ·   ¥%d"):format(d.xp or 0, d.yen or 0), C.GREEN)
+			banner("TASK DONE", d.text or "", ("+%d XP   ·   ¥%d"):format(d.xp or 0, d.yen or 0))
 		elseif d.kind == "issue" then
 			task.spawn(function()
 				-- the arrival card usually lands just after the kit: let it go first
 				local t0 = os.clock()
 				while os.clock() - t0 < 3 and (_G.LOCATION_CARD_UNTIL or 0) < t0 do task.wait(0.1) end
-				banner("FIELD ISSUE", "JGSDF KIT", d.text or "", C.CYAN)
+				local nice = { Grenade = "grenade", HealthInjector = "injector", Handgun = "pistol", Ammo9mm = "pistol bullets", GreenHerb = "herb", AmmoRifle = "rifle bullets" }
+				banner("FREE GEAR", "FROM THE ARMY", ((d.text or ""):gsub("%a[%w]+", function(w) return nice[w] end)))
 			end)
 		end
 	end)
 end
 
----------------------------------------------------------------------------- raid report (Sanctuary)
+---------------------------------------------------------------------------- results (Sanctuary)
+-- Dec 22 2026: a full screen in the menus' style. Big answer first (out / dead), then the numbers one by
+-- one, then the two things to do next: keep looking around, or go again.
 local function report(json)
 	local ok, r = pcall(function() return HttpService:JSONDecode(json) end)
 	if not ok or type(r) ~= "table" then return end
 	while hiddenNow() and _G.MENU_OPEN == true do task.wait(0.5) end
 	task.wait(1.2)
+	if player.PlayerGui:FindFirstChild("RaidResults") then return end
 	ProximityPromptService.Enabled = false
-	local backdrop = Instance.new("Frame")
-	backdrop.Name = "RaidReportBackdrop"
-	backdrop.Size = UDim2.fromScale(1, 1)
-	backdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	backdrop.BackgroundTransparency = 0.45
-	backdrop.BorderSizePixel = 0
-	backdrop.ZIndex = 4
-	backdrop.Parent = root
-	local f = panel(root, UDim2.fromOffset(520, 340), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-	f.BackgroundTransparency = 0.06
-	f.ZIndex = 5
-	local how = r.how == "extracted" and "EXTRACTED" or (r.how == "died" and "KILLED IN ACTION" or "LEFT THE WARD")
-	label(f, "RAID REPORT", UDim2.new(1, -40, 0, 24), UDim2.fromOffset(20, 14), 16, C.AMBER, Enum.FontWeight.Bold)
-	label(f, how, UDim2.new(1, -40, 0, 44), UDim2.fromOffset(20, 38), 36, r.how == "extracted" and C.BONE or C.RED, Enum.FontWeight.Bold)
-	local lines = {
-		{ "Time in the ward", (r.minutes or 0) .. " min" }, { "Anomalies put down", tostring(r.kills or 0) },
-		{ "Headshot kills", tostring(r.heads or 0) }, { "Containers searched", tostring(r.searches or 0) },
-		{ "Buildings brought down", tostring(r.collapses or 0) }, { "XP earned", "+" .. tostring(r.xp or 0) },
-	}
-	for i, l in ipairs(lines) do
-		label(f, l[1], UDim2.new(0.6, 0, 0, 22), UDim2.fromOffset(20, 88 + (i - 1) * 26), 16, C.SOFT)
-		label(f, l[2], UDim2.new(0.4, -40, 0, 22), UDim2.new(0.6, 20, 0, 88 + (i - 1) * 26), 16, i == #lines and C.AMBER or C.BONE, Enum.FontWeight.Bold, Enum.TextXAlignment.Right)
+	local out = r.how == "extracted"
+	local dead = r.how == "died"
+	local rgui, rr = MK.screen("RaidResults", 62)
+	rgui:SetAttribute("MenuOverlay", true)
+	local back = MK.frame(rgui, { Name = "RaidReportBackdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 1, ZIndex = 1 })
+	local road = r.map == "Endless"
+	local mins = r.minutes or 0
+	MK.title(rr, out and "You made it out" or (dead and "You died" or "You left"), ("%s  \u{00B7}  %s"):format(road and "Tokyo Death Highway" or "Shimokawa Ward", mins < 1 and "under a minute" or (mins .. (mins == 1 and " minute" or " minutes"))), { size = 64, y = 120, capW = 900 })
+	MK.text(rr, out and "Everything you carried is yours. Put it in the stash." or (dead and "What you carried is gone. What is in the stash is safe." or "What you carried is gone."),
+		{ size = 22, color = C.SOFT, sz = UDim2.fromOffset(900, 30), pos = UDim2.fromOffset(152, 232), z = 5 })
+	local rowsT = {}
+	if road then table.insert(rowsT, { "Distance", r.km or 0, "%.1f km" }) end
+	table.insert(rowsT, { "Put down", r.kills or 0, "%d" })
+	table.insert(rowsT, { "Headshots", r.heads or 0, "%d" })
+	table.insert(rowsT, { "Searched", r.searches or 0, "%d" })
+	if not road and (r.collapses or 0) > 0 then table.insert(rowsT, { "Buildings brought down", r.collapses, "%d" }) end
+	if (r.yen or 0) > 0 then table.insert(rowsT, { "Yen earned", r.yen, "\u{00A5} %d", C.AMBER }) end
+	local lines = {}
+	for i, l in ipairs(rowsT) do
+		local y = 330 + (i - 1) * 68
+		local a = MK.text(rr, l[1], { size = 24, color = C.SOFT, sz = UDim2.fromOffset(420, 40), pos = UDim2.fromOffset(152, y), z = 5, transp = 1 })
+		local b = MK.text(rr, "", { font = MK.oswald(Enum.FontWeight.Bold), size = 38, color = l[4] or C.BONE, sz = UDim2.fromOffset(340, 44), pos = UDim2.fromOffset(520, y - 2), x = Enum.TextXAlignment.Right, z = 5, transp = 1 })
+		local rule = MK.frame(rr, { Size = UDim2.fromOffset(0, 1), Position = UDim2.fromOffset(152, y + 54), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.8, ZIndex = 5 })
+		lines[i] = { a, b, rule, l }
 	end
+	-- XP and rank on the right
 	local up = (r.lvl1 or 1) > (r.lvl0 or 1)
-	label(f, up and ("RANK %d → %d  ·  %s"):format(r.lvl0 or 1, r.lvl1 or 1, r.title or "") or ("RANK %d  ·  %s"):format(r.lvl1 or 1, r.title or ""), UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 252), 17, up and C.AMBER or C.BONE, Enum.FontWeight.Bold)
-	local _, fill = bar(f, UDim2.new(1, -40, 0, 4), UDim2.fromOffset(20, 278))
-	tw(fill, 1.2, { Size = UDim2.fromScale(math.clamp((r.rankXP or 0) / math.max(1, r.rankNeed or 1), 0, 1), 1) }, Enum.EasingStyle.Quart)
-	local hint = KeyCapUI.hint(f, Keybinds.keyName("Interact"), "Continue", 20)
-	hint.AnchorPoint = Vector2.new(1, 0)
-	hint.Position = UDim2.new(1, -20, 0, 302)
-	hint.ZIndex = 6
-	local btn = Instance.new("TextButton")
-	btn.BackgroundTransparency = 1
-	btn.Text = ""
-	btn.Size = UDim2.fromScale(1, 1)
-	btn.ZIndex = 10
-	btn.Parent = f
-	local closed = false
-	local conn
-	local function close()
+	local xpT = MK.text(rr, "+0 XP", { font = MK.oswald(Enum.FontWeight.Bold), size = 72, color = C.AMBER, sz = UDim2.fromOffset(660, 84), pos = UDim2.fromOffset(1110, 322), z = 5 })
+	MK.text(rr, MK.track(up and ("RANK %d  \u{2192}  %d"):format(r.lvl0 or 1, r.lvl1 or 1) or ("RANK %d"):format(r.lvl1 or 1)), { font = MK.oswald(Enum.FontWeight.Bold), size = 30, sz = UDim2.fromOffset(420, 40), pos = UDim2.fromOffset(1112, 420), z = 5 })
+	MK.text(rr, r.title or "", { font = MK.typewriter(), size = 20, color = C.SOFT, sz = UDim2.fromOffset(330, 40), pos = UDim2.fromOffset(1440, 420), x = Enum.TextXAlignment.Right, z = 5 })
+	local barB = MK.frame(rr, { Size = UDim2.fromOffset(658, 6), Position = UDim2.fromOffset(1112, 470), BackgroundColor3 = C.FAINT, ZIndex = 5 })
+	local barF = MK.frame(barB, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.AMBER, ZIndex = 6 })
+	MK.text(rr, ("%d / %d to the next rank"):format(r.rankXP or 0, r.rankNeed or 0), { size = 16, color = C.DIM, sz = UDim2.fromOffset(658, 22), pos = UDim2.fromOffset(1112, 484), x = Enum.TextXAlignment.Right, z = 5 })
+	local closed, conn = false, nil
+	local function close(again)
 		if closed then return end
 		closed = true
 		if conn then conn:Disconnect() end
 		if ack then ack:FireServer("report") end
 		snd(MK.SND.click, 0.5)
-		backdrop:Destroy()
-		f:Destroy()
+		MK.blur("RaidResults", false)
+		MK.popFocus("RaidResults")
+		rgui:Destroy()
 		task.defer(function()
-			if not (_G.IsLobbyHubOpen and _G.IsLobbyHubOpen()) then
-				ProximityPromptService.Enabled = true
-			end
+			if again and _G.OpenLobbyHub then _G.OpenLobbyHub("PLAY") end
+			if not (_G.IsLobbyHubOpen and _G.IsLobbyHubOpen()) then ProximityPromptService.Enabled = true end
 		end)
 	end
-	btn.Activated:Connect(close)
-	conn = UIS.InputBegan:Connect(function(i, gp) if Keybinds.is(i, "Interact") or i.KeyCode == Enum.KeyCode.Return or i.KeyCode == Enum.KeyCode.ButtonA then close() end end)
-	task.delay(20, close)
+	local go = MK.primary(rr, "Continue", { key = "Enter", sz = UDim2.fromOffset(658, 84), pos = UDim2.fromOffset(1112, 640), z = 5, size = 32 })
+	go.Activated:Connect(function() close(false) end)
+	local again = MK.primary(rr, "Go again", { key = "P", sz = UDim2.fromOffset(658, 62), pos = UDim2.fromOffset(1112, 738), z = 5, size = 24, plain = true })
+	again.Activated:Connect(function() close(true) end)
+	conn = UIS.InputBegan:Connect(function(i)
+		local k = i.KeyCode
+		if k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA or MK.isBack(k) or Keybinds.is(i, "Interact") then close(false)
+		elseif k == Enum.KeyCode.P then close(true) end
+	end)
+	MK.pushFocus("RaidResults")
+	MK.blur("RaidResults", true)
+	rgui.Enabled = true
+	tw(back, 0.5, { BackgroundTransparency = 0.08 })
+	task.wait(0.5)
+	for _, l in ipairs(lines) do
+		if closed then return end
+		tw(l[1], 0.2, { TextTransparency = 0 })
+		tw(l[2], 0.2, { TextTransparency = 0 })
+		tw(l[3], 0.4, { Size = UDim2.fromOffset(708, 1) })
+		local v, f = tonumber(l[4][2]) or 0, l[4][3]
+		for s2 = 1, 8 do
+			if closed then return end
+			local n = v * s2 / 8
+			l[2].Text = f:find("%.1f", 1, true) and f:format(n) or f:format(math.floor(n + 0.5))
+			task.wait(0.025)
+		end
+		snd(MK.SND.hover, 0.25)
+		task.wait(0.08)
+	end
+	tw(barF, 1.1, { Size = UDim2.fromScale(math.clamp((r.rankXP or 0) / math.max(1, r.rankNeed or 1), 0, 1), 1) }, Enum.EasingStyle.Quart)
+	for s2 = 1, 20 do
+		if closed then return end
+		xpT.Text = ("+%d XP"):format(math.floor((r.xp or 0) * s2 / 20 + 0.5))
+		task.wait(0.03)
+	end
+	if up then snd(MK.SND.craft, 0.5) end
+	task.delay(60, function() close(false) end)
 end
 if not IS_MATCH then
 	local function check()

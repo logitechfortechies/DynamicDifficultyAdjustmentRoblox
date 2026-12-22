@@ -35,6 +35,15 @@ PlaceConfig.PVP = false
 -- Access); keep the two the same. The director's caps are tuned for this.
 PlaceConfig.MATCH_SERVER_SIZE = 12
 
+-- What DEPLOY and a new player's PLAY send you to. The open ward raid ("Survival") was replaced by
+-- the highway; anything that still asks for a mode that isn't in MODES gets this one, so a stale
+-- name can never leave a player standing in the lobby waiting for a convoy (Dec 22 2026).
+PlaceConfig.DEFAULT_MODE = "Endless"
+function PlaceConfig.resolveMode(name)
+	if type(name) == "string" and PlaceConfig.MODES[name] then return name end
+	return PlaceConfig.DEFAULT_MODE
+end
+
 PlaceConfig.MODES = {
 	Survival = {
 		placeId  = 99270090228231, -- the "Shimokawa Ward" place

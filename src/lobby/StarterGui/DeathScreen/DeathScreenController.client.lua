@@ -33,7 +33,7 @@ returnHint.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.Fon
 returnHint.TextSize = 18
 returnHint.TextColor3 = Color3.fromRGB(232, 224, 210)
 returnHint.TextTransparency = 0.2
-returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
+returnHint.Text = Keybinds.fmt("PRESS  [L]  TO GO HOME")
 returnHint.Visible = false
 returnHint.ZIndex = 10
 returnHint.Parent = content
@@ -41,7 +41,7 @@ returnHint.Parent = content
 -- the key as an RE-style cap like every other prompt (KeyCapUI); the label above keeps
 -- the "RETURNING..." message
 local KeyCapUI = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("KeyCapUI"))
-local keyRow = KeyCapUI.hint(content, Keybinds.keyName("Return"), "Return to the Sanctuary", 28)
+local keyRow = KeyCapUI.hint(content, Keybinds.keyName("Return"), "Go home", 28)
 keyRow.AnchorPoint = Vector2.new(0.5, 1); keyRow.Position = UDim2.new(0.5, 0, 1, -42); keyRow.Visible = false
 keyRow.ZIndex = 10
 for _, d in ipairs(keyRow:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex = 10 end end
@@ -56,7 +56,7 @@ Keybinds.Changed:Connect(function() KeyCapUI.relabel(keyRow:FindFirstChild("KeyC
 
 player:GetAttributeChangedSignal("Mode"):Connect(function()
     if returnHint.Visible and player:GetAttribute("Mode") == "Lobby" then
-        returnHint.Text = "RETURNING TO THE SANCTUARY..."
+        returnHint.Text = "GOING HOME"
     end
 end)
 
@@ -67,7 +67,7 @@ game:GetService("UserInputService").InputBegan:Connect(function(input)
     if not Keybinds.is(input, "Return") then return end
     if not returnHint.Visible or player:GetAttribute("Mode") ~= "Survival" then return end
     if lobbyRequest then lobbyRequest:FireServer("return_lobby") end
-    returnHint.Text = "RETURNING TO THE SANCTUARY..."
+    returnHint.Text = "GOING HOME"
 end)
 
 local function tw(obj, t, props)
@@ -77,7 +77,7 @@ end
 local function showDeathScreen()
     overlay.BackgroundTransparency = 1
     content.GroupTransparency = 1
-    returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
+    returnHint.Text = Keybinds.fmt("PRESS  [L]  TO GO HOME")
     returnHint.Visible = player:GetAttribute("Mode") == "Survival"
     root.Visible = true
 

@@ -108,7 +108,7 @@ RunService.Heartbeat:Connect(function()
 	hudScale.Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 1080, 0.6, 1.3)
 	-- slide left of the inventory panel while that is open (like the pickup feed)
 	local inv = _G.IsInventoryOpen and _G.IsInventoryOpen() and not _G.FIELD_MENU_OPEN
-	local x = -28
+	local x = -math.floor((24 + 300 + 14) * hudScale.Scale + 0.5) -- beside the HUD's right column
 	if inv then
 		local g = player.PlayerGui:FindFirstChild("InventoryGui")
 		local panel = g and g:FindFirstChild("InvPanel")
@@ -126,8 +126,7 @@ end)
 local gui, root = MenuKit.screen("VendingShop", 38)
 local backdrop = frame(gui, { Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.15, ZIndex = 1 })
 
-text(root, WardInfo.Shop.title, { font = MenuKit.oswald(), size = 40, sz = UDim2.fromOffset(900, 48), pos = UDim2.fromOffset(150, 70), z = 3 })
-local subtitle = text(root, "", { size = 17, color = C.DIM, sz = UDim2.fromOffset(620, 24), pos = UDim2.fromOffset(150, 120), z = 3 })
+local _, subtitle = MenuKit.title(root, WardInfo.Shop.title, "", { capW = 520 })
 -- BUY / SELL tabs
 local tabBuy = MenuKit.button(root, "BUY", { font = MenuKit.oswald(), size = 20, bg = Color3.fromRGB(44, 46, 50),
 	sz = UDim2.fromOffset(110, 36), pos = UDim2.fromOffset(890, 124), anchor = Vector2.new(1, 0), z = 3 })
@@ -175,11 +174,11 @@ sellAllBtn.Visible = false
 local statusText = text(detail, "", { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 18, color = C.SOFT, sz = UDim2.fromOffset(620, 52),
 	pos = UDim2.fromOffset(40, 694), wrap = true, y = Enum.TextYAlignment.Top, z = 3 })
 
-local keysHint = text(root, "", { size = 15, color = C.DIM, sz = UDim2.fromOffset(1000, 22),
-	pos = UDim2.fromOffset(1770, 1010), anchor = Vector2.new(1, 0.5), x = Enum.TextXAlignment.Right, z = 3 })
-local closeBtn = MenuKit.button(root, "\u{00D7}  LEAVE", { size = 15, color = C.SOFT, bgT = 1, sz = UDim2.fromOffset(120, 30),
-	pos = UDim2.fromOffset(150, 1010), anchor = Vector2.new(0, 0.5), z = 3 })
-closeBtn.TextXAlignment = Enum.TextXAlignment.Left
+MenuKit.styleButton(buyBtn, true)
+MenuKit.styleButton(sellAllBtn, false)
+local buy, sell, close, setMode -- forward (the footer's hints can be clicked)
+local mode = "buy" -- "buy" | "sell"
+local setHints = MenuKit.footer(root, {}, function() close() end)
 
 local function tagOf(id, reg)
 	if reg.isWeapon then return "FIREARM" end
@@ -209,16 +208,13 @@ local function setStatus(msg, color)
 end
 
 local iconFor = nil -- item id whose icon the detail panel shows
-local mode = "buy" -- "buy" | "sell"
 local confirmKey, confirmUntil = nil, 0 -- second press needed to sell weapons / big stacks
 local function refresh()
 	local yen = tonumber(player:GetAttribute("Yen")) or 0
 	walletBig.Text = SYM .. " " .. fmt(yen)
 	for i, r in ipairs(rows) do
 		local on = i == selected
-		r.btn.BackgroundColor3 = on and Color3.fromRGB(38, 40, 44) or C.PANEL
-		r.btn.BackgroundTransparency = on and 0 or 0.3
-		r.stroke.Transparency = on and 0.15 or 0.85
+		MenuKit.row(r.btn, r.stroke, on)
 		if mode == "buy" then
 			r.price.TextColor3 = yen >= r.entry.price and C.BONE or Color3.fromRGB(150, 80, 72)
 		else
@@ -258,9 +254,8 @@ local function refresh()
 		dPrice.Text = SYM .. " " .. fmt(e.price)
 		local afford = yen >= e.price
 		buyBtn.Text = "BUY"
-		buyBtn.TextColor3 = afford and C.BONE or C.DIM
-		buyStroke.Transparency = afford and 0.3 or 0.8
-		dPrice.TextColor3 = afford and C.AMBER or Color3.fromRGB(150, 80, 72)
+		MenuKit.setEnabled(buyBtn, afford)
+		dPrice.TextColor3 = afford and C.AMBER or C.BAD
 		sellAllBtn.Visible = false
 	else
 		local have = owned(e.id)
@@ -270,8 +265,7 @@ local function refresh()
 		dPrice.Text = "+" .. SYM .. " " .. fmt(e.unit)
 		dPrice.TextColor3 = C.GREEN
 		buyBtn.Text = (armed and confirmKey == e.id) and "CONFIRM" or "SELL ONE"
-		buyBtn.TextColor3 = have > 0 and C.BONE or C.DIM
-		buyStroke.Transparency = have > 0 and 0.3 or 0.8
+		MenuKit.setEnabled(buyBtn, have > 0)
 		sellAllBtn.Visible = have > 1
 		sellAllBtn.Text = (armed and confirmKey == e.id .. "*") and "CONFIRM" or ("SELL ALL  +%s %s"):format(SYM, fmt(e.unit * have))
 	end
@@ -363,17 +357,22 @@ local function buildRows()
 	end
 end
 
-local function setMode(m)
+function setMode(m)
 	mode = m
 	confirmKey = nil
-	tabBuyStroke.Transparency = m == "buy" and 0.15 or 0.85
-	tabSellStroke.Transparency = m == "sell" and 0.15 or 0.85
+	for b, on in pairs({ [tabBuy] = m == "buy", [tabSell] = m == "sell" }) do
+		b.BackgroundColor3 = on and C.ACCENT_DEEP or C.BTN
+		b.BackgroundTransparency = on and 0 or 0.5
+	end
+	tabBuyStroke.Transparency = m == "buy" and 0.5 or 0.9
+	tabSellStroke.Transparency = m == "sell" and 0.5 or 0.9
 	tabBuy.TextColor3 = m == "buy" and C.BONE or C.DIM
 	tabSell.TextColor3 = m == "sell" and C.BONE or C.DIM
 	subtitle.Text = m == "buy" and "Payment in yen only. The machine doesn't give change."
 		or ("Sells at %d%% of the shop price. Tune-ups stay with you."):format(math.floor(SellPrices.RATE * 100 + 0.5))
-	keysHint.Text = m == "buy" and "[Left / Right] Buy / Sell     [Up / Down] Select     [Enter] Buy     [Backspace] Leave"
-		or "[Left / Right] Buy / Sell     [Up / Down] Select     [Enter] Sell one     [F] Sell all     [Backspace] Leave"
+	local other = { "A/D", m == "buy" and "Sell" or "Buy", function() setMode(m == "buy" and "sell" or "buy") end }
+	setHints(m == "buy" and { { "W/S", "Choose" }, other, { "Enter", "Buy", function() buy() end } }
+		or { { "W/S", "Choose" }, other, { "Enter", "Sell one", function() sell(false) end }, { "F", "Sell all", function() sell(true) end } })
 	buildRows()
 	listScroll.CanvasPosition = Vector2.zero
 	selectRow(selected)
@@ -383,7 +382,7 @@ tabBuy.Activated:Connect(function() if mode ~= "buy" then MenuKit.sound(MenuKit.
 tabSell.Activated:Connect(function() if mode ~= "sell" then MenuKit.sound(MenuKit.SND.click, 0.25); setMode("sell") end end)
 setMode("buy")
 
-local function buy()
+function buy()
 	local r = rows[selected]
 	if busy or not r then return end
 	local yen = tonumber(player:GetAttribute("Yen")) or 0
@@ -409,7 +408,7 @@ local function buy()
 	refresh()
 end
 
-local function sell(all)
+function sell(all)
 	local r = rows[selected]
 	if busy or not r then return end
 	local e = r.entry
@@ -457,7 +456,7 @@ buyBtn.Activated:Connect(function() if mode == "buy" then buy() else sell(false)
 sellAllBtn.Activated:Connect(function() if mode == "sell" then sell(true) end end)
 
 local machinePart = nil
-local function close()
+function close()
 	if not shopOpen then return end
 	shopOpen = false
 	gui.Enabled = false
@@ -480,7 +479,6 @@ local function open(part)
 	setMode(mode)
 	MenuKit.sound(MenuKit.SND.click, 0.3)
 end
-closeBtn.Activated:Connect(close)
 _G.OpenVendingShop = open
 
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
@@ -490,7 +488,7 @@ end)
 UIS.InputBegan:Connect(function(input)
 	if not shopOpen then return end
 	local k = input.KeyCode
-	if k == Enum.KeyCode.Backspace or k == Enum.KeyCode.Escape or k == Enum.KeyCode.ButtonB then
+	if MenuKit.isBack(k) then
 		close()
 	elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.W or k == Enum.KeyCode.DPadUp then
 		selectRow(selected - 1); MenuKit.sound(MenuKit.SND.hover, 0.15)

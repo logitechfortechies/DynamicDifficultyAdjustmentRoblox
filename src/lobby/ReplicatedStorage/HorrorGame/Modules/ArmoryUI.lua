@@ -20,7 +20,7 @@ local SpellViewport   = require(Mods:WaitForChild("SpellDemoViewport"))
 
 local C = table.clone(MenuKit.C)
 C.AMBER = Color3.fromRGB(192, 44, 40)
-local GOLD = Color3.fromRGB(255, 212, 72)
+local GOLD = Color3.fromRGB(206, 174, 116)
 local frame, text, new = MenuKit.frame, MenuKit.text, MenuKit.new
 local OSW, GOT = MenuKit.oswald, MenuKit.gotham
 local SYM = WardInfo.Currency.symbol
@@ -83,14 +83,24 @@ function M.mount(parentFrame, callbacks)
 	local head = panel(parentFrame, UDim2.fromOffset(40, 0), UDim2.fromOffset(1840, 92), 2)
 	frame(head, { Size = UDim2.fromOffset(48, 3), BackgroundColor3 = C.AMBER, ZIndex = 3 })
 	text(head, track("ARMORY & SKINS"), { font = OSW(Enum.FontWeight.Bold), size = 32, color = C.BONE, sz = UDim2.fromOffset(420, 38), pos = UDim2.fromOffset(26, 12), z = 3 })
-	text(head, "HIGH-POLY 3D WEAPON FINISHES & SPELL VFX/SFX SKINS  \u{00B7}  SAVED PERMANENTLY", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(680, 16), pos = UDim2.fromOffset(28, 56), z = 3 })
+	text(head, "SKINS, SPELLS, LENSES AND TITLES  \u{00B7}  SAVED PERMANENTLY", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(680, 16), pos = UDim2.fromOffset(28, 56), z = 3 })
 
-	local btnSubSkins = makeBtn(head, "WEAPON SKINS", UDim2.fromOffset(666, 22), UDim2.fromOffset(186, 48), Color3.fromRGB(154, 30, 28), C.BONE, 4)
-	local btnSubSpells = makeBtn(head, "SPELL SKINS", UDim2.fromOffset(862, 22), UDim2.fromOffset(186, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
-	local btnSubScrolls = makeBtn(head, "SPELL SCROLLS", UDim2.fromOffset(1058, 22), UDim2.fromOffset(196, 48), Color3.fromRGB(36, 38, 46), GOLD, 4)
-	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1264, 22), UDim2.fromOffset(196, 48), Color3.fromRGB(36, 38, 46), C.SOFT, 4)
-	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN CASES", UDim2.fromOffset(1476, 22), UDim2.fromOffset(340, 48), Color3.fromRGB(64, 48, 16), GOLD, 4)
+	local btnSubSkins = makeBtn(head, "WEAPON SKINS", UDim2.fromOffset(660, 22), UDim2.fromOffset(158, 48), Color3.fromRGB(128, 24, 24), C.BONE, 4)
+	local btnSubLoadout = makeBtn(head, "SPELL LOADOUT", UDim2.fromOffset(828, 22), UDim2.fromOffset(170, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4) -- (Dec 22) SpellLoadoutUI
+	local btnSubSpells = makeBtn(head, "SPELL SKINS", UDim2.fromOffset(1008, 22), UDim2.fromOffset(144, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4)
+	local btnSubScrolls = makeBtn(head, "SPELL SCROLLS", UDim2.fromOffset(1162, 22), UDim2.fromOffset(176, 48), Color3.fromRGB(36, 37, 41), GOLD, 4)
+	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1348, 22), UDim2.fromOffset(180, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4)
+	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN CASES", UDim2.fromOffset(1544, 22), UDim2.fromOffset(272, 48), Color3.fromRGB(44, 46, 50), GOLD, 4)
 	stGotoCases.Color = GOLD
+
+	-- VIEW 0: SPELL LOADOUT (which three spells sit on the keys)
+	local loadoutView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
+	local loadoutPage = nil
+	do
+		local m = Mods:WaitForChild("SpellLoadoutUI", 5)
+		local ok, res = pcall(function() return require(m).mount(loadoutView, { say = say, openCases = openCases, onChanged = onRefreshPlay }) end)
+		if ok then loadoutPage = res else warn("[ArmoryUI] SpellLoadoutUI: " .. tostring(res)) end
+	end
 
 	-- VIEW 1: 3D WEAPON SKINS
 	local skinsView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2 })
@@ -116,9 +126,9 @@ function M.mount(parentFrame, callbacks)
 	text(vpBox, "DRAG TO ORBIT 360\u{00B0}  \u{00B7}  LIVE 3D MODEL PREVIEW", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(420, 18), pos = UDim2.fromOffset(14, 404), z = 9 })
 
 	local stageDescL = text(stageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(848, 48), pos = UDim2.fromOffset(26, 538), z = 4 })
-	local actionBtn, actionStroke = makeBtn(stageCol, "EQUIP SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(36, 108, 62), C.BONE, 5)
+	local actionBtn, actionStroke = makeBtn(stageCol, "EQUIP SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(128, 24, 24), C.BONE, 5)
 	actionBtn.TextSize = 24
-	local sellSkinBtn = makeBtn(stageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(92, 66, 20), GOLD, 6)
+	local sellSkinBtn = makeBtn(stageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(44, 46, 50), GOLD, 6)
 	sellSkinBtn.TextSize = 18
 	sellSkinBtn.Visible = false
 
@@ -135,7 +145,7 @@ function M.mount(parentFrame, callbacks)
 	local spellSkinsView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
 
 	local spCol = panel(spellSkinsView, UDim2.fromOffset(0, 0), UDim2.fromOffset(390, 694), 2)
-	frame(spCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = Color3.fromRGB(92, 224, 255), ZIndex = 3 })
+	frame(spCol, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = Color3.fromRGB(138, 176, 194), ZIndex = 3 })
 	text(spCol, track("ONMYODO SPELLS (" .. #SpellData.ORDER .. ")"), { font = OSW(Enum.FontWeight.Medium), size = 20, sz = UDim2.fromOffset(340, 26), pos = UDim2.fromOffset(20, 14), z = 3 })
 	local spScroll = new("ScrollingFrame", {
 		Position = UDim2.fromOffset(12, 50), Size = UDim2.fromOffset(366, 632), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -154,13 +164,13 @@ function M.mount(parentFrame, callbacks)
 	local spellVP = SpellViewport.create(spVpBox)
 	spellVP:setActive(false)
 	text(spVpBox, "DRAG TO ORBIT 360\u{00B0}  \u{00B7}  LIVE 3D SPELL VFX & SFX PREVIEW", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(460, 18), pos = UDim2.fromOffset(14, 404), z = 9 })
-	local spSfxBtn = makeBtn(spVpBox, "PREVIEW SFX + ANIM", UDim2.fromOffset(660, 388), UDim2.fromOffset(176, 32), Color3.fromRGB(48, 36, 18), GOLD, 10)
+	local spSfxBtn = makeBtn(spVpBox, "PREVIEW SFX + ANIM", UDim2.fromOffset(660, 388), UDim2.fromOffset(176, 32), Color3.fromRGB(44, 46, 50), GOLD, 10)
 	spSfxBtn.TextSize = 13
 
 	local spStageDescL = text(spStageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(848, 48), pos = UDim2.fromOffset(26, 538), z = 4 })
-	local spActionBtn, spActionStroke = makeBtn(spStageCol, "EQUIP SPELL SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(36, 108, 62), C.BONE, 5)
+	local spActionBtn, spActionStroke = makeBtn(spStageCol, "EQUIP SPELL SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(128, 24, 24), C.BONE, 5)
 	spActionBtn.TextSize = 24
-	local sellSpSkinBtn = makeBtn(spStageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(92, 66, 20), GOLD, 6)
+	local sellSpSkinBtn = makeBtn(spStageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(44, 46, 50), GOLD, 6)
 	sellSpSkinBtn.TextSize = 18
 	sellSpSkinBtn.Visible = false
 
@@ -195,9 +205,9 @@ function M.mount(parentFrame, callbacks)
 	local scrollVP = SpellViewport.create(scVpBox)
 	scrollVP:setActive(false)
 	local scStageDescL = text(scStageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(1042, 48), pos = UDim2.fromOffset(28, 538), z = 4 })
-	local scUseBtn = makeBtn(scStageCol, "USE SCROLL (+1 LV)", UDim2.fromOffset(28, 608), UDim2.fromOffset(340, 60), Color3.fromRGB(36, 114, 64), C.BONE, 5)
-	local scSellBtn = makeBtn(scStageCol, "SELL SCROLL", UDim2.fromOffset(380, 608), UDim2.fromOffset(340, 60), Color3.fromRGB(92, 66, 20), GOLD, 5)
-	local scTradeBtn = makeBtn(scStageCol, "TRADE IN SANCTUARY", UDim2.fromOffset(732, 608), UDim2.fromOffset(338, 60), Color3.fromRGB(48, 68, 122), C.BONE, 5)
+	local scUseBtn = makeBtn(scStageCol, "USE SCROLL (+1 LV)", UDim2.fromOffset(28, 608), UDim2.fromOffset(340, 60), Color3.fromRGB(128, 24, 24), C.BONE, 5)
+	local scSellBtn = makeBtn(scStageCol, "SELL SCROLL", UDim2.fromOffset(380, 608), UDim2.fromOffset(340, 60), Color3.fromRGB(44, 46, 50), GOLD, 5)
+	local scTradeBtn = makeBtn(scStageCol, "TRADE IN SANCTUARY", UDim2.fromOffset(732, 608), UDim2.fromOffset(338, 60), Color3.fromRGB(44, 46, 50), C.BONE, 5)
 	scUseBtn.TextSize = 18; scSellBtn.TextSize = 18; scTradeBtn.TextSize = 18
 
 	-- VIEW 3: FLASHLIGHT LENSES & SURVIVOR TITLES
@@ -349,17 +359,17 @@ function M.mount(parentFrame, callbacks)
 
 		if isEq then
 			spActionBtn.Text = "\u{2713}  CURRENTLY EQUIPPED ON " .. sp.name:upper()
-			spActionBtn.BackgroundColor3 = Color3.fromRGB(30, 56, 38)
+			spActionBtn.BackgroundColor3 = Color3.fromRGB(30, 38, 33)
 			spActionBtn.TextColor3 = C.GREEN
 			spActionStroke.Color = C.GREEN
 		elseif isOwned then
 			spActionBtn.Text = "EQUIP ON " .. sp.name:upper()
-			spActionBtn.BackgroundColor3 = Color3.fromRGB(36, 114, 64)
+			spActionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			spActionBtn.TextColor3 = C.BONE
 			spActionStroke.Color = C.GREEN
 		else
 			spActionBtn.Text = "\u{2605}  UNBOX IN ONMYO GRIMOIRE CASE"
-			spActionBtn.BackgroundColor3 = Color3.fromRGB(154, 30, 28)
+			spActionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			spActionBtn.TextColor3 = GOLD
 			spActionStroke.Color = GOLD
 		end
@@ -468,17 +478,17 @@ function M.mount(parentFrame, callbacks)
 
 		if isEq then
 			actionBtn.Text = "\u{2713}  CURRENTLY EQUIPPED ON " .. ((wMeta and wMeta.name or selWeaponId):upper())
-			actionBtn.BackgroundColor3 = Color3.fromRGB(30, 56, 38)
+			actionBtn.BackgroundColor3 = Color3.fromRGB(30, 38, 33)
 			actionBtn.TextColor3 = C.GREEN
 			actionStroke.Color = C.GREEN
 		elseif isOwned then
 			actionBtn.Text = "EQUIP ON " .. ((wMeta and wMeta.name or selWeaponId):upper())
-			actionBtn.BackgroundColor3 = Color3.fromRGB(36, 114, 64)
+			actionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			actionBtn.TextColor3 = C.BONE
 			actionStroke.Color = C.GREEN
 		else
 			actionBtn.Text = "\u{2605}  UNBOX IN RELIQUARY CASES"
-			actionBtn.BackgroundColor3 = Color3.fromRGB(154, 30, 28)
+			actionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			actionBtn.TextColor3 = GOLD
 			actionStroke.Color = GOLD
 		end
@@ -509,7 +519,7 @@ function M.mount(parentFrame, callbacks)
 					text(row, item.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 20, color = eq and GOLD or C.BONE, sz = UDim2.fromOffset(560, 24), pos = UDim2.fromOffset(74, 12), z = 5 })
 					text(row, item.desc or "", { size = 13, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(560, 40), pos = UDim2.fromOffset(74, 38), z = 5 })
 					local lbl = eq and "\u{2713} EQUIPPED" or (owned and "EQUIP" or (SYM .. fmtYen(item.price)))
-					local bg = eq and Color3.fromRGB(30, 56, 38) or (owned and Color3.fromRGB(48, 52, 60) or (yenNow >= item.price and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 42)))
+					local bg = eq and Color3.fromRGB(30, 38, 33) or (owned and Color3.fromRGB(48, 52, 60) or (yenNow >= item.price and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 38, 42)))
 					local b = makeBtn(row, lbl, UDim2.new(1, -158, 0.5, -21), UDim2.fromOffset(144, 42), bg, eq and C.GREEN or C.BONE, 6)
 					b.TextSize = 15
 					b.Activated:Connect(function()
@@ -640,9 +650,9 @@ function M.mount(parentFrame, callbacks)
 			scStageDescL.Text = cur.desc or ""
 			local canUse = cnt >= 1 and lv < SpellData.MAX_LEVEL
 			scUseBtn.Text = (lv >= SpellData.MAX_LEVEL) and "SPELL MAX LV 5" or (cnt >= 1 and (lv <= 0 and "UNSEAL SPELL (LV 1)" or ("USE SCROLL (\u{2192} LV " .. (lv + 1) .. ")")) or "NEED SCROLL")
-			scUseBtn.BackgroundColor3 = canUse and Color3.fromRGB(36, 114, 64) or Color3.fromRGB(38, 40, 46)
+			scUseBtn.BackgroundColor3 = canUse and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(38, 40, 46)
 			scSellBtn.Text = ("SELL 1 (+%s%s)"):format(SYM, fmtYen(sal))
-			scSellBtn.BackgroundColor3 = cnt >= 1 and Color3.fromRGB(92, 66, 20) or Color3.fromRGB(38, 40, 46)
+			scSellBtn.BackgroundColor3 = cnt >= 1 and Color3.fromRGB(44, 46, 50) or Color3.fromRGB(38, 40, 46)
 			scrollVP:setSpell(cur.spell, "Default")
 			scrollVP:setActive(tabVisible and subTab == "scrolls")
 		end
@@ -715,17 +725,22 @@ function M.mount(parentFrame, callbacks)
 		spellSkinsView.Visible = t == "spells"
 		scrollsView.Visible = t == "scrolls"
 		vanityView.Visible = t == "vanity"
-		btnSubSkins.BackgroundColor3 = t == "skins" and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 46)
+		loadoutView.Visible = t == "loadout"
+		btnSubLoadout.BackgroundColor3 = t == "loadout" and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 37, 41)
+		btnSubLoadout.TextColor3 = t == "loadout" and C.BONE or C.SOFT
+		if loadoutPage then loadoutPage.setVisible(tabVisible and t == "loadout") end
+		btnSubSkins.BackgroundColor3 = t == "skins" and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 37, 41)
 		btnSubSkins.TextColor3 = t == "skins" and C.BONE or C.SOFT
-		btnSubSpells.BackgroundColor3 = t == "spells" and Color3.fromRGB(32, 92, 134) or Color3.fromRGB(36, 38, 46)
+		btnSubSpells.BackgroundColor3 = t == "spells" and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 37, 41)
 		btnSubSpells.TextColor3 = t == "spells" and C.BONE or C.SOFT
-		btnSubScrolls.BackgroundColor3 = t == "scrolls" and Color3.fromRGB(118, 86, 20) or Color3.fromRGB(36, 38, 46)
+		btnSubScrolls.BackgroundColor3 = t == "scrolls" and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 37, 41)
 		btnSubScrolls.TextColor3 = t == "scrolls" and C.BONE or GOLD
-		btnSubVanity.BackgroundColor3 = t == "vanity" and Color3.fromRGB(154, 30, 28) or Color3.fromRGB(36, 38, 46)
+		btnSubVanity.BackgroundColor3 = t == "vanity" and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 37, 41)
 		btnSubVanity.TextColor3 = t == "vanity" and C.BONE or C.SOFT
 		weaponVP:setActive(tabVisible and t == "skins")
 		spellVP:setActive(tabVisible and t == "spells")
 		scrollVP:setActive(tabVisible and t == "scrolls")
+		if t == "loadout" then return end
 		if t == "skins" then refreshSkinsView()
 		elseif t == "spells" then refreshSpellSkinsView()
 		elseif t == "scrolls" then refreshScrollsView()
@@ -733,6 +748,7 @@ function M.mount(parentFrame, callbacks)
 	end
 
 	btnSubSkins.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("skins") end)
+	btnSubLoadout.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("loadout") end)
 	btnSubSpells.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("spells") end)
 	btnSubScrolls.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("scrolls") end)
 	btnSubVanity.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.22); setSubTab("vanity") end)
@@ -753,6 +769,10 @@ function M.mount(parentFrame, callbacks)
 			totalScrolls += countOf("SpellScrolls", item.id)
 		end
 		btnSubScrolls.Text = totalScrolls > 0 and ("SPELL SCROLLS (" .. totalScrolls .. ")") or "SPELL SCROLLS"
+		if subTab == "loadout" then
+			if loadoutPage and tabVisible then loadoutPage.refresh() end
+			return cosState
+		end
 		if subTab == "skins" then refreshSkinsView()
 		elseif subTab == "spells" then refreshSpellSkinsView()
 		elseif subTab == "scrolls" then refreshScrollsView()
@@ -762,6 +782,7 @@ function M.mount(parentFrame, callbacks)
 	function ctrl.setVisible(on)
 		tabVisible = on
 		weaponVP:setActive(on and subTab == "skins")
+		if loadoutPage then loadoutPage.setVisible(on and subTab == "loadout") end
 		spellVP:setActive(on and subTab == "spells")
 		scrollVP:setActive(on and subTab == "scrolls")
 	end

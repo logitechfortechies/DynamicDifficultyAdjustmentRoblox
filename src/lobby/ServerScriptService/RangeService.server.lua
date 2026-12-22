@@ -231,7 +231,7 @@ local function spitGlob(m)
 	glob.Name = "Ichor"
 	glob.Shape = Enum.PartType.Ball
 	glob.Size = Vector3.new(0.7, 0.7, 0.7)
-	glob.Material = Enum.Material.Neon
+	glob.Material = Enum.Material.Glass
 	glob.Color = Color3.fromRGB(26, 10, 18)
 	glob.Anchored = true
 	glob.CanCollide = false

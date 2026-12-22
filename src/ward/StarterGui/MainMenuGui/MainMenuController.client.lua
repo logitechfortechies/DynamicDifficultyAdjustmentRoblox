@@ -35,6 +35,16 @@ local caption       = content:WaitForChild("Caption")
 
 local BAR = 0.1  -- letterbox bar height (fraction of screen)
 
+-- camera changes fade behind the title and the menu, so the text never dims
+local shotFade = Instance.new("Frame")
+shotFade.Name = "ShotFade"
+shotFade.Size = UDim2.fromScale(1, 1)
+shotFade.BackgroundColor3 = Color3.new(0, 0, 0)
+shotFade.BackgroundTransparency = 1
+shotFade.BorderSizePixel = 0
+shotFade.ZIndex = 4
+shotFade.Parent = gui
+
 ---------------------------------------------------------------------------
 -- Camera shots (fictional location captions)
 ---------------------------------------------------------------------------
@@ -43,20 +53,20 @@ local SHOTS = {
 	  from = Vector3.new(-100, 38, 292), to = Vector3.new(-92, 31, 280),
 	  lookFrom = Vector3.new(-42, 4, 216), lookTo = Vector3.new(-44, 5, 218), dur = 10 },
 	{ place = "THE TORII GATE", time = "00:12   \u{00B7}   NOTHING CROSSES IT",
-	  from = Vector3.new(-62, 5.8, 247), to = Vector3.new(-55, 5.6, 239.5),
-	  lookFrom = Vector3.new(-37, 8.5, 221), lookTo = Vector3.new(-37, 9, 221), dur = 9 },
+	  from = Vector3.new(-64, 5.6, 238), to = Vector3.new(-60, 5.8, 244),
+	  lookFrom = Vector3.new(-47, 17, 270), lookTo = Vector3.new(-47, 15, 272), dur = 9 },
 	{ place = "THE KOI POND", time = "00:31   \u{00B7}   STILL WATER",
-	  from = Vector3.new(-93, 4, 238), to = Vector3.new(-90, 4.4, 232),
-	  lookFrom = Vector3.new(-56, 3, 238), lookTo = Vector3.new(-54, 3.5, 236), dur = 9 },
+	  from = Vector3.new(-107, 6, 243), to = Vector3.new(-102, 6.4, 246),
+	  lookFrom = Vector3.new(-60, 9, 232), lookTo = Vector3.new(-58, 9, 234), dur = 9 },
 	{ place = "THE LAST SHOP", time = "01:05   \u{00B7}   THE LIGHTS STILL WORK",
-	  from = Vector3.new(-50, 5.5, 214), to = Vector3.new(-55, 5, 211),
-	  lookFrom = Vector3.new(-72, 5, 196), lookTo = Vector3.new(-72, 4.5, 196), dur = 9 },
+	  from = Vector3.new(-41, 5.4, 210), to = Vector3.new(-39.5, 5.2, 207),
+	  lookFrom = Vector3.new(-36, 5.4, 194), lookTo = Vector3.new(-36.5, 5.4, 194), dur = 9 },
 	{ place = "THE CONVOY", time = "01:20   \u{00B7}   THE ROAD BACK IN",
 	  from = Vector3.new(-101, 5.2, 206), to = Vector3.new(-99, 4.6, 199),
 	  lookFrom = Vector3.new(-97, 3.5, 172), lookTo = Vector3.new(-97, 3.5, 169), dur = 9 },
-	{ place = "THE FALLS", time = "01:40   \u{00B7}   SAFE ZONE",
-	  from = Vector3.new(-60, 6.5, 258), to = Vector3.new(-54, 7.5, 266),
-	  lookFrom = Vector3.new(-16, 18, 322), lookTo = Vector3.new(-17, 20, 322), dur = 10 },
+	{ place = "THE PAGODA", time = "01:40   \u{00B7}   SAFE ZONE",
+	  from = Vector3.new(-72, 5.8, 248), to = Vector3.new(-75, 6.4, 252),
+	  lookFrom = Vector3.new(-102, 30, 298), lookTo = Vector3.new(-102, 40, 298), dur = 10 },
 }
 
 ---------------------------------------------------------------------------
@@ -170,9 +180,9 @@ end
 
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name = "MenuGrade"
-grade.Saturation = -0.35
-grade.Contrast = 0.18
-grade.Brightness = 0.05
+grade.Saturation = -0.22
+grade.Contrast = 0.16
+grade.Brightness = 0.09
 grade.TintColor = Color3.fromRGB(222, 230, 240)
 grade.Parent = camera
 
@@ -258,14 +268,14 @@ task.spawn(function()
 		if not transitioning then
 			tween(caption.Place, 0.6, { TextTransparency = 1 })
 			tween(caption.Time, 0.6, { TextTransparency = 1 })
-			tween(fade, 0.9, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			tween(shotFade, 0.9, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		end
 		task.wait(0.9)
 		if not menuCameraActive then break end
 		shotIndex, shotStart = nextIndex, os.clock()
 		showCaption(SHOTS[shotIndex])
 		if not transitioning then
-			tween(fade, 1.2, { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			tween(shotFade, 1.2, { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		end
 	end
 end)

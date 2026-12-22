@@ -1,3 +1,4 @@
+local MK = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("MenuKit"))
 -- SettingsController (client)
 -- Unified Resident Evil monochrome survival-horror Settings UI + Performance Optimization Suite.
 -- Powers BOTH:
@@ -79,24 +80,24 @@ local prePerfSnapshot = nil
 local RE = {
 	PanelBg      = Color3.fromRGB(6, 6, 8),
 	HeaderBg     = Color3.fromRGB(14, 14, 16),
-	HeaderLine   = Color3.fromRGB(215, 215, 215),
+	HeaderLine   = Color3.fromRGB(192, 44, 40),
 	FooterBg     = Color3.fromRGB(8, 8, 9),
 	PanelBorder  = Color3.fromRGB(45, 45, 54),
 	Rule         = Color3.fromRGB(36, 36, 40),
-	SectionText  = Color3.fromRGB(108, 108, 114),
+	SectionText  = Color3.fromRGB(150, 146, 138),
 	CardBg       = Color3.fromRGB(11, 11, 12),
 	CardBorder   = Color3.fromRGB(34, 34, 40),
-	LabelText    = Color3.fromRGB(168, 168, 174),
-	HintText     = Color3.fromRGB(92, 92, 98),
-	ValueText    = Color3.fromRGB(232, 232, 236),
+	LabelText    = Color3.fromRGB(196, 190, 180),
+	HintText     = Color3.fromRGB(132, 128, 120),
+	ValueText    = Color3.fromRGB(232, 224, 210),
 	TrackBg      = Color3.fromRGB(22, 22, 24),
 	TrackBorder  = Color3.fromRGB(38, 38, 46),
-	TrackFill    = Color3.fromRGB(191, 191, 191),
+	TrackFill    = Color3.fromRGB(192, 44, 40),
 	ThumbBg      = Color3.fromRGB(240, 240, 242),
 	ThumbBorder  = Color3.fromRGB(150, 150, 165),
-	OnBg         = Color3.fromRGB(204, 204, 208),
-	OnText       = Color3.fromRGB(10, 10, 10),
-	OnBorder     = Color3.fromRGB(142, 142, 154),
+	OnBg         = Color3.fromRGB(128, 24, 24),
+	OnText       = Color3.fromRGB(232, 224, 210),
+	OnBorder     = Color3.fromRGB(196, 46, 40),
 	OffBg        = Color3.fromRGB(18, 18, 20),
 	OffText      = Color3.fromRGB(158, 158, 164),
 	OffBorder    = Color3.fromRGB(56, 56, 66),
@@ -575,7 +576,7 @@ local function populateRESettings(scrollContainer, compact)
 
 	local layout = scrollContainer:FindFirstChildOfClass("UIListLayout") or Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, compact and 4 or 6)
+	layout.Padding = UDim.new(0, 8)
 	layout.Parent = scrollContainer
 
 	local pad = scrollContainer:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding")
@@ -594,20 +595,21 @@ local function populateRESettings(scrollContainer, compact)
 	local function addSection(title)
 		local wrap = Instance.new("Frame")
 		wrap.Name = "Sec_" .. title
-		wrap.Size = UDim2.new(1, 0, 0, compact and 22 or 28)
+		wrap.Size = UDim2.new(1, 0, 0, 50)
 		wrap.BackgroundTransparency = 1
 		wrap.LayoutOrder = nextOrder()
 		wrap.Parent = scrollContainer
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, 0, 0, 14)
-		lbl.Position = UDim2.new(0, 2, 1, -18)
+		lbl.Size = UDim2.new(1, 0, 0, 26)
+		lbl.Position = UDim2.new(0, 2, 1, -32)
 		lbl.BackgroundTransparency = 1
 		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = compact and 9 or 11
+		lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+		lbl.TextSize = 20
 		lbl.TextColor3 = RE.SectionText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Text = title
+		lbl.Text = MK.track(title)
 		lbl.Parent = wrap
 
 		local line = Instance.new("Frame")
@@ -619,7 +621,7 @@ local function populateRESettings(scrollContainer, compact)
 	end
 
 	local function addSlider(key, labelText, minVal, maxVal, step, fmt)
-		local h = compact and 40 or 48
+		local h = 60
 		local card = Instance.new("Frame")
 		card.Name = "Row_" .. key
 		card.Size = UDim2.new(1, 0, 0, h)
@@ -630,11 +632,11 @@ local function populateRESettings(scrollContainer, compact)
 		card.Parent = scrollContainer
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(0.7, 0, 0, 16)
-		lbl.Position = UDim2.fromOffset(10, compact and 4 or 6)
+		lbl.Size = UDim2.new(0.4, 0, 1, 0)
+		lbl.Position = UDim2.fromOffset(20, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.Code
-		lbl.TextSize = compact and 10 or 12
+		lbl.Font = Enum.Font.GothamMedium
+		lbl.TextSize = 19
 		lbl.TextColor3 = RE.LabelText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Text = labelText
@@ -642,11 +644,11 @@ local function populateRESettings(scrollContainer, compact)
 
 		local val = Instance.new("TextLabel")
 		val.Name = "Value"
-		val.Size = UDim2.new(0.3, -10, 0, 16)
-		val.Position = UDim2.new(0.7, 0, 0, compact and 4 or 6)
+		val.Size = UDim2.new(0.1, -20, 1, 0)
+		val.Position = UDim2.new(0.9, 0, 0, 0)
 		val.BackgroundTransparency = 1
-		val.Font = Enum.Font.Code
-		val.TextSize = compact and 10 or 12
+		val.Font = Enum.Font.GothamMedium
+		val.TextSize = 19
 		val.TextColor3 = RE.ValueText
 		val.TextXAlignment = Enum.TextXAlignment.Right
 		val.Text = ""
@@ -654,8 +656,8 @@ local function populateRESettings(scrollContainer, compact)
 
 		local track = Instance.new("Frame")
 		track.Name = "Track"
-		track.Size = UDim2.new(1, -20, 0, 4)
-		track.Position = UDim2.new(0, 10, 0, compact and 26 or 32)
+		track.Size = UDim2.new(0.46, 0, 0, 6)
+		track.Position = UDim2.new(0.43, 0, 0.5, -3)
 		track.BackgroundColor3 = RE.TrackBg
 		track.BorderColor3 = RE.TrackBorder
 		track.BorderSizePixel = 1
@@ -671,7 +673,7 @@ local function populateRESettings(scrollContainer, compact)
 		local thumb = Instance.new("Frame")
 		thumb.Name = "Thumb"
 		thumb.AnchorPoint = Vector2.new(0.5, 0.5)
-		thumb.Size = UDim2.fromOffset(compact and 8 or 10, compact and 12 or 14)
+		thumb.Size = UDim2.fromOffset(14, 28)
 		thumb.Position = UDim2.new(0, 0, 0.5, 0)
 		thumb.BackgroundColor3 = RE.ThumbBg
 		thumb.BorderColor3 = RE.ThumbBorder
@@ -680,8 +682,8 @@ local function populateRESettings(scrollContainer, compact)
 		thumb.Parent = track
 
 		local hit = Instance.new("TextButton")
-		hit.Size = UDim2.new(1, -8, 0, 22)
-		hit.Position = UDim2.new(0, 4, 0, compact and 17 or 22)
+		hit.Size = UDim2.new(0.48, 0, 1, 0)
+		hit.Position = UDim2.new(0.42, 0, 0, 0)
 		hit.BackgroundTransparency = 1
 		hit.Text = ""
 		hit.ZIndex = 4
@@ -723,7 +725,7 @@ local function populateRESettings(scrollContainer, compact)
 
 	local function addToggle(key, labelText, hintText, isMasterPerf)
 		local hasHint = (not compact) and hintText and hintText ~= ""
-		local h = compact and 32 or (hasHint and 44 or 36)
+		local h = hasHint and 74 or 60
 		local card = Instance.new("Frame")
 		card.Name = "Toggle_" .. key
 		card.Size = UDim2.new(1, 0, 0, h)
@@ -734,11 +736,11 @@ local function populateRESettings(scrollContainer, compact)
 		card.Parent = scrollContainer
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, compact and -76 or -92, 0, hasHint and 18 or h)
-		lbl.Position = UDim2.fromOffset(10, hasHint and 5 or 0)
+		lbl.Size = UDim2.new(1, -160, 0, hasHint and 28 or h)
+		lbl.Position = UDim2.fromOffset(20, hasHint and 9 or 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = isMasterPerf and Enum.Font.GothamBold or Enum.Font.Code
-		lbl.TextSize = compact and 10 or 12
+		lbl.Font = isMasterPerf and Enum.Font.GothamBold or Enum.Font.GothamMedium
+		lbl.TextSize = 19
 		lbl.TextColor3 = isMasterPerf and RE.ValueText or RE.LabelText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Text = labelText
@@ -746,11 +748,11 @@ local function populateRESettings(scrollContainer, compact)
 
 		if hasHint then
 			local hl = Instance.new("TextLabel")
-			hl.Size = UDim2.new(1, -96, 0, 14)
-			hl.Position = UDim2.fromOffset(10, 24)
+			hl.Size = UDim2.new(1, -160, 0, 22)
+			hl.Position = UDim2.fromOffset(20, 39)
 			hl.BackgroundTransparency = 1
-			hl.Font = Enum.Font.Code
-			hl.TextSize = 10
+			hl.Font = Enum.Font.GothamMedium
+			hl.TextSize = 16
 			hl.TextColor3 = RE.HintText
 			hl.TextXAlignment = Enum.TextXAlignment.Left
 			hl.Text = hintText
@@ -760,17 +762,17 @@ local function populateRESettings(scrollContainer, compact)
 		local btn = Instance.new("TextButton")
 		btn.Name = "Btn"
 		btn.AnchorPoint = Vector2.new(1, 0.5)
-		btn.Position = UDim2.new(1, -8, 0.5, 0)
-		btn.Size = UDim2.fromOffset(compact and 54 or 68, compact and 20 or 24)
+		btn.Position = UDim2.new(1, -16, 0.5, 0)
+		btn.Size = UDim2.fromOffset(112, 38)
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
 		btn.Font = Enum.Font.GothamBold
-		btn.TextSize = compact and 9 or 10
+		btn.TextSize = 17
 		btn.Parent = card
 
 		local function refresh()
 			local on = S[key] == true
-			btn.Text = on and "■  ON" or "□  OFF"
+			btn.Text = on and "ON" or "OFF"
 			btn.TextColor3 = on and RE.OnText or RE.OffText
 			btn.BackgroundColor3 = on and RE.OnBg or RE.OffBg
 			btn.BorderColor3 = on and RE.OnBorder or RE.OffBorder
@@ -798,13 +800,13 @@ local function populateRESettings(scrollContainer, compact)
 
 	local function addAction(text, onClick)
 		local btn = Instance.new("TextButton")
-		btn.Size = UDim2.new(1, 0, 0, compact and 24 or 30)
+		btn.Size = UDim2.new(1, 0, 0, 54)
 		btn.BackgroundColor3 = RE.BtnBg
 		btn.BorderColor3 = RE.BtnBorder
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.Code
-		btn.TextSize = compact and 10 or 11
+		btn.Font = Enum.Font.GothamMedium
+		btn.TextSize = 18
 		btn.TextColor3 = RE.BtnText
 		btn.Text = text
 		btn.LayoutOrder = nextOrder()
@@ -830,7 +832,7 @@ local function populateRESettings(scrollContainer, compact)
 
 	local function addCycle(key, labelText, hintText, options)
 		local hasHint = (not compact) and hintText and hintText ~= ""
-		local h = compact and 32 or (hasHint and 44 or 36)
+		local h = hasHint and 74 or 60
 		local card = Instance.new("Frame")
 		card.Name = "Cycle_" .. key
 		card.Size = UDim2.new(1, 0, 0, h)
@@ -841,11 +843,11 @@ local function populateRESettings(scrollContainer, compact)
 		card.Parent = scrollContainer
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, compact and -138 or -184, 0, hasHint and 18 or h)
-		lbl.Position = UDim2.fromOffset(10, hasHint and 5 or 0)
+		lbl.Size = UDim2.new(1, -400, 0, hasHint and 28 or h)
+		lbl.Position = UDim2.fromOffset(20, hasHint and 9 or 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.Code
-		lbl.TextSize = compact and 10 or 12
+		lbl.Font = Enum.Font.GothamMedium
+		lbl.TextSize = 19
 		lbl.TextColor3 = RE.LabelText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Text = labelText
@@ -853,11 +855,11 @@ local function populateRESettings(scrollContainer, compact)
 
 		if hasHint then
 			local hl = Instance.new("TextLabel")
-			hl.Size = UDim2.new(1, -190, 0, 14)
-			hl.Position = UDim2.fromOffset(10, 24)
+			hl.Size = UDim2.new(1, -400, 0, 22)
+			hl.Position = UDim2.fromOffset(20, 39)
 			hl.BackgroundTransparency = 1
-			hl.Font = Enum.Font.Code
-			hl.TextSize = 10
+			hl.Font = Enum.Font.GothamMedium
+			hl.TextSize = 16
 			hl.TextColor3 = RE.HintText
 			hl.TextXAlignment = Enum.TextXAlignment.Left
 			hl.Text = hintText
@@ -867,12 +869,12 @@ local function populateRESettings(scrollContainer, compact)
 		local btn = Instance.new("TextButton")
 		btn.Name = "Btn"
 		btn.AnchorPoint = Vector2.new(1, 0.5)
-		btn.Position = UDim2.new(1, -8, 0.5, 0)
-		btn.Size = UDim2.fromOffset(compact and 126 or 172, compact and 20 or 24)
+		btn.Position = UDim2.new(1, -16, 0.5, 0)
+		btn.Size = UDim2.fromOffset(340, 38)
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
 		btn.Font = Enum.Font.GothamBold
-		btn.TextSize = compact and 9 or 10
+		btn.TextSize = 17
 		btn.BackgroundColor3 = RE.BtnBg
 		btn.BorderColor3 = RE.BtnBorder
 		btn.TextColor3 = RE.ValueText
@@ -880,7 +882,7 @@ local function populateRESettings(scrollContainer, compact)
 
 		local function refresh()
 			local idx = math.clamp(math.floor(tonumber(S[key]) or 0), 0, #options - 1)
-			btn.Text = "◂  " .. tostring(options[idx + 1] or "") .. "  ▸"
+			btn.Text = "\u{2039}   " .. tostring(options[idx + 1] or "") .. "   \u{203A}"
 		end
 
 		btn.MouseEnter:Connect(function()
@@ -906,75 +908,73 @@ local function populateRESettings(scrollContainer, compact)
 	end
 
 	-- === BUILD ALL SECTIONS ===
-	addSection("PERFORMANCE PRESET")
-	addToggle("PerformanceMode", "PERFORMANCE MODE (FPS BOOST)", "One-click max FPS: lowers shadows, rain, FX, lights & materials", true)
+	addSection("IF THE GAME IS SLOW")
+	addToggle("PerformanceMode", "Fast mode", "Turns off the heavy effects. More frames per second.", true)
 
-	addSection("AUDIO")
-	addSlider("MasterVolume", "Master Volume", 0, 100, 1, "%d%%")
-	addToggle("MuteNarrator", "Mute Narrator Voice", "Silence Signal 121.5 & Oracle Kagura voice TTS (subtitles remain on)")
-	addCycle("NarratorMode", "Narrator Channel", "Choose Signal 121.5, Shrine Oracle Kagura, or Dual Banter", {
-		"DUAL (121.5 + KAGURA)",
-		"SIGNAL 121.5 ONLY",
-		"ORACLE KAGURA ONLY",
+	addSection("SOUND")
+	addSlider("MasterVolume", "Volume", 0, 100, 1, "%d%%")
+	addToggle("MuteNarrator", "Mute the radio voices", "You still see what they say.")
+	addCycle("NarratorMode", "Who talks to you", "The voices you hear while you are out.", {
+		"BOTH",
+		"THE BROADCASTER",
+		"THE ORACLE",
 	})
 
 	addSection("CAMERA")
-	addSlider("FOV",         "FOV",           40, 110, 1,    "%.0f")
-	addSlider("PullbackZ",   "Distance",      2.0, 12.0, 0.1, "%.1f")
-	addSlider("ShoulderX",   "Shoulder (X)",  0.0, 4.0,  0.1, "%.1f")
-	addSlider("HeightY",     "Height (Y)",    0.5, 3.0,  0.1, "%.1f")
-	addSlider("Sensitivity", "Mouse Sens.",   0.25, 2.0, 0.05, "%.2fx")
-	addToggle("InvertY",     "Invert Camera Y", "Flip vertical mouse look direction")
-	addToggle("CameraShake", "Camera Shake",    "Weapon recoil & horror impact camera tremor")
+	addSlider("FOV",         "How wide you see",  40, 110, 1,    "%.0f")
+	addSlider("PullbackZ",   "Camera distance",   2.0, 12.0, 0.1, "%.1f")
+	addSlider("ShoulderX",   "Camera to the side", 0.0, 4.0,  0.1, "%.1f")
+	addSlider("HeightY",     "Camera height",     0.5, 3.0,  0.1, "%.1f")
+	addSlider("Sensitivity", "Mouse speed",       0.25, 2.0, 0.05, "%.2fx")
+	addToggle("InvertY",     "Flip up and down",  "Mouse up looks down.")
+	addToggle("CameraShake", "Camera shake",      "When you shoot or get hit.")
 
-	addSection("GRAPHICS & PERFORMANCE")
-	addSlider("Brightness",   "Brightness",      -50, 50,   1,  "%+d")
-	addSlider("ViewDistance", "Render Distance", 300, 1200, 50, "%d st")
-	addToggle("Shadows",        "Shadows",           "Global sun & world shadow maps (high GPU impact)")
-	addToggle("Fog",            "Fog / Atmosphere",  "Volumetric mist & distant atmospheric haze")
-	addToggle("Particles",      "Particles",         "Fire embers, smoke, sparks & ambient particle FX")
-	addToggle("Rain",           "Rain",              "Dynamic weather rainfall particles")
-	addToggle("PostProcessing", "Post-Processing",   "Bloom, depth of field & sun ray shaders")
-	addToggle("DynamicLights",  "Dynamic Lights",    "Street & shrine point lights (keeps player flashlight)")
-	addToggle("FoliageDetail",  "Foliage & Clutter", "Outer hillside undergrowth, rocks & extra trees")
-	addToggle("LowMaterials",   "Fast Materials",    "Simplifies heavy world textures for maximum FPS")
+	addSection("PICTURE")
+	addSlider("Brightness",   "Brightness",     -50, 50,   1,  "%+d")
+	addSlider("ViewDistance", "How far you see", 300, 1200, 50, "%d")
+	addToggle("Shadows",        "Shadows",        "Turn this off first if the game is slow.")
+	addToggle("Fog",            "Fog",            "")
+	addToggle("Particles",      "Smoke and sparks", "")
+	addToggle("Rain",           "Rain",           "")
+	addToggle("PostProcessing", "Lens effects",   "Bloom, blur and sun rays.")
+	addToggle("DynamicLights",  "Street lights",  "Your flashlight always works.")
+	addToggle("FoliageDetail",  "Extra trees and grass", "")
+	addToggle("LowMaterials",   "Simple surfaces", "Plain walls and floors. Faster.")
 
-	addSection("INTERFACE")
-	addToggle("ShowFPS", "Show FPS & Ping", "Display monochrome FPS and network ping readout")
+	addSection("ON SCREEN")
+	addToggle("ShowFPS", "Show frames per second", "In the corner, with your ping.")
 	if IS_LOBBY then
-		addToggle("LandmarkPins", "Landmark Pins", "Floating shop / shrine / armourer markers with distance")
+		addToggle("LandmarkPins", "Signs over places", "Shows where the shop, the shrine and the workbench are.")
 	end
 
-	addSection("AVATAR & RIG")
-	addCycle("AvatarRigMode", "Avatar Rig Type", IS_LOBBY
-		and "R15 (3D clothing) or Classic R6; R6 is always used as automatic fallback. Swaps right away in Lobby."
-		or "R15 (3D clothing) or Classic R6; R6 is always used as automatic fallback. Applies on next spawn.", {
-		"AUTO (R15 · R6 FALLBACK)",
-		"R15 (MODERN)",
+	addSection("YOUR BODY")
+	addCycle("AvatarRigMode", "Body type", IS_LOBBY and "Changes right away." or "Changes the next time you spawn.", {
+		"AUTOMATIC",
+		"R15 (NEW)",
 		"R6 (CLASSIC)",
 	})
 
 	-- Controls (Nov 28 2026): the key list has its own page (showKeybinds), so Settings stays short
 	addSection("CONTROLS")
-	local kbBtn = addAction("CHANGE KEYBINDS  \u{203A}", function()
+	local kbBtn = addAction("CHANGE THE KEYS  \u{203A}", function()
 		if showKeybinds then showKeybinds(scrollContainer, compact) end
 	end)
 	local function kbRefresh()
 		local n = 0
 		for _ in pairs(Keybinds.overrides()) do n += 1 end
-		kbBtn.Text = n > 0 and ("CHANGE KEYBINDS  \u{00B7}  %d CHANGED  \u{203A}"):format(n) or "CHANGE KEYBINDS  \u{203A}"
+		kbBtn.Text = n > 0 and ("CHANGE THE KEYS  \u{00B7}  %d CHANGED  \u{203A}"):format(n) or "CHANGE THE KEYS  \u{203A}"
 	end
 	table.insert(myRefreshers, kbRefresh)
 	kbRefresh()
 
-	addSection("UTILITIES")
-	addAction("RESET CAMERA DEFAULTS", function()
+	addSection("HELP")
+	addAction("RESET THE CAMERA", function()
 		for k, v in pairs(CAM_DEFAULTS) do S[k] = v end
 		apply()
 		refreshAllViews()
 		save()
 	end)
-	addAction("RESET ALL DEFAULTS", function()
+	addAction("RESET EVERYTHING", function()
 		prePerfSnapshot = nil
 		Keybinds.resetAll()
 		for k, v in pairs(DEFAULTS) do S[k] = v end
@@ -983,27 +983,27 @@ local function populateRESettings(scrollContainer, compact)
 		save()
 	end)
 	local unstuckBusy = false
-	addAction("UNSTUCK CHARACTER", function(btn)
+	addAction("I AM STUCK", function(btn)
 		if unstuckBusy then return end
 		local uRem = getUnstuckRemote()
 		if not uRem then
-			btn.Text = "UNSTUCK UNAVAILABLE"
-			task.delay(2, function() if btn.Parent then btn.Text = "UNSTUCK CHARACTER" end end)
+			btn.Text = "NOT POSSIBLE HERE"
+			task.delay(2, function() if btn.Parent then btn.Text = "I AM STUCK" end end)
 			return
 		end
 		unstuckBusy = true
 		uRem:FireServer()
-		btn.Text = "UNSTUCK SENT (WAIT 30s)"
+		btn.Text = "MOVING YOU. WAIT 30 SECONDS"
 		task.delay(30, function()
 			unstuckBusy = false
-			if btn.Parent then btn.Text = "UNSTUCK CHARACTER" end
+			if btn.Parent then btn.Text = "I AM STUCK" end
 		end)
 	end)
 end
 
 _G.PopulateRESettings = populateRESettings
 
--- Settings > CONTROLS > CHANGE KEYBINDS (Nov 28 2026): the key list, as its own page in the same
+-- Settings > CONTROLS > CHANGE THE KEYS (Nov 28 2026): the key list, as its own page in the same
 -- panel (F1 window or the inventory's Settings tab). Click a key, then press the new one; ESC
 -- cancels. A key another action already uses swaps over.
 showKeybinds = function(scrollContainer, compact)
@@ -1034,19 +1034,20 @@ showKeybinds = function(scrollContainer, compact)
 	local function addSection(title)
 		local wrap = Instance.new("Frame")
 		wrap.Name = "Sec_" .. title
-		wrap.Size = UDim2.new(1, 0, 0, compact and 22 or 28)
+		wrap.Size = UDim2.new(1, 0, 0, 50)
 		wrap.BackgroundTransparency = 1
 		wrap.LayoutOrder = nextOrder()
 		wrap.Parent = scrollContainer
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, 0, 0, 14)
-		lbl.Position = UDim2.new(0, 2, 1, -18)
+		lbl.Size = UDim2.new(1, 0, 0, 26)
+		lbl.Position = UDim2.new(0, 2, 1, -32)
 		lbl.BackgroundTransparency = 1
 		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = compact and 9 or 11
+		lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+		lbl.TextSize = 20
 		lbl.TextColor3 = RE.SectionText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Text = title
+		lbl.Text = MK.track(title)
 		lbl.Parent = wrap
 		local line = Instance.new("Frame")
 		line.Size = UDim2.new(1, 0, 0, 1)
@@ -1058,13 +1059,13 @@ showKeybinds = function(scrollContainer, compact)
 
 	local function addButton(text, onClick)
 		local btn = Instance.new("TextButton")
-		btn.Size = UDim2.new(1, 0, 0, compact and 24 or 30)
+		btn.Size = UDim2.new(1, 0, 0, 54)
 		btn.BackgroundColor3 = RE.BtnBg
 		btn.BorderColor3 = RE.BtnBorder
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.Code
-		btn.TextSize = compact and 10 or 11
+		btn.Font = Enum.Font.GothamMedium
+		btn.TextSize = 18
 		btn.TextColor3 = RE.BtnText
 		btn.Text = text
 		btn.LayoutOrder = nextOrder()
@@ -1105,8 +1106,8 @@ showKeybinds = function(scrollContainer, compact)
 		l.Size = UDim2.new(1, 0, 0, 0)
 		l.AutomaticSize = Enum.AutomaticSize.Y
 		l.BackgroundTransparency = 1
-		l.Font = Enum.Font.Code
-		l.TextSize = compact and 9 or 10
+		l.Font = Enum.Font.GothamMedium
+		l.TextSize = 16
 		l.TextColor3 = RE.HintText
 		l.TextXAlignment = Enum.TextXAlignment.Left
 		l.TextWrapped = true
@@ -1117,7 +1118,7 @@ showKeybinds = function(scrollContainer, compact)
 	local function addKeybind(a)
 		local card = Instance.new("Frame")
 		card.Name = "Key_" .. a.id
-		card.Size = UDim2.new(1, 0, 0, compact and 30 or 34)
+		card.Size = UDim2.new(1, 0, 0, 56)
 		card.BackgroundColor3 = RE.CardBg
 		card.BorderColor3 = RE.CardBorder
 		card.BorderSizePixel = 1
@@ -1125,28 +1126,28 @@ showKeybinds = function(scrollContainer, compact)
 		card.Parent = scrollContainer
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -170, 1, 0)
-		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.Size = UDim2.new(1, -420, 1, 0)
+		lbl.Position = UDim2.fromOffset(20, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.Code
-		lbl.TextSize = compact and 10 or 12
+		lbl.Font = Enum.Font.GothamMedium
+		lbl.TextSize = 19
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
 		lbl.Text = a.label
 		lbl.Parent = card
 
 		-- the kit's key cap, as a button
-		local cap = KeyCapUI.make(card, Keybinds.keyName(a.id), compact and 20 or 24, { button = true })
+		local cap = KeyCapUI.make(card, Keybinds.keyName(a.id), 34, { button = true })
 		cap.AnchorPoint = Vector2.new(1, 0.5)
-		cap.Position = UDim2.new(1, -8, 0.5, 0)
+		cap.Position = UDim2.new(1, -16, 0.5, 0)
 		local outline = cap:FindFirstChild("Outline")
 
 		local note = Instance.new("TextLabel")
 		note.AnchorPoint = Vector2.new(1, 0.5)
-		note.Size = UDim2.fromOffset(170, 14)
+		note.Size = UDim2.fromOffset(280, 24)
 		note.BackgroundTransparency = 1
-		note.Font = Enum.Font.Code
-		note.TextSize = compact and 9 or 10
+		note.Font = Enum.Font.GothamMedium
+		note.TextSize = 16
 		note.TextColor3 = RE.HintText
 		note.TextXAlignment = Enum.TextXAlignment.Right
 		note.Text = ""
@@ -1178,16 +1179,16 @@ showKeybinds = function(scrollContainer, compact)
 		populateRESettings(scrollContainer, compact)
 	end)
 	for i, g in ipairs(Keybinds.GROUPS) do
-		addSection("CONTROLS  \u{00B7}  " .. g)
+		addSection(g)
 		if i == 1 then
-			addNote("Click a key, then press the new one. ESC cancels. A key another action already uses swaps over.   Fixed: " .. Keybinds.FIXED)
+			addNote("Click a key, then press the new one. ESC cancels.   Always the same: " .. Keybinds.FIXED)
 		end
 		for _, a in ipairs(Keybinds.ACTIONS) do
 			if a.group == g then addKeybind(a) end
 		end
 	end
 	addSection("RESET")
-	addButton("RESET CONTROLS", function() Keybinds.resetAll() end)
+	addButton("RESET THE KEYS", function() Keybinds.resetAll() end)
 end
 
 ---------------------------------------------------------------------------
@@ -1242,73 +1243,52 @@ end
 
 local dim = Instance.new("Frame")
 dim.Size = UDim2.fromScale(1, 1)
-dim.BackgroundColor3 = Color3.new(0, 0, 0)
-dim.BackgroundTransparency = 0.35
+dim.BackgroundColor3 = Color3.fromRGB(6, 6, 8)
+dim.BackgroundTransparency = 0.08
 dim.BorderSizePixel = 0
+dim.Active = true
 dim.Parent = gui
 
 local panel = Instance.new("Frame")
 panel.Name = "REPanel"
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
-panel.Size = UDim2.fromOffset(580, 650)
-panel.BackgroundColor3 = RE.PanelBg
-panel.BackgroundTransparency = 0.06
-panel.BorderColor3 = RE.PanelBorder
-panel.BorderSizePixel = 1
+panel.Size = UDim2.fromOffset(1920, 1080)
+panel.BackgroundTransparency = 1
 panel.Parent = gui
 
 local panelScale = Instance.new("UIScale")
 panelScale.Parent = panel
 local function rescale()
 	local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-	panelScale.Scale = math.clamp(vp.Y / 740, 0.55, 1.18)
+	panelScale.Scale = math.min(vp.X / 1920, vp.Y / 1080)
 end
 rescale()
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 
--- Top Header Bar (RE Tab-Bar Style with crisp white bottom underline!)
-local header = Instance.new("Frame")
-header.Size = UDim2.new(1, 0, 0, 48)
-header.BackgroundColor3 = RE.HeaderBg
-header.BorderSizePixel = 0
-header.Parent = panel
-
+local hTitle = Instance.new("TextLabel")
+hTitle.Size = UDim2.fromOffset(800, 60)
+hTitle.Position = UDim2.fromOffset(150, 50)
+hTitle.BackgroundTransparency = 1
+hTitle.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+hTitle.TextSize = 32
+hTitle.TextColor3 = RE.ValueText
+hTitle.TextXAlignment = Enum.TextXAlignment.Left
+hTitle.Text = MK.track("SETTINGS")
+hTitle.Parent = panel
 local hAccent = Instance.new("Frame")
-hAccent.Size = UDim2.new(0, 148, 0, 2)
-hAccent.Position = UDim2.new(0, 0, 1, -2)
+hAccent.Size = UDim2.fromOffset(150, 4)
+hAccent.Position = UDim2.fromOffset(150, 108)
 hAccent.BackgroundColor3 = RE.HeaderLine
 hAccent.BorderSizePixel = 0
-hAccent.Parent = header
-
+hAccent.Parent = panel
 local hRule = Instance.new("Frame")
-hRule.Size = UDim2.new(1, 0, 0, 1)
-hRule.Position = UDim2.new(0, 0, 1, -1)
-hRule.BackgroundColor3 = RE.Rule
+hRule.Size = UDim2.fromOffset(1620, 1)
+hRule.Position = UDim2.fromOffset(150, 111)
+hRule.BackgroundColor3 = RE.SectionText
+hRule.BackgroundTransparency = 0.75
 hRule.BorderSizePixel = 0
-hRule.Parent = header
-
-local hTitle = Instance.new("TextLabel")
-hTitle.Size = UDim2.fromOffset(148, 48)
-hTitle.Position = UDim2.fromOffset(0, 0)
-hTitle.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
-hTitle.BorderSizePixel = 0
-hTitle.Font = Enum.Font.GothamBold
-hTitle.TextSize = 14
-hTitle.TextColor3 = RE.ValueText
-hTitle.Text = "SETTINGS"
-hTitle.Parent = header
-
-local hSub = Instance.new("TextLabel")
-hSub.Size = UDim2.new(1, -240, 1, 0)
-hSub.Position = UDim2.fromOffset(162, 0)
-hSub.BackgroundTransparency = 1
-hSub.Font = Enum.Font.Code
-hSub.TextSize = 11
-hSub.TextColor3 = RE.SectionText
-hSub.TextXAlignment = Enum.TextXAlignment.Left
-hSub.Text = "SYSTEM / CAMERA / PERFORMANCE"
-hSub.Parent = header
+hRule.Parent = panel
 
 local onClose
 local function close()
@@ -1321,36 +1301,32 @@ local function close()
 	if cb then cb() end
 end
 
-local closeTop = Instance.new("TextButton")
-closeTop.AnchorPoint = Vector2.new(1, 0.5)
-closeTop.Position = UDim2.new(1, -12, 0.5, 0)
-closeTop.Size = UDim2.fromOffset(74, 24)
-closeTop.BackgroundColor3 = RE.BtnBg
-closeTop.BorderColor3 = RE.BtnBorder
-closeTop.BorderSizePixel = 1
-closeTop.AutoButtonColor = false
-closeTop.Font = Enum.Font.Code
-closeTop.TextSize = 11
-closeTop.TextColor3 = RE.BtnText
-closeTop.Text = "✕ CLOSE"
-closeTop.Parent = header
-closeTop.MouseEnter:Connect(function()
-	closeTop.BackgroundColor3 = RE.BtnHoverBg; closeTop.BorderColor3 = RE.BtnHoverBdr; closeTop.TextColor3 = RE.BtnHoverTxt
-end)
-closeTop.MouseLeave:Connect(function()
-	closeTop.BackgroundColor3 = RE.BtnBg; closeTop.BorderColor3 = RE.BtnBorder; closeTop.TextColor3 = RE.BtnText
-end)
-closeTop.Activated:Connect(function() playUi(UI_CLICK_SOUND, 0.25); close() end)
-
--- Scrollable RE Content List
 local scroll = Instance.new("ScrollingFrame")
 scroll.Name = "REScroll"
-scroll.Position = UDim2.new(0, 16, 0, 56)
-scroll.Size = UDim2.new(1, -32, 1, -104)
+scroll.Position = UDim2.fromOffset(150, 140)
+scroll.Size = UDim2.fromOffset(1620, 825)
 scroll.BackgroundTransparency = 1
 scroll.BorderSizePixel = 0
-scroll.ScrollBarThickness = 4
-scroll.ScrollBarImageColor3 = Color3.fromRGB(110, 110, 120)
+-- Settings scroll (Dec 19 2026, Alex): a clear vertical scrollbar; the list only scrolls up/down
+scroll.ScrollBarThickness = 9
+scroll.ScrollBarImageColor3 = Color3.fromRGB(205, 192, 160)
+scroll.ScrollBarImageTransparency = 0.05
+scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+scroll.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+scroll.ElasticBehavior = Enum.ElasticBehavior.Never
+scroll.ScrollingEnabled = true
+scroll.Active = true
+do
+	local track = Instance.new("Frame")
+	track.Name = "REScrollTrack"
+	track.Position = UDim2.fromOffset(1761, 140)
+	track.Size = UDim2.fromOffset(9, 825)
+	track.BackgroundColor3 = Color3.fromRGB(34, 33, 38)
+	track.BackgroundTransparency = 0.15
+	track.BorderSizePixel = 0
+	track.ZIndex = 0
+	track.Parent = panel
+end
 scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 scroll.CanvasSize = UDim2.new()
 scroll.Parent = panel
@@ -1358,50 +1334,26 @@ scroll.Parent = panel
 populateRESettings(scroll, false)
 
 -- Footer Bar (exact Inventory FooterS style!)
-local footer = Instance.new("Frame")
-footer.Size = UDim2.new(1, 0, 0, 38)
-footer.Position = UDim2.new(0, 0, 1, -38)
-footer.BackgroundColor3 = RE.FooterBg
-footer.BorderSizePixel = 0
-footer.Parent = panel
-
 local fLine = Instance.new("Frame")
-fLine.Size = UDim2.new(1, 0, 0, 1)
-fLine.BackgroundColor3 = RE.Rule
+fLine.Size = UDim2.fromOffset(1620, 1)
+fLine.Position = UDim2.fromOffset(150, 985)
+fLine.BackgroundColor3 = RE.SectionText
+fLine.BackgroundTransparency = 0.75
 fLine.BorderSizePixel = 0
-fLine.Parent = footer
-
-local fHint = Instance.new("TextLabel")
-fHint.Size = UDim2.new(0.65, 0, 1, 0)
-fHint.Position = UDim2.fromOffset(18, 0)
-fHint.BackgroundTransparency = 1
-fHint.Font = Enum.Font.Code
-fHint.TextSize = 11
-fHint.TextColor3 = RE.HintText
-fHint.TextXAlignment = Enum.TextXAlignment.Left
-fHint.Text = "[ESC / BACKSPACE] Close   ·   [F1] Toggle In-Game"
-fHint.Parent = footer
-
-local backBtn = Instance.new("TextButton")
-backBtn.AnchorPoint = Vector2.new(1, 0.5)
-backBtn.Position = UDim2.new(1, -16, 0.5, 0)
-backBtn.Size = UDim2.fromOffset(110, 24)
-backBtn.BackgroundColor3 = RE.BtnBg
-backBtn.BorderColor3 = RE.BtnBorder
-backBtn.BorderSizePixel = 1
-backBtn.AutoButtonColor = false
-backBtn.Font = Enum.Font.Code
-backBtn.TextSize = 11
-backBtn.TextColor3 = RE.ValueText
-backBtn.Text = "BACK"
-backBtn.Parent = footer
-backBtn.MouseEnter:Connect(function()
-	backBtn.BackgroundColor3 = RE.BtnHoverBg; backBtn.BorderColor3 = RE.BtnHoverBdr
-end)
-backBtn.MouseLeave:Connect(function()
-	backBtn.BackgroundColor3 = RE.BtnBg; backBtn.BorderColor3 = RE.BtnBorder
-end)
-backBtn.Activated:Connect(function() playUi(UI_CLICK_SOUND, 0.25); close() end)
+fLine.Parent = panel
+local backCap = KeyCapUI.make(panel, "Esc", 34, { button = true })
+backCap.Position = UDim2.fromOffset(150, 1000)
+backCap.Activated:Connect(function() playUi(UI_CLICK_SOUND, 0.25); close() end)
+local backText = Instance.new("TextLabel")
+backText.Size = UDim2.fromOffset(200, 34)
+backText.Position = UDim2.fromOffset(150 + backCap.Size.X.Offset + 12, 1000)
+backText.BackgroundTransparency = 1
+backText.Font = Enum.Font.GothamMedium
+backText.TextSize = 18
+backText.TextColor3 = RE.LabelText
+backText.TextXAlignment = Enum.TextXAlignment.Left
+backText.Text = "BACK"
+backText.Parent = panel
 
 _G.OpenSettings = function(cb)
 	onClose = cb

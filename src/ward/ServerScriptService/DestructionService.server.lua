@@ -448,7 +448,7 @@ local function explode(pos, opts)
 	local kind = opts.kind or "grenade"
 	local attacker = opts.player
 	if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") then attacker = nil end
-	fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind })
+	if not opts.silent then fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind }) end -- spells bring their own look (SpellFxKit.serverBlast)
 	noise(pos, opts.noise or radius * 9)
 	-- anomalies
 	local f = workspace:FindFirstChild("Enemies")

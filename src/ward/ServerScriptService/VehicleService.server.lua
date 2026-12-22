@@ -46,10 +46,10 @@ local function now() return workspace:GetServerTimeNow() end
 -- prompts (vehicle space: right = +X, front = -Z) -> seats they fill, in order
 local PROMPTS = {
 	{ name = "Drive", text = "Drive", pos = Vector3.new(5.3, 4.4, -0.6), seats = { "DriveSeat" } },
-	{ name = "RideL", text = "Ride", pos = Vector3.new(-5.3, 4.4, 0.6), seats = { "Passenger", "RearL", "RearR" } },
-	{ name = "RideR", text = "Ride", pos = Vector3.new(5.3, 4.4, 3.0), seats = { "RearR", "RearL", "Passenger" } },
-	{ name = "RideBack", text = "Ride in the back", pos = Vector3.new(1.6, 4.2, 10.8), seats = { "BenchL1", "BenchR1", "BenchL2", "BenchR2" } },
-	{ name = "Hatch", text = "Man the gun", pos = Vector3.new(-1.8, 4.2, 10.8), seats = { "Gunner" } },
+	{ name = "RideL", text = "Get in", pos = Vector3.new(-5.3, 4.4, 0.6), seats = { "Passenger", "RearL", "RearR" } },
+	{ name = "RideR", text = "Get in", pos = Vector3.new(5.3, 4.4, 3.0), seats = { "RearR", "RearL", "Passenger" } },
+	{ name = "RideBack", text = "Get in the back", pos = Vector3.new(1.6, 4.2, 10.8), seats = { "BenchL1", "BenchR1", "BenchL2", "BenchR2" } },
+	{ name = "Hatch", text = "Roof gun", pos = Vector3.new(-1.8, 4.2, 10.8), seats = { "Gunner" } },
 }
 local EXITS = { L = Vector3.new(-7.2, 0, 0.8), R = Vector3.new(7.2, 0, 0.8), Rear = Vector3.new(0, 0, 13.4), Front = Vector3.new(0, 0, -12.8) }
 local Safety = require(game:GetService("ServerStorage"):WaitForChild("VehicleSafety"))
@@ -68,6 +68,72 @@ local function canEnter(p)
 end
 
 local live = {} -- model -> state
+
+-- (Dec 22 2026) getting in and out is drawn by VehicleBoarding on every client; this tells them who, where from
+-- and which seat. The seat itself is taken at once; the engine waits until the door is shut.
+local boardRemote = HG:WaitForChild("Remotes"):FindFirstChild("VehicleBoard")
+if not boardRemote then
+	boardRemote = Instance.new("RemoteEvent")
+	boardRemote.Name = "VehicleBoard"
+	boardRemote.Parent = HG.Remotes
+end
+local BOARD_TIME, LEAVE_TIME = 1.15, 0.85
+-- (Dec 22) the driver's switches: handbrake (for everyone's brake lights and locked wheels), lights, horn; and crashes
+local Drive = require(HG.Modules:WaitForChild("VehicleDrive"))
+local HORN_SOUND = "rbxassetid://9114075901" -- Pro Sound Effects, Diesel Truck Horn
+local inputRemote = HG.Remotes:FindFirstChild("VehicleInput")
+if not inputRemote then
+	inputRemote = Instance.new("RemoteEvent")
+	inputRemote.Name = "VehicleInput"
+	inputRemote.Parent = HG.Remotes
+end
+inputRemote.OnServerEvent:Connect(function(p, what, on)
+	local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	local seat = hum and hum.SeatPart
+	local m = seat and seat.Name == "DriveSeat" and seat.Parent and seat.Parent.Parent
+	local st = m and live[m]
+	if not st then return end
+	if what == "hand" then
+		m:SetAttribute("Handbrake", on == true or nil)
+	elseif what == "lights" then
+		if os.clock() - (st.lightsAt or 0) < 0.2 then return end
+		st.lightsAt = os.clock()
+		m:SetAttribute("LightsOn", m:GetAttribute("LightsOn") == false)
+	elseif what == "horn" then
+		if os.clock() - (st.hornAt or 0) < 1.6 then return end
+		st.hornAt = os.clock()
+		local ch = m:FindFirstChild("Chassis")
+		if not ch then return end
+		local s = Instance.new("Sound")
+		s.SoundId = HORN_SOUND
+		s.Volume = 1
+		s.RollOffMode = Enum.RollOffMode.InverseTapered
+		s.RollOffMinDistance = 30
+		s.RollOffMaxDistance = 600
+		s.Parent = ch
+		s:Play()
+		task.delay(1.3, function() if s.Parent then game:GetService("TweenService"):Create(s, TweenInfo.new(0.2), { Volume = 0 }):Play() end end)
+		game:GetService("Debris"):AddItem(s, 1.6)
+		if _G.ReportEnemyNoise then pcall(_G.ReportEnemyNoise, ch.Position, 190) end -- they hear it
+	end
+end)
+-- nobody at the wheel: it rolls to a stop on its own springs, handbrake on (it used to drop onto its belly)
+game:GetService("RunService").PreSimulation:Connect(function(dt)
+	for m in pairs(live) do
+		local ch = m:FindFirstChild("Chassis")
+		if ch and not ch.Anchored and m:GetAttribute("Driver") == nil then
+			local c = Drive.info(m)
+			if c then Drive.step(c, math.min(dt, 1 / 30), 0, 0, true) end
+		end
+	end
+end)
+local function vehFrame(m) return m.Chassis.CFrame * m.Chassis:GetAttribute("ChToVeh") end
+-- where the root sits, relative to its seat
+local function seatOffset(seat, r)
+	local w = seat:FindFirstChild("SeatWeld")
+	if w and w:IsA("Weld") then return w.C0 * w.C1:Inverse() end
+	return seat.CFrame:ToObjectSpace(r.CFrame)
+end
 
 -- an anomaly hit by a moving HMV: fast = dead (bosses and brutes take a big hit and go down),
 -- slow = knocked down. Credited to the driver.
@@ -212,7 +278,7 @@ local function build(spawnPart)
 		local pr = Instance.new("ProximityPrompt")
 		pr.Name = "VehiclePrompt"
 		pr.ActionText = pd.text
-		pr.ObjectText = "JGSDF HMV"
+		pr.ObjectText = "Truck"
 		pr.HoldDuration = 0.25
 		pr.MaxActivationDistance = 8
 		pr.RequiresLineOfSight = false
@@ -260,18 +326,28 @@ local function setup(m, spawnPart)
 		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 			local hum = seat.Occupant
 			local door = seat:GetAttribute("Door")
-			if door then m:SetAttribute("Door_" .. door, now()) end
+			if door and seat.Name ~= "Gunner" then m:SetAttribute("Door_" .. door, now()) end
 			if hum then
 				last = hum
+				local root = hum.Parent:FindFirstChild("HumanoidRootPart")
+				local from = state.from and state.from[hum]
+				if root then
+					state.off = state.off or {}
+					state.off[seat] = seatOffset(seat, root)
+					if from then boardRemote:FireAllClients(hum.Parent, m, seat.Name, "in", from, state.off[seat], now()) end
+				end
+				if state.from then state.from[hum] = nil end
 				setGroup(hum.Parent, "Riders")
 				hum.Parent:SetAttribute("InVehicle", true) -- anomalies can claw riders but not drag them out
 				if seat == driveSeat then
 					local p = Players:GetPlayerFromCharacter(hum.Parent)
-					ch.Anchored = false
-					if p then
-						pcall(function() ch:SetNetworkOwner(p) end)
-						m:SetAttribute("Driver", p.UserId)
-					end
+					if p then m:SetAttribute("Driver", p.UserId) end
+					-- the wheels stay still until the driver is really in the seat
+					task.delay(from and BOARD_TIME or 0, function()
+						if seat.Occupant ~= hum or not m.Parent then return end
+						ch.Anchored = false
+						if p then pcall(function() ch:SetNetworkOwner(p) end) end
+					end)
 					local st = Instance.new("Sound")
 					st.SoundId = START_SOUND
 					st.Volume = 0.8
@@ -289,8 +365,18 @@ local function setup(m, spawnPart)
 					if r and m.Parent then
 						-- stay non-colliding with the vehicle until standing clear of it
 						task.defer(function()
-							if r.Parent and m.Parent then Safety.place(char, exitPoint(m, seat, char)) end
-							task.delay(0.35, function() if char.Parent then setGroup(char, "Default") end end)
+							local h = char:FindFirstChildOfClass("Humanoid")
+							local alive = h and h.Health > 0
+							if r.Parent and m.Parent then
+								Safety.place(char, exitPoint(m, seat, char))
+								-- hold them where they will stand while the way out is drawn (not from a moving truck)
+								if alive and state.off and state.off[seat] and ch.AssemblyLinearVelocity.Magnitude < 14 then
+									r.Anchored = true
+									boardRemote:FireAllClients(char, m, seat.Name, "out", vehFrame(m):ToObjectSpace(r.CFrame), state.off[seat], now())
+									task.delay(LEAVE_TIME - 0.1, function() if r.Parent then r.Anchored = false end end)
+								end
+							end
+							task.delay(LEAVE_TIME + 0.2, function() if char.Parent and h and not h.SeatPart then setGroup(char, "Default") end end)
 						end)
 					else
 						setGroup(char, "Default")
@@ -301,6 +387,8 @@ local function setup(m, spawnPart)
 					if not ch.Anchored then pcall(function() ch:SetNetworkOwner(nil) end) end
 					ch.Engine:Stop()
 					state.idleSince = os.clock()
+					m:SetAttribute("Handbrake", nil)
+					if ch.AssemblyLinearVelocity.Magnitude < 2 then ch.Anchored = true end -- parked: it stays exactly as it stands
 				end
 			end
 		end)
@@ -311,9 +399,15 @@ local function setup(m, spawnPart)
 			pr.Triggered:Connect(function(p)
 				local ok, hum = canEnter(p)
 				if not ok then return end
-				for _, sn in ipairs(string.split(pr:GetAttribute("Seats"), ",")) do
+				local order = string.split(pr:GetAttribute("Seats"), ",")
+				-- on the Highway the truck is the whole game: whoever gets in first gets the wheel, whichever door they used
+				if workspace:GetAttribute("PlaceMode") == "Endless" and order[1] ~= "Gunner" then table.insert(order, 1, "DriveSeat") end
+				for _, sn in ipairs(order) do
 					local seat = m.Seats:FindFirstChild(sn)
 					if seat and not seat.Occupant then
+						local root = hum.Parent:FindFirstChild("HumanoidRootPart")
+						state.from = state.from or {}
+						state.from[hum] = root and vehFrame(m):ToObjectSpace(root.CFrame) or nil
 						seat:Sit(hum)
 						return
 					end
@@ -390,6 +484,18 @@ task.spawn(function()
 				if ch and m:GetAttribute("Driver") and not ch.Anchored then
 					local v = ch.AssemblyLinearVelocity
 					local speed = v.Magnitude
+					-- (Dec 22) no brake stops it this fast: it hit something solid
+					local lost = (st.lastSpeed or 0) - speed
+					if lost > 20 and os.clock() - (st.crashAt or 0) > 0.6 then
+						st.crashAt = os.clock()
+						local power = math.clamp((lost - 20) / 50, 0.1, 1)
+						inputRemote:FireAllClients("crash", m, power)
+						local hk = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
+						local api = hk and hk:FindFirstChild("ConvoyServiceAPI")
+						if api then pcall(function() api:Invoke("DamageHull", math.floor(30 + power * 150), true) end) end
+						if _G.ReportEnemyNoise then pcall(_G.ReportEnemyNoise, ch.Position, 160) end
+					end
+					st.lastSpeed = speed
 					if speed >= 12 then
 						local frame = ch.CFrame * ch:GetAttribute("ChToVeh")
 						local fwd = frame.LookVector:Dot(v) >= 0 and 1 or -1
@@ -429,7 +535,7 @@ local function watchdog()
 		local r = char and char:FindFirstChild("HumanoidRootPart")
 		if hum and r and not hum.SeatPart then
 			if char:GetAttribute("InVehicle") then char:SetAttribute("InVehicle", nil) end
-			if r.CollisionGroup == "Riders" then setGroup(char, "Default") end
+			if r.CollisionGroup == "Riders" and not r.Anchored then setGroup(char, "Default") end
 			if #cols > 0 then
 				local inside = workspace:GetPartBoundsInBox(r.CFrame, Vector3.new(1.6, 4.4, 1.6), colParams)
 				local hit = inside[1]
@@ -492,7 +598,6 @@ while true do
 				st.flippedSince = nil
 			end
 			if driver then
-				ch.Engine.PlaybackSpeed = 0.85 + math.min(speed / Tune.MAX_SPEED, 1) * 0.55
 				if accNoise >= 1.5 and _G.ReportEnemyNoise then
 					pcall(_G.ReportEnemyNoise, pos, Tune.NOISE_BASE + speed)
 				end

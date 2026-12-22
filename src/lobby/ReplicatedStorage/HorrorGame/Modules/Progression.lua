@@ -38,9 +38,9 @@ P.REWARDS = {
 	[3] = { yen = 400, items = { { "HealthInjector", 1 } }, text = "HEALTH INJECTOR" },
 	[4] = { yen = 600, items = { { "AmmoRifle", 30 }, { "Grenade", 1 } }, text = "RIFLE AMMO + GRENADE  ·  TITLE: SCAVENGER" },
 	[5] = { yen = 800, items = { { "Shotgun", 1 }, { "AmmoShotgun", 12 } }, text = "PUMP SHOTGUN" },
-	[6] = { yen = 900, text = "FIELD ISSUE: 2 GRENADES EVERY RAID" },
+	[6] = { yen = 900, text = "2 FREE GRENADES EVERY TIME YOU GO OUT" },
 	[8] = { yen = 1200, items = { { "M4", 1 }, { "AmmoRifle", 60 } }, text = "M4 CARBINE  ·  TITLE: SURVIVOR" },
-	[10] = { yen = 1500, items = { { "HealthInjector", 2 } }, text = "FIELD ISSUE: INJECTOR EVERY RAID" },
+	[10] = { yen = 1500, items = { { "HealthInjector", 2 } }, text = "A FREE INJECTOR EVERY TIME YOU GO OUT" },
 	[12] = { yen = 2000, items = { { "HuntingRifle", 1 }, { "Ammo308", 20 } }, text = "HUNTING RIFLE  ·  TITLE: WARD RUNNER" },
 	[15] = { yen = 2500, items = { { "Magnum44", 1 }, { "Ammo44", 18 } }, text = "MAGNUM .44" },
 }
@@ -67,14 +67,14 @@ P.XP = {
 
 -- daily contracts -----------------------------------------------------------------------
 P.CONTRACTS = {
-	{ id = "Herd", text = "Put down %d anomalies", goal = 25, stat = "kills", xp = 200, yen = 400 },
-	{ id = "Heads", text = "%d headshot kills", goal = 10, stat = "headshots", xp = 250, yen = 450 },
-	{ id = "Demo", text = "Bring down %d building", goal = 1, stat = "collapses", xp = 220, yen = 500 },
-	{ id = "Out", text = "Extract %d time", goal = 1, stat = "extracts", xp = 250, yen = 600 },
+	{ id = "Herd", text = "Kill %d of them", goal = 25, stat = "kills", xp = 200, yen = 400 },
+	{ id = "Heads", text = "Get %d headshots", goal = 10, stat = "headshots", xp = 250, yen = 450 },
+	{ id = "Demo", text = "Bring down %d building (Ward)", goal = 1, stat = "collapses", xp = 220, yen = 500 },
+	{ id = "Out", text = "Get home alive %d time", goal = 1, stat = "extracts", xp = 250, yen = 600 },
 	{ id = "Search", text = "Search %d containers", goal = 8, stat = "searches", xp = 180, yen = 350 },
-	{ id = "Blast", text = "%d kills with explosives", goal = 6, stat = "blastKills", xp = 220, yen = 450 },
-	{ id = "Files", text = "Find %d ward file", goal = 1, stat = "files", xp = 160, yen = 300 },
-	{ id = "Endure", text = "Survive %d minutes in the ward", goal = 12, stat = "minutes", xp = 200, yen = 350 },
+	{ id = "Blast", text = "Blow up %d of them", goal = 6, stat = "blastKills", xp = 220, yen = 450 },
+	{ id = "Files", text = "Find %d file (Ward)", goal = 1, stat = "files", xp = 160, yen = 300 },
+	{ id = "Endure", text = "Stay out for %d minutes", goal = 12, stat = "minutes", xp = 200, yen = 350 },
 }
 P.BY_ID = {}
 for _, c in ipairs(P.CONTRACTS) do P.BY_ID[c.id] = c end

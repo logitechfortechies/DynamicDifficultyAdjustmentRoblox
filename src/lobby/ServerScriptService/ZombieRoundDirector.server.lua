@@ -232,7 +232,7 @@ local function kegareBorn(model)
 			if p:IsA("BasePart") then
 				if p.Name == "Head_Eye" then
 					p.Color = Color3.fromRGB(220, 30, 30)
-					p.Material = Enum.Material.Neon
+					p.Material = Enum.Material.Glass
 				elseif p.Name:find("_Skin$") then
 					p.Color = p.Color:Lerp(Color3.fromRGB(60, 48, 62), 0.45)
 				end

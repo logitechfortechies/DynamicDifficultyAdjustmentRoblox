@@ -11,7 +11,32 @@ local remotes      = ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForChi
 local diedEvent    = remotes:WaitForChild("PlayerDied", 10)
 local respawnEvent = remotes:WaitForChild("PlayerRespawned", 10)
 
-local overlayFinal = overlay.BackgroundTransparency
+local overlayFinal = 0.12
+
+-- the menus' style: tracked caps, the red rule, one typed line
+do
+    local MK = require(ReplicatedStorage.HorrorGame.Modules:WaitForChild("MenuKit"))
+    local C = MK.C
+    local title = content:FindFirstChild("Title")
+    content.Size = UDim2.new(1, 0, 0, 320)
+    if title then
+        local g = title:FindFirstChildOfClass("UIGradient") if g then g:Destroy() end
+        title.FontFace = MK.oswald(Enum.FontWeight.Bold)
+        title.TextScaled = false
+        title.TextSize = 96
+        title.Size = UDim2.new(1, 0, 0, 120)
+        title.TextColor3 = C.RED
+        title.Text = MK.track("YOU DIED")
+        title.TextXAlignment = Enum.TextXAlignment.Center
+        title.LayoutOrder = 1
+    end
+    local list = content:FindFirstChildOfClass("UIListLayout")
+    if list then list.SortOrder = Enum.SortOrder.LayoutOrder list.HorizontalAlignment = Enum.HorizontalAlignment.Center list.Padding = UDim.new(0, 14) end
+    local rule = MK.frame(content, { Name = "Rule", Size = UDim2.fromOffset(72, 3), BackgroundColor3 = C.ACCENT })
+    rule.LayoutOrder = 2
+    local line = MK.text(content, "What you carried is gone. What is in the stash is safe.", { font = MK.typewriter(), size = 22, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 30), name = "Line" })
+    line.LayoutOrder = 3
+end
 
 local deathSound = Instance.new("Sound")
 deathSound.SoundId = "rbxassetid://98297145081170"
@@ -30,17 +55,18 @@ returnHint.Size = UDim2.new(1, 0, 0, 30)
 returnHint.Position = UDim2.new(0.5, 0, 1, -40)
 returnHint.AnchorPoint = Vector2.new(0.5, 1)
 returnHint.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Regular)
-returnHint.TextSize = 18
+returnHint.TextSize = 22
+returnHint.LayoutOrder = 4
 returnHint.TextColor3 = Color3.fromRGB(232, 224, 210)
 returnHint.TextTransparency = 0.2
-returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
+returnHint.Text = Keybinds.fmt("PRESS  [L]  TO GO HOME")
 returnHint.Visible = false
 returnHint.ZIndex = 10
 returnHint.Parent = content
 
 player:GetAttributeChangedSignal("Mode"):Connect(function()
     if returnHint.Visible and player:GetAttribute("Mode") == "Lobby" then
-        returnHint.Text = "RETURNING TO THE SANCTUARY..."
+        returnHint.Text = "GOING HOME"
     end
 end)
 
@@ -51,7 +77,7 @@ game:GetService("UserInputService").InputBegan:Connect(function(input)
     if not Keybinds.is(input, "Return") then return end
     if not returnHint.Visible or player:GetAttribute("Mode") ~= "Survival" then return end
     if lobbyRequest then lobbyRequest:FireServer("return_lobby") end
-    returnHint.Text = "RETURNING TO THE SANCTUARY..."
+    returnHint.Text = "GOING HOME"
 end)
 
 local function tw(obj, t, props)
@@ -61,7 +87,7 @@ end
 local function showDeathScreen()
     overlay.BackgroundTransparency = 1
     content.GroupTransparency = 1
-    returnHint.Text = Keybinds.fmt("PRESS  [L]  TO RETURN TO THE SANCTUARY")
+    returnHint.Text = Keybinds.fmt("PRESS  [L]  TO GO HOME")
     returnHint.Visible = player:GetAttribute("Mode") == "Survival"
     root.Visible = true
 

@@ -375,6 +375,7 @@ local stunnedUntil = 0
 local function blocked()
 	return _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true
 		or humanoid.Health <= 0
+		or humanoid.SeatPart ~= nil or _G.MOUNTED_GUN ~= nil or _G.VEHICLE_BOARDING ~= nil -- no fists from a seat or behind the roof gun
 		or (player:GetAttribute("InGame") ~= true and player:GetAttribute("InRing") ~= true and player:GetAttribute("InPvP") ~= true)
 		or character:GetAttribute("Downed") == true
 		or character:GetAttribute("IsGrabbed") == true
@@ -832,7 +833,7 @@ end
 local holdStart, lmbStart = nil, nil
 -- left / right mouse fight only while no gun is out (a gun owns them)
 local function mouseMelee()
-	return _G.EQUIPPED_WEAPON_SLOT == nil and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true and _G.WEAPON_WHEEL_OPEN ~= true
+	return _G.EQUIPPED_WEAPON_SLOT == nil and humanoid.SeatPart == nil and _G.MOUNTED_GUN == nil and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true and _G.WEAPON_WHEEL_OPEN ~= true
 end
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp then return end
@@ -967,6 +968,10 @@ table.insert(conns, RunService.Heartbeat:Connect(function()
 	end
 	-- a gun coming out puts the melee weapon away; a sprint only does so when it wasn't drawn on purpose
 	local drawnNow = player:GetAttribute("MeleeDrawn")
+	if (not sheathed or drawnNow ~= nil) and humanoid.SeatPart ~= nil then -- (Dec 22) sitting down puts the blade away
+		sheathed = true
+		if character:FindFirstChild("MeleeWeapon") or drawnNow ~= nil then meleeRequest:FireServer("sheathe") end
+	end
 	if not sheathed and (_G.EQUIPPED_WEAPON_SLOT ~= nil or (_G.IS_SPRINTING == true and drawnNow == nil)) then
 		sheathed = true
 		if character:FindFirstChild("MeleeWeapon") or drawnNow ~= nil then meleeRequest:FireServer("sheathe") end

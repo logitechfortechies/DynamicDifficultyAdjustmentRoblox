@@ -111,7 +111,7 @@ local function build(p, inputType)
 	K.text(cap, label, { font = K.gotham(Enum.FontWeight.Medium), size = #label > 2 and 12 or 17, color = C.BONE,
 		x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 5 })
 	local fill = K.frame(cap, { Name = "Hold", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(0, 0, 0, 3), BackgroundColor3 = C.AMBER, ZIndex = 4 })
+		Size = UDim2.new(0, 0, 0, 4), BackgroundColor3 = C.ACCENT_HI, ZIndex = 4 })
 	ui.cap, ui.capStroke, ui.fill = cap, capStroke, fill
 
 	local action = K.text(grp, "", { font = K.oswald(Enum.FontWeight.Medium), size = 19, color = C.BONE,
@@ -136,7 +136,7 @@ local function build(p, inputType)
 		if holdTween then holdTween:Cancel() end
 		fill.Size = UDim2.new(0, 0, 0, 3)
 		holdTween = tween(fill, math.max(p.HoldDuration, 0.05), { Size = UDim2.new(1, 0, 0, 3) }, Enum.EasingStyle.Linear)
-		tween(capStroke, 0.12, { Color = C.AMBER })
+		tween(capStroke, 0.12, { Color = C.BONE })
 	end))
 	table.insert(ui.conns, p.PromptButtonHoldEnded:Connect(function(who)
 		if who ~= player then return end
@@ -146,8 +146,8 @@ local function build(p, inputType)
 	end))
 	table.insert(ui.conns, p.Triggered:Connect(function(who)
 		if who ~= player then return end
-		cap.BackgroundColor3 = C.AMBER
-		capStroke.Color = C.AMBER
+		cap.BackgroundColor3 = C.ACCENT
+		capStroke.Color = C.BONE
 		scale.Scale = 1.06
 		tween(scale, 0.18, { Scale = 1 })
 		tween(cap, 0.3, { BackgroundColor3 = KEYCAP_BG })

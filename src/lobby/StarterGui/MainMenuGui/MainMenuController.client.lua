@@ -35,30 +35,39 @@ local caption       = content:WaitForChild("Caption")
 
 local BAR = 0.1  -- letterbox bar height (fraction of screen)
 
+-- camera changes fade behind the title and the menu, so the text never dims
+local shotFade = Instance.new("Frame")
+shotFade.Name = "ShotFade"
+shotFade.Size = UDim2.fromScale(1, 1)
+shotFade.BackgroundColor3 = Color3.new(0, 0, 0)
+shotFade.BackgroundTransparency = 1
+shotFade.BorderSizePixel = 0
+shotFade.ZIndex = 4
+shotFade.Parent = gui
+
 ---------------------------------------------------------------------------
 -- Camera shots (fictional location captions)
 ---------------------------------------------------------------------------
 local SHOTS = {
-	-- Nov 28 2026: the old opening shot sat inside the pagoda roof; this one looks over the temple,
-	-- the torii and the footbridge from above the market stairs
+	-- Dec 22 2026: re-shot for the bigger shrine grounds
 	{ place = "SHIMOKAWA WARD  \u{2014}  THE SANCTUARY", time = "23:47   \u{00B7}   THE FIRST NIGHT",
-	  from = Vector3.new(-2, 44, 304), to = Vector3.new(-9, 38, 296),
-	  lookFrom = Vector3.new(-55, 6, 225), lookTo = Vector3.new(-52, 5, 222), dur = 10 },
+	  from = Vector3.new(-98, 30, 205), to = Vector3.new(-90, 25, 211),
+	  lookFrom = Vector3.new(-52, 14, 272), lookTo = Vector3.new(-50, 14, 272), dur = 10 },
 	{ place = "THE TORII GATE", time = "00:12   \u{00B7}   NOTHING CROSSES IT",
-	  from = Vector3.new(-62, 5.8, 247), to = Vector3.new(-55, 5.6, 239.5),
-	  lookFrom = Vector3.new(-37, 8.5, 221), lookTo = Vector3.new(-37, 9, 221), dur = 9 },
+	  from = Vector3.new(-64, 5.6, 238), to = Vector3.new(-60, 5.8, 244),
+	  lookFrom = Vector3.new(-47, 17, 270), lookTo = Vector3.new(-47, 15, 272), dur = 9 },
 	{ place = "THE KOI POND", time = "00:31   \u{00B7}   STILL WATER",
-	  from = Vector3.new(-93, 4, 238), to = Vector3.new(-90, 4.4, 232),
-	  lookFrom = Vector3.new(-56, 3, 238), lookTo = Vector3.new(-54, 3.5, 236), dur = 9 },
+	  from = Vector3.new(-107, 6, 243), to = Vector3.new(-102, 6.4, 246),
+	  lookFrom = Vector3.new(-60, 9, 232), lookTo = Vector3.new(-58, 9, 234), dur = 9 },
 	{ place = "THE LAST SHOP", time = "01:05   \u{00B7}   THE LIGHTS STILL WORK",
-	  from = Vector3.new(-50, 5.5, 214), to = Vector3.new(-55, 5, 211),
-	  lookFrom = Vector3.new(-72, 5, 196), lookTo = Vector3.new(-72, 4.5, 196), dur = 9 },
+	  from = Vector3.new(-41, 5.4, 210), to = Vector3.new(-39.5, 5.2, 207),
+	  lookFrom = Vector3.new(-36, 5.4, 194), lookTo = Vector3.new(-36.5, 5.4, 194), dur = 9 },
 	{ place = "THE CONVOY", time = "01:20   \u{00B7}   THE ROAD BACK IN",
 	  from = Vector3.new(-101, 5.2, 206), to = Vector3.new(-99, 4.6, 199),
 	  lookFrom = Vector3.new(-97, 3.5, 172), lookTo = Vector3.new(-97, 3.5, 169), dur = 9 },
-	{ place = "THE FALLS", time = "01:40   \u{00B7}   SAFE ZONE",
-	  from = Vector3.new(-60, 6.5, 258), to = Vector3.new(-54, 7.5, 266),
-	  lookFrom = Vector3.new(-16, 18, 322), lookTo = Vector3.new(-17, 20, 322), dur = 10 },
+	{ place = "THE PAGODA", time = "01:40   \u{00B7}   SAFE ZONE",
+	  from = Vector3.new(-72, 5.8, 248), to = Vector3.new(-75, 6.4, 252),
+	  lookFrom = Vector3.new(-102, 30, 298), lookTo = Vector3.new(-102, 40, 298), dur = 10 },
 }
 
 ---------------------------------------------------------------------------
@@ -96,7 +105,7 @@ local function isNewPlayer(waitFor)
 	while player:GetAttribute("Stat_Raids") == nil and os.clock() - t0 < (waitFor or 0) do task.wait(0.1) end
 	return player:GetAttribute("Stat_Raids") == 0
 end
-local FIRST_NIGHT_DESC = "Your first night. Ride the army convoy straight into Shimokawa Ward."
+local FIRST_NIGHT_DESC = "Your first run. Straight onto the convoy and out to the highway."
 
 ---------------------------------------------------------------------------
 -- Menu state: other HUDs, core GUI, mouse, grade
@@ -207,9 +216,9 @@ end
 
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name = "MenuGrade"
-grade.Saturation = -0.35
-grade.Contrast = 0.18
-grade.Brightness = 0.05
+grade.Saturation = -0.22
+grade.Contrast = 0.16
+grade.Brightness = 0.09
 grade.TintColor = Color3.fromRGB(222, 230, 240)
 grade.Parent = camera
 
@@ -296,14 +305,14 @@ task.spawn(function()
 		if not transitioning then
 			tween(caption.Place, 0.6, { TextTransparency = 1 })
 			tween(caption.Time, 0.6, { TextTransparency = 1 })
-			tween(fade, 0.9, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			tween(shotFade, 0.9, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		end
 		task.wait(0.9)
 		if not menuCameraActive then break end
 		shotIndex, shotStart = nextIndex, os.clock()
 		showCaption(SHOTS[shotIndex])
 		if not transitioning then
-			tween(fade, 1.2, { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			tween(shotFade, 1.2, { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		end
 	end
 end)
@@ -576,7 +585,7 @@ local function showPlayTransition(firstNight)
 	end
 	local OSW = function(w) return Font.new("rbxasset://fonts/families/Oswald.json", w or Enum.FontWeight.Medium) end
 	local GOT = function(w) return Font.new("rbxasset://fonts/families/GothamSSm.json", w or Enum.FontWeight.Regular) end
-	local AMBER = Color3.fromRGB(255, 196, 70)
+	local AMBER = Color3.fromRGB(192, 44, 40) -- the title's red
 	local BONE = Color3.fromRGB(232, 224, 210)
 	local DIM = Color3.fromRGB(116, 118, 122)
 
@@ -584,16 +593,16 @@ local function showPlayTransition(firstNight)
 	local tRule = Instance.new("Frame")
 	tRule.BackgroundColor3 = AMBER; tRule.BorderSizePixel = 0; tRule.AnchorPoint = Vector2.new(0.5, 0)
 	tRule.Position = UDim2.fromOffset(960, 520); tRule.Size = UDim2.fromOffset(0, 3); tRule.ZIndex = 3; tRule.Parent = rt
-	local tSub = lbl(track(firstNight and "THE CONVOY LEAVES FOR SHIMOKAWA WARD" or "SAFE ZONE  ·  SHIMOKAWA PERIMETER"), OSW(Enum.FontWeight.Medium), 22, DIM, UDim2.fromOffset(960, 566), UDim2.fromOffset(1000, 30), Enum.TextXAlignment.Center)
+	local tSub = lbl(track(firstNight and "THE CONVOY LEAVES FOR THE HIGHWAY" or "SAFE ZONE  ·  SHIMOKAWA PERIMETER"), OSW(Enum.FontWeight.Medium), 22, DIM, UDim2.fromOffset(960, 566), UDim2.fromOffset(1000, 30), Enum.TextXAlignment.Center)
 	local tTipTag = lbl("TIP", OSW(Enum.FontWeight.Medium), 18, AMBER, UDim2.fromOffset(80, 948), UDim2.fromOffset(60, 24), Enum.TextXAlignment.Left)
 	local TIPS = {
-		"Board the convoy on the road — or click DEPLOY in the top-right Mini-Hub — when you're ready for the ward.",
-		"Press [P] anytime in the Sanctuary to open the full Operations Hub (Stash, Shop, Traders, Camp).",
-		"Store valuables at the Stash Chest before deploying. Everything you carry drops if you fall.",
-		"Nothing crosses the torii. Prepare your loadout and spells before heading down the hill.",
+		"Press [P] to deploy.",
+		"Press [Tab] for your bag.",
+		"What you carry is lost if you die. What you leave in the stash is safe.",
+		"Nothing crosses the torii.",
 	}
 	if firstNight then
-		TIPS = { "Search containers, put down what comes at you, and get to an extraction point. What you carry out, you keep." }
+		TIPS = { "Loot what you find. Get out alive, and it is yours." }
 	end
 	local tTip = lbl(TIPS[math.random(1, #TIPS)], GOT(), 19, Color3.fromRGB(180, 176, 168), UDim2.fromOffset(140, 948), UDim2.fromOffset(1500, 24), Enum.TextXAlignment.Left)
 	local tStatus = lbl(track("ENTERING THE SANCTUARY"), OSW(), 14, DIM, UDim2.fromOffset(80, 1004), UDim2.fromOffset(500, 18), Enum.TextXAlignment.Left)
@@ -701,13 +710,13 @@ local function enterGame(openSettings)
 		task.delay(0.6, function()
 			local hg = ReplicatedStorage:FindFirstChild("HorrorGame")
 			local deploy = hg and hg:FindFirstChild("Remotes") and hg.Remotes:FindFirstChild("HubDeploy")
-			if deploy then deploy:FireServer("Survival") end
+			if deploy then deploy:FireServer("Endless") end
 		end)
 		if showLocation then
-			showLocation:Fire("THE FIRST NIGHT", "The convoy leaves in a few seconds   \u{00B7}   step out of the box to look around first")
+			showLocation:Fire("THE FIRST NIGHT", "Hold on. The convoy is leaving.")
 		end
 	elseif showLocation then
-		showLocation:Fire("THE SANCTUARY", "Safe zone   \u{00B7}   Press [P] for Ops Hub   \u{00B7}   Convoy on the road")
+		showLocation:Fire("THE SANCTUARY", "You are safe here.   Press [P] when you want to go back out.")
 	end
 	-- Drop straight into free Sanctuary exploration (no forced full-screen LobbyHub lock)
 	if openSettings and _G.OpenInventoryToSettings then

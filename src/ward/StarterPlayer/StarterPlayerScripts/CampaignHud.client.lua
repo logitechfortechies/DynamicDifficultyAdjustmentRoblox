@@ -15,7 +15,7 @@ if not PlaceConfig.isMatch() then return end
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local AMBER, RED, BONE, DIM = Color3.fromRGB(255, 196, 70), Color3.fromRGB(230, 60, 50), Color3.fromRGB(232, 224, 210), Color3.fromRGB(170, 162, 150)
+local AMBER, RED, BONE, DIM = Color3.fromRGB(206, 174, 116), Color3.fromRGB(214, 58, 48), Color3.fromRGB(232, 224, 210), Color3.fromRGB(170, 162, 150)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "CampaignHud"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.DisplayOrder = 4

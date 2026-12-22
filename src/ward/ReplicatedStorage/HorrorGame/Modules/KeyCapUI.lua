@@ -63,7 +63,7 @@ function KeyCapUI.make(parent, key, px, o)
 	t.Text = text
 	t.FontFace = KeyCapUI.FONT
 	t.TextColor3 = KeyCapUI.KEY
-	t.TextSize = math.floor(px * (#text > 2 and 0.36 or 0.52))
+	t.TextSize = math.floor(px * (#text > 2 and 0.44 or 0.55))
 	t.Parent = cap
 	cap.Parent = parent
 	return cap
@@ -78,7 +78,7 @@ function KeyCapUI.relabel(cap, key)
 	local t = cap:FindFirstChild("Key")
 	if t then
 		t.Text = text
-		t.TextSize = math.floor(px * (#text > 2 and 0.36 or 0.52))
+		t.TextSize = math.floor(px * (#text > 2 and 0.44 or 0.55))
 	end
 end
 
@@ -106,7 +106,7 @@ function KeyCapUI.hint(parent, key, action, px)
 	t.Size = UDim2.fromOffset(0, px)
 	t.Text = tostring(action or ""):upper()
 	t.FontFace = KeyCapUI.FONT
-	t.TextSize = math.floor(px * 0.55)
+	t.TextSize = math.floor(px * 0.6)
 	t.TextColor3 = KeyCapUI.TEXT
 	t.TextStrokeTransparency = 0.6
 	t.Parent = row

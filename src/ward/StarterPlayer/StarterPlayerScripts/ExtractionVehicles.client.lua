@@ -313,7 +313,7 @@ local function startScene(pointName)
 	camera.CameraType = Enum.CameraType.Scriptable
 	TweenService:Create(topBar, TweenInfo.new(0.6), { Position = UDim2.new(0, 0, 0, 0) }):Play()
 	TweenService:Create(botBar, TweenInfo.new(0.6), { Position = UDim2.new(0, 0, 0.88, 0) }):Play()
-	caption.Text = pointName == "EvacLZ" and "KESTREL 2   \u{00B7}   EVAC LZ" or "JGSDF CONVOY   \u{00B7}   SOUTH YARD"
+	caption.Text = pointName == "EvacLZ" and "THE HELICOPTER IS HERE" or "THE TRUCKS ARE HERE"
 	TweenService:Create(caption, TweenInfo.new(1.0), { TextTransparency = 0 }):Play()
 end
 local function endScene()
