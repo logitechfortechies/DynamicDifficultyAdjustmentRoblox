@@ -18,3 +18,4 @@
 
 # Small Roblox model files stay in Git, but never diff them as text
 *.rbxm  binary
+docs/media/*.mp4 filter=lfs diff=lfs merge=lfs -text
