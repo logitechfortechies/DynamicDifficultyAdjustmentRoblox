@@ -489,7 +489,7 @@ local function explode(pos, opts)
 			local h = ch and ch:FindFirstChildOfClass("Humanoid")
 			if r and h and h.Health > 0 and p:GetAttribute("InGame") == true and not ch:GetAttribute("HeatInvuln") then
 				local d = (r.Position - pos).Magnitude
-				if d <= radius * 0.8 then h:TakeDamage(hurt * (1 - d / (radius * 0.8))) end
+				if d <= radius * 0.8 then h:TakeDamage(hurt * require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("Stance")).share(h.Parent, { [0] = 1, 1, 0.6 }) * (1 - d / (radius * 0.8))) end
 			end
 		end
 	end
@@ -736,3 +736,5 @@ print("[DestructionService] " .. n .. " destructible buildings")
 -- (tanks 1) Dec 26 2026
 
 -- (wreck 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026

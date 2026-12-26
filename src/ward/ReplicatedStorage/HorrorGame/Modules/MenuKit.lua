@@ -337,7 +337,7 @@ local SINK_KEYS = { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode
 	Enum.KeyCode.Up, Enum.KeyCode.Down, Enum.KeyCode.Left, Enum.KeyCode.Right, Enum.KeyCode.Q, Enum.KeyCode.E,
 	Enum.KeyCode.R, Enum.KeyCode.F, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.LeftShift }
 -- the same actions on whatever keys the player bound them to (Keybinds)
-local SINK_ACTIONS = { "Heal", "Interact", "Reload", "Parry", "Melee", "Crouch", "Sprint" }
+local SINK_ACTIONS = { "Heal", "Interact", "Reload", "Parry", "Melee", "Crouch", "Prone", "Sprint" }
 local function sinkKeys()
 	local list, seen = {}, {}
 	for _, k in ipairs(SINK_KEYS) do seen[k] = true; table.insert(list, k) end
@@ -442,3 +442,5 @@ function MenuKit.canOpen()
 end
 
 return MenuKit
+
+-- (stance 2) Dec 26 2026

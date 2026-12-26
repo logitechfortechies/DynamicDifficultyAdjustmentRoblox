@@ -42,6 +42,7 @@ end
 -- server re-trace missed shots that had plainly landed. For a single-shot gun the claim is used when
 -- it checks out: on the client's ray, within range, on (or just behind, for a moving target) the
 -- part it names, and nothing solid between the muzzle and the point. Otherwise the server traces.
+local Stance = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Stance"))
 local claimParams = RaycastParams.new()
 claimParams.FilterType = Enum.RaycastFilterType.Exclude
 local function validateClaim(char, origin, dir, range, part, pos)
@@ -305,7 +306,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		_G.ReportEnemyNoise(origin, math.clamp(range * 0.45, 55, 160) * (mods and mods.noise or 1))
 	end
 
-	local eyePos = root.Position + Vector3.new(0, 1.5, 0)
+	local eyePos = root.CFrame * (Stance.HEAD[Stance.of(char)] + Vector3.new(Stance.lean(char) * Stance.LEAN, 0, 0)) -- where the head is: standing, on a knee, on the belly
 	local originBlocked = false
 	if (origin - eyePos).Magnitude > 0.25 then
 		local checkParams = RaycastParams.new()
@@ -336,7 +337,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore = { char }
+	local ignore = Stance.boxes({ char }, char)
 	params.FilterDescendantsInstances = ignore
 
 	local wm = (type(stats.hitMultipliers) == "table") and stats.hitMultipliers or {}
@@ -572,3 +573,7 @@ end)
 -- (shot at) Dec 25 2026
 
 -- (body 1) Dec 25 2026
+
+-- (stance 1) Dec 26 2026
+
+-- (lean 1) Dec 26 2026

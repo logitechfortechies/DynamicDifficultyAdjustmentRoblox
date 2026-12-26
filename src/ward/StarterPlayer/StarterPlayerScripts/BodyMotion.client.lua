@@ -12,6 +12,8 @@
 --     BodyIKController, _G.REMOTE_AIM from RemoteWeaponPose), and recoil, weight and cover move the arms
 --     and shoulders with the gun in them (_G.GUN_POSE from WeaponJuice). Both arms turn about the line
 --     through the shoulders, so the hands never come off the gun.
+--   * (Dec 26 2026) crouched and lying down: the clips of StanceClient lay the hips and the legs, here the chest comes up, the
+--     gun points ahead again with both hands on it, the body follows the ground, and empty hands pull you along
 --   * the hands at work (_G.BODY_WORK[character] from HandWork): each hand goes where the job needs it,
 --     the elbows, the back, the knees and the eyes follow
 -- It only writes joint.Transform after the Animator has posed the rig (PreSimulation), so it works on
@@ -64,7 +66,8 @@ local function build(char)
 	local hrp = char:FindFirstChild("HumanoidRootPart")
 	local animator = hum and hum:FindFirstChildOfClass("Animator")
 	if not (hum and hrp and animator) then return nil end
-	local st = { char = char, hum = hum, hrp = hrp, animator = animator,
+	local st = { char = char, hum = hum, hrp = hrp, animator = animator, ply = Players:GetPlayerFromCharacter(char),
+		hold = 0, lean = 0, std = CFrame.identity, slope = 0, rise = 0, gr = { w = 0, R = 0, L = 0 },
 		v = Vector3.zero, ax = 0, az = 0, pitch = 0, pitchV = 0, roll = 0, rollV = 0, dip = 0, dipV = 0,
 		breathT = math.random() * 6, effort = 0, look = 0, feet = 0, pelvis = 0, fall = 0, air = 0, wrote = {},
 		wk = { on = 0, lean = 0, drop = 0, twist = 0, ly = 0, lp = 0, R = { w = 0, p = Vector3.zero, v = Vector3.zero }, L = { w = 0, p = Vector3.zero, v = Vector3.zero } } }
@@ -209,7 +212,7 @@ local function solveLeg(st, g, newHips, oldHips, w)
 end
 
 -- a hand on a point: the elbow opens as far as it has to, the arm turns onto the point, the elbow hangs down and out
-local function solveArm(st, a, chest, goal, w)
+local function solveArm(st, a, chest, goal, w, poleW, handR)
 	local f0 = frame0(a.sh)
 	local want = (chest * f0):PointToObjectSpace(goal)
 	local d = want.Magnitude
@@ -229,7 +232,7 @@ local function solveArm(st, a, chest, goal, w)
 	local v = u + E * (CFrame.Angles(bend, 0, 0) * l)
 	local axis = want.Unit
 	local turn = rotBetween(v.Unit, axis)
-	local pole = f0.Rotation:Inverse() * a.pole
+	local pole = f0.Rotation:Inverse() * (poleW and chest:VectorToObjectSpace(poleW) or a.pole)
 	local p1, p2 = turn * u, pole
 	p1 -= axis * p1:Dot(axis)
 	p2 -= axis * p2:Dot(axis)
@@ -242,7 +245,16 @@ local function solveArm(st, a, chest, goal, w)
 	end
 	mix(a.sh, turn)
 	mix(a.el, CFrame.Angles(bend, 0, 0))
-	mix(a.wr, CFrame.Angles(rad(8) - bend * 0.18, 0, 0))
+	if handR then -- the hand keeps its hold: turned exactly like that
+		local lower = chest * f0 * a.sh.Transform * frame1(a.sh):Inverse() * frame0(a.el) * a.el.Transform * frame1(a.el):Inverse()
+		mix(a.wr, (lower * frame0(a.wr)).Rotation:Inverse() * handR * frame1(a.wr).Rotation)
+	else
+		mix(a.wr, CFrame.Angles(rad(8) - bend * 0.18, 0, 0))
+	end
+end
+-- where a hand is, with these joint values
+local function handAt(a, chest, sh, el, wr)
+	return chest * frame0(a.sh) * sh * frame1(a.sh):Inverse() * frame0(a.el) * el * frame1(a.el):Inverse() * frame0(a.wr) * wr * frame1(a.wr):Inverse()
 end
 -- R6: one bone, the whole arm points at it
 local function solveArm6(st, j, chest, goal, w)
@@ -307,6 +319,7 @@ local function isSelf(st) return st.char == player.Character end
 -- where the gun points: pitch (up is +), and how far the arms are up on it (0..1)
 local NECK_UP, NECK_DOWN = rad(28), -rad(24)
 local ARM_UP, ARM_DOWN = rad(70), -rad(42)
+local LIE_UP = rad(28)   -- lying down: the chest comes up this much, on the elbows
 local WAIST_SHARE = 0.34 -- the chest bends this much of the way, the shoulders do the rest
 local ZERO = { arms = 0, yaw = 0, torso = 0 }
 local function aimOf(st)
@@ -314,6 +327,42 @@ local function aimOf(st)
 	local r = _G.REMOTE_AIM and _G.REMOTE_AIM[st.char]
 	if r then return r.pitch, r.arms, r.gun or ZERO end
 	return 0, 0, ZERO
+end
+
+-- 0 standing, 1 crouched, 2 lying down (players only: soldiers have their own clips)
+local function stanceOf(st)
+	if not st.ply then return 0 end
+	if isSelf(st) then return _G.STANCE or 0 end
+	return tonumber(st.char:GetAttribute("Stance")) or 0
+end
+local LEAN = rad(23)
+local function leanOf(st) -- -1 .. 1: out to the left or to the right, round a corner
+	if not st.ply then return 0 end
+	if isSelf(st) then return _G.LEAN or 0 end
+	return clamp(tonumber(st.char:GetAttribute("Lean")) or 0, -1, 1)
+end
+local function armedNow(st)
+	if isSelf(st) then return _G.EQUIPPED_WEAPON_SLOT ~= nil end
+	for _, m in ipairs(st.char:GetChildren()) do
+		if m:IsA("Model") and m:GetAttribute("_TLNWeaponModel") and m:GetAttribute("Stowed") ~= true then return true end
+	end
+	return false
+end
+-- the ground under somebody lying down: how far the hips go up or down, and how steep it is (front up is +)
+local function lieOn(st, dt, groundY)
+	local cf = CFrame.new(st.hrp.Position) * st.hrp.CFrame.Rotation
+	local y = {}
+	for i, z in ipairs({ -1.4, 0.7, 2.8 }) do
+		local p = cf * Vector3.new(0, 0, z)
+		local hit = workspace:Raycast(Vector3.new(p.X, groundY + 1.9, p.Z), Vector3.new(0, -3.9, 0), rayParams)
+		y[i] = hit and clamp(hit.Position.Y - groundY, -1.6, 1.5) or 0
+	end
+	local steep = clamp(math.atan2(y[1] - y[3], 4.2), -rad(26), rad(26))
+	local mid = (y[1] + y[2] + y[3]) / 3
+	mid = math.max(mid, y[2] - 0.05) -- over a hump you lie on the hump
+	local k = 1 - exp(-dt * 11)
+	st.slope += (steep - st.slope) * k
+	st.rise += (mid - math.tan(st.slope) * 0.2 - st.rise) * k
 end
 
 local function update(st, dt, now, camDist, feetAllowed)
@@ -381,8 +430,31 @@ local function update(st, dt, now, camDist, feetAllowed)
 	if st.animator.EvaluationThrottled then return end
 
 	if st.r15 then
-		local oldHips = hrp.CFrame * frame0(st.root) * base(st, st.root) * frame1(st.root):Inverse()
-		local wantFeet = (feetAllowed and st.legs and grounded and not busy) and 1 or 0
+		local rootB = base(st, st.root)
+		local oldHips = hrp.CFrame * frame0(st.root) * rootB * frame1(st.root):Inverse()
+		-- crouched or lying: how far the clip has laid the hips over, and what is in the hands
+		local low = off and 0 or stanceOf(st)
+		local lie, clipHips = 0, nil
+		if st.ply and not off then
+			clipHips = hrp.CFrame.Rotation:Inverse() * oldHips.Rotation
+			local upv = clipHips.YVector
+			lie = clamp((math.atan2(-upv.Z, upv.Y) - rad(35)) / rad(40), 0, 1)
+			lie = lie * lie * (3 - 2 * lie)
+			if now >= (st.armAt or 0) then st.armAt, st.armed = now + 0.12, armedNow(st) end
+			st.hold += ((st.armed and 1 or 0) - st.hold) * (1 - exp(-dt * 11))
+			if low > 0 or lie > 0 then
+				st.lowAt = now
+			elseif st.armed and speed < 1 and now - (st.lowAt or 0) > 0.6 then
+				st.std = st.std:Lerp(clipHips, 1 - exp(-dt * 6)) -- how the hips stand under this gun: the arms were made for that
+			end
+		end
+		local flatK = 1 - lie
+		if st.ply then
+			local want = (off or lie > 0.02) and 0 or leanOf(st)
+			st.lean += (want - st.lean) * (isSelf(st) and 1 or 1 - exp(-dt * 10))
+		end
+		local lean = st.lean
+		local wantFeet = (feetAllowed and st.legs and grounded and not busy and lie < 0.03) and 1 or 0
 		st.feet += (wantFeet - st.feet) * (1 - exp(-dt * 10))
 		local lowest = 0
 		if st.legs and st.feet > 0.02 then
@@ -391,7 +463,7 @@ local function update(st, dt, now, camDist, feetAllowed)
 		end
 		st.pelvis += (lowest * st.feet - st.pelvis) * (1 - exp(-dt * 12))
 		-- without the feet to hold it the drop would push them into the floor
-		local drop = st.pelvis + st.dip * math.max(0.25, st.feet)
+		local drop = (st.pelvis + st.dip * math.max(0.25, st.feet)) * flatK
 		local wLean, back, wNeck = 0, 0, 0
 		if wk then
 			local d = wk.drop * st.feet
@@ -400,21 +472,80 @@ local function update(st, dt, now, camDist, feetAllowed)
 			wLean = wk.lean
 			wNeck = wk.lp * wk.on + wLean * 0.75
 		end
-		offsetJoint(st, st.root, CFrame.new(0, drop, back) * CFrame.Angles(st.pitch * 0.45 - wLean * 0.3, 0, st.roll * 0.65))
+		if lie > 0 then wLean *= flatK end
+		offsetJoint(st, st.root, CFrame.new(0, drop, back) * CFrame.Angles((st.pitch * 0.45 - wLean * 0.3) * flatK, 0, st.roll * 0.65 * flatK - lean * rad(6)))
+		if lie > 0 then
+			if feetAllowed then refreshIgnore(now) lieOn(st, dt, hrp.Position.Y - hrp.Size.Y * 0.5 - hum.HipHeight) end
+			local r = frame0(st.root).Rotation
+			local at = r * st.root.Transform
+			write(st, st.root, rootB, r:Inverse() * (CFrame.new(at.Position + Vector3.new(0, st.rise * lie, 0)) * CFrame.Angles(st.slope * lie, 0, 0) * at.Rotation))
+		else
+			st.slope, st.rise = 0, 0
+		end
 		-- (the long-gun clips turn the chest side-on: pitch about the character's own right, not the chest's)
 		local hipsRot = (hrp.CFrame * frame0(st.root) * st.root.Transform * frame1(st.root):Inverse()).Rotation
 		local right = hrp.CFrame.RightVector
 		local waistP = armP * WAIST_SHARE + gun.torso
-		offsetJoint(st, st.waist, CFrame.fromAxisAngle(hipsRot:VectorToObjectSpace(right), waistP - wLean * 0.7) * CFrame.Angles(st.pitch * 0.55 + rad(breath), st.look * 0.22 * (1 - armsUp) + (wk and wk.twist or 0), st.roll * 0.35))
+		-- lying: the chest comes up off the ground on the elbows, the shoulders and the neck do what is left
+		local rem, level, waistB = 0, CFrame.identity, nil
+		if clipHips then
+			if lie > 0 then
+				local upv = hrp.CFrame.Rotation:Inverse() * hipsRot.YVector
+				local lean = math.atan2(-upv.Z, upv.Y)
+				local rise = clamp(LIE_UP + armP * WAIST_SHARE, rad(14), rad(44)) * lie
+				rem = lean * lie - rise
+				waistP = waistP * flatK + rise + gun.torso * lie
+				st.load = (st.load or 0) + (((isSelf(st) and _G.IS_RELOADING == true) and 1 or 0) - (st.load or 0)) * (1 - exp(-dt * 7))
+				rem += st.load * rad(24) -- a reload turns the muzzle down: not into the ground
+				rem += armP * lie * WAIST_SHARE -- (the shoulders' share below counts on the chest having taken this)
+			end
+			if lie > 0.001 or (low == 1 and st.hold > 0.01) then
+				waistB = base(st, st.waist)
+				-- the hips are turned otherwise than under the standing gun: the chest is not
+				local up = clipHips:Inverse() * st.std
+				level = CFrame.identity:Lerp(low == 1 and lie < 0.02 and up or st.std, st.hold * (lie > 0 and lie or math.max(armsUp, 0.35)))
+			end
+		end
+		offsetJoint(st, st.waist, CFrame.fromAxisAngle(hipsRot:VectorToObjectSpace(hrp.CFrame.LookVector), lean * LEAN) * CFrame.fromAxisAngle(hipsRot:VectorToObjectSpace(right), waistP - wLean * 0.7) * CFrame.Angles(st.pitch * 0.55 * flatK + rad(breath), st.look * 0.22 * (1 - armsUp) * flatK + (wk and wk.twist or 0), st.roll * 0.35 * flatK) * level)
 		local chestRot = hipsRot * (frame0(st.waist) * st.waist.Transform * frame1(st.waist):Inverse()).Rotation
 		local rightC = chestRot:VectorToObjectSpace(right)
 		if st.neck then
-			offsetJoint(st, st.neck, CFrame.fromAxisAngle(rightC, clamp(neckP - waistP * 0.85 + wNeck, -rad(52), rad(44))) * CFrame.Angles(-st.pitch * 0.6 - rad(breath) * 0.8, st.look * 0.62 * (1 - armsUp * 0.6), -st.roll * 0.7))
+			offsetJoint(st, st.neck, CFrame.fromAxisAngle(chestRot:VectorToObjectSpace(hrp.CFrame.LookVector), -lean * LEAN * 0.55) * CFrame.fromAxisAngle(rightC, clamp(neckP - waistP * 0.85 + wNeck + (rem + waistP) * lie, -rad(52), rad(44 + 16 * lie))) * CFrame.Angles(-st.pitch * 0.6 - rad(breath) * 0.8, st.look * 0.62 * (1 - armsUp * 0.6), -st.roll * 0.7))
 		end
-		local shP = armP * (1 - WAIST_SHARE) + gun.arms
+		local shP = armP * (1 - WAIST_SHARE) + gun.arms + rem
+		local grip = nil -- where the left hand is on the gun, seen from the right one
+		if waistB and lie > 0.02 and st.hold > 0.05 and st.arm and st.arm.R and st.arm.L then
+			local R, L = st.arm.R, st.arm.L
+			local chest0 = st.std * frame0(st.waist) * waistB * frame1(st.waist):Inverse()
+			grip = handAt(R, chest0, base(st, R.sh), base(st, R.el), base(st, R.wr)):Inverse() * handAt(L, chest0, base(st, L.sh), base(st, L.el), base(st, L.wr))
+		end
 		if math.abs(shP) > 0.001 or math.abs(gun.yaw) > 0.001 then
 			local o = CFrame.fromAxisAngle(rightC, shP) * CFrame.fromAxisAngle(chestRot:VectorToObjectSpace(Vector3.yAxis), gun.yaw)
 			for _, j in pairs(st.arms) do offsetJoint(st, j, o) end
+		end
+		if clipHips and st.arm and (grip or lie > 0.02 or st.gr.w > 0.01) then
+			local chest = hrp.CFrame * frame0(st.root) * st.root.Transform * frame1(st.root):Inverse() * frame0(st.waist) * st.waist.Transform * frame1(st.waist):Inverse()
+			local busyHands = wk and math.max(wk.R.w, wk.L.w) or 0
+			if grip and lie > 0.02 then
+				local R, L = st.arm.R, st.arm.L
+				local hand = handAt(R, chest, R.sh.Transform, R.el.Transform, R.wr.Transform) * grip
+				solveArm(st, L, chest, hand * Vector3.new(0, -L.hand.Size.Y * 0.3, 0), lie * st.hold * (1 - busyHands), hrp.CFrame:VectorToWorldSpace(Vector3.new(-0.55, -1, 0.1)), hand.Rotation)
+			end
+			-- empty hands: on the ground ahead, the one on the side of the stretched leg reaches out
+			local want = lie * (1 - st.hold) * (1 - busyHands)
+			st.gr.w = want
+			if want > 0.01 and st.legs then
+				local floor = hrp.Position.Y - hrp.Size.Y * 0.5 - hum.HipHeight + st.rise
+				for key, a in pairs(st.arm) do
+					local g = st.legs[key == "R" and 1 or 2]
+					local bend = clamp((-(base(st, g.knee):ToEulerAnglesXYZ()) - rad(14)) / rad(75), 0, 1)
+					st.gr[key] += ((speed > 0.4 and bend or 0.35) - st.gr[key]) * (1 - exp(-dt * 12))
+					local z = -1.75 - 0.95 * st.gr[key]
+					local p = hrp.CFrame * Vector3.new(key == "R" and 0.72 or -0.72, 0, z)
+					p = Vector3.new(p.X, floor + 0.2 + math.tan(st.slope) * (0.9 - z) + 0.16 * sin(math.pi * st.gr[key]) * clamp(speed, 0, 1), p.Z)
+					solveArm(st, a, chest, p, want, hrp.CFrame:VectorToWorldSpace(Vector3.new(key == "R" and 1 or -1, 0.05, 0.35)))
+				end
+			end
 		end
 		if wk and st.arm and (wk.R.w > 0.01 or wk.L.w > 0.01) then
 			local hips = hrp.CFrame * frame0(st.root) * st.root.Transform * frame1(st.root):Inverse()

@@ -1,9 +1,9 @@
 {
  "place": "The Last Noobian.rbxl",
  "counts": {
-  "Script": 119,
-  "LocalScript": 195,
-  "ModuleScript": 218
+  "Script": 120,
+  "LocalScript": 196,
+  "ModuleScript": 219
  },
  "scripts": [
   {
@@ -24,7 +24,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/AimLine.lua",
    "class": "ModuleScript",
-   "bytes": 2465
+   "bytes": 2637
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/AnimIds.lua",
@@ -94,7 +94,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/EnemyBrain.lua",
    "class": "ModuleScript",
-   "bytes": 97531
+   "bytes": 97619
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/EnemyConfig.lua",
@@ -199,7 +199,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/Keybinds.lua",
    "class": "ModuleScript",
-   "bytes": 9136
+   "bytes": 9320
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/LimbReach.lua",
@@ -244,7 +244,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/MenuKit.lua",
    "class": "ModuleScript",
-   "bytes": 19545
+   "bytes": 19581
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/MoveCore.lua",
@@ -350,6 +350,11 @@
    "path": "ReplicatedStorage/HorrorGame/Modules/SpellYokaiFx.lua",
    "class": "ModuleScript",
    "bytes": 33929
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/Stance.lua",
+   "class": "ModuleScript",
+   "bytes": 2961
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/TradeUI.lua",
@@ -554,7 +559,7 @@
   {
    "path": "ServerScriptService/QueueService.server.lua",
    "class": "Script",
-   "bytes": 14962
+   "bytes": 14989
   },
   {
    "path": "ServerScriptService/QuitGameHandler.server.lua",
@@ -600,6 +605,11 @@
    "path": "ServerScriptService/SpellYokai.lua",
    "class": "ModuleScript",
    "bytes": 20715
+  },
+  {
+   "path": "ServerScriptService/StanceServer.server.lua",
+   "class": "Script",
+   "bytes": 1338
   },
   {
    "path": "ServerScriptService/StarterItemsServer.server.lua",
@@ -649,7 +659,7 @@
   {
    "path": "ServerScriptService/WeaponServer.server.lua",
    "class": "Script",
-   "bytes": 23552
+   "bytes": 23874
   },
   {
    "path": "ServerScriptService/WeatherService.server.lua",
@@ -2199,7 +2209,7 @@
   {
    "path": "StarterGui/KickPromptGui.client.lua",
    "class": "LocalScript",
-   "bytes": 6128
+   "bytes": 6174
   },
   {
    "path": "StarterGui/LobbyGui/LobbyController.client.lua",
@@ -2229,7 +2239,7 @@
   {
    "path": "StarterGui/PickupClient.client.lua",
    "class": "LocalScript",
-   "bytes": 17026
+   "bytes": 17073
   },
   {
    "path": "StarterGui/WeaponHUDController.client.lua",
@@ -2239,7 +2249,7 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/AnimationController.client.lua",
    "class": "LocalScript",
-   "bytes": 20812
+   "bytes": 21129
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/BodyIKController.client.lua",
@@ -2284,7 +2294,7 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/MeleeController.client.lua",
    "class": "LocalScript",
-   "bytes": 44944
+   "bytes": 45495
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/ParryController.client.lua",
@@ -2299,17 +2309,22 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/RECameraController.client.lua",
    "class": "LocalScript",
-   "bytes": 34027
+   "bytes": 44964
+  },
+  {
+   "path": "StarterPlayer/StarterCharacterScripts/StanceClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 5639
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/VaultController.client.lua",
    "class": "LocalScript",
-   "bytes": 8091
+   "bytes": 8201
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/WeaponController.client.lua",
    "class": "LocalScript",
-   "bytes": 61230
+   "bytes": 62020
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/AllyClient.client.lua",
@@ -2334,7 +2349,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/BodyMotion.client.lua",
    "class": "LocalScript",
-   "bytes": 22865
+   "bytes": 30415
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/CampaignHud.client.lua",
@@ -2344,7 +2359,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/ChatTitles.client.lua",
    "class": "LocalScript",
-   "bytes": 2461
+   "bytes": 2522
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/CombatFeedback.client.lua",
@@ -2354,7 +2369,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/ControlsHud.client.lua",
    "class": "LocalScript",
-   "bytes": 7444
+   "bytes": 7545
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/CosmeticClient.client.lua",
@@ -2414,7 +2429,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/HandWork.client.lua",
    "class": "LocalScript",
-   "bytes": 39790
+   "bytes": 40217
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HarvestClient.client.lua",
@@ -2584,7 +2599,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/SpellClient.client.lua",
    "class": "LocalScript",
-   "bytes": 120493
+   "bytes": 121136
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/SquadClient.client.lua",
@@ -2604,7 +2619,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/TravelClient.client.lua",
    "class": "LocalScript",
-   "bytes": 26039
+   "bytes": 29054
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/TwoHandGrip.client.lua",
@@ -2649,7 +2664,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/WeaponWheel.client.lua",
    "class": "LocalScript",
-   "bytes": 16144
+   "bytes": 16237
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/Weather.client.lua",

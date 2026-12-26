@@ -41,9 +41,9 @@ R.SET = {
 	M4 = { name = "M4A1", description = "The Federation marines' 5.56 carbine. Easy to hold on target.", adsZoom = 1.5 },
 	Magnum44 = { name = "Model 29 .44", description = "A Federation pilot's own revolver. A Federation pilot's own revolver. A Federation pilot's own revolver. A Federation pilot's own revolver. A Federation pilot's own revolver. Six rounds of .44 Magnum. Stops almost anything." },
 	HuntingRifle = { name = "Howa M1500", description = "The police marksman's bolt rifle. Five rounds, a real scope, very long reach.", adsZoom = 4.2, reticle = "mil" },
-	CombatKnife = { name = "Type 89 Bayonet", description = "A Sakura soldier's bayonet, held in the hand. [X] to swing, hold [X] to drive it in." },
+	CombatKnife = { name = "Type 89 Bayonet", description = "A Sakura soldier's bayonet, held in the hand. [T] to swing, hold [T] to drive it in." },
 	FireAxe = { name = "Fire Brigade Axe", description = "A hook on one side, an edge on the other. Hits hard and cuts through two at once. Breaks sooner than a bar." },
-	Crowbar = { name = "Steel Bar", description = "A forged wrecking bar. [X] to swing, hold [X] for an overhead blow. Wears out with use." },
+	Crowbar = { name = "Steel Bar", description = "A forged wrecking bar. [T] to swing, hold [T] for an overhead blow. Wears out with use." },
 	ASVAL = { description = "The Union scouts' silent rifle. The silencer is the barrel. Heavy slow rounds: they hit harder than rifle ammo, nobody hears them, and they lose power far away.", reticle = "pso" },
 }
 
@@ -82,7 +82,7 @@ R.NEW = {
 		description = "The Great Nation's commando carbine. Short, light and good while running.",
 		damage = 10, fireRate = 6, range = 105, magazineSize = 30, reloadTime = 2.8, spread = 0.6, recoilPitch = 13, recoilYawMax = 0.3, adsZoom = 1.4,
 		reloadSoundId = id(9113104176), emptySoundId = id(9120094547) } },
-	Shovel = { from = "Crowbar", set = { name = "Field Shovel", icon = id(0), description = "A folding army shovel with a sharpened edge. [X] to swing, hold [X] to ring their bell.",
+	Shovel = { from = "Crowbar", set = { name = "Field Shovel", icon = id(0), description = "A folding army shovel with a sharpened edge. [T] to swing, hold [T] to ring their bell.",
 		meleeRank = 2, meleeLight = 12, meleeHeavy = 26, meleeStaggerLight = 0.25, meleeStaggerHeavy = 1, meleeCleave = 2, durability = 70, bladed = true, twoHanded = true } },
 	-- (Alex, Dec 24 09:47) two big guns and the oni's club
 	M95 = { from = "HuntingRifle", set = { twoHanded = true, name = "Barrett M95", weaponId = "M95", modelName = "TLN_M95", icon = id(0), hudIcon = id(0),
@@ -94,7 +94,7 @@ R.NEW = {
 		launcher = true, gripPosX = 0.36, gripPosZ = -0.12, damage = 190, blast = 20, fireRate = 0.5, range = 600, magazineSize = 1, reloadTime = 4.2, scope = false, adsZoom = 1.7, pumpAction = false, pumpAnimId = "",
 		recoilPitch = 30, recoilYawMax = 1.4, recoilBack = 0.26, ragdollForce = 70, heavy = true, critChance = 0, breakOpen = true,
 		fireSoundId = id(9118173988), hitMultipliers = { head = 1, upperTorso = 1, lowerTorso = 1 } } },
-	Kanabo = { from = "FireAxe", set = { name = "Kanabo", icon = id(0), description = "An iron-studded club from the castle. Slow. Whatever it hits stays hit. [X] to swing, hold [X] to flatten them.",
+	Kanabo = { from = "FireAxe", set = { name = "Kanabo", icon = id(0), description = "An iron-studded club from the castle. Slow. Whatever it hits stays hit. [T] to swing, hold [T] to flatten them.",
 		meleeRank = 4, meleeLight = 22, meleeHeavy = 56, meleeStaggerLight = 0.6, meleeStaggerHeavy = 1, meleeCleave = 5, meleeCleaveLight = 2, meleeCone = -0.1, meleeReach = 1, durability = 110, bladed = false, twoHanded = true } },
 	Ammo50 = { from = "Ammo308", set = { name = "12.7mm Rounds", icon = id(0), description = "Big rounds for the Barrett. Rare.", maxStack = 20 } },
 	Round84 = { from = "Ammo308", set = { name = "84mm Shell", icon = id(0), description = "One shot for the Carl Gustaf.", maxStack = 4 } },

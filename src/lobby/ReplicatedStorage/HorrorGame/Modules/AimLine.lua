@@ -10,6 +10,7 @@
 -- Used by WeaponController (each shot) and CrosshairController (each frame).
 local AimLine = {}
 
+local Stance = require(script.Parent:WaitForChild("Stance"))
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -19,15 +20,14 @@ local BLOCK_SLACK = 1.5 -- studs short of the aim point before the gun counts as
 function AimLine.origin(char)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	if not root then return nil end
-	local crouch = (_G.IS_CROUCHING == true) and -0.7 or 0
-	return (root.CFrame * CFrame.new(0.75, 1.25 + crouch, -1.0)).Position
+	return root.CFrame * ((Stance.MUZZLE[_G.STANCE or 0] or Stance.MUZZLE[0]) + Vector3.new((_G.LEAN or 0) * Stance.LEAN, -math.abs(_G.LEAN or 0) * Stance.LEAN_DIP, 0))
 end
 
 -- returns origin, shotDir, hit (RaycastResult or nil), aimPoint, blocked (RaycastResult or nil)
 function AimLine.solve(char, camCF, dir, range)
 	local camPos = camCF.Position
 	local origin = AimLine.origin(char) or camPos
-	params.FilterDescendantsInstances = { char }
+	params.FilterDescendantsInstances = Stance.boxes({ char }, char)
 	local start = camPos + dir * math.max(0, (origin - camPos):Dot(dir))
 	local camHit = workspace:Raycast(start, dir * range, params)
 	local aimPoint = camHit and camHit.Position or (start + dir * range)
@@ -46,3 +46,7 @@ function AimLine.solve(char, camCF, dir, range)
 end
 
 return AimLine
+
+-- (stance 1) Dec 26 2026
+
+-- (lean 1) Dec 26 2026

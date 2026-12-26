@@ -462,20 +462,29 @@ local function tryCast(id)
 	return true
 end
 
+-- (Dec 26 2026) the cards are there whenever you come in; the key puts them away for as long as you play here
+local barOn, barAt = true, os.clock()
+local barHint = K.text(gui, "", { size = 12, color = C.DIM, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(320, 14), z = 2 })
+barHint.Name, barHint.AnchorPoint, barHint.Position, barHint.TextTransparency = "SpellBarHint", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -4), 0.35
+local function barLine()
+	local war = workspace:GetAttribute("MatchMode") == "War"
+	local on = row.Visible
+	barHint.Text = "Press " .. Keybinds.label("SpellBar") .. (on and " to hide spells" or " to show spells")
+	barHint.Visible = not war and (on or os.clock() - barAt < 7)
+end
 UIS.InputBegan:Connect(function(input, gp) -- the bar on or off, straight from the game
 	if gp or not Keybinds.is(input, "SpellBar") or menusOpen() then return end
 	local on = not row.Visible
 	row.Visible = on
-	if type(_G.TLN_SETTINGS) == "table" then
-		_G.TLN_SETTINGS.ShowSpells = on
-		if _G.TLN_SaveSettings then pcall(_G.TLN_SaveSettings) end
-	end
+	barOn, barAt = on, os.clock()
+	barLine()
 	showToast(on and "Spell bar on" or ("Spell bar off   \u{00B7}   " .. Keybinds.label("SpellBar") .. " brings it back"))
 end)
 task.spawn(function() -- what you chose last time
 	while true do
 		local set = _G.TLN_SETTINGS
-		if type(set) == "table" and type(set.ShowSpells) == "boolean" then row.Visible = set.ShowSpells end
+		if barOn ~= nil then row.Visible = barOn end
+		barLine()
 		task.wait(1)
 	end
 end)
@@ -533,7 +542,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if hudAcc < HUD_STEP then return end
 	hudAcc = 0
 	local char = hudOk()
-	gui.Enabled = char ~= nil and not menusOpen() and _G.IS_ADS ~= true
+	gui.Enabled = char ~= nil and not menusOpen() and _G.IS_ADS ~= true and _G.SCOPE_VIEW ~= true and _G.VEHICLE_CREW == nil
 	if not gui.Enabled then ultHold = nil end
 	if not gui.Enabled then return end
 	local vp = workspace.CurrentCamera.ViewportSize
@@ -2545,3 +2554,5 @@ end)
 -- (road 1) Dec 24 2026: the Highway's notes and endings
 
 -- (gear 1) Dec 26 2026
+
+-- (bar 1) Dec 26 2026

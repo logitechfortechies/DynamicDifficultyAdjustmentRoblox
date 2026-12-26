@@ -33,8 +33,8 @@ local padsFolder = workspace:WaitForChild("Lobby"):WaitForChild("QueuePads")
 
 local FULL_COUNTDOWN = 5    -- seconds left once the squad is full
 local DEPART_DELAY   = 1.6  -- a circle pad: clients fade to their loading screen
-local CONVOY_ROLL    = 1.6  -- a convoy: seconds after boarding before it pulls away
-local CONVOY_DELAY   = 5.2  -- ...and before the teleport (clients watch it leave)
+local CONVOY_ROLL    = 2.9  -- a convoy: seconds after boarding before it pulls away
+local CONVOY_DELAY   = 7.0  -- ...and before the teleport (clients watch it leave)
 local RETRY_COOLDOWN = 6    -- after a failed departure
 local HEIGHT         = 7    -- how far above a circle pad you still count as standing on it
 local ROOKIE_COUNTDOWN = 8  -- seconds, when everyone in the squad has never raided
@@ -367,3 +367,5 @@ Players.PlayerRemoving:Connect(function(p) lastDeploy[p] = nil end)
 print("[QueueService] Active - " .. #padsFolder:GetChildren() .. " pads")
 
 -- (trucks 1) Dec 24 2026
+
+-- (engine 1) Dec 26 2026

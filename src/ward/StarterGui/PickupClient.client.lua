@@ -333,7 +333,7 @@ UserInputService.InputBegan:Connect(function(inp, gp)
     if Keybinds.is(inp, "Heal") then
         if _G.MENU_OPEN or _G.OVERLAY_OPEN or _G.FIELD_MENU_OPEN or (_G.IsLobbyHubOpen and _G.IsLobbyHubOpen()) then return end
         useFirstHealItem()
-    elseif Keybinds.is(inp, "Interact") then
+    elseif Keybinds.is(inp, "Interact") and _G.IS_ADS ~= true then
         if _G.INVENTORY_OPEN == true and not _G.OVERLAY_OPEN and not _G.FIELD_MENU_OPEN then
             useItem(_G.SelectedInventorySlot or 1)
         end
@@ -485,3 +485,5 @@ do
         end
     end)
 end
+
+-- (lean 1) Dec 26 2026

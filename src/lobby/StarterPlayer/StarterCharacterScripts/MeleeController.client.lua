@@ -316,6 +316,7 @@ local function blocked()
 		or player:GetAttribute("IsGrabbed") == true
 		or _G.IS_GRABBED == true or _G.IS_KICKING == true
 		or _G.ITEM_HELD ~= nil -- something from the wheel is in the hands (ItemHands)
+		or _G.STANCE == 2 or os.clock() < (_G.STANCE_LOCK or 0) -- no blows from the ground
 		or os.clock() < stunnedUntil
 end
 
@@ -437,6 +438,7 @@ local function perform(kind)
 		return
 	end
 	pending = nil
+	if (_G.STANCE or 0) == 1 and _G.StandUp then _G.StandUp() end
 	local armed = hasMelee()
 	if kind ~= "push" and now < counterUntil then
 		-- straight after a parry: any attack is the riposte
@@ -609,6 +611,7 @@ end
 local function charge()
 	stopWindup()
 	if blocked() or os.clock() < busyUntil then return end
+	if (_G.STANCE or 0) == 1 and _G.StandUp then _G.StandUp() end
 	busyUntil = os.clock() + COOLDOWN.charge
 	local target, fwd = lockTarget()
 	local dir = towards(target, fwd)
@@ -807,6 +810,10 @@ UserInputService.InputBegan:Connect(function(input, gp)
 	local ut = input.UserInputType
 	if (ut == Enum.UserInputType.MouseButton1 or ut == Enum.UserInputType.MouseButton2) and mouseMelee() then
 		if player:GetAttribute("Holding") == true then throwHeld() return end
+		if ut == Enum.UserInputType.MouseButton2 then -- bare hands: this button only turns the view (RECameraController), the shove has its own key
+			local d = player:GetAttribute("MeleeDrawn")
+			if d == nil or d == "Fists" then return end
+		end
 		if ut == Enum.UserInputType.MouseButton1 then
 			lmbStart = os.clock()
 		elseif _G.IS_SPRINTING == true and not blocked() and os.clock() >= busyUntil then
@@ -955,7 +962,7 @@ local function wantStance()
 	local d = player:GetAttribute("MeleeDrawn")
 	local drawnWeapon = d ~= nil and d ~= "Fists"
 	if not drawnWeapon and os.clock() - lastAttackAt > STANCE_HOLD then return nil end
-	if _G.EQUIPPED_WEAPON_SLOT ~= nil or _G.IS_SPRINTING == true or _G.IS_CROUCHING == true then return nil end
+	if _G.EQUIPPED_WEAPON_SLOT ~= nil or _G.IS_SPRINTING == true or _G.STANCE == 2 then return nil end
 	if player:GetAttribute("Holding") == true or humanoid.Sit or blocked() then return nil end
 	if lastArmed or drawnWeapon then
 		local c = weaponClass()
@@ -990,7 +997,7 @@ if parrySuccess then
 	table.insert(conns, parrySuccess.OnClientEvent:Connect(function()
 		counterUntil = os.clock() + COUNTER_WINDOW
 		busyUntil = math.min(busyUntil, os.clock())
-		flash(mouseMelee() and "[LMB]  COUNTER" or Keybinds.fmt("[X]  COUNTER"), HEAT_BLUE)
+		flash(mouseMelee() and "[LMB]  COUNTER" or Keybinds.fmt("[T]  COUNTER"), HEAT_BLUE)
 	end))
 end
 
@@ -1014,3 +1021,11 @@ end)
 -- (no heat 1) Dec 26 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026
+
+-- (stance 2) Dec 26 2026
+
+-- (melee 1) Dec 26 2026
+
+-- (menu 1) Dec 26 2026

@@ -147,6 +147,12 @@ local bobTime      = 0
 local swayAccum    = 0
 local swayRoll     = 0
 local isCrouching  = false
+-- (Dec 26 2026) three stances: standing, crouched (on a knee), lying down. Module Stance has the numbers, StanceClient the legs, BodyMotion the rest
+local Stance       = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Stance"))
+local stance, eyeOffset, eyeAhead = 0, 0, 0.0
+local downAt = nil                      -- from the feet to the belly: over the knee
+local standNext = false                 -- on the way from the belly to the feet
+_G.STANCE, _G.STANCE_LOCK = 0, 0
 local isSprinting  = false
 local heatLean     = 0
 local sprintHeld   = false -- the key is down: running starts again by itself after a shot
@@ -251,7 +257,9 @@ local function moveGears()
     if up < 1 then limit *= up up = 1 end             -- WAR: heavy gear, a ration
     if _G.LEG_HURT then limit *= _G.LEG_HURT end                   -- a broken leg (BodyHud)
     if _G.IS_INJURED == true then limit *= 0.9 end                 -- limping
-    return CFG.WalkSpeed * up, CFG.SprintSpeed * up, CFG.CrouchWalk, limit
+    if stance == 2 and _G.IS_ADS == true then limit *= 0.5 end
+    if os.clock() < (_G.STANCE_LOCK or 0) then limit *= 0.12 end    -- getting down or up
+    return CFG.WalkSpeed * up, CFG.SprintSpeed * up, stance == 2 and Stance.SPEED[2] or CFG.CrouchWalk, limit
 end
 
 -- landing: you lose some of your run, the camera dips, and you can't bounce straight up again
@@ -276,6 +284,124 @@ humanoid.StateChanged:Connect(function(_, new)
     end
 end)
 
+-- lying down ------------------------------------------------------------------
+-- (Dec 26 2026) aiming: [Q] and [E] take head and gun out to the left or right, round a corner. Everybody sees it (StanceClient, BodyMotion), and the
+-- rounds leave from there (AimLine). Both keys mean something else as soon as you stop aiming.
+local lean, PPS, promptsOff = 0, game:GetService("ProximityPromptService"), false
+_G.LEAN, _G.LEAN_KEY = 0, 0
+local leanParams = RaycastParams.new()
+leanParams.FilterType, leanParams.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local function leanStep(dt, inSeat)
+	local aims = _G.IS_ADS == true and not inSeat and _G.MOUNTED_GUN == nil
+	if aims and not promptsOff and PPS.Enabled then promptsOff, PPS.Enabled = true, false -- [E] picks nothing up now
+	elseif not aims and promptsOff then promptsOff, PPS.Enabled = false, true end
+	local want = 0
+	if aims and stance < 2 and UserInputService:GetFocusedTextBox() == nil and _G.MENU_OPEN ~= true then
+		want = (UserInputService:IsKeyDown(Enum.KeyCode.E) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.Q) and 1 or 0)
+	end
+	local room = 1
+	if want ~= 0 then -- not into a wall
+		leanParams.FilterDescendantsInstances = { character }
+		local from = rootPart.Position + Vector3.new(0, 1.4 + eyeOffset, 0)
+		local dir = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(Vector3.new(want, 0, 0))
+		local hit = workspace:Spherecast(from, 0.3, dir * (Stance.LEAN + 0.35), leanParams)
+		if hit then room = math.clamp((hit.Distance - 0.35) / Stance.LEAN, 0, 1) end
+	end
+	lean += (want * room - lean) * math.min(1, dt * 9)
+	if want == 0 and math.abs(lean) < 0.004 then lean = 0 end
+	_G.LEAN, _G.LEAN_KEY = lean, room > 0.3 and want or 0
+end
+local lookHold = nil
+local function bareHands()
+	local d = player:GetAttribute("MeleeDrawn")
+	return _G.EQUIPPED_WEAPON_SLOT == nil and _G.ITEM_HELD == nil and _G.MOUNTED_GUN == nil and _G.GLASS_ZOOM == nil and (d == nil or d == "Fists") and player:GetAttribute("Holding") ~= true and not humanoid.SeatPart
+end
+local lowParams = RaycastParams.new()
+lowParams.FilterType, lowParams.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local lowOverlap = OverlapParams.new()
+lowOverlap.FilterType, lowOverlap.RespectCanCollide, lowOverlap.MaxParts = Enum.RaycastFilterType.Exclude, true, 1
+local lowAt = 0
+local function lowIgnore()
+	if os.clock() < lowAt then return end
+	lowAt = os.clock() + 0.5
+	local ig = { character }
+	for _, n in ipairs({ "Enemies", "Allies", "Neutrals", "Items", "DroppedBags" }) do ig[#ig + 1] = workspace:FindFirstChild(n) end
+	for _, p in ipairs(Players:GetPlayers()) do if p ~= player and p.Character then ig[#ig + 1] = p.Character end end
+	lowParams.FilterDescendantsInstances, lowOverlap.FilterDescendantsInstances = ig, ig
+end
+local BODY = Vector3.new(1.5, 0.5, 5.0) -- somebody flat on the ground, a little over it: kerbs and rubble are crawled over
+local function lowBox(y) -- where that body would be, looking that way
+	local up = rootPart.Size.Y * 0.5 + humanoid.HipHeight - 1.15
+	return CFrame.new(rootPart.Position) * CFrame.Angles(0, y, 0) * CFrame.new(0, -up, 0.7)
+end
+local function roomToLie()
+	lowIgnore()
+	if #workspace:GetPartBoundsInBox(lowBox(bodyYaw), BODY, lowOverlap) > 0 then return false end
+	local feet = rootPart.Position.Y - rootPart.Size.Y * 0.5 - humanoid.HipHeight
+	for _, z in ipairs({ -1.4, 2.8 }) do -- ground under the chest and under the feet
+		local p = CFrame.new(rootPart.Position) * CFrame.Angles(0, bodyYaw, 0) * Vector3.new(0, 0, z)
+		local hit = workspace:Raycast(Vector3.new(p.X, feet + 2, p.Z), Vector3.new(0, -4, 0), lowParams)
+		if not hit or math.abs(hit.Position.Y - feet) > 1.5 then return false end
+	end
+	return true
+end
+local function noRoom()
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("NoRoom") then return end
+	local g = Instance.new("ScreenGui") g.Name, g.ResetOnSpawn, g.DisplayOrder = "NoRoom", false, 20
+	local t = Instance.new("TextLabel")
+	t.AnchorPoint, t.Position, t.Size, t.BackgroundTransparency = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 0.84), UDim2.fromOffset(420, 26), 1
+	t.FontFace, t.TextSize, t.TextColor3, t.TextStrokeTransparency = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium), 18, Color3.fromRGB(232, 224, 210), 0.5
+	t.Text, t.Parent, g.Parent = "NO ROOM TO LIE DOWN HERE", g, pg
+	game:GetService("TweenService"):Create(t, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.9), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	game:GetService("Debris"):AddItem(g, 1.5)
+end
+local function setStance(n, thrown) -- thrown: a seat, a fall, a grab: out of it at once
+	if n == stance then return true end
+	local now = os.clock()
+	if not thrown then
+		if now < (_G.STANCE_LOCK or 0) or humanoid.Health <= 0 or humanoid.SeatPart or _G.IS_VAULTING == true or _G.HAND_LOCK == true or _G.IS_KICKING == true then return false end
+		if n == 2 then
+			if airSince or not roomToLie() then noRoom() return false end
+		end
+	end
+	local was = stance
+	stance = n
+	isCrouching = n > 0
+	isSprinting = false
+	_G.STANCE, _G.IS_CROUCHING = n, isCrouching
+	if (n == 2 or was == 2) and not thrown then
+		local t = n == 2 and Stance.DOWN or Stance.UP
+		_G.STANCE_LOCK = now + t
+		if _G.HANDS_WAIT then _G.HANDS_WAIT(t * 0.92) end -- the hands are on the ground: no shooting, no aiming
+		if _G.IS_AIMING == true and _G.IS_RELOADING ~= true and _G.CancelWeaponActions then _G.CancelWeaponActions() end
+	elseif thrown then
+		_G.STANCE_LOCK = 0
+		standNext = false
+	end
+	if n == 0 then humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true) end
+	return true
+end
+_G.StandUp = function() if stance == 1 then setStance(0) end end -- MeleeController
+local function stanceStep(now, inSeat)
+	if stance > 0 and humanoid:GetStateEnabled(Enum.HumanoidStateType.Jumping) then humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false) end
+	if stance > 0 and (inSeat or _G.MENU_OPEN == true or _G.IS_VAULTING == true or character:GetAttribute("Downed") == true or character:GetAttribute("IsGrabbed") == true or _G.IS_GRABBED == true
+		or humanoid.Health <= 0 or (airSince and now - airSince > (stance == 2 and 0.5 or 0.32)) or stance == 2 and _G.IS_KICKING == true) then
+		setStance(0, true)
+	end
+	if downAt and now >= downAt then
+		downAt = nil
+		if stance == 1 then setStance(2) end
+	end
+	if standNext and stance == 1 and now >= (_G.STANCE_LOCK or 0) then standNext = false setStance(0) end
+end
+-- crawling: a wall stops the head or the feet, not only the middle of the body
+local function crawlFree(dx, dz)
+	if dx * dx + dz * dz < 0.01 then return true end
+	lowIgnore()
+	return workspace:Blockcast(lowBox(bodyYaw), BODY, Vector3.new(dx, 0, dz).Unit * 0.45, lowParams) == nil
+end
+
 UserInputService.InputChanged:Connect(function(inp)
     if inp.UserInputType == Enum.UserInputType.MouseMovement then
         if _G.WEAPON_WHEEL_OPEN == true then return end -- picking on the weapon wheel (WeaponWheel): the view holds still
@@ -291,25 +417,51 @@ UserInputService.InputChanged:Connect(function(inp)
 end)
 
 UserInputService.InputBegan:Connect(function(inp, gp)
+    if inp.UserInputType == Enum.UserInputType.MouseButton2 and not isCursorUnlocked and not gp and bareHands() then
+        lookHold = true -- the body goes round with the view
+        return
+    end
     if inp.UserInputType == Enum.UserInputType.MouseButton2 and isCursorUnlocked then
         isRightMouseCamera = true
         applyMouseMode()
         return
     end
 
+    -- the jump key gets you up (the default jump action has it already: "game processed")
+    if (inp.KeyCode == Enum.KeyCode.Space or inp.KeyCode == Enum.KeyCode.ButtonA) and stance > 0 and not UserInputService:GetFocusedTextBox() and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true then
+        if stance == 2 then standNext = setStance(1) else setStance(0) end
+    end
     if gp then return end
+    if _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true then return end
     if Keybinds.is(inp, "Crouch") and _G.VEHICLE_CREW == nil then
-        isCrouching = not isCrouching
-        _G.IS_CROUCHING = isCrouching
-        isSprinting = false
+        standNext, downAt = false, nil
+        setStance(stance == 1 and 0 or 1)
         applyCurrentMoveSpeed()
+    end
+    if Keybinds.is(inp, "Prone") and _G.VEHICLE_CREW == nil and not humanoid.SeatPart then
+        standNext = false
+        if stance == 2 then
+            standNext = setStance(1) -- all the way up again
+        elseif downAt then
+            downAt = nil
+        elseif stance == 1 then
+            setStance(2)
+        elseif airSince or not roomToLie() then
+            noRoom()
+        elseif setStance(1) then
+            downAt = os.clock() + 0.2
+        end
     end
     if Keybinds.is(inp, "Sprint") then
         sprintHeld = true
+        if stance > 0 and _G.IS_ADS ~= true then -- up and away
+            if stance == 2 then standNext = setStance(1) else setStance(0) end
+        end
         if not isCrouching and not _G.SPRINT_BLOCKED and _G.IS_ADS ~= true then isSprinting = true; applyCurrentMoveSpeed() end
     end
 end)
 UserInputService.InputEnded:Connect(function(inp)
+    if inp.UserInputType == Enum.UserInputType.MouseButton2 then lookHold = nil end
     if inp.UserInputType == Enum.UserInputType.MouseButton2 and isCursorUnlocked then
         isRightMouseCamera = false
         applyMouseMode()
@@ -417,6 +569,16 @@ local function setBodyYaw(targetYaw, alpha)
     while diff >  math.pi do diff -= math.pi * 2 end
     while diff < -math.pi do diff += math.pi * 2 end
     if math.abs(diff) < 0.0005 then return end
+    if stance == 2 then -- on the belly you work yourself round, and not through a wall
+        alpha *= 0.3
+        local step = math.clamp(diff * alpha, -0.045, 0.045)
+        lowIgnore()
+        if math.abs(diff) > 0.04 and #workspace:GetPartBoundsInBox(lowBox(bodyYaw + step * 2), BODY, lowOverlap) > 0 and #workspace:GetPartBoundsInBox(lowBox(bodyYaw), BODY, lowOverlap) == 0 then return end
+        bodyYaw += step
+        bodyOrientation.Enabled = true
+        bodyOrientation.CFrame = CFrame.Angles(0, bodyYaw, 0)
+        return
+    end
 
     bodyYaw = bodyYaw + diff * alpha
     bodyOrientation.Enabled = true
@@ -512,7 +674,7 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     local a = UserInputService:IsKeyDown(Enum.KeyCode.A)
     local d = UserInputService:IsKeyDown(Enum.KeyCode.D)
     -- full-screen menus (map / files / safe dial / shop / inspect) hold the character still
-    if _G.OVERLAY_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.HARVESTING == true or _G.HAND_LOCK == true then w, s, a, d = false, false, false, false end
+    if UserInputService:GetFocusedTextBox() ~= nil or _G.OVERLAY_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.HARVESTING == true or _G.HAND_LOCK == true then w, s, a, d = false, false, false, false end
     local ix = (d and 1 or 0) - (a and 1 or 0)
     local iz = (s and 1 or 0) - (w and 1 or 0)
     local isMoving = math.abs(ix) > 0 or math.abs(iz) > 0
@@ -525,8 +687,14 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
         if dc.HeightY   then CFG.HeightY   = dc.HeightY   end
     end
 
-    crouchOffset = crouchOffset + ((isCrouching and CFG.CrouchHeight or 0) - crouchOffset)
-                   * math.min(dt * CFG.CrouchSpeed, 1)
+    stanceStep(os.clock(), vSeat ~= nil or humanoid.SeatPart ~= nil)
+    leanStep(dt, vSeat ~= nil or humanoid.SeatPart ~= nil)
+    do
+        local k = math.min(dt * ((stance == 2 or os.clock() < (_G.STANCE_LOCK or 0)) and 5.2 or CFG.CrouchSpeed), 1)
+        crouchOffset += (Stance.CAMERA[stance] - crouchOffset) * k
+        eyeOffset += (Stance.EYE[stance] - eyeOffset) * k
+        eyeAhead += ((stance == 2 and Stance.AHEAD or 0) - eyeAhead) * k
+    end
 
     local isAiming = _G.IS_AIMING == true
     local vel = rootPart.AssemblyLinearVelocity
@@ -580,6 +748,8 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     local wantResp = (_G.IS_AIMING == true) and 60 or 35
     if wantResp ~= bodyResp then bodyResp = wantResp; bodyOrientation.Responsiveness = wantResp end
 
+    if lookHold and not bareHands() then lookHold = nil end
+    local goYaw = yaw
     local lastBodyYaw = bodyYaw
     if vSeat then
         -- in a vehicle: leave the body and the humanoid alone (see the vehicle camera notes)
@@ -588,15 +758,16 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     else
         local wishX, wishZ = 0, 0
         if isMoving then
-            local wd = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(Vector3.new(ix, 0, iz))
+            local wd = CFrame.Angles(0, goYaw, 0):VectorToWorldSpace(Vector3.new(ix, 0, iz))
             wishX, wishZ = wd.X, wd.Z
         elseif _G.HAND_LOCK == true and typeof(_G.HAND_STEP) == "Vector3" then
             wishX, wishZ = _G.HAND_STEP.X, _G.HAND_STEP.Z -- stepping up to what the hands have to reach (HandWork)
         end
+        if stance == 2 and (wishX ~= 0 or wishZ ~= 0) and not crawlFree(wishX, wishZ) then wishX, wishZ = 0, 0 end
         local walk, sprint, crouch, limit = moveGears()
         local dirX, dirZ, share, cap = MoveCore.step(move, dt, {
             now = os.clock(), dirX = wishX, dirZ = wishZ,
-            faceYaw = _G.MELEE_FACE_YAW or yaw,
+            faceYaw = _G.MELEE_FACE_YAW or goYaw,
             walk = walk, sprint = sprint, crouch = crouch,
             sprinting = isSprinting, crouching = isCrouching, limit = limit,
             real = humanoid.FloorMaterial ~= Enum.Material.Air and realSpeed or nil,
@@ -618,11 +789,13 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
             setBodyYaw(math.atan2(-hx, -hz), math.min(dt * 12, 1))
         elseif isMoving then
             -- aiming: the body (and the gun) follow the crosshair twice as tightly
-            setBodyYaw(yaw, math.min(dt * (_G.IS_AIMING == true and 16 or 8), 1))
+            setBodyYaw(goYaw, math.min(dt * (_G.IS_AIMING == true and 16 or 8), 1))
         elseif type(_G.FACE_YAW) == "number" then
             setBodyYaw(_G.FACE_YAW, math.min(dt * 12, 1)) -- facing something (harvesting a body)
         elseif _G.IS_AIMING == true then
             setBodyYaw(yaw, math.min(dt * 18, 1))
+        elseif lookHold or (isRightMouseCamera and bareHands()) then
+            setBodyYaw(yaw, math.min(dt * 13, 1))
         else
             bodyOrientation.Enabled = false
         end
@@ -680,13 +853,15 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
         desired = pivot + camRot:VectorToWorldSpace(Vector3.new(shoulderX, 0, pullbackZ))
         final   = easeCollision(dt, pivot, desired, getCamPos(pivot, desired))
     end
+    if lean ~= 0 and not vSeat then final += camRot.RightVector * (lean * Stance.LEAN * 0.8) - Vector3.new(0, math.abs(lean) * Stance.LEAN_DIP, 0) end
     -- a scoped gun being aimed: the camera goes into your eye, your body and the gun step out of the way
     local eyeWant = (_G.IS_ADS == true and (_G.WEAPON_SCOPE == true or _G.WEAPON_SIGHT ~= nil) and not vSeat) and 1 or 0
     eyeT = math.clamp(eyeT + (eyeWant == 1 and up or -down), 0, 1)
     local eyeA = easeInOut(eyeT)
     _G.EYE_ALPHA = eyeA -- SightView, ScopeView
     if eyeA > 0 then
-        local eye = Vector3.new(rootPos.X, pivot.Y - CFG.HeightY + 1.55, rootPos.Z) + camRot:VectorToWorldSpace(Vector3.new(0, 0.05, -0.55))
+        local eye = Vector3.new(rootPos.X, pivot.Y - CFG.HeightY - crouchOffset + eyeOffset + 1.55, rootPos.Z) + Vector3.new(-math.sin(bodyYaw), 0, -math.cos(bodyYaw)) * eyeAhead + camRot:VectorToWorldSpace(Vector3.new(0, 0.05, -0.55))
+        if lean ~= 0 then eye += Vector3.new(math.cos(yaw), 0, -math.sin(yaw)) * (lean * Stance.LEAN) - Vector3.new(0, math.abs(lean) * Stance.LEAN_DIP, 0) end
         final = final:Lerp(eye, eyeA)
     end
     -- you and the gun on your shoulder step out of the way while the lens goes past, and come back on the way out
@@ -704,11 +879,14 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
 
     camera.CFrame = CFrame.new(final, final + fwd)
         * CFrame.new(bobX + sx, bobY + sy, recoilBack)
-        * CFrame.Angles(0, 0, swayRoll + bobRoll + recoilRoll)
+        * CFrame.Angles(0, 0, swayRoll + bobRoll + recoilRoll - lean * math.rad(Stance.LEAN_ROLL) * (0.35 + 0.65 * eyeA))
         * shakeNow(os.clock())
 end)
 
 humanoid.Died:Connect(function()
+    _G.STANCE, _G.IS_CROUCHING, _G.STANCE_LOCK = 0, false, 0
+    _G.LEAN, _G.LEAN_KEY = 0, 0
+    if promptsOff then promptsOff, PPS.Enabled = false, true end
     camera.FieldOfView = Cine.rest()
     _G.IS_ADS = false
     _G.ADS_ALPHA = 0
@@ -747,3 +925,19 @@ end)
 -- (tanks 1) Dec 26 2026
 
 -- (feel 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026
+
+-- (stance 2) Dec 26 2026
+
+-- (chat 1) Dec 26 2026
+
+-- (lean 1) Dec 26 2026
+
+-- (melee 1) Dec 26 2026
+
+-- (menu 1) Dec 26 2026
+
+-- (menu 2) Dec 26 2026
+
+-- (look 1) Dec 26 2026

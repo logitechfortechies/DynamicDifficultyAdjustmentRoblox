@@ -23,6 +23,7 @@ local function titleOf(p)
 	if rank ~= "" then return nice(rank), RANK[rank:upper()] or RANK.SURVIVOR end
 	return nil
 end
+_G.TLN_TitleOf = titleOf -- WarChat
 local function speaker(msg)
 	local src = msg.TextSource
 	return src and Players:GetPlayerByUserId(src.UserId)
@@ -50,3 +51,5 @@ TCS.OnBubbleAdded = function(msg)
 	props.TextColor3, props.BackgroundColor3, props.BackgroundTransparency = YELLOW, Color3.fromRGB(20, 20, 22), 0.15
 	return props
 end
+
+-- (chat 1) Dec 26 2026

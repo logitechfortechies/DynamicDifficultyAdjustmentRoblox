@@ -661,10 +661,11 @@ function Soldier:canSee(t, from)
 	return false
 end
 -- crouching, lying down or the Great Nation's perk: you are noticed later (character attribute SeenShare), but not while you shoot
+local Stance = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("Stance"))
 local function seenShare(t)
 	if (tonumber(t:GetAttribute("SmokeUntil")) or 0) > workspace:GetServerTimeNow() then return 0.12 end
-	local k = tonumber(t:GetAttribute("SeenShare"))
-	if not k or workspace:GetServerTimeNow() - (tonumber(t:GetAttribute("ShotAt")) or 0) < 3 then return 1 end
+	local k = (tonumber(t:GetAttribute("SeenShare")) or 1) * Stance.share(t, Stance.SEEN)
+	if k >= 1 or workspace:GetServerTimeNow() - (tonumber(t:GetAttribute("ShotAt")) or 0) < 3 then return 1 end
 	return k
 end
 function Soldier:targets()
@@ -1631,3 +1632,5 @@ function SB.squad(o)
 end
 _G.TLN_SB = SB
 return SB
+
+-- (stance 1) Dec 26 2026

@@ -332,7 +332,7 @@ end
 local downAt = nil
 UIS.InputBegan:Connect(function(input, gp)
 	if gp or not Keybinds.is(input, "WeaponCycle") then return end
-	if not canUse() then return end
+	if _G.IS_ADS == true or not canUse() then return end -- aiming: this key leans (RECameraController)
 	downAt = os.clock()
 end)
 UIS.InputEnded:Connect(function(input)
@@ -357,3 +357,5 @@ end)
 -- (wheel 1) Dec 25 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (lean 1) Dec 26 2026

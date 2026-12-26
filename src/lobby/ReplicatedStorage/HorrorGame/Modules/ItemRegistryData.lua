@@ -12,13 +12,13 @@ return {
 		canCraft     = true,
 	},
 
-	-- Melee (MeleeServer / MeleeController). [X] light swing, hold [X] heavy.
+	-- Melee (MeleeServer / MeleeController). [T] light swing, hold [T] heavy.
 	-- Damage per hit, stagger chance per hit, how many zombies one swing can
 	-- hit (cleave), and how many hits before it breaks (durability).
 	Crowbar = {
 		icon         = "rbxassetid://135122824653817",
 		name         = "Crowbar",
-		description  = "Heavy steel bar. [X] to swing, hold [X] for an overhead blow. Wears out with use.",
+		description  = "Heavy steel bar. [T] to swing, hold [T] for an overhead blow. Wears out with use.",
 		stackable    = false,
 		canHeal      = false,
 		isMelee      = true,
@@ -51,7 +51,7 @@ return {
 	CombatKnife = {
 		icon         = "rbxassetid://139730414606399",
 		name         = "Bowie Knife",
-		description  = "A heavy clip-point knife. Weak, but it lasts - only used when you carry nothing better. [X] to slash, hold [X] to stab.",
+		description  = "A heavy clip-point knife. Weak, but it lasts - only used when you carry nothing better. [T] to slash, hold [T] to stab.",
 		stackable    = false,
 		canHeal      = false,
 		isMelee      = true,

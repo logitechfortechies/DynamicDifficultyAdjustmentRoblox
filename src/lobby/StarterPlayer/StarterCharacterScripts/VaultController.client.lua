@@ -49,6 +49,7 @@ local function blocked()
 		or _G.IS_GRABBED == true or _G.IS_KICKING == true or _G.HEAT_ACTION == true
 		or _G.MENU_OPEN == true or _G.HUB_OPEN == true or _G.INVENTORY_OPEN == true
 		or humanoid.FloorMaterial == Enum.Material.Air
+		or _G.STANCE == 2 or os.clock() < (_G.STANCE_LOCK or 0) -- first up on your feet
 		or humanoid.Sit == true or humanoid.SeatPart ~= nil -- Space in a vehicle seat gets you out, never vaults (Dec 11)
 end
 
@@ -211,3 +212,5 @@ end)
 character.AncestryChanged:Connect(function()
 	if not character.Parent then _G.IS_VAULTING = nil end
 end)
+
+-- (stance 1) Dec 26 2026

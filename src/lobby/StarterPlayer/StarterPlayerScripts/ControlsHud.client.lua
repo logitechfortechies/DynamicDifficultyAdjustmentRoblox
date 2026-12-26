@@ -28,11 +28,11 @@ local C = H.C
 -- "#Action" = that action's current key (Keybinds); anything else is a fixed key
 local SETS = {
 	gun = { title = "GUN", rows = {
-		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#WeaponCycle", "Next weapon  \u{00B7}  hold: all your gear" },
+		{ "LMB", "Shoot" }, { "RMB", "Aim  \u{00B7}  with Q / E: lean" }, { "#Reload", "Reload" }, { "#WeaponCycle", "Next weapon  \u{00B7}  hold: all your gear" },
 		{ "#Melee", "Quick melee" }, { "#Parry", "Parry" },
 	} },
 	melee = { title = "MELEE", rows = {
-		{ "LMB", "Hit  \u{00B7}  hold: hit hard" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
+		{ "LMB", "Hit  \u{00B7}  hold: hit hard" }, { "#Shove", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
 		{ "#Grab", "Grab / throw" }, { "#Interact", "Kick one that stumbles" },
 		{ "#WeaponCycle", "Next weapon  \u{00B7}  hold: all your gear" },
 	} },
@@ -43,7 +43,7 @@ local SETS = {
 		{ "#OpsHub", "Ops Hub  \u{00B7}  deploy, stash, shop" }, { "#Interact", "Talk / interact" }, { "#FreeCursor", "Free the cursor" }, { "1-8", "Draw a weapon (range)" },
 	} },
 }
-local GENERAL_WARD = { { "#Sprint", "Sprint" }, { "#Crouch", "Crouch (quiet)" }, { "#Vault", "Vault / climb" }, { "#Heal", "Heal" },
+local GENERAL_WARD = { { "#Sprint", "Sprint" }, { "#Crouch", "Crouch" }, { "#Prone", "Lie down" }, { "#Vault", "Vault / climb" }, { "#Heal", "Heal" },
 	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  the way out" }, { "#SpellBar", "Show / hide spells" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
 local GENERAL_LOBBY = { { "#Sprint", "Sprint" }, { "#Inventory", "Inventory" }, { "F1", "Settings" } }
 local SHORT = {
@@ -168,3 +168,7 @@ end)
 -- (no heat 1) Dec 26 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (stance 2) Dec 26 2026
+
+-- (lean 1) Dec 26 2026

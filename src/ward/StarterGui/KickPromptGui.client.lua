@@ -177,7 +177,7 @@ end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then return end
-	if not Keybinds.is(input, "Interact") then return end
+	if not Keybinds.is(input, "Interact") or _G.IS_ADS == true then return end
 	if not _G.KICK_TARGET_MODEL or _G.IS_KICKING then return end
 	if _G.IS_GRABBED then return end
 
@@ -191,3 +191,5 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	playerKickRequest:FireServer(_G.KICK_TARGET_MODEL)
 	removeBillboard(_G.KICK_TARGET_MODEL)
 end)
+
+-- (lean 1) Dec 26 2026

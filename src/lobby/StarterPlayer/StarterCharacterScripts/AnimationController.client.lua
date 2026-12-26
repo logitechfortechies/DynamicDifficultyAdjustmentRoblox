@@ -388,7 +388,7 @@ local DIR_MAP = {
 }
 
 local function getTargetTrack(dir, sprinting, injured)
-	local crouching = _G.IS_CROUCHING == true
+	local crouching = _G.IS_CROUCHING == true and rigType ~= Enum.HumanoidRigType.R15 -- (Dec 26 2026) R15: the legs are StanceClient's, above them everything goes on as if you stood
 	local item      = getWeaponItem()
 	-- holding a weapon, limping or crouching: diagonals use the straight clip
 	if DIAG_BASE[dir] and (item or injured or crouching) then dir = DIAG_BASE[dir] end
@@ -475,6 +475,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local dir       = getMoveDir()
+	if _G.STANCE == 2 then dir = "idle" end -- on the belly: no walking shoulders
 	-- (Dec 23 2026) speeds build up now (MoveCore): the sprint clip waits until the body is really
 	-- running, otherwise the first half second is a sprint in slow motion
 	local sprinting = _G.IS_SPRINTING == true and _G.IS_AIMING ~= true
@@ -491,7 +492,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	-- standing still while the body is turned (aiming round, squaring up): step round with it
 	local turning = nil
-	if dir == "idle" and not humanoid.Sit and humanoid.FloorMaterial ~= Enum.Material.Air then
+	if dir == "idle" and (_G.STANCE or 0) == 0 and not humanoid.Sit and humanoid.FloorMaterial ~= Enum.Material.Air then
 		local rate = _G.BODY_TURN_RATE or 0
 		if math.abs(rate) > (turnDir and 0.5 or 1.3) or (turnDir and os.clock() < turnUntil) then
 			if math.abs(rate) > 0.5 then
@@ -525,7 +526,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	if currentTrack and currentTrack.IsPlaying and dir ~= "idle" then
 		local speeds = _G.MOVE_SPEEDS or {}
-		local base = crouching and (speeds.AnimCrouchBase or 6)
+		local base = crouching and (rigType == Enum.HumanoidRigType.R15 and 10.1 or speeds.AnimCrouchBase or 6)
 			or (sprinting and (speeds.AnimSprintBase or 19) or (speeds.AnimWalkBase or 13))
 		if base > 0 then
 			-- (Dec 14 2026) legs cycle at the speed the body really moves (smoothed), not the
@@ -547,3 +548,5 @@ end)
 humanoid.Died:Connect(function()
 	for _, t in ipairs(animator:GetPlayingAnimationTracks()) do t:Stop(0) end
 end)
+
+-- (stance 1) Dec 26 2026

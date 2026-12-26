@@ -136,6 +136,20 @@ local vehicles = {} -- model -> state (see vehicleState)
 local FADE  = 16             -- the last studs of a drive, over which a vehicle fades into the dark
 local SQUAT = math.rad(1.6)  -- how far the body tips back as it pulls away
 local SHAKE = 0.02           -- the body's engine shake while it runs (studs)
+local CRANK = 1.15           -- (engine 1) how long the starter turns before the engine catches
+local function smoke(m) -- the exhaust pipe (only the lobby's trucks have one)
+	local at = m.PrimaryPart and m.PrimaryPart:FindFirstChild("Exhaust")
+	if not at then return nil end
+	local e = Instance.new("ParticleEmitter")
+	e.Name, e.Texture, e.Rate, e.LightInfluence, e.LightEmission = "Smoke", "rbxasset://textures/particles/smoke_main.dds", 0, 1, 0
+	e.Lifetime, e.Speed, e.Drag, e.SpreadAngle = NumberRange.new(0.9, 1.9), NumberRange.new(2.5, 5), 1.8, Vector2.new(13, 13)
+	e.Rotation, e.RotSpeed, e.Acceleration, e.EmissionDirection = NumberRange.new(0, 360), NumberRange.new(-30, 30), Vector3.new(0.4, 1.5, 0), Enum.NormalId.Front
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 2.9) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.62), NumberSequenceKeypoint.new(0.3, 0.72), NumberSequenceKeypoint.new(1, 1) })
+	e.Color = ColorSequence.new(Color3.fromRGB(70, 68, 66), Color3.fromRGB(120, 116, 110))
+	e.Parent = at
+	return e
+end
 
 -- Every part's place relative to the vehicle's pivot is worked out once, so the
 -- whole vehicle can be put anywhere along the road with one BulkMoveTo: the body
@@ -154,7 +168,13 @@ local function vehicleState(m)
 	local s = vehicles[m]
 	if s then return s end
 	local parked = m:GetAttribute("Parked")
-	if typeof(parked) ~= "CFrame" then return nil end
+	if typeof(parked) ~= "CFrame" or not m.PrimaryPart then return nil end
+	local want = m:GetAttribute("Parts")
+	if want then -- not all of it is here yet
+		local n = 0
+		for _, d in ipairs(m:GetDescendants()) do if d:IsA("BasePart") then n += 1 end end
+		if n < want then return nil end
+	end
 	local pivot = m:GetPivot()
 	s = { parked = parked, beams = {}, running = false, fade = 0, delay = m.Name == "Lead" and -0.5 or 0,
 		parts = {}, rel = {}, door = {}, doorCF = {}, doorAt = {}, wheelOf = {}, wheels = {}, turned = {}, cframes = {},
@@ -184,6 +204,8 @@ local function vehicleState(m)
 			s.door[#s.parts] = d:GetAttribute("Door") or false
 		elseif d:IsA("SpotLight") and d.Name == "Beam" then
 			table.insert(s.beams, d)
+		elseif d:IsA("PointLight") and d.Name == "Tail" then
+			table.insert(s.beams, d)
 		end
 	end
 	local root = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
@@ -196,6 +218,7 @@ local function vehicleState(m)
 	engine.RollOffMinDistance = 8
 	engine.Parent = root
 	s.engine = engine
+	s.smoke = smoke(m)
 	vehicles[m] = s
 	return s
 end
@@ -226,10 +249,11 @@ end
 local function drive(m, running, departedAt, maxDist, dt)
 	local s = vehicleState(m)
 	if not s then return end
-	local dist, speed, accelerating, gone = 0, 0, false, false
+	local dist, speed, accelerating, gone, rev = 0, 0, false, false, 0
 	if departedAt then
 		local d = now() - departedAt - s.delay
 		dist = driven(d)
+		if d > -1.3 and d < 0.5 then rev = math.sin(math.clamp((d + 1.3) / 1.8, 0, 1) * math.pi) end -- a foot on the pedal before it goes
 		if dist > maxDist then
 			gone = true
 		elseif d > 0 then
@@ -242,12 +266,28 @@ local function drive(m, running, departedAt, maxDist, dt)
 	local on = running and not gone
 	if on ~= s.running then
 		s.running = on
-		for _, b in ipairs(s.beams) do b.Enabled = on end
-		if on then s.engine:Play() else s.engine:Stop() end
+		s.onAt, s.lit, s.caught = on and os.clock() or nil, nil, nil
+		if on then
+			if s.smoke then oneShot(SND.start, 0.5, m.PrimaryPart).RollOffMaxDistance = 90 end
+		else
+			s.engine:Stop()
+			for _, b in ipairs(s.beams) do b.Enabled = false end
+			if s.smoke then s.smoke.Rate = 0 end
+		end
 	end
+	local e = s.onAt and os.clock() - s.onAt or 0
+	local crank = s.smoke and CRANK or 0
 	if on then
-		s.engine.Volume = 0.35 + 0.03 * speed
-		s.engine.PlaybackSpeed = 0.75 + 0.05 * speed
+		if not s.lit and e >= crank * 0.72 then s.lit = true for _, b in ipairs(s.beams) do b.Enabled = true end end
+		if not s.caught and e >= crank then
+			s.caught = true
+			s.engine:Play()
+			if s.smoke then s.smoke:Emit(16) end
+		end
+		local up = s.caught and s.smoke and math.exp(-(e - crank) * 2.4) or 0 -- it catches with a roar and settles
+		s.engine.Volume = s.caught and (0.35 + 0.03 * speed + 0.25 * up + 0.2 * rev) or 0
+		s.engine.PlaybackSpeed = 0.75 + 0.05 * speed + 0.4 * up + 0.4 * rev
+		if s.smoke then s.smoke.Rate = s.caught and (4 + 16 * rev + (accelerating and 16 or 0)) or 0 end
 	end
 
 	-- fading into the dark at the end of the drive
@@ -288,8 +328,13 @@ local function drive(m, running, departedAt, maxDist, dt)
 	s.settled = still
 	if still then s.pitch = 0 end
 	local h = s.hinge
-	local bodyCF = CFrame.new(0, on and SHAKE * math.sin(os.clock() * 43 + s.phase) or 0, 0)
-		* CFrame.new(h) * CFrame.Angles(s.pitch, 0, 0) * CFrame.new(-h)
+	local roll = 0
+	if on and s.smoke then
+		if e < crank then roll = math.rad(0.32) * math.sin(e * 40) * math.min(1, e * 5)      -- the starter rocks it
+		else roll = math.rad(1.15) * math.exp(-(e - crank) * 4.2) * math.cos((e - crank) * 17) + math.rad(0.05) * math.sin(os.clock() * 31 + s.phase) + math.rad(0.35) * rev end
+	end
+	local bodyCF = CFrame.new(0, on and (e >= crank) and SHAKE * math.sin(os.clock() * 43 + s.phase) or 0, 0)
+		* CFrame.new(h) * CFrame.Angles(s.pitch, 0, 0) * CFrame.new(-h) * CFrame.new(0, 1.9, 0) * CFrame.Angles(0, 0, roll) * CFrame.new(0, -1.9, 0)
 	place(s, s.parked * CFrame.new(0, 0, -dist), bodyCF, dist) -- the front is the pivot's look direction
 end
 
@@ -392,7 +437,14 @@ local function convoyDeparture(pad, rollAt, def)
 	local look, right = parked.LookVector, parked.RightVector
 	local camPos = parked.Position + look * 40 - right * 6.5 + Vector3.new(0, 5.4, 0)
 	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).take("convoy", { keep = { cinematic and cinematic.gui }, body = true })
+	local seenAt = os.clock()
 	RunService:BindToRenderStep("ConvoyCam", Enum.RenderPriority.Camera.Value + 2, function()
+		if rollAt and now() < rollAt + 0.55 then
+			local k = os.clock() - seenAt
+			camera.CFrame = CFrame.lookAt((parked * CFrame.new(8.1 - k * 0.25, 1.9 + k * 0.08, 13.6 - k * 0.5)).Position, (parked * CFrame.new(1.2, 3.3, -1)).Position)
+			camera.FieldOfView = 46
+			return
+		end
 		local target = transport:GetPivot().Position + Vector3.new(0, 3.2, 0)
 		camera.CFrame = CFrame.lookAt(camPos, target)
 		camera.FieldOfView = 52
@@ -401,9 +453,8 @@ local function convoyDeparture(pad, rollAt, def)
 	task.wait(0.3)
 	if cin.stop then return end
 	tween(black, 0.6, { BackgroundTransparency = 1 })
-	task.delay(0.4, function() if not cin.stop then oneShot(SND.start, 0.6, transport.PrimaryPart) end end)
 	-- watch it roll, then the loading screen
-	local fadeAt = (rollAt or now()) + 2.6
+	local fadeAt = (rollAt or now()) + 3.2
 	while now() < fadeAt and not cin.stop do task.wait() end
 	if cin.stop then return end
 	showLoading(def.map or "YOMIKAWA WARD", "ARMY CONVOY   \u{00B7}   EN ROUTE TO THE WARD", def.title)
@@ -569,3 +620,5 @@ end)
 -- (trucks 1) Dec 24 2026
 
 -- (cam 1) Dec 24 2026
+
+-- (engine 1) Dec 26 2026

@@ -1122,6 +1122,7 @@ function EnemyBrain:_kickLands(player)
 		end)
 	end)
 end
+local Stance = require(script.Parent:WaitForChild("Stance"))
 function EnemyBrain:canSee(root)
 	if not root then return false end
 	local cfg    = self.config
@@ -2402,3 +2403,5 @@ return EnemyBrain
 -- (hunt 1) Dec 25 2026
 
 -- (body 1) Dec 25 2026
+
+-- (stance 1) Dec 26 2026

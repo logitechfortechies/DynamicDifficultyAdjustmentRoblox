@@ -16,7 +16,8 @@ local K = {}
 -- Settings order. `alt` keys also work for as long as the action keeps its default key.
 K.ACTIONS = {
 	{ id = "Sprint",     group = "MOVEMENT", label = "Sprint (hold)",                key = "LeftShift", alt = { "RightShift" } },
-	{ id = "Crouch",     group = "MOVEMENT", label = "Crouch (quiet)",               key = "C" },
+	{ id = "Crouch",     group = "MOVEMENT", label = "Crouch",               key = "C" },
+	{ id = "Prone",      group = "MOVEMENT", label = "Lie down",                     key = "X" },
 	{ id = "Vault",      group = "MOVEMENT", label = "Vault / climb",                key = "Space" },
 	-- Ctrl like most Roblox games (Nov 30 2026); Alt was unreliable (Windows / Studio grab it). Alt still works as a spare.
 	{ id = "FreeCursor", group = "MOVEMENT", label = "Free the cursor",              key = "LeftControl", alt = { "RightControl", "LeftAlt", "RightAlt" } },
@@ -26,7 +27,7 @@ K.ACTIONS = {
 	{ id = "WeaponCycle", group = "COMBAT", label = "Weapons and gear (tap: next · hold: wheel)", key = "Q" },
 	{ id = "Heal",       group = "ACTIONS",  label = "Quick heal",                   key = "H" },
 	{ id = "Reload",     group = "ACTIONS",  label = "Reload",                       key = "R" },
-	{ id = "Melee",      group = "COMBAT",   label = "Quick melee (hold: heavy)",    key = "X" },
+	{ id = "Melee",      group = "COMBAT",   label = "Quick melee (hold: heavy)",    key = "T" },
 	{ id = "Shove",      group = "COMBAT",   label = "Shove (hold: charge)",         key = "Z" },
 	{ id = "Punch",      group = "COMBAT",   label = "Punch",                        key = "J" },
 	{ id = "Parry",      group = "COMBAT",   label = "Parry",                        key = "F" },
@@ -47,7 +48,7 @@ K.ACTIONS = {
 }
 K.GROUPS = { "MOVEMENT", "ACTIONS", "COMBAT", "SPELLS", "SQUAD", "MENUS" }
 -- shown in Settings, not changeable
-K.FIXED = "LMB shoot / attack  ·  RMB aim / shove  ·  MMB ultimate  ·  1-8 weapons  ·  WASD move  ·  F1 settings  ·  TAB back"
+K.FIXED = "LMB shoot / attack  ·  RMB aim (Q / E lean) / look round  ·  MMB ultimate  ·  1-8 weapons  ·  WASD move  ·  F1 settings  ·  TAB back"
 
 -- gamepad buttons that always work for an action
 local PAD = { Vault = { "ButtonA" }, Shouts = { "DPadDown" } }
@@ -205,3 +206,9 @@ return K
 -- (no heat 1) Dec 26 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026
+
+-- (stance 2) Dec 26 2026
+
+-- (lean 1) Dec 26 2026

@@ -62,6 +62,8 @@ local heldId = nil
 _G.WEAPON_HIDDEN = function() return weaponHidden end
 local equippedModel = nil
 local equippedHandle = nil
+_G.HANDS_WAIT = Holster.wait -- getting down on the ground and up again (RECameraController)
+local Stance = require(ReplicatedStorage.HorrorGame.Modules:WaitForChild("Stance"))
 local aimTrack = nil
 local shootAimTrack = nil
 local reloadTrack = nil
@@ -992,7 +994,7 @@ end
 local function stopAim()
 	_G.IS_AIMING = false
 	_G.IS_ADS = false
-	safeStop(aimTrack, 0.12)
+	if _G.STANCE ~= 2 then safeStop(aimTrack, 0.12) end -- lying down the gun stays at the shoulder
 	safeStop(shootAimTrack, 0.08)
 	_G.WEAPON_ANIM_DIRTY = true
 end
@@ -1062,7 +1064,7 @@ local function currentSpreadDeg(item)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum and hum.MoveDirection.Magnitude > 0.1 then s *= 1.5 - 0.2 * up end
-	if _G.IS_CROUCHING == true then s *= 0.75 end
+	s *= Stance.SPREAD[_G.STANCE or 0] or 1
 	-- (Dec 11 2026) a single-shot gun's own spread is part of the cone the crosshair shows (the server
 	-- used to add it on top, unseen)
 	if (tonumber(item.pellets) or 1) <= 1 then s += tonumber(item.spread) or 0 end
@@ -1330,7 +1332,10 @@ local function shoot()
 		if _G.ARM_HURT then camK /= _G.ARM_HURT end -- a broken arm (BodyHud)
 		local mods = Attach.mods(player, item.weaponId or item.id)
 		if _G.IS_ADS == true then camK *= 0.7 * (item.perk and item.perk.adsRecoil or 1) end
-		if _G.IS_CROUCHING == true then camK *= 0.85 * (mods and mods.crouchKick or 1) end
+		if (_G.STANCE or 0) > 0 then
+			local cl = weaponClass(item)
+			camK *= ((cl == "heavy" or cl == "sniper") and Stance.KICK_HEAVY or Stance.KICK)[_G.STANCE] * (mods and mods.crouchKick or 1)
+		end
 		if mods then camK *= mods.kick rYawMax *= mods.yaw end
 		if _G.SIGHT_VIEW == true and _G.SIGHT_KICK then _G.SIGHT_KICK(math.clamp(rPitch / 12, 0.4, 1.6)) end
 		if _G.SCOPE_VIEW == true and _G.SCOPE_KICK then _G.SCOPE_KICK(math.clamp(rPitch / 16, 0.25, 1.4)) end
@@ -1448,7 +1453,13 @@ UserInputService.InputEnded:Connect(function(input)
 		end
 	end
 end)
+local lyingAim = false
 RunService.Heartbeat:Connect(function()
+	-- lying down the gun is up all the time; on the feet again it comes down
+	local lies = _G.STANCE == 2 and equippedSlot ~= nil and aimTrack ~= nil
+	if lies and not aimTrack.IsPlaying then aimTrack:Play(0.25, 1, 1)
+	elseif lyingAim and not lies and aimTrack and aimTrack.IsPlaying and _G.IS_AIMING ~= true then safeStop(aimTrack, 0.25) _G.WEAPON_ANIM_DIRTY = true end
+	lyingAim = lies
 	if isWeaponActionBlocked() then
 		if isHoldingFire then
 			isHoldingFire = false
@@ -1530,3 +1541,5 @@ end)
 -- (aim 1) Dec 25 2026
 
 -- (feel 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026

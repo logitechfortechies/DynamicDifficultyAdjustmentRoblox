@@ -637,6 +637,11 @@ RunService.RenderStepped:Connect(function()
 		end
 		local t = now - job.t0
 		local cf = root.CFrame
+		do -- what you do with your own hands happens where your chest is
+			local low = char == player.Character and _G.STANCE or tonumber(char:GetAttribute("Stance")) or 0
+			job.low = (job.low or low) + (low - (job.low or low)) * 0.12
+			if job.selfish or not job.target then cf *= CFrame.new(0, -0.95 * math.min(job.low, 1) - 1.75 * math.max(job.low - 1, 0), -1.0 * math.max(job.low - 1, 0)) end
+		end
 		if job.selfish then job.T = cf * Vector3.new(0, 0.3, -1.4) end
 		local flat = (job.T - cf.Position) * Vector3.new(1, 0, 1)
 		local to = flat.Magnitude > 0.2 and flat.Unit or cf.LookVector
@@ -953,3 +958,5 @@ end
 -- (tools 1) Dec 25 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026

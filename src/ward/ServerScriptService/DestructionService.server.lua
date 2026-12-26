@@ -465,7 +465,7 @@ local function explode(pos, opts)
 				local d = (r.Position - pos).Magnitude
 				if d <= radius * 0.8 and not (_G.TLN_War and attacker and p ~= attacker and not _G.TLN_War.canHurt(attacker, ch)) then
 					if _G.TLN_War and attacker and p ~= attacker then ch:SetAttribute("LastHitBy", attacker.UserId) ch:SetAttribute("LastHitStamp", os.clock()) end
-					h:TakeDamage(hurt * (_G.TLN_War and kind == "grenade" and 2.6 or 1) * (1 - d / (radius * 0.8)))
+					h:TakeDamage(hurt * require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("Stance")).share(h.Parent, { [0] = 1, 1, 0.6 }) * (_G.TLN_War and kind == "grenade" and 2.6 or 1) * (1 - d / (radius * 0.8)))
 				end
 			end
 		end
@@ -736,3 +736,5 @@ task.spawn(function() Wreck.start({ fx = fx, noise = noise, hurtBox = hurtBox })
 -- (tanks 1) Dec 26 2026
 
 -- (crew 1) Dec 26 2026
+
+-- (stance 1) Dec 26 2026

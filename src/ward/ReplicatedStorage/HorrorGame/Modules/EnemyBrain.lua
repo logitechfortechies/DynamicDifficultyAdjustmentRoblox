@@ -1141,12 +1141,14 @@ function EnemyBrain:_kickLands(player)
 		end)
 	end)
 end
+local Stance = require(script.Parent:WaitForChild("Stance"))
 function EnemyBrain:canSee(root)
 	if not root then return false end
 	local cfg    = self.config
 	local offset = root.Position - self.root.Position
 	local dist   = offset.Magnitude
 	local share = self.targetRoot ~= root and root.Parent and tonumber(root.Parent:GetAttribute("SeenShare")) or 1
+	if self.targetRoot ~= root and root.Parent then share *= Stance.share(root.Parent, Stance.SEEN) end
 	if share < 1 and workspace:GetServerTimeNow() - (tonumber(root.Parent:GetAttribute("ShotAt")) or 0) < 3 then share = 1 end
 	if root.Parent and (tonumber(root.Parent:GetAttribute("SmokeUntil")) or 0) > workspace:GetServerTimeNow() then share = 0.15 end
 	if dist > cfg.SightRange * share then return false end
@@ -2437,3 +2439,5 @@ return EnemyBrain
 -- (body 1) Dec 25 2026
 
 -- (moves 1) Dec 25 2026
+
+-- (stance 1) Dec 26 2026
