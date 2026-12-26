@@ -88,6 +88,7 @@ end
 local function spawnPickup(id, qty, center, index, count)
 	local template = templates:FindFirstChild(id)
 	if not template or not ItemRegistry.get(id) then return end
+	if workspace:GetAttribute("MatchMode") == "War" and (id == "Gustaf" or id == "Round84") then return end
 	local m = template:Clone()
 	for _, d in ipairs(m:GetDescendants()) do
 		if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false end
@@ -404,3 +405,5 @@ print("[LootService] Active - " .. #containers:GetChildren() .. " containers")
 -- (rifles 1) Dec 25 2026
 
 -- (guns 2) Dec 25 2026
+
+-- (war 1) Dec 26 2026

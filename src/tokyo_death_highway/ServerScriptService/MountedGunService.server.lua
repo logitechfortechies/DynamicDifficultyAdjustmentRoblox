@@ -43,8 +43,6 @@ if not vehicles then warn("[MountedGunService] no Workspace.Vehicles") return en
 local function now() return workspace:GetServerTimeNow() end
 local R = math.rad
 local VData = require(Modules:WaitForChild("VehicleData"))
-local War = Modules:FindFirstChild("WarConfig") and require(Modules.WarConfig)
-local function atWar() return War ~= nil and War.on() end
 
 local states = {} -- [model] = { [mountName] = state }
 
@@ -125,8 +123,8 @@ end
 -- who has the gun now
 local function holder(st)
 	local s = st.seat
-	-- (Dec 26) a crew has its jobs: the driver drives, the gunner shoots. Only a driver who is all alone in the story may do both.
-	if not s.Occupant and st.alt and not atWar() then
+	-- (Dec 26) a crew has its jobs: the driver drives, the gunner shoots. Only a driver who is all alone may do both.
+	if not s.Occupant and st.alt then
 		local alone = true
 		for _, o in ipairs(st.crew) do if o ~= st.alt and o.Occupant then alone = false end end
 		if alone then s = st.alt end

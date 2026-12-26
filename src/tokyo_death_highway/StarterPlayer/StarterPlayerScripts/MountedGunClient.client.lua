@@ -48,9 +48,21 @@ local function wrap(a) return (a + 180) % 360 - 180 end
 
 ---------------------------------------------------------------------------- mounts
 local cache = setmetatable({}, { __mode = "k" }) -- model -> { [name] = mount }
+local since = setmetatable({}, { __mode = "k" }) -- model -> when we first looked for its guns
+-- (Dec 26 2026) parts can still be on their way (streaming): a gun that is not all here is looked for again, and one whose parts left and
+-- came back is put together again. Before, one look too early left that gun dead for good.
 local function mountsOf(m)
 	local c = cache[m]
-	if c ~= nil then return c end
+	if c ~= nil then
+		local whole = true
+		if not m:GetAttribute("Wreck") then
+			for _, mt in pairs(c) do if not mt.yawMotor.Parent or not mt.yawMotor.Part1 or not mt.pitchMotor.Part1 or not mt.gun:IsDescendantOf(workspace) then whole = false break end end
+		end
+		if whole then return c end
+		cache[m] = nil
+	end
+	since[m] = since[m] or os.clock()
+	local late = os.clock() - since[m] > 25 -- by now it is not coming any more: use what there is
 	local folder = m:FindFirstChild("Mounts")
 	local ch = m:FindFirstChild("Chassis")
 	local toVeh = ch and ch:GetAttribute("ChToVeh")
@@ -84,8 +96,12 @@ local function mountsOf(m)
 	end
 	for _, cfg in ipairs(folder:GetChildren()) do -- a part of it is not here yet: look again next frame
 		local x = c[cfg.Name]
-		if m:GetAttribute("Tracked") and (not x or not x.eye) then return nil end
-		if x then for _, id in ipairs(x.guns) do if not x.muzzles[id] then return nil end end end
+		local id1 = string.split(cfg:GetAttribute("Guns") or cfg:GetAttribute("Gun") or "", ",")[1]
+		if not late then
+			if not x and Data[id1] then return nil end
+			if m:GetAttribute("Tracked") and (not x or not x.eye) then return nil end
+			if x then for _, id in ipairs(x.guns) do if not x.muzzles[id] then return nil end end end
+		end
 	end
 	for _, mt in pairs(c) do if mt.on then for _, o in pairs(c) do if o.yawName == mt.on then mt.parent = o end end end end
 	cache[m] = c
@@ -279,7 +295,7 @@ local function buildCard(mt)
 	l.Parent = keys
 	H.keyHint(keys, "MouseButton1", "Fire", 18, 1)
 	H.keyHint(keys, "MouseButton2", mt.eye and "Sight" or "Zoom", 18, 2)
-	if not (mine and mine.seat.Name == "DriveSeat") then H.keyHint(keys, Keybinds.keyName("Interact"), "Get out", 18, 3) end -- the driver's card says it already
+	if not (mine and mine.seat.Name == "DriveSeat") then H.keyHint(keys, Keybinds.keyName("VehicleLeave"), "Get out", 18, 3) end -- the driver's card says it already
 end
 
 local function enter(model, mt, seat)
@@ -362,8 +378,7 @@ local function stepMine(dt)
 		if m and m.Parent == vehicles then
 			local ms = mountsOf(m)
 			local mt = ms and ms[seat:GetAttribute("Mount")]
-			if mt and seat.Name ~= mt.seatName then -- the driver shoots only in the story, and only when he is all alone in there
-				if workspace:GetAttribute("MatchMode") == "War" then mt = nil end
+			if mt and seat.Name ~= mt.seatName then -- the driver shoots only while he is all alone in there (in a war too)
 				for _, o in ipairs(mt and seat.Parent:GetChildren() or {}) do if o ~= seat and o.Occupant and VData.isCrew(VData.of(m), o.Name) then mt = nil break end end
 			end
 			if mt and not m:GetAttribute("Wreck") then want, wantMt, wantModel = seat, mt, m end
@@ -381,6 +396,9 @@ local function stepMine(dt)
 	if want ~= (mine and mine.seat) then
 		if mine then leave() end
 		if want then enter(wantModel, wantMt, want) end
+	elseif mine and wantMt and mine.mt ~= wantMt then
+		wantMt.yaw, wantMt.pitch = mine.mt.yaw, mine.mt.pitch
+		mine.mt = wantMt -- the same gun, its parts came back
 	end
 	if not mine then return end
 	local mt, d = mine.mt, weapon(mine.mt)

@@ -370,7 +370,12 @@ if IS_MATCH then
 		people = friends, foes = foes,
 		friend = function(_, m) return Players:GetPlayerFromCharacter(m) ~= nil or (workspace:FindFirstChild("Allies") ~= nil and m:IsDescendantOf(workspace.Allies)) end,
 		over = function() return false end,
-		ammo = function() return { { "AmmoRifle", 90 }, { "Ammo9mm", 60 }, { "AmmoShotgun", 16 } } end,
+		ammo = function(q) -- bullets only, never a shell for the launcher (WarConfig.NO_REFILL)
+			local t, has = {}, {}
+			for _, e in ipairs(R.issueList(q:GetAttribute("Role"), getItem)) do if e[1]:find("^Ammo") and not has[e[1] ] then has[e[1] ] = true t[#t + 1] = e end end
+			for _, e in ipairs({ { "AmmoRifle", 90 }, { "Ammo9mm", 60 }, { "AmmoShotgun", 16 } }) do if not has[e[1] ] then t[#t + 1] = e end end
+			return t
+		end,
 	})
 	-- the truck of the Highway counts as well: a hammer brings some of its body back (a dead engine needs a repair kit)
 	local wrench = USE.repair
@@ -666,6 +671,7 @@ end
 ---------------------------------------------------------------------------- the ward: field issue, loans, the Doctor's aura
 local loaned = {} -- player -> { { id, n } }
 local issued = {} -- player -> true once this raid's issue went out
+local kitOf = {} -- player -> { { id, how many he got, how many were his own } }: what he did not use goes back
 
 local function onDeploy(p)
 	if issued[p] then return end
@@ -690,8 +696,14 @@ local function onDeploy(p)
 				table.insert(names, ((getItem(e[1]) or {}).name or e[1]) .. " (on loan)")
 			end
 		end
+		local kit, order = {}, {}
+		for _, e in ipairs(R.issueList(id, getItem)) do
+			if not kit[e[1] ] then kit[e[1] ] = { e[1], 0, ServerInventory.GetTotalQuantity(p, e[1]) or 0 } table.insert(order, kit[e[1] ]) end
+			kit[e[1] ][2] += e[2]
+		end
+		kitOf[p] = order
 		for _, e in ipairs(give(p, R.issueList(id, getItem))) do table.insert(names, (e[2] > 1 and (e[2] .. "x ") or "") .. ((getItem(e[1]) or {}).name or e[1])) end
-		if #names > 0 then hint(p, ("%s: %s"):format(role.full or role.name, table.concat(names, ", ")), "info") end
+		if #names > 0 then hint(p, role.army and (role.full .. ": your gear is with you") or ("%s: %s"):format(role.full or role.name, table.concat(names, ", ")), "info") end
 	end)
 end
 
@@ -706,6 +718,12 @@ _G.TLN_Lend = function(p, id, n)
 end
 
 _G.TLN_BeforeExtract = function(p)
+	local kit = kitOf[p]
+	kitOf[p] = nil
+	for _, k in ipairs(kit or {}) do
+		local back = math.clamp((ServerInventory.GetTotalQuantity(p, k[1]) or 0) - k[3], 0, k[2])
+		if back > 0 then ServerInventory.RemoveById(p, k[1], back) end
+	end
 	local list = loaned[p]
 	loaned[p] = nil
 	for _, e in ipairs(list or {}) do
@@ -715,7 +733,7 @@ _G.TLN_BeforeExtract = function(p)
 		end
 	end
 	local ic = hooks:FindFirstChild("InventoryChanged")
-	if ic and list then ic:Fire(p) end
+	if ic and (list or kit) then ic:Fire(p) end
 end
 
 local function watch(p)
@@ -736,7 +754,28 @@ local function watch(p)
 end
 Players.PlayerAdded:Connect(watch)
 for _, p in ipairs(Players:GetPlayers()) do watch(p) end
-Players.PlayerRemoving:Connect(function(p) loaned[p], issued[p] = nil, nil end)
+Players.PlayerRemoving:Connect(function(p) loaned[p], issued[p], kitOf[p] = nil, nil, nil end)
+
+-- the medic gets a new injector every so often, up to what he can carry (the same as in the WAR mode)
+task.spawn(function()
+	local since = {}
+	while true do
+		task.wait(1)
+		if inWar() then continue end
+		for _, p in ipairs(Players:GetPlayers()) do
+			local role = R.ROLES[p:GetAttribute("Role") or ""]
+			local r, h = role and role.refill, hum(p)
+			if not r or not issued[p] or p:GetAttribute("InGame") ~= true or not h or h.Health <= 0 or (ServerInventory.GetTotalQuantity(p, r.id) or 0) >= r.max then since[p] = nil
+			else
+				since[p] = (since[p] or 0) + 1
+				if since[p] >= r.every then
+					since[p] = nil
+					if ServerInventory.AddItem(p, r.id, 1) then local ic = hooks:FindFirstChild("InventoryChanged") if ic then ic:Fire(p) end end
+				end
+			end
+		end
+	end
+end)
 
 -- the Doctor's aura: squadmates near a Doctor regenerate
 task.spawn(function()
@@ -763,3 +802,5 @@ print("[RosterService] Active (ward) - roles, perks, field issue, shouts")
 -- (calls 1) Dec 25 2026
 
 -- (no heat 1) Dec 26 2026
+
+-- (kit 1) Dec 26 2026

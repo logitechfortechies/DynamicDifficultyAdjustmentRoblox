@@ -24,18 +24,33 @@ local function tool(cls, id, cd)
 	return t
 end
 local RALLY = { id = "rally", name = "RALLY", cd = 60, line = "+20% damage near you, 15 s" }
+local function quiet(t) t.quiet = true return t end -- on the wheel, not on the card
+local HEAL = { "HealthInjector", 2 }
+-- (Alex, Dec 26 2026) the same things as in the WAR mode: guns, launcher, pistol, grenades, injectors and tools. more = lent as well as the gun.
+-- What is left of the ammo, grenades and injectors goes back when you get home (RosterService). refill = a new one every so often
 local KIT = {
-	Assault  = { rank = 1, gun = "rifle", ammo = 90, mult = { gun = 1.12 }, bonus = { "Gun damage +12%" }, issue = { { "Grenade", 1 } },
-		use = { tool("Assault", "smoke", 40), tool("Assault", "ration", 60) } },
-	Medic    = { rank = 2, gun = "rifle", ammo = 60, mult = { heal = 1.5, revive = 2 }, aura = { radius = 16, hps = 1 }, bonus = { "Healing +50%. People near you heal slowly" },
-		issue = { { "HealthInjector", 1 } }, use = { tool("Medic", "treat", 8), tool("Medic", "medbag", 90) } },
-	Recon    = { rank = 3, gun = "sniper", ammo = 20, mult = {}, seen = 0.8, bonus = { "Enemies notice you later" }, use = { tool("Recon", "glass") }, acts = { tool("Recon", "mark") } },
-	Heavy    = { rank = 5, gun = "mg", ammo = 200, mult = { explosive = 1.25 }, guard = 0.15, slow = 0.93, bonus = { "Takes 15% less damage" }, use = { tool("Heavy", "ammobox", 90) } },
-	Engineer = { rank = 6, gun = "smg", ammo = 90, mult = { explosive = 1.5 }, issue = { { "Grenade", 2 } }, bonus = { "Explosions +50%" },
-		use = { tool("Engineer", "build", 8), tool("Engineer", "repair") } },
-	Crewman  = { rank = 8, gun = "smg", ammo = 90, mult = { gun = 1.06 }, bonus = { "Gun damage +6%" }, use = { tool("Crewman", "humvee", 360), tool("Engineer", "repair") } },
-	Command  = { rank = 10, gun = "smg", ammo = 90, mult = {}, bonus = {}, use = { tool("Command", "glass"), RALLY }, acts = { tool("Command", "artillery", 180), tool("Command", "strike", 300) } },
+	Assault  = { rank = 1, gun = "rifle", ammo = 150, more = { "pistol" }, mult = { gun = 1.12 }, bonus = { "Gun damage +12%" }, issue = { { "Grenade", 3 }, HEAL },
+		use = { tool("Assault", "smoke"), tool("Assault", "ration"), tool("Assault", "ammobox") } },
+	Medic    = { rank = 2, gun = "rifle", ammo = 120, more = { "pistol" }, mult = { heal = 1.5, revive = 2 }, aura = { radius = 16, hps = 1 }, bonus = { "Healing +50%. People near you heal slowly" },
+		issue = { { "HealthInjector", 4 }, { "Grenade", 1 } }, refill = War.CLASSES.Medic.refill, use = { tool("Medic", "treat"), tool("Medic", "medbag") } },
+	Recon    = { rank = 3, gun = "sniper", ammo = 35, more = { "pistol" }, mult = {}, seen = 0.8, bonus = { "Enemies notice you later" }, issue = { { "Grenade", 1 }, HEAL }, use = { tool("Recon", "glass") }, acts = { tool("Recon", "mark") } },
+	Heavy    = { rank = 5, gun = "mg", ammo = 400, more = { "Gustaf", "pistol" }, mult = { explosive = 1.25 }, guard = 0.15, slow = 0.93, bonus = { "Takes 15% less damage" }, issue = { { "Round84", 2 }, { "Grenade", 1 }, HEAL },
+		use = {}, own = { { name = "LAUNCHER", line = "Two shells for the whole trip" } } },
+	Engineer = { rank = 6, gun = "smg", ammo = 200, more = { "Shovel", "pistol" }, mult = { explosive = 1.5 }, issue = { { "Grenade", 2 }, HEAL }, bonus = { "Explosions +50%" },
+		use = { tool("Engineer", "build"), tool("Engineer", "repair") } },
+	Crewman  = { rank = 8, gun = "smg", ammo = 200, more = { "pistol" }, mult = { gun = 1.06 }, issue = { { "Grenade", 1 }, HEAL }, bonus = { "Gun damage +6%" },
+		use = { tool("Crewman", "humvee", 180), tool("Crewman", "ifv", 300), tool("Crewman", "tank", 420), quiet(tool("Engineer", "repair")) } },
+	Command  = { rank = 10, gun = "smg", ammo = 200, more = { "pistol" }, mult = {}, issue = { { "Grenade", 1 }, HEAL }, bonus = {}, use = { tool("Command", "glass"), RALLY }, acts = { tool("Command", "artillery", 120), tool("Command", "strike", 210) } },
 }
+-- the Iron Pact's crewmen call their own machines
+local function named(list, army)
+	local t = {}
+	for i, u in ipairs(list or {}) do
+		t[i] = u
+		if u.pact and War.PACT[army] then t[i] = table.clone(u) for k, v in pairs(u.pact) do t[i][k] = v end end
+	end
+	return t
+end
 -- guns that never leave their owner are not lent: the Union's scouts get the Vityaz here (in WAR they keep the AS VAL)
 local LEND = { ASVAL = "PP19" }
 
@@ -60,7 +75,7 @@ for _, key in ipairs(R.CLASS_ORDER) do
 			local k, w = KIT[cls], War.CLASSES[cls]
 			local id = key .. "_" .. cls
 			R.ROLES[id] = { id = id, class = key, nation = key, army = key, cls = cls, look = cls == "Medic" and "Support" or cls, base = i == 1, rank = k.rank, name = w.name, full = n.short .. " " .. w.name, color = n.color, line = w.line,
-				mult = k.mult, bonus = k.bonus, use = k.use, acts = k.acts, aura = k.aura, guard = k.guard, slow = k.slow, seen = k.seen, gun = k.gun, ammo = k.ammo, issue = k.issue or {}, actions = {}, perks = {} }
+				mult = k.mult, bonus = k.bonus, use = named(k.use, key), own = k.own, more = k.more, refill = k.refill, acts = k.acts, aura = k.aura, guard = k.guard, slow = k.slow, seen = k.seen, gun = k.gun, ammo = k.ammo, issue = k.issue or {}, actions = {}, perks = {} }
 			table.insert(n.roles, id)
 		end
 		n.base = key .. "_Assault"
@@ -144,7 +159,18 @@ function R.loanList(id, get)
 	if not r then return {} end
 	if not r.army then return r.loan or {} end
 	local g = R.gunOf(id, get)
-	return g and { { g, 1 } } or {}
+	local out = g and { { g, 1 } } or {}
+	for _, k in ipairs(r.more or {}) do
+		local x = k == "pistol" and War.item(r.army, "pistol", get) or k
+		if x and get(x) and x ~= g then table.insert(out, { x, 1 }) end
+	end
+	return out
+end
+-- what the soldiers of a nation carry besides the gun, for the card
+function R.moreOf(id, get)
+	local out = {}
+	for i, e in ipairs(R.loanList(id, get)) do if i > 1 then out[#out + 1] = e[1] end end
+	return out
 end
 function R.issueList(id, get)
 	local r = R.ROLES[id or ""]
@@ -155,7 +181,13 @@ function R.issueList(id, get)
 		local d = g and get(g)
 		if d and d.ammoId then table.insert(out, { d.ammoId, r.ammo or 60 }) end
 	end
+	local seen = {}
 	for _, e in ipairs(r.issue or {}) do table.insert(out, e) end
+	if r.army then -- rounds for the pistol
+		local x = War.item(r.army, "pistol", get)
+		local d = x and get(x)
+		if d and d.ammoId then table.insert(out, { d.ammoId, 45 }) end
+	end
 	return out
 end
 
@@ -211,3 +243,5 @@ return R
 -- (calls 1) Dec 25 2026
 
 -- (no heat 1) Dec 26 2026
+
+-- (kit 1) Dec 26 2026

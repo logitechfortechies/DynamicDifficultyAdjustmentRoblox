@@ -1,6 +1,6 @@
 --!nocheck
--- TruckBoarding (server, lobby, Dec 24 2026): walk up to a truck, press E, climb in. That is how a squad forms now: whoever
--- sits in the truck is in (QueueService asks for the seat), X or Jump gets you out. The way in and the way out are the
+-- TruckBoarding (server, lobby, Dec 24 2026): walk up to a truck, press F (or E), climb in. That is how a squad forms now: whoever
+-- sits in the truck is in (QueueService asks for the seat), X gets you out. The way in and the way out are the
 -- Highway's own animation (VehicleBoarding draws them on every client; this only says who, where from and which seat).
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -63,7 +63,7 @@ local function wire(m)
 		at.Parent = chassis
 		local pr = Instance.new("ProximityPrompt")
 		pr.Name, pr.ActionText, pr.ObjectText = "TruckPrompt", p.text, "TRUCK " .. tostring(m.Parent.Parent:GetAttribute("Truck") or "")
-		pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight, pr.KeyboardKeyCode = 0.15, 8, false, Enum.KeyCode.E
+		pr.HoldDuration, pr.MaxActivationDistance, pr.RequiresLineOfSight, pr.KeyboardKeyCode = 0.15, 8, false, Enum.KeyCode.F
 		pr.Exclusivity = Enum.ProximityPromptExclusivity.OneGlobally
 		pr.Parent = at
 		pr.Triggered:Connect(function(player) sit(player, m, p.seats) end)

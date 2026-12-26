@@ -48,7 +48,7 @@ local Roles = require(Modules:WaitForChild("RoleData"))
 local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
 local MAX = 12 -- places on the ring
 local function myClass()
-	if workspace:GetAttribute("MatchMode") == "War" then return War.CLASSES[player:GetAttribute("WarClass") or ""] end
+	if workspace:GetAttribute("MatchMode") == "War" then return War.classFor(player:GetAttribute("WarClass"), player:GetAttribute("WarArmy")) end
 	return Roles.ROLES[player:GetAttribute("Role") or ""]
 end
 local function wait_(u) return math.max(0, (player:GetAttribute("WarReady_" .. u.id) or 0) - workspace:GetServerTimeNow()) end
@@ -150,7 +150,7 @@ local function describe(e)
 		local w = wait_(e.u)
 		return e.name, w > 0 and e.u.cd > 3 and math.ceil(w) .. " S" or "READY", nil
 	elseif e.count then return e.name, "\u{00D7} " .. e.count, e.icon end
-	return "BARE HANDS", "PUNCH · SHOVE · GRAB", nil
+	return "BARE HANDS", "PUNCH · SHOVE · GRAB · POINT", nil
 end
 
 local function currentIndex(list)
@@ -273,7 +273,7 @@ local function thing(holder, id)
 	vf.CurrentCamera = cam
 	return true
 end
-local THING = { smoke = "Grenade", humvee = "FieldRadio", purify = "SK_Ofuda", blessing = "SK_Ofuda" }
+local THING = { treat = "Medkit", smoke = "Grenade", humvee = "FieldRadio", ifv = "FieldRadio", tank = "FieldRadio", purify = "SK_Ofuda", blessing = "SK_Ofuda" }
 
 local function buildSlots()
 	local list = entries(true)
@@ -359,3 +359,7 @@ end)
 -- (gear 1) Dec 26 2026
 
 -- (lean 1) Dec 26 2026
+
+-- (calls 1) Dec 26 2026
+
+-- (calls 2) Dec 26 2026

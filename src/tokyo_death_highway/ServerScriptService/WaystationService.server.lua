@@ -449,8 +449,8 @@ onWaystationBuilt.Event:Connect(function(wsModel, targetKm, centerPos, gateBar, 
 	local triggered = false
 	trigger.Touched:Connect(function(hit)
 		if triggered or not currentWS or not currentWS.opened then return end
-		local hmv = convoyApi:Invoke("GetHMV")
-		if hmv and hit:IsDescendantOf(hmv) then
+		local vf = workspace:FindFirstChild("Vehicles")
+		if vf and hit:IsDescendantOf(vf) then
 			triggered = true
 			sfxEvent:FireAllClients("bonsho_toll", trigger.Position)
 			triggerReorigin:Fire()
@@ -577,7 +577,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	local inSafeZone = false
 	if currentWS and currentWS.model and currentWS.model.Parent then
-		local hmv = convoyApi:Invoke("GetHMV")
+		local hmv = convoyApi:Invoke("GetLead")
 		local ch = hmv and (hmv:FindFirstChild("Chassis") or hmv.PrimaryPart)
 		local pos = ch and ch.Position
 		if pos and (pos - currentWS.center).Magnitude <= 85 then
@@ -600,3 +600,5 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	workspace:SetAttribute("Highway_InWaystation", inSafeZone)
 end)
+
+-- (door 1) Dec 26 2026

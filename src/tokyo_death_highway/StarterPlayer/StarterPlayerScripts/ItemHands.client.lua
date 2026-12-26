@@ -26,7 +26,7 @@ local AWAY = 0.28 -- back into the pouch
 -- the calls that are not a thing in WarTools: what the hands do for them. aim = you hold it until you press fire
 local CALL = {
 	smoke = { item = "Grenade", aim = true, throw = true, verb = "THROW" },
-	humvee = { item = "FieldRadio", work = "radio", sec = 1.5 },
+	humvee = { item = "FieldRadio", work = "radio", sec = 1.5 }, ifv = { item = "FieldRadio", work = "radio", sec = 1.5 }, tank = { item = "FieldRadio", work = "radio", sec = 1.5 },
 	rally = { work = "rally", sec = 0.9 },
 	purify = { work = "pray", sec = 1.5 }, focus = { work = "pray", sec = 1.5 }, blessing = { work = "pray", sec = 1.5 },
 }

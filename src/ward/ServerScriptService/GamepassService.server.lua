@@ -51,7 +51,7 @@ local function applyPerks(player)
 
 	-- Federation Marine: the rifle is lent (RosterService takes it back on the way home), the rest is yours
 	if player:GetAttribute("Pass_Marine") == true then
-		if IS_MATCH and not marineIssued[player] then
+		if IS_MATCH and workspace:GetAttribute("MatchMode") ~= "War" and not marineIssued[player] then
 			marineIssued[player] = true
 			task.delay(4.2, function()
 				if not player.Parent then return end

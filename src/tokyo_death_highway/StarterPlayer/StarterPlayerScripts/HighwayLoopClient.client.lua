@@ -53,7 +53,7 @@ blur.Name, blur.Size, blur.Parent = "LoopBlur", 0, Lighting
 local cc = Instance.new("ColorCorrectionEffect")
 cc.Name, cc.Parent = "LoopColor", Lighting
 local controls
-pcall(function() controls = require(player.PlayerScripts:WaitForChild("PlayerModule", 5)):GetControls() end)
+pcall(function() controls = require(player.PlayerScripts:FindFirstChild("PlayerModule") or game:GetService("StarterPlayer"):FindFirstChild("PlayerModule")):GetControls() end)
 
 local waking = 0
 local function showCard(d)
@@ -307,3 +307,5 @@ while true do
 		end
 	end
 end
+
+-- (door 2) Dec 26 2026

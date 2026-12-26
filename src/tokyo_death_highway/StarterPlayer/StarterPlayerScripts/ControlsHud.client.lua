@@ -37,19 +37,19 @@ local SETS = {
 		{ "#WeaponCycle", "Next weapon  \u{00B7}  hold: all your gear" },
 	} },
 	ride = { title = "RIDING", rows = {
-		{ "1-8", "Take out a gun" }, { "LMB", "Shoot from the window" }, { "#Interact", "Get out" },
+		{ "1-8", "Take out a gun" }, { "LMB", "Shoot from the window" }, { "#VehicleLeave", "Get out" },
 	} },
 	lobby = { title = "SANCTUARY", rows = {
 		{ "#OpsHub", "Ops Hub  \u{00B7}  deploy, stash, shop" }, { "#Interact", "Talk / interact" }, { "#FreeCursor", "Free the cursor" }, { "1-8", "Draw a weapon (range)" },
 	} },
 }
-local GENERAL_WARD = { { "#Sprint", "Sprint" }, { "#Crouch", "Crouch" }, { "#Prone", "Lie down" }, { "#Vault", "Vault / climb" }, { "#Heal", "Heal" },
+local GENERAL_WARD = { { "RMB", "Bare hands: point  \u{00B7}  hold: mark enemies" }, { "#Sprint", "Sprint" }, { "#Crouch", "Crouch" }, { "#Prone", "Lie down" }, { "#Vault", "Vault / climb" }, { "#VehicleEnter", "Get in a vehicle" }, { "#Heal", "Heal" },
 	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  the way out" }, { "#SpellBar", "Show / hide spells" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
 local GENERAL_LOBBY = { { "#Sprint", "Sprint" }, { "#Inventory", "Inventory" }, { "F1", "Settings" } }
 local SHORT = {
-	gun = { { "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#Interact", "Use, pick up, get in" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
-	melee = { { "LMB", "Hit" }, { "#Parry", "Block" }, { "1-8", "Take out a gun" }, { "#Interact", "Use, pick up, get in" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
-	ride = { { "1-8", "Take out a gun" }, { "LMB", "Shoot" }, { "#Interact", "Get out" } },
+	gun = { { "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#Interact", "Use, pick up" }, { "#VehicleEnter", "Get in a vehicle" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
+	melee = { { "LMB", "Hit" }, { "#Parry", "Block" }, { "1-8", "Take out a gun" }, { "#Interact", "Use, pick up" }, { "#VehicleEnter", "Get in a vehicle" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
+	ride = { { "1-8", "Take out a gun" }, { "LMB", "Shoot" }, { "#VehicleLeave", "Get out" } },
 	lobby = { { "#OpsHub", "Go out, stash, shop" }, { "#Interact", "Talk, use" }, { "#Inventory", "Bag" } },
 }
 local function keyOf(k)
@@ -172,3 +172,11 @@ end)
 -- (stance 2) Dec 26 2026
 
 -- (lean 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026
+
+-- (mark 1) Dec 26 2026
+
+-- (mark 2) Dec 26 2026
+
+-- (mark 3) Dec 26 2026

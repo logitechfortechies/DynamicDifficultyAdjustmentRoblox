@@ -425,7 +425,7 @@ UserInputService.InputBegan:Connect(function(inp, gp)
         setStance(stance == 1 and 0 or 1)
         applyCurrentMoveSpeed()
     end
-    if Keybinds.is(inp, "Prone") and _G.VEHICLE_CREW == nil and not humanoid.SeatPart then
+    if Keybinds.is(inp, "Prone") and _G.VEHICLE_CREW == nil and not humanoid.SeatPart and os.clock() - (_G.SEAT_LEFT or 0) > 0.6 then
         standNext = false
         if stance == 2 then
             standNext = setStance(1) -- all the way up again
@@ -911,3 +911,5 @@ end)
 -- (menu 2) Dec 26 2026
 
 -- (look 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

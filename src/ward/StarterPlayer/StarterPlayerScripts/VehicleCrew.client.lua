@@ -4,7 +4,7 @@
 -- and what is broken, and how the hull is doing. The lower left corner stays with your own body (BodyHud).
 --   [Q] next gun   [1] [2] kind of round   [RMB] sight   [T] measure the distance / the commander: point at something
 -- (Dec 26) the same card for everything that drives and flies: trucks (gear, handbrake, horn) and helicopters (height, fuel) too.
---   [C] next free seat   [F] hatch   [G] smoke   [R] repair (hold)   [L] who may get in   [E] get out
+--   [C] next free seat   [F] hatch   [G] smoke   [R] repair (hold)   [L] who may get in   [X] get out
 local RS = game:GetService("ReplicatedStorage")
 local HG = RS:WaitForChild("HorrorGame")
 local Modules = HG:WaitForChild("Modules")
@@ -70,7 +70,7 @@ local function build(m, seat, d)
 	clear()
 	shownFor = m
 	keysUntil = os.clock() + 14
-	root = new("Frame", { Name = "VehicleCrew", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -H.MARGIN, 1, -H.MARGIN), Size = UDim2.fromOffset(WIDTH, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = H.canvas() })
+	root = new("Frame", { Name = "VehicleCrew", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -H.MARGIN, 1, -H.MARGIN - 16), Size = UDim2.fromOffset(WIDTH, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = H.canvas() })
 	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Bottom, Parent = root })
 	-- what is wrong with it, in one red line
 	ui.warn = text(root, "", 20, C.RED, 0, 0, WIDTH, 26, Enum.TextXAlignment.Right, W.Bold)
@@ -153,10 +153,14 @@ local function build(m, seat, d)
 		if VData.HATCH[seat.Name] then key(ui.keys, Keybinds.keyName("Parry"), "Hatch", 2) end
 		if VData.isCrew(d, seat.Name) then key(ui.keys, Keybinds.keyName("Grab"), "Smoke", 3) key(ui.keys, Keybinds.keyName("Reload"), "Repair", 4) end
 	end
-	key(ui.keys, Keybinds.keyName("Interact"), d.air and seat.Name == "Pilot" and "Get out (hold)" or "Get out", 5)
+	-- the way out stays there
+	ui.leave = new("Frame", { Name = "Leave", BackgroundTransparency = 1, Size = UDim2.fromOffset(WIDTH, 28), LayoutOrder = 5, Parent = root })
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Parent = ui.leave })
+	KeyCapUI.hint(ui.leave, Keybinds.keyName("VehicleLeave"), d.air and seat.Name == "Pilot" and "Get out (hold)" or "Get out", 24)
 end
 
 local seatWas
+Keybinds.Changed:Connect(function() seatWas = nil end) -- drawn again with the new keys
 local function name(hum)
 	local p = hum and Players:GetPlayerFromCharacter(hum.Parent)
 	return p and p.DisplayName or hum and (hum.Parent:GetAttribute("Callsign") or "Soldier") or nil

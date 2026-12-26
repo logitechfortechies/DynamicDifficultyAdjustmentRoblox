@@ -72,12 +72,12 @@ end
 
 function P.rail(spec, t, i)
 	local cf = P.cframe(spec, t)
-	return cf and (cf * P.RAILS[i]) or spec.hold
+	return cf and (cf * (spec.rails or P.RAILS)[i]) or spec.hold
 end
 
 function P.nose(spec, t)
 	local cf = P.cframe(spec, t)
-	return cf and (cf * P.NOSE) or spec.hold
+	return cf and (cf * (spec.nose or P.NOSE)) or spec.hold
 end
 
 -- missile position along its flight (slight drop, then a dive onto the target)
@@ -87,3 +87,5 @@ function P.missile(from, to, a)
 end
 
 return P
+
+-- (model 1) Dec 26 2026

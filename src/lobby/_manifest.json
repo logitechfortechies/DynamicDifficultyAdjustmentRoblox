@@ -1,8 +1,8 @@
 {
  "place": "The Last Noobian.rbxl",
  "counts": {
-  "Script": 120,
-  "LocalScript": 196,
+  "Script": 121,
+  "LocalScript": 198,
   "ModuleScript": 219
  },
  "scripts": [
@@ -69,7 +69,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/ClassKit.lua",
    "class": "ModuleScript",
-   "bytes": 19095
+   "bytes": 23164
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/CombatSimTerrains.lua",
@@ -199,7 +199,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/Keybinds.lua",
    "class": "ModuleScript",
-   "bytes": 9320
+   "bytes": 9770
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/LimbReach.lua",
@@ -289,7 +289,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/RoleData.lua",
    "class": "ModuleScript",
-   "bytes": 13510
+   "bytes": 15388
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/RolePortraits.lua",
@@ -364,7 +364,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/WarConfig.lua",
    "class": "ModuleScript",
-   "bytes": 9811
+   "bytes": 12876
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/WardInfo.lua",
@@ -479,7 +479,7 @@
   {
    "path": "ServerScriptService/GamepassService.server.lua",
    "class": "Script",
-   "bytes": 7121
+   "bytes": 7170
   },
   {
    "path": "ServerScriptService/HandWorkServer.server.lua",
@@ -547,6 +547,11 @@
    "bytes": 3730
   },
   {
+   "path": "ServerScriptService/PointServer.server.lua",
+   "class": "Script",
+   "bytes": 4524
+  },
+  {
    "path": "ServerScriptService/PotionRouletteService.server.lua",
    "class": "Script",
    "bytes": 44865
@@ -584,7 +589,7 @@
   {
    "path": "ServerScriptService/RosterService.server.lua",
    "class": "Script",
-   "bytes": 30305
+   "bytes": 32130
   },
   {
    "path": "ServerScriptService/SettingsService.server.lua",
@@ -629,7 +634,7 @@
   {
    "path": "ServerScriptService/TruckBoarding.server.lua",
    "class": "Script",
-   "bytes": 6998
+   "bytes": 6997
   },
   {
    "path": "ServerScriptService/UnderBridgeShrineService.server.lua",
@@ -2299,7 +2304,7 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/ParryController.client.lua",
    "class": "LocalScript",
-   "bytes": 5057
+   "bytes": 5106
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/ParrySparksEffect.client.lua",
@@ -2309,7 +2314,7 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/RECameraController.client.lua",
    "class": "LocalScript",
-   "bytes": 44964
+   "bytes": 45032
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/StanceClient.client.lua",
@@ -2369,7 +2374,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/ControlsHud.client.lua",
    "class": "LocalScript",
-   "bytes": 7545
+   "bytes": 7822
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/CosmeticClient.client.lua",
@@ -2479,7 +2484,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/LobbyHub.client.lua",
    "class": "LocalScript",
-   "bytes": 90342
+   "bytes": 93391
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/LobbyHudCleaner.client.lua",
@@ -2504,7 +2509,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/NationRoster.client.lua",
    "class": "LocalScript",
-   "bytes": 10510
+   "bytes": 10896
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ObjectiveTracker.client.lua",
@@ -2517,6 +2522,11 @@
    "bytes": 9797
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/PointClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 16245
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/PotionRouletteClient.client.lua",
    "class": "LocalScript",
    "bytes": 140329
@@ -2524,7 +2534,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/ProgressHud.client.lua",
    "class": "LocalScript",
-   "bytes": 25062
+   "bytes": 25109
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/PromptUI.client.lua",
@@ -2584,7 +2594,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/SettingsController.client.lua",
    "class": "LocalScript",
-   "bytes": 49428
+   "bytes": 49532
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ShrineMenu.client.lua",
@@ -2619,7 +2629,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/TravelClient.client.lua",
    "class": "LocalScript",
-   "bytes": 29054
+   "bytes": 29167
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/TwoHandGrip.client.lua",
@@ -2630,6 +2640,11 @@
    "path": "StarterPlayer/StarterPlayerScripts/VehicleBoarding.client.lua",
    "class": "LocalScript",
    "bytes": 9803
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/VehicleDoor.client.lua",
+   "class": "LocalScript",
+   "bytes": 6675
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/WalletShop.client.lua",

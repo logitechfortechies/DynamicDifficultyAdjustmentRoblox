@@ -758,6 +758,11 @@ local function reoriginConvoy()
 		end
 	end
 
+	for _, v in ipairs(hmv and hmv.Parent:GetChildren() or {}) do -- everything else on wheels, tracks and rotors
+		local ch = v ~= hmv and v:IsA("Model") and v:FindFirstChild("Chassis")
+		if ch then local vel = ch.AssemblyLinearVelocity v:PivotTo(v:GetPivot() + delta) ch.AssemblyLinearVelocity = vel end
+	end
+
 	for _, p in ipairs(Players:GetPlayers()) do
 		local char = p.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -844,6 +849,16 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 
+	local rides = {}
+	local vf = workspace:FindFirstChild("Vehicles")
+	for _, v in ipairs(vf and vf:GetChildren() or {}) do
+		local c = v:FindFirstChild("Chassis")
+		if c then
+			rides[#rides + 1] = c
+			if v:GetAttribute("Driver") ~= nil and c.Position.Z < focusZ then focusZ = c.Position.Z end -- a tank in front of the truck
+		end
+	end
+
 	local progressStuds = math.max(0, -focusZ)
 	local liveKm = kmOffset + (progressStuds / Cfg.STUDS_PER_KM)
 	workspace:SetAttribute("Highway_CurrentKm", math.floor(liveKm * 10) / 10)
@@ -866,6 +881,10 @@ RunService.Heartbeat:Connect(function(dt)
 			for i = at - 1, at + 1 do stoodOn[i] = true end
 		end
 	end
+	for _, c in ipairs(rides) do -- nor the ground under anything that is parked
+		local at = math.floor(math.max(0, -c.Position.Z + Cfg.CHUNK_LEN * 0.5) / Cfg.CHUNK_LEN)
+		for i = at - 1, at + 1 do stoodOn[i] = true end
+	end
 	for idx, m in pairs(activeChunks) do
 		if idx < curIdx - Cfg.STREAM_BEHIND and not stoodOn[idx] then
 			local tag = m and m.Name
@@ -879,3 +898,5 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 -- (loop 8) Dec 24 2026
+
+-- (door 1) Dec 26 2026

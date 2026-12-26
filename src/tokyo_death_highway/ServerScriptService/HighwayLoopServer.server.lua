@@ -155,6 +155,7 @@ local function nextLoop(reason)
 	-- the road is thrown away and laid again under the start, then the truck goes back to where it was built
 	local ch = hmv and hmv:FindFirstChild("Chassis")
 	if ch then ch.Anchored = true end
+	for _, v in ipairs(hmv and hmv.Parent and hmv.Parent:GetChildren() or {}) do if v ~= hmv then v:Destroy() end end -- tanks and helicopters do not come along
 	rebuild:Invoke()
 	if hmv and truckHome then
 		hmv:PivotTo(truckHome)
@@ -472,7 +473,8 @@ RunService.Heartbeat:Connect(function(dt)
 	acc = 0
 	local e = S.end_
 	local lay = S.layout()
-	local ch = truck() and truck():FindFirstChild("Chassis")
+	local lead = S.api("GetLead") or truck()
+	local ch = lead and lead:FindFirstChild("Chassis")
 	-- how far to the tunnel
 	local z = ch and ch.Position.Z or 0
 	for _, p in ipairs(Players:GetPlayers()) do local _, _, r = body(p) if r then z = math.min(z, r.Position.Z) end end
@@ -520,3 +522,5 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 -- (drive 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

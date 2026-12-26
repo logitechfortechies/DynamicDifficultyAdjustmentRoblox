@@ -75,12 +75,13 @@ local function refresh()
 		local g = Reg.get(R.gunOf(id, Reg.get) or "")
 		local gear = {}
 		if g then gear[1] = g.name end
+		for _, x in ipairs(r.army and R.moreOf(id, Reg.get) or {}) do local d = Reg.get(x) if d and x ~= require(Modules:WaitForChild("WarConfig")).item(r.army, "pistol", Reg.get) then gear[#gear + 1] = d.name end end
 		for _, e in ipairs(r.issue) do
 			local d = Reg.get(e[1])
-			if d and not e[1]:find("^Ammo") then gear[#gear + 1] = (e[2] > 1 and e[2] .. "x " or "") .. d.name end
+			if d and not e[1]:find("^Ammo") and e[1] ~= "Round84" and (e[1] ~= "HealthInjector" or e[2] > 2 or not r.army) then gear[#gear + 1] = (e[2] > 1 and e[2] .. "x " or "") .. d.name end
 		end
 		local shut = not R.unlocked(id, rank(), all)
-		c.set({ name = r.name, line = r.line, gun = g, gear = table.concat(gear, "   \u{00B7}   "), bonus = r.bonus, use = r.use, acts = r.acts, army = r.army, look = r.look, own = not r.army, prop = r.prop,
+		c.set({ name = r.name, line = r.line, gun = g, gear = table.concat(gear, "   \u{00B7}   "), bonus = r.bonus, use = #r.use > 0 and r.use or r.own, acts = r.acts, army = r.army, look = r.look, own = not r.army, prop = r.prop,
 			on = id == my, locked = shut and ("RANK %d"):format(r.rank) or nil })
 	end
 	local pn, pl = Perk.words(nation)
@@ -151,7 +152,7 @@ for _, a in ipairs({ "Role", "Rank", "UniformOn", "ClassesUnlocked" }) do player
 
 local NUM = { One = 1, Two = 2, Three = 3, Four = 4, Five = 5, Six = 6, Seven = 7 }
 UIS.InputBegan:Connect(function(input)
-	if not open or UIS:GetFocusedTextBox() then return end
+	if not open or UIS:GetFocusedTextBox() or _G.HUB_CHAT_TYPING then return end
 	local k = input.KeyCode
 	if NUM[k.Name] then serveAs(NUM[k.Name])
 	elseif k == Enum.KeyCode.A or k == Enum.KeyCode.Q or k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonL1 then step(-1)
@@ -183,3 +184,7 @@ task.spawn(function()
 		end
 	end
 end)
+
+-- (kit 1) Dec 26 2026
+
+-- (chat 1) Dec 26 2026

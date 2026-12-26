@@ -484,7 +484,7 @@ if IS_LOBBY then
 	pNames = text(pRoot, "", { size = 20, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(600, 50), pos = UDim2.fromOffset(233, 68), z = 3 })
 	pHints = frame(pRoot, { Name = "Hints", Position = UDim2.fromOffset(232, 118), Size = UDim2.fromOffset(600, 34), BackgroundTransparency = 1, ZIndex = 3 })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 30), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = pHints })
-	for i, h in ipairs({ { "Enter", "Go now", "__go" }, { "X", "Get out", "__leave" } }) do
+	for i, h in ipairs({ { "Enter", "Go now", "__go" }, { require(HG.Modules:WaitForChild("Keybinds")).keyName("VehicleLeave"), "Get out", "__leave" } }) do
 		local row = KeyCapUI.hint(pHints, h[1], h[2], 30)
 		row.LayoutOrder = i
 		for _, d in ipairs(row:GetChildren()) do
@@ -498,7 +498,7 @@ if IS_LOBBY then
 	game:GetService("UserInputService").InputBegan:Connect(function(input, gp)
 		if gp or not panelGui.Enabled or not player:GetAttribute("QueuePad") then return end
 		if input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.ButtonA then queueAction("__go")
-		elseif input.KeyCode == Enum.KeyCode.X or input.KeyCode == Enum.KeyCode.ButtonB then queueAction("__leave") end
+		elseif require(HG.Modules.Keybinds).is(input, "VehicleLeave") or input.KeyCode == Enum.KeyCode.ButtonB then queueAction("__leave") end
 	end)
 end
 
@@ -622,3 +622,5 @@ end)
 -- (cam 1) Dec 24 2026
 
 -- (engine 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

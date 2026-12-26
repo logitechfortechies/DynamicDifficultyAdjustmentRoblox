@@ -170,7 +170,7 @@ local objCloseBtn = closeButton(objCard, function() ordersClosed = true end)
 local MODE = require(Modules:WaitForChild("PlaceConfig")).matchMode()
 local function ws(a) return tonumber(workspace:GetAttribute(a)) or 0 end
 local ORDERS = MODE == "Endless" and {
-	{ "Get in the truck", "Walk up to it and press [E]", function()
+	{ "Get in the truck", "Walk up to a door and press [F]. [X] gets you out", function()
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		return (hum and hum.SeatPart ~= nil) or ws("Highway_CurrentKm") > 0.4 end },
 	{ "Drive", "W to go, S to stop. Watch the fuel", function() return ws("Highway_CurrentKm") >= 0.6 end },
@@ -538,3 +538,5 @@ if not IS_MATCH then
 	player:GetAttributeChangedSignal("LastRaid"):Connect(check)
 	check()
 end
+
+-- (door 1) Dec 26 2026

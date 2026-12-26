@@ -64,42 +64,84 @@ W.GUNS = {
 -- Every class wears its own uniform: ServerStorage.AllyTemplates R15_<army>_<class> (ArmyKit.CLASS, ArmyUniform)
 -- the classes of this mode (nothing to do with the class you pick in the lobby). Gear: see W.item.
 W.CLASS_ORDER = { "Assault", "Recon", "Heavy", "Medic", "Engineer", "Command", "Crewman" }
--- use = what [U] and [I] do. tool = what your hands do first (WarTools): "glass" binoculars, "eat", "drop" set something down, "treat"
+-- use = what the class has on its [Q] wheel. tool = what your hands do first (WarTools): "glass" binoculars, "eat", "drop" set something down, "treat"
 -- somebody else, "build", "repair"; no tool = at once. item = the model in the hands (InspectModels). acts = what the binoculars can call.
+-- max = how many of them a side can have (Alex, Dec 26: only the Assault has no limit). pact = the same thing with the Iron Pact's name.
 W.CLASSES = {
 	Assault = { name = "ASSAULT", line = "First through the door.", hp = 100, look = "Assault",
 		gear = { { "rifle" }, { "ammo:rifle", 150 }, { "pistol" }, { "ammo:pistol", 45 }, { "Grenade", 3 }, { "HealthInjector", 2 }, { "CombatKnife" } },
-		use = { { id = "smoke", name = "SMOKE", cd = 30, line = "Smoke where you look" },
-			{ id = "ration", name = "RATION", cd = 45, tool = "eat", item = "Ration", sec = 2.2, line = "Health, and fast legs for 10 s" } } },
-	Recon = { name = "RECON", line = "One shot from far away.", hp = 100, look = "Recon",
+		use = { { id = "smoke", name = "SMOKE", cd = 30, line = "Where you look" },
+			{ id = "ration", name = "RATION", cd = 45, tool = "eat", item = "Ration", sec = 2.2, line = "Health, fast legs" },
+			{ id = "ammobox", name = "AMMO BOX", cd = 60, tool = "drop", item = "AmmoBox", line = "Bullets for all near it" } } }, -- (Alex, Dec 26: the box went from the Heavy to the Assault; no launcher shells in it)
+	Recon = { name = "RECON", max = 4, line = "One shot from far away.", hp = 100, look = "Recon",
 		gear = { { "sniper" }, { "ammo:sniper", 35 }, { "pistol" }, { "ammo:pistol", 60 }, { "Grenade", 1 }, { "HealthInjector", 2 }, { "CombatKnife" } },
-		use = { { id = "glass", name = "BINOCULARS", cd = 0, tool = "glass", item = "Binocular", line = "Enemies you look at are marked for your side" } },
+		use = { { id = "glass", name = "BINOCULARS", cd = 0, tool = "glass", item = "Binocular", line = "Keep an enemy or a vehicle in view: marked for your side" } },
 		acts = { { id = "mark", name = "MARK", cd = 1.2, button = "LMB" } } },
-	Heavy = { name = "HEAVY", line = "Loud and hard to stop.", hp = 130, slow = 0.93, look = "Heavy",
-		gear = { { "mg" }, { "ammo:mg", 400 }, { "pistol" }, { "ammo:pistol", 45 }, { "Grenade", 1 }, { "HealthInjector", 2 }, { "CombatKnife" } },
-		use = { { id = "ammobox", name = "AMMO BOX", cd = 40, tool = "drop", item = "AmmoBox", line = "Ammo for everyone near it" } } },
-	Medic = { name = "MEDIC", line = "Nobody dies on your watch.", hp = 100, look = "Support", endless = "HealthInjector",
-		gear = { { "rifle" }, { "ammo:rifle", 120 }, { "pistol" }, { "ammo:pistol", 45 }, { "HealthInjector", 2 }, { "Grenade", 1 }, { "CombatKnife" } },
-		use = { { id = "treat", name = "MEDKIT", cd = 6, tool = "treat", item = "Bandage", sec = 1.5, line = "Heal the one in front of you. Your injectors never run out" },
-			{ id = "medbag", name = "MEDICAL BAG", cd = 45, tool = "drop", item = "Medkit", line = "Heals everyone near it" } } },
-	Engineer = { name = "ENGINEER", line = "Builds it, fixes it.", hp = 100, look = "Engineer",
+	Heavy = { name = "HEAVY", max = 4, line = "Tanks are afraid of him.", hp = 130, slow = 0.93, look = "Heavy",
+		gear = { { "mg" }, { "ammo:mg", 400 }, { "Gustaf" }, { "Round84", 1 }, { "pistol" }, { "ammo:pistol", 45 }, { "Grenade", 1 }, { "HealthInjector", 2 }, { "CombatKnife" } },
+		use = {}, own = { { name = "LAUNCHER", line = "Two shells, no more. A tank takes three hits: bring a friend" } } }, -- own = only words on his card
+	Medic = { name = "MEDIC", max = 2, line = "Nobody dies on your watch.", hp = 100, look = "Support", refill = { id = "HealthInjector", max = 4, every = 20 }, -- a new injector every 20 s, four at most (Alex, Dec 26: not endless)
+		gear = { { "rifle" }, { "ammo:rifle", 120 }, { "pistol" }, { "ammo:pistol", 45 }, { "HealthInjector", 4 }, { "Grenade", 1 }, { "CombatKnife" } },
+		use = { { id = "treat", name = "MEDKIT", cd = 6, tool = "treat", item = "Bandage", sec = 1.5, line = "Heal the one in front of you" },
+			{ id = "medbag", name = "MEDICAL BAG", cd = 60, tool = "drop", item = "Medkit", line = "Heals everyone near it" } } },
+	Engineer = { name = "ENGINEER", max = 2, line = "Builds it, fixes it.", hp = 100, look = "Engineer",
 		gear = { { "smg" }, { "ammo:smg", 200 }, { "pistol" }, { "ammo:pistol", 45 }, { "HealthInjector", 2 }, { "Grenade", 2 }, { "Shovel" } },
 		use = { { id = "build", name = "BUILD", cd = 7, tool = "build", item = "Hammer", sec = 1.4, line = "Barriers and walls, four at most" },
 			{ id = "repair", name = "REPAIR", cd = 2, tool = "repair", item = "Hammer", sec = 1.6, line = "Vehicles and your walls" } } },
-	Command = { name = "COMMAND", line = "The big guns listen to you.", hp = 100, look = "Command",
+	Command = { name = "COMMAND", max = 1, line = "The big guns listen to you.", hp = 100, look = "Command",
 		gear = { { "smg" }, { "ammo:smg", 200 }, { "pistol" }, { "ammo:pistol", 45 }, { "Grenade", 1 }, { "HealthInjector", 2 }, { "CombatKnife" } },
 		use = { { id = "glass", name = "BINOCULARS", cd = 0, tool = "glass", item = "Binocular", line = "Look at a place, call fire on it" } },
 		acts = { { id = "artillery", name = "ARTILLERY", cd = 95, button = "LMB" }, { id = "strike", name = "AIR STRIKE", cd = 160, button = "RMB" } } },
-	Crewman = { name = "CREWMAN", line = "Brings the armour.", hp = 100, look = "Crewman",
+	Crewman = { name = "CREWMAN", max = 1, line = "Brings the armour.", hp = 100, look = "Crewman",
 		gear = { { "smg" }, { "ammo:smg", 200 }, { "pistol" }, { "ammo:pistol", 45 }, { "Grenade", 1 }, { "HealthInjector", 2 }, { "CombatKnife" } },
-		use = { { id = "humvee", name = "HUMVEE", cd = 90, line = "Armoured, with a roof gun" } } },
+		use = { { id = "humvee", name = "HUMVEE", cd = 90, line = "Eight seats, one roof gun", pact = { name = "TIGR" } },
+			{ id = "ifv", name = "BRADLEY", cd = 170, line = "Cannon and missiles", pact = { name = "T-80", line = "Low, fast and heavy" } },
+			{ id = "tank", name = "ABRAMS", cd = 280, line = "The big gun", pact = { name = "T-14 ARMATA", line = "The big gun" } } } },
 }
--- an ability of a class by its id: what [U] / [I] do and what the binoculars can call
+-- who rides what (VehicleData names). The Coalition: Sakura, the Federation, Jade Island. The Iron Pact: the Union, Dragon Nation, the Great Nation
+W.PACT = { Union = true, Dragon = true, Great = true }
+W.CALLS = { -- id -> { Coalition, Pact }
+	humvee = { "TLN_HMV", "TLN_Tigr" }, ifv = { "TLN_Bradley", "TLN_T80" }, tank = { "TLN_Abrams", "TLN_T14" },
+	strike = { "TLN_Apache", "TLN_Hind" },
+}
+-- the voices on the radio: the guns behind your start and the gunship
+W.RADIO = {
+	Sakura = { guns = "KAEDE BATTERY", air = "RAIJIN 1-1" }, Federation = { guns = "ANVIL BATTERY", air = "LONGBOW 2-1" }, Jade = { guns = "HERON BATTERY", air = "HERON 3-1" },
+	Union = { guns = "MOLOT BATTERY", air = "KROKODIL 1" }, Dragon = { guns = "RED RIVER BATTERY", air = "SKY DRAGON 1" }, Great = { guns = "BAMBOO BATTERY", air = "STORK 1" },
+}
+-- the class with the names your own army uses (the card and the wheel read it)
+local named = {}
+function W.classFor(id, army)
+	local c = W.CLASSES[id or ""]
+	if not c or not W.PACT[army or ""] then return c end
+	if named[c] then return named[c] end
+	local n, change = table.clone(c), false
+	n.use = {}
+	for i, u in ipairs(c.use or {}) do
+		n.use[i] = u
+		if u.pact then
+			n.use[i] = table.clone(u)
+			for k, v in pairs(u.pact) do n.use[i][k] = v end
+			change = true
+		end
+	end
+	named[c] = change and n or c
+	return named[c]
+end
+-- an ability of a class by its id: what its tools do and what the binoculars can call
 function W.ability(class, id)
 	local c = W.CLASSES[class or ""]
 	for _, list in ipairs(c and { c.use, c.acts or {} } or {}) do for _, u in ipairs(list) do if u.id == id then return u end end end
 	return nil
 end
+W.BAG = { heal = 6, time = 30 } -- the medical bag: health per second, how long it lasts
+-- the launcher against vehicles: the share of a full hull one direct hit takes (Alex, Dec 26: three hits at least for a tank, four from the front, so one Heavy with his two shells never kills one alone). One shell in the tube, one more on the back
+W.NO_REFILL = { Round84 = true } -- no box, crate or class tool ever gives these back: only a new life does (Alex, Dec 26)
+W.LAUNCHER = { front = 0.26, side = 0.34, rear = 0.34, light = 0.6, air = 1 }
+-- how long marked enemies keep their red outline: the more at once, the shorter (Alex, Dec 26)
+local MARKED = { 15, 14, 13, 12, 10 }
+function W.markTime(n) return MARKED[math.clamp(n, 1, #MARKED)] end
+function W.markRest(n) return 15 + 3 * (math.max(1, n) - 1) end -- and how long until you can mark again: 15 s, 3 more for every enemy after the first
 W.HEAL = 0.6             -- an injector gives 60, not 100
 W.BUILD = {              -- what the engineer can put up (ServerStorage template, health)
 	{ id = "barrier", name = "BARRIER", model = "AK_Barrier", hp = 450 },

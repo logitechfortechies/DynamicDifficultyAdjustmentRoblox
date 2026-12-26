@@ -233,6 +233,20 @@ local function start()
 		local want = Uniform.army(p:GetAttribute("WarArmy"), class(p).look)
 		if ch:GetAttribute("Uniform") ~= want then Uniform.dress(p, ch, want) end
 	end
+	-- how many of a class a side can have (WarConfig max; the Assault has no limit)
+	local function taken(side, id, but)
+		local n = 0
+		for _, q in ipairs(Players:GetPlayers()) do if q ~= but and q:GetAttribute("WarSide") == side and q:GetAttribute("WarClass") == id then n += 1 end end
+		return n
+	end
+	local function free(p, side, id) local max = War.CLASSES[id] and War.CLASSES[id].max return max == nil or taken(side, id, p) < max end
+	-- the calls of a class there is only one of belong to the side: another player on the same job does not start fresh
+	local calls = { {}, {} }
+	local function sameWait(p)
+		local c, side = War.CLASSES[p:GetAttribute("WarClass") or ""], p:GetAttribute("WarSide")
+		if not c or c.max ~= 1 or not calls[side] then return end
+		for _, list in ipairs({ c.use, c.acts or {} }) do for _, u in ipairs(list) do if (calls[side][u.id] or 0) > now() then p:SetAttribute("WarReady_" .. u.id, calls[side][u.id]) end end end
+	end
 	local function join(p)
 		if not B then return end
 		if not p:GetAttribute("WarSide") or p:GetAttribute("WarBattle") ~= workspace:GetAttribute("War_Battle") then
@@ -250,7 +264,9 @@ local function start()
 			p:SetAttribute("WarDeaths", 0)
 		end
 		if not War.CLASSES[p:GetAttribute("WarClass") or ""] then p:SetAttribute("WarClass", "Assault") end
+		if not free(p, p:GetAttribute("WarSide"), p:GetAttribute("WarClass")) then p:SetAttribute("WarClass", "Assault") end
 	end
+	local guns = { {}, {} } -- the howitzers behind each start (WarSet)
 	local function placeIn(p, char)
 		local root = char:WaitForChild("HumanoidRootPart", 10)
 		local hum = char:WaitForChild("Humanoid", 10)
@@ -318,6 +334,8 @@ local function start()
 		foes = function(p) return people(3 - (p:GetAttribute("WarSide") or 1)) end,
 		friend = function(p, m) return sideOf(m) == p:GetAttribute("WarSide") end,
 		over = function() return not B or over end,
+		guns = function(p) return guns[p:GetAttribute("WarSide") or 1] or {} end,
+		home = function(p) local b = map:FindFirstChild("Base" .. (p:GetAttribute("WarSide") or 1)) return b and b.Position end,
 		ammo = function(q)
 			local t = {}
 			for _, e in ipairs(class(q).gear) do
@@ -355,11 +373,20 @@ local function start()
 				p:SetAttribute("WarKills", 0)
 				kills[p] = nil
 				for _, v in ipairs({ "PerkOn" }) do p:SetAttribute(v, nil) end
+				local id = p:GetAttribute("WarClass") or "Assault"
+				if not free(p, want, id) then p:SetAttribute("WarClass", "Assault") hint(p, War.CLASSES[id].name .. " IS TAKEN HERE", "locked") end
+				sameWait(p)
 			end
 			if alive then task.spawn(placeIn, p, ch) end
 		elseif what == "class" then
 			if type(a) ~= "string" or not War.CLASSES[a] or War.CLASSES[a].off or p:GetAttribute("WarClass") == a then return end
+			if not free(p, p:GetAttribute("WarSide") or 1, a) then
+				local max = War.CLASSES[a].max
+				hint(p, max == 1 and ("YOUR SIDE HAS ITS " .. War.CLASSES[a].name) or ("%s IS FULL, %d ARE ENOUGH"):format(War.CLASSES[a].name, max), "locked")
+				return
+			end
 			p:SetAttribute("WarClass", a)
+			sameWait(p)
 			-- still at the start: change at once, else with the next life
 			local r, e = p.Character and p.Character:FindFirstChild("HumanoidRootPart"), B and entry(p:GetAttribute("WarSide") or 1)
 			local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
@@ -377,7 +404,9 @@ local function start()
 			if typeof(at) ~= "Vector3" or at ~= at or (at - root.Position).Magnitude > (class(p).acts and 900 or 420) then return end
 			local why = USE[u.id](p, u.id == "mark" and at or floorAt(at), root, b, c)
 			if why then if why ~= "" then hint(p, why, "locked") end return end
-			p:SetAttribute("WarReady_" .. u.id, now() + u.cd * (Perk.of(p).cool or 1))
+			local ready = now() + u.cd * (Perk.of(p).cool or 1)
+			p:SetAttribute("WarReady_" .. u.id, ready)
+			if class(p).max == 1 then calls[p:GetAttribute("WarSide") or 1][u.id] = ready end
 		elseif what == "home" then
 			local Travel = require(SS:WaitForChild("Travel"))
 			local ok = Travel.toLobby(p, "leave")
@@ -390,6 +419,11 @@ local function start()
 	local function begin(id)
 		B = War.BATTLES[id]
 		showLooks(B)
+		calls[1], calls[2] = {}, {}
+		task.spawn(function() -- howitzers, parked tanks, wrecks
+			local ok, list = pcall(function() return require(SS:WaitForChild("WarSet"))(B, map) end)
+			if ok then guns = list else warn("[WarService] set: " .. tostring(list)) end
+		end)
 		for _, e in ipairs(squads) do e.sq:destroy() end
 		for _, m in ipairs(fxFolder:GetChildren()) do m:Destroy() end
 		squads, kills, score, line = {}, {}, { 0, 0 }, 1
@@ -478,16 +512,22 @@ local function start()
 		rides[p] = nil
 	end)
 
-	-- the medic's injectors never run out: a new one is ready a few seconds after the last
+	-- the medic gets a new injector every so often, up to what he can carry (WarConfig refill)
+	local since = {}
 	task.spawn(function()
 		while true do
-			task.wait(4)
+			task.wait(1)
 			for _, p in ipairs(Players:GetPlayers()) do
-				local id = class(p).endless
-				local h = id and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-				if h and h.Health > 0 and (ServerInventory.GetTotalQuantity(p, id) or 0) < 2 then
-					ServerInventory.AddItem(p, id, 1)
-					hooks.InventoryChanged:Fire(p)
+				local r = class(p).refill
+				local h = r and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+				if not h or h.Health <= 0 or (ServerInventory.GetTotalQuantity(p, r.id) or 0) >= r.max then since[p] = nil
+				else
+					since[p] = (since[p] or 0) + 1
+					if since[p] >= r.every then
+						since[p] = nil
+						ServerInventory.AddItem(p, r.id, 1)
+						hooks.InventoryChanged:Fire(p)
+					end
 				end
 			end
 		end

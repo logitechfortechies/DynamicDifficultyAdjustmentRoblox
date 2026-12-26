@@ -13,8 +13,8 @@ return {
 	REST_HEIGHT = 4.2,     -- Chassis height above the ground when parked
 	FORCE = 320,           -- LinearVelocity MaxForce = AssemblyMass x this (gravity is 196)
 	-- the ward: outside BOUNDS you are pushed back; past HARD the hull burns (restricted airspace)
-	BOUNDS = { minX = -600, maxX = 610, minZ = -330, maxZ = 505 },
-	HARD = 70,
+	BOUNDS = { minX = -260, maxX = 260, minZ = -14000, maxZ = 260 },
+	HARD = 150,
 	-- weapons
 	MISSILES = 8, MISSILE_COOLDOWN = 1.1, MISSILE_SPEED = 230, MISSILE_RANGE = 700,
 	MISSILE = { radius = 14, damage = 260, building = 900, hurtPlayers = 25, kind = "missile" },
@@ -38,3 +38,5 @@ return {
 	},
 	EXITS = { L = Vector3.new(-9, 0, -12), R = Vector3.new(9, 0, -12), Front = Vector3.new(0, 0, -34), Rear = Vector3.new(7, 0, 6) },
 }
+
+-- (door 1) Dec 26 2026

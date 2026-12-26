@@ -212,8 +212,8 @@ text(topBar, track("THE SANCTUARY"), { font = GOT(Enum.FontWeight.Bold), size = 
 
 local TABS = { "PLAY", "CLASS", "CHARACTER", "ARMORY", "CASES", "SHOP", "TRADE", "TASKS", "SANCTUARY", "TRADERS", "SETTINGS" }
 local TAB_LABEL = { CHARACTER = "STASH", SANCTUARY = "CAMP" }
--- a first-timer sees four tabs, not eight. TRADERS (walk up to them) and SETTINGS ([F1]) have no button.
-local ROOKIE_TABS = { PLAY = true, CLASS = true, CHARACTER = true, ARMORY = true, SHOP = true }
+-- a first-timer sees a few tabs, not all. TRADERS (walk up to them) has no button.
+local ROOKIE_TABS = { PLAY = true, CLASS = true, CHARACTER = true, ARMORY = true, SHOP = true, SETTINGS = true }
 local tabButtons, tabFrames, current = {}, {}, nil
 local tabRow = frame(topBar, { Name = "Tabs", Position = UDim2.fromOffset(384, 0), Size = UDim2.fromOffset(1270, 92), BackgroundTransparency = 1, ZIndex = 3 })
 new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 18), VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -234,7 +234,7 @@ end
 local function updateTabs()
 	local rookie = player:GetAttribute("Stat_Raids") == 0
 	for name, t in pairs(tabButtons) do
-		t.b.Visible = name ~= "SETTINGS" and name ~= "TRADERS" and (not rookie or ROOKIE_TABS[name] == true)
+		t.b.Visible = name ~= "TRADERS" and (not rookie or ROOKIE_TABS[name] == true)
 	end
 end
 -- yen + prominent Close button, top right
@@ -244,6 +244,44 @@ local yenL = text(topBar, "", { font = OSW(Enum.FontWeight.Medium), size = 36, c
 	pos = UDim2.fromOffset(1720, 34), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 local closeTopBtn = button(topBar, "\u{00D7}  CLOSE", { name = "CloseHubBtn", sz = UDim2.fromOffset(132, 42), pos = UDim2.fromOffset(1880, 25),
 	anchor = Vector2.new(1, 0), size = 16, z = 6 })
+
+-- (Dec 26 2026) CHAT: the Roblox chat over the menu, on or off. It sits at the bottom left while the menu is open; / opens it as everywhere
+local TCS, StarterGui = game:GetService("TextChatService"), game:GetService("StarterGui")
+local chatBtn = button(topBar, "CHAT", { name = "ChatBtn", sz = UDim2.fromOffset(104, 42), pos = UDim2.fromOffset(1580, 25), anchor = Vector2.new(1, 0), size = 16, z = 6 })
+local chatDot = frame(chatBtn, { Name = "New", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(10, 10), BackgroundColor3 = C.AMBER, ZIndex = 8, Visible = false })
+local chatOn, chatWas = false, nil
+_G.HUB_CHAT_TYPING = nil -- true while you write: the menu's keys stay quiet
+local function showChat(on, hub) -- hub = the menu is open
+	local cfg = TCS:FindFirstChildOfClass("ChatWindowConfiguration")
+	if hub then
+		if cfg and not chatWas then chatWas = { cfg.HorizontalAlignment, cfg.VerticalAlignment } end
+		if cfg then cfg.HorizontalAlignment, cfg.VerticalAlignment = Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Bottom end
+		chatDot.Visible = false
+		chatBtn.BackgroundColor3 = on and ACCENT_DEEP or BTN_BG
+		chatBtn.BackgroundTransparency = on and 0 or 0.35
+	elseif cfg and chatWas then
+		cfg.HorizontalAlignment, cfg.VerticalAlignment = chatWas[1], chatWas[2]
+		chatWas = nil
+	end
+	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, on) end)
+	if on and hub then pcall(function() StarterGui:SetCore("ChatActive", true) end) end
+end
+chatBtn.Activated:Connect(function()
+	chatOn = not chatOn
+	MenuKit.sound(MenuKit.SND.click, 0.25)
+	showChat(chatOn, true)
+end)
+task.spawn(function()
+	local bar = TCS:WaitForChild("ChatInputBarConfiguration", 20)
+	if not bar then return end
+	bar:GetPropertyChangedSignal("IsFocused"):Connect(function()
+		if bar.IsFocused then _G.HUB_CHAT_TYPING = true
+		else task.delay(0.2, function() if not bar.IsFocused then _G.HUB_CHAT_TYPING = nil end end) end -- Enter sends the message, it does not deploy
+	end)
+end)
+TCS.MessageReceived:Connect(function(m)
+	if _G.HUB_OPEN == true and not chatOn and m.TextSource and m.TextSource.UserId ~= player.UserId then chatDot.Visible = true end
+end)
 
 -- squad strip (players standing in the same convoy box as you)
 local squadRow = frame(root, { Name = "Squad", Position = UDim2.fromOffset(1880, 104), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(980, 58),
@@ -1229,15 +1267,21 @@ end
 -- Tabs, open / close, camera
 ---------------------------------------------------------------------------
 local isOpen = false
-local REFRESH = { PLAY = refreshPlay, CHARACTER = refreshCharacter, ARMORY = refreshArmory, CASES = refreshCases, TRADE = refreshTrade, SHOP = refreshShop, TASKS = refreshTasks, SANCTUARY = refreshCamp }
-function setTab(name)
-	if name == "SETTINGS" then
-		if _G.OpenSettings then
-			MenuKit.sound(MenuKit.SND.click, 0.3)
-			_G.OpenSettings(function() end)
-		end
-		return
+-- SETTINGS (Dec 26 2026): the same list as [F1], as a page of its own
+local setScroll
+local function refreshSettings()
+	if not setScroll then
+		local F = tabFrames.SETTINGS
+		text(F, track("SETTINGS"), { font = OSW(Enum.FontWeight.Bold), size = 44, sz = UDim2.fromOffset(700, 54), pos = UDim2.fromOffset(40, -66), z = 3 })
+		setScroll = new("ScrollingFrame", { Name = "SettingsScroll", Position = UDim2.fromOffset(40, 0), Size = UDim2.fromOffset(1840, 836), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ScrollBarThickness = 9, ScrollBarImageColor3 = Color3.fromRGB(205, 192, 160), ScrollBarImageTransparency = 0.05, ScrollingDirection = Enum.ScrollingDirection.Y,
+			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar, ElasticBehavior = Enum.ElasticBehavior.Never, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ZIndex = 3, Parent = F })
 	end
+	if _G.PopulateRESettings then _G.PopulateRESettings(setScroll, false) end
+	setScroll.CanvasPosition = Vector2.zero
+end
+local REFRESH = { SETTINGS = refreshSettings, PLAY = refreshPlay, CHARACTER = refreshCharacter, ARMORY = refreshArmory, CASES = refreshCases, TRADE = refreshTrade, SHOP = refreshShop, TASKS = refreshTasks, SANCTUARY = refreshCamp }
+function setTab(name)
 	if current == name then return end
 	if current then
 		local old = tabButtons[current]
@@ -1253,10 +1297,11 @@ function setTab(name)
 	local t = tabButtons[name]
 	tween(t.b, 0.15, { TextColor3 = C.BONE })
 	tween(t.bar, 0.25, { Size = UDim2.new(1, 0, 0, 3) }, Enum.EasingStyle.Quart)
-	tween(veil, 0.3, { BackgroundTransparency = name == "PLAY" and 0.5 or name == "CLASS" and 0.12 or 0.38 })
-	setHints(name == "PLAY" and { { "A/D", "Where" }, { "Enter", "Deploy" }, { "F1", "Settings", function() if _G.OpenSettings then _G.OpenSettings(function() end) end end } }
+	tween(veil, 0.3, { BackgroundTransparency = name == "PLAY" and 0.5 or (name == "CLASS" or name == "SETTINGS") and 0.12 or 0.38 })
+	setHints(name == "PLAY" and { { "A/D", "Where" }, { "Enter", "Deploy" }, { "F1", "Settings", function() setTab("SETTINGS") end } }
 		or name == "CLASS" and { { "A/D", "Nation" }, { "1-7", "Class" }, { "F", "Uniform on / off" } }
-		or { { "F1", "Settings", function() if _G.OpenSettings then _G.OpenSettings(function() end) end end } })
+		or name == "SETTINGS" and {}
+		or { { "F1", "Settings", function() setTab("SETTINGS") end } })
 	local f = tabFrames[name]
 	f.Visible = true
 	f.Position = UDim2.fromOffset(0, 12)
@@ -1345,8 +1390,7 @@ local function openHub(tab)
 	end
 	gui.Enabled = true
 	hideWorldTags()
-	-- the chat window sits over the hub's left column: hide it while the hub is up
-	pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) end)
+	showChat(chatOn, true) -- only if you want to see it (the CHAT button)
 	MenuKit.pushFocus("LobbyHub")
 	dof = dof or new("DepthOfFieldEffect", { Name = "HubDOF", FarIntensity = 0.35, FocusDistance = 10, InFocusRadius = 8, NearIntensity = 0, Parent = camera })
 	dof.Enabled = true
@@ -1398,7 +1442,7 @@ function closeHub()
 	for g in pairs(hiddenGuis) do if g.Parent then g.Enabled = true end end
 	hiddenGuis = {}
 	showWorldTags()
-	pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true) end)
+	showChat(true, false)
 	veil.BackgroundTransparency = 1
 	MenuKit.popFocus("LobbyHub")
 	if _G.CloseSettings then pcall(_G.CloseSettings) end
@@ -1466,6 +1510,8 @@ local function overlayOnTop()
 	return _G.IsFileReaderOpen and _G.IsFileReaderOpen() or false
 end
 UIS.InputBegan:Connect(function(input, processed)
+	if _G.HUB_CHAT_TYPING then return end
+	if isOpen and input.KeyCode == Enum.KeyCode.Slash and not chatOn and not UIS:GetFocusedTextBox() then chatOn = true showChat(true, true) return end
 	if require(game:GetService("ReplicatedStorage").HorrorGame.Modules.Keybinds).is(input, "OpsHub") and not processed then
 		if UIS:GetFocusedTextBox() then return end
 		if isOpen then
@@ -1576,3 +1622,5 @@ end)
 -- (titles 1) Dec 24 2026: titles in the chat
 
 -- (class tab 1) Dec 25 2026
+
+-- (settings 1) Dec 26 2026

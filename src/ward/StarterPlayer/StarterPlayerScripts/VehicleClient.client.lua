@@ -2,7 +2,7 @@
 -- VehicleClient (Nov 20 2026; driving rebuilt Dec 22 2026)
 --
 -- * Drives the HMV you're driving with VehicleDrive (VehicleService gives the driver network ownership).
---   W/S throttle and brake, A/D steer, [Space] handbrake, [X] horn, [Z] lights, [E] get out.
+--   W/S throttle and brake, A/D steer, [Space] handbrake, [T] horn, [Z] lights, [X] get out (F or E gets in: VehicleDoor).
 --   Gamepad: triggers and stick, A handbrake, X get out. Touch: the jump button gets you out.
 -- * Draws every nearby HMV for everyone: wheels spin, steer and follow the springs, doors swing, brake and head
 --   lights, skid marks, tyre smoke, dust off the road, the dials, and an engine that sounds like its revs.
@@ -61,13 +61,25 @@ local function handbrake(_, state)
 	return Enum.ContextActionResult.Sink -- Space does not throw the driver out any more
 end
 
-local controls
-local function hands() -- what the player really presses: keyboard, stick or thumb
-	if not controls then
-		pcall(function() controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls() end)
-		if not controls then return 0, 0 end
-	end
+local controls, askAt = nil, 0
+local StarterPlayer = game:GetService("StarterPlayer")
+local function hands() -- what the player really presses: keyboard, stick or thumb. Never waits for anything: the springs and the brakes hang on it
 	if UIS:GetFocusedTextBox() or _G.INVENTORY_OPEN or _G.MENU_OPEN then return 0, 0 end
+	local function key(a, b) return UIS:IsKeyDown(a) or UIS:IsKeyDown(b) end
+	local K = Enum.KeyCode
+	local thr = (key(K.W, K.Up) and 1 or 0) - (key(K.S, K.Down) and 1 or 0)
+	local steer = (key(K.D, K.Right) and 1 or 0) - (key(K.A, K.Left) and 1 or 0)
+	if thr ~= 0 or steer ~= 0 then return thr, steer end
+	if not controls and os.clock() > askAt then
+		askAt = os.clock() + 3
+		task.spawn(function()
+			local ps = player:FindFirstChild("PlayerScripts")
+			local m = ps and ps:FindFirstChild("PlayerModule") or StarterPlayer:FindFirstChild("PlayerModule") -- Roblox keeps it there now
+			local ok, x = pcall(function() return m and require(m):GetControls() end)
+			if ok and x then controls = x end
+		end)
+	end
+	if not controls then return 0, 0 end
 	local ok, v = pcall(controls.GetMoveVector, controls)
 	if not ok or typeof(v) ~= "Vector3" then return 0, 0 end
 	return math.clamp(-v.Z, -1, 1), math.clamp(v.X, -1, 1)
@@ -96,7 +108,9 @@ UIS.InputBegan:Connect(function(i, gp)
 	if gp or _G.INVENTORY_OPEN or _G.MENU_OPEN then return end
 	local seat, _, _, hum = mySeat()
 	if not seat then return end
-	if (Keybinds.is(i, "Interact") or i.KeyCode == Enum.KeyCode.ButtonX) and not _G.VEHICLE_BOARDING then
+	if Keybinds.is(i, "VehicleLeave") or i.KeyCode == Enum.KeyCode.ButtonX then
+		if _G.VEHICLE_BOARDING or seat.Name == "Pilot" then return end -- the pilot holds it (AircraftClient)
+		_G.SEAT_LEFT = os.clock() -- the same key lies you down on foot
 		hum.Sit = false
 	elseif seat.Name == "DriveSeat" and input then
 		if Keybinds.is(i, "Melee") or i.KeyCode == Enum.KeyCode.ButtonL3 then input:FireServer("horn", true)
@@ -157,7 +171,7 @@ local function buildCard(c)
 	gearT.TextXAlignment = Enum.TextXAlignment.Right
 	local _
 	_, revs = H.bar(card, 3, 4)
-	for n, list in ipairs(c.data and { { { "Space", "Brake" }, { Keybinds.keyName("Interact"), "Get out" }, { Keybinds.keyName("Shove"), "Lights" } } } or { { { "Space", "Handbrake" }, { Keybinds.keyName("Interact"), "Get out" } }, { { Keybinds.keyName("Melee"), "Horn" }, { Keybinds.keyName("Shove"), "Lights" } } }) do
+	for n, list in ipairs(c.data and { { { "Space", "Brake" }, { Keybinds.keyName("VehicleLeave"), "Get out" }, { Keybinds.keyName("Shove"), "Lights" } } } or { { { "Space", "Handbrake" }, { Keybinds.keyName("VehicleLeave"), "Get out" } }, { { Keybinds.keyName("Melee"), "Horn" }, { Keybinds.keyName("Shove"), "Lights" } } }) do
 		local keys = Instance.new("Frame")
 		keys.BackgroundTransparency = 1
 		keys.Size = UDim2.new(1, 0, 0, 22)
@@ -203,7 +217,7 @@ local function stepRide(m)
 			armourRow(ride, 2)
 			local keys = Instance.new("Frame")
 			keys.BackgroundTransparency, keys.Size, keys.LayoutOrder, keys.Parent = 1, UDim2.new(1, 0, 0, 22), 5, ride
-			H.keyHint(keys, Keybinds.keyName("Interact"), "Get out", 18, 1)
+			H.keyHint(keys, Keybinds.keyName("VehicleLeave"), "Get out", 18, 1)
 		end
 	end
 	if m then stepArmour(m) end

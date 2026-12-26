@@ -45,8 +45,11 @@ K.ACTIONS = {
 	{ id = "OpsHub",     group = "MENUS",    label = "Ops Hub (Sanctuary)",          key = "P" },
 	{ id = "Return",     group = "MENUS",    label = "Back to the Sanctuary (dead)", key = "L" },
 	{ id = "Controls",   group = "MENUS",    label = "Show / hide controls card",    key = "K" },
+	-- scope: only shares a list with its own kind (F is the parry on foot and the door at a vehicle)
+	{ id = "VehicleEnter", group = "VEHICLES", label = "Get in (the Interact key works too)", key = "F", scope = "veh:" },
+	{ id = "VehicleLeave", group = "VEHICLES", label = "Get out",                    key = "X", scope = "veh:" },
 }
-K.GROUPS = { "MOVEMENT", "ACTIONS", "COMBAT", "SPELLS", "SQUAD", "MENUS" }
+K.GROUPS = { "MOVEMENT", "ACTIONS", "COMBAT", "SPELLS", "SQUAD", "VEHICLES", "MENUS" }
 -- shown in Settings, not changeable
 K.FIXED = "LMB shoot / attack  ·  RMB aim (Q / E lean) / look round  ·  MMB ultimate  ·  1-8 weapons  ·  WASD move  ·  F1 settings  ·  TAB back"
 
@@ -77,7 +80,7 @@ K.capturing = false -- true while Settings waits for a new key: no action fires
 
 local function rebuild()
 	table.clear(owner)
-	for _, a in ipairs(K.ACTIONS) do owner[over[a.id] or a.key] = a.id end
+	for _, a in ipairs(K.ACTIONS) do owner[(a.scope or "") .. (over[a.id] or a.key)] = a.id end
 	for _, a in ipairs(K.ACTIONS) do
 		local list = { Enum.KeyCode[over[a.id] or a.key] }
 		if not over[a.id] and a.alt then
@@ -124,7 +127,7 @@ function K.set(id, name)
 	if not a or not K.allowed(name) then return false end
 	local cur = K.keyName(id)
 	if cur == name then return true end
-	local other = owner[name]
+	local other = owner[(a.scope or "") .. name]
 	if other and other ~= id then
 		over[other] = (cur ~= byId[other].key) and cur or nil
 	end
@@ -160,7 +163,7 @@ function K.validate(tbl)
 		clash = false
 		local seen = {}
 		for _, a in ipairs(K.ACTIONS) do
-			local v = final[a.id]
+			local v = (a.scope or "") .. final[a.id]
 			local b = seen[v]
 			if b then
 				if final[a.id] ~= a.key then final[a.id] = a.key else final[b.id] = b.key end
@@ -187,7 +190,7 @@ end
 -- "[E] TO TALK" -> "[F] TO TALK" when Interact is on F. Only the default keys of rebound actions
 -- change; anything else in brackets ([LMB], [Drag], [ESC]) is left as it is.
 local TOKEN = {}
-for _, a in ipairs(K.ACTIONS) do TOKEN[string.upper(KeyCapUI.label(a.key))] = a.id end
+for _, a in ipairs(K.ACTIONS) do if not a.scope then TOKEN[string.upper(KeyCapUI.label(a.key))] = a.id end end
 function K.fmt(s)
 	if type(s) ~= "string" or next(over) == nil then return s end
 	return (s:gsub("%[([^%]]+)%]", function(tok)
@@ -212,3 +215,5 @@ return K
 -- (stance 2) Dec 26 2026
 
 -- (lean 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

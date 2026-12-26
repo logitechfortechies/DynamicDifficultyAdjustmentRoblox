@@ -847,10 +847,16 @@ task.spawn(function()
 	local function sweep(m)
 		local typ = m and m:GetAttribute("CargoType") or ""
 		local use, piece = USE[typ], typ:match("^Part_(.+)")
-		local unbuilt = workspace:GetAttribute("Truck_Need") ~= nil -- nobody gets into a truck without wheels
+		local need = workspace:GetAttribute("Truck_Need") ~= nil
+		local function unbuilt(pr) -- nobody gets into a truck without wheels. A tank is whole
+			if not need or pr.Name ~= "VehiclePrompt" then return false end
+			local ch = pr.Parent and pr.Parent.Parent
+			local v = ch and ch.Parent
+			return v ~= nil and v:GetAttribute("Spawn") == "ConvoyHMV"
+		end
 		for pr in pairs(off) do
 			if not pr.Parent then off[pr] = nil
-			elseif not m and not (unbuilt and pr.Name == "VehiclePrompt") then pr.Enabled = true off[pr] = nil end
+			elseif not m and not unbuilt(pr) then pr.Enabled = true off[pr] = nil end
 		end
 		local veh = workspace:FindFirstChild("Vehicles")
 		for _, f in ipairs({ veh or cargo, cargo }) do
@@ -867,7 +873,7 @@ task.spawn(function()
 					elseif pr.Name == "WeldCargoPrompt" then
 						pr.Enabled = m ~= nil and piece == nil
 						pr:SetAttribute("HandWork", "load")
-					elseif (m or workspace:GetAttribute("Truck_Need") ~= nil and pr.Name == "VehiclePrompt") and pr.Enabled and (pr.Name == "VehiclePrompt" or pr.Name == "CargoPrompt") then
+					elseif (m or unbuilt(pr)) and pr.Enabled and (pr.Name == "VehiclePrompt" or pr.Name == "CargoPrompt") then
 						pr.Enabled = false
 						off[pr] = true
 					end
@@ -960,3 +966,5 @@ end
 -- (gear 1) Dec 26 2026
 
 -- (stance 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

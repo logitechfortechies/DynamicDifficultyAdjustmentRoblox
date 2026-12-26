@@ -139,7 +139,7 @@ end)
 
 UserInputService.InputBegan:Connect(function(input, gpe)
     if gpe then return end
-    if Keybinds.is(input, "Parry") and _G.VEHICLE_CREW == nil then doParry() end
+    if Keybinds.is(input, "Parry") and _G.DOOR_KEY ~= true and _G.VEHICLE_CREW == nil then doParry() end
 end)
 
 humanoid.Died:Connect(function()
@@ -158,3 +158,5 @@ player.CharacterAdded:Connect(function()
 end)
 
 -- (crew 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

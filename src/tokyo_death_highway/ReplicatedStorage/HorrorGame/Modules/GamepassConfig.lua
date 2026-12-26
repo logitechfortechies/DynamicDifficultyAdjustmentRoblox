@@ -58,10 +58,10 @@ GamepassConfig.PASSES = {
 	},
 	{
 		key = "Gunship", attr = "Pass_Gunship", id = 2100180458, name = "RAIJIN PRIORITY STRIKE", jp = "雷神航空支援", suggestedRobux = 399,
-		icon = pic(104017457464281), accent = Color3.fromRGB(235, 72, 62), badge = "AIR SUPPORT",
+		icon = pic(123485337766387), accent = Color3.fromRGB(235, 72, 62), badge = "AIR SUPPORT",
 		blurb = "Your own line to the gunship Raijin 1-1.",
 		perks = {
-			"Call the gunship once per trip with [U]",
+			"Call the gunship once per trip with [0]",
 			"It fires missiles and its gun at the dead around you",
 			"On the Highway it is free (normally 1,200 yen)",
 		},

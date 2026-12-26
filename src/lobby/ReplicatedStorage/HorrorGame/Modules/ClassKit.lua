@@ -1,7 +1,7 @@
 --!nocheck
 -- ClassKit (ReplicatedStorage.HorrorGame.Modules, Dec 25 2026): one look for every class screen. The WAR mode (WarClient), the nation
 -- classes in the lobby (NationRoster) and in the Highway and the Ward (ClassClient) all draw from here:
---   Kit.card(parent, i, top)   card i of a 4 x 2 board   .set{ name, line, gun, gear, bonus, use, acts, army, look, own, prop, on, locked }  .btn
+--   Kit.card(parent, i, top)   card i of a 4 x 2 board   .count(n, max, mine)   .set{ name, line, gun, gear, bonus, use, acts, army, look, own, prop, on, locked }  .btn
 --   Kit.nation(parent, top)    the last place of the board: emblem, name, perk                .set{ key, name, perk, perkLine, line }  .f
 --   Kit.tools(parent)          the two tools bottom right     .update(class, label)
 --   Kit.note(parent)           tell(text, bad): the short line above the tools
@@ -93,6 +93,7 @@ local function soldierView(card)
 	end
 end
 
+Kit.soldier = soldierView -- a soldier with his gun, turned to you; the frame is card.Soldier
 function Kit.card(parent, i, top)
 	local x, y = 150 + ((i - 1) % 4) * 409, top + math.floor((i - 1) / 4) * 362
 	local b = new("TextButton", { Name = "Card" .. i, Text = "", AutoButtonColor = false, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(393, 344), BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.12, ZIndex = 4, Parent = parent })
@@ -102,9 +103,9 @@ function Kit.card(parent, i, top)
 	local ln = text(b, "", { font = MK.typewriter(), size = 18, color = C.SOFT, sz = UDim2.fromOffset(360, 24), pos = UDim2.fromOffset(20, 54), z = 6 })
 	local img = new("ImageLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 86), Size = UDim2.fromOffset(200, 82), ScaleType = Enum.ScaleType.Fit, ZIndex = 6, Parent = b })
 	local who = soldierView(b)
-	local gear = text(b, "", { size = 17, color = C.BONE, sz = UDim2.fromOffset(182, 44), pos = UDim2.fromOffset(20, 176), z = 7 })
+	local gear = text(b, "", { size = 17, color = C.BONE, sz = UDim2.fromOffset(166, 44), pos = UDim2.fromOffset(20, 176), z = 7 })
 	gear.TextWrapped, gear.TextYAlignment = true, Enum.TextYAlignment.Top
-	local uses = text(b, "", { size = 16, color = C.SOFT, sz = UDim2.fromOffset(178, 112), pos = UDim2.fromOffset(20, 224), z = 7, rich = true })
+	local uses = text(b, "", { size = 16, color = C.SOFT, sz = UDim2.fromOffset(160, 112), pos = UDim2.fromOffset(20, 224), z = 7, rich = true })
 	uses.TextYAlignment, uses.TextWrapped = Enum.TextYAlignment.Top, true
 	local shade = frame(b, { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 1, ZIndex = 8 })
 	local lock = text(b, "", { font = OSW(W.Bold), size = 20, color = C.ACCENT, x = RX, sz = UDim2.fromOffset(200, 26), pos = UDim2.new(1, -20, 0, 84), anchor = Vector2.new(1, 0), z = 9 })
@@ -118,18 +119,26 @@ function Kit.card(parent, i, top)
 		img.Image = d.gun and d.gun.icon or ""
 		-- no gun: the text moves up
 		local up = d.gun and 0 or -84
-		gear.Position, uses.Position, uses.Size = UDim2.fromOffset(20, 176 + up), UDim2.fromOffset(20, (d.gear or "") == "" and 176 + up or 224 + up), UDim2.fromOffset(178, 112 - up)
+		gear.Position, uses.Position, uses.Size = UDim2.fromOffset(20, 176 + up), UDim2.fromOffset(20, (d.gear or "") == "" and 176 + up or 224 + up), UDim2.fromOffset(d.gun and 160 or 178, 112 - up)
 		gear.Text = d.gear or ""
 		local u = {}
 		for _, e in ipairs(d.bonus or {}) do u[#u + 1] = ('<font color="#DCD6CA">%s</font>'):format(e) end
-		for j, e in ipairs(d.use or {}) do u[#u + 1] = ('<font color="#CEAE74">[%s] %s</font>  %s'):format(j == 1 and "U" or "I", e.name, e.line) end
+		for _, e in ipairs(d.use or {}) do if e.quiet then continue end u[#u + 1] = ('<font color="#CEAE74">%s</font>  %s'):format(e.name, e.line) end
 		for _, e in ipairs(d.acts or {}) do if e.cd > 3 then u[#u + 1] = ('<font color="#CEAE74">%s</font>'):format(e.name) end end
 		uses.Text = table.concat(u, "\n")
 		shade.BackgroundTransparency = d.locked and 0.45 or 1
 		lock.Text = d.locked or ""
 		who(d.army, d.look or "", d.gun, d.own, d.prop)
 	end
-	return { btn = b, set = set }
+	-- how many of your side already are one (max = nil: as many as want to)
+	local function count(n, max, mine)
+		local full = max ~= nil and n >= max and not mine
+		lock.Text = max == nil and "" or full and ("FULL   %d / %d"):format(n, max) or ("%d / %d"):format(n, max)
+		lock.TextColor3 = full and C.ACCENT or mine and C.BONE or C.SOFT
+		shade.BackgroundTransparency = full and 0.45 or 1
+		return full
+	end
+	return { btn = b, set = set, count = count }
 end
 
 function Kit.nation(parent, top)
@@ -205,13 +214,23 @@ function Kit.tools(root, keys)
 end
 
 ---------------------------------------------------------------------- what everyone sees and hears
+local spotted = setmetatable({}, { __mode = "k" })
 local function spotMark(m, dur)
-	local r = m and m:FindFirstChild("HumanoidRootPart")
+	local car = m and m:FindFirstChild("Chassis")
+	local r = car or m and m:FindFirstChild("HumanoidRootPart")
 	if not r then return end
-	local bb = new("BillboardGui", { AlwaysOnTop = true, Size = UDim2.fromOffset(18, 18), StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0), LightInfluence = 0, MaxDistance = 900, Adornee = r, Parent = playerGui })
-	local f = frame(bb, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.7, 0.7), BackgroundColor3 = THEIRS, Rotation = 45 })
-	MK.stroke(f, Color3.new(0, 0, 0), 0.4, 1)
-	Debris:AddItem(bb, dur)
+	if spotted[m] then spotted[m]:Destroy() end
+	-- only the outline, through walls: no shape over the head (Alex)
+	local line = new("Highlight", { Name = "MarkLine", Adornee = m, DepthMode = Enum.HighlightDepthMode.AlwaysOnTop, FillTransparency = 1, OutlineColor = THEIRS, OutlineTransparency = 0, Parent = playerGui })
+	spotted[m] = line
+	Debris:AddItem(line, dur)
+	local bb = new("BillboardGui", { Name = "MarkFar", AlwaysOnTop = true, LightInfluence = 0, Size = UDim2.fromOffset(80, 20), SizeOffset = Vector2.new(0.5, 0), StudsOffset = Vector3.new(car and 8 or 2.1, car and 2 or 0.6, 0), MaxDistance = 1200, Adornee = r, Parent = playerGui })
+	local far = text(bb, "", { font = OSW(W.Medium), size = 16, color = C.BONE, sz = UDim2.fromScale(1, 1) })
+	new("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.25, Thickness = 1.2, Parent = far })
+	task.spawn(function()
+		while line.Parent and r.Parent do far.Text = ("%d m"):format(math.floor((r.Position - workspace.CurrentCamera.CFrame.Position).Magnitude * 0.28 + 0.5)) task.wait(0.1) end
+		bb:Destroy()
+	end)
 end
 
 
@@ -259,32 +278,66 @@ function Kit.fx(ctx)
 		Debris:AddItem(p, dur)
 		smoke(pos, 2.5, Color3.fromRGB(104, 44, 36), 4, 11)
 	end
-	function FX.artillery(pos, wait_, side)
-		warnAt(pos, wait_ + 6, "ARTILLERY", side)
-		for i = 0, 2 do task.delay(i * 0.35, sound, 9114224721, pos + Vector3.new(260, 60, 180), 0.8, 0.55, 2000) end
-		task.delay(wait_ - 1.1, function() for i = 0, 3 do task.delay(i * 0.8, sound, 122942867574393, pos + Vector3.new(math.random(-20, 20), 60, math.random(-20, 20)), 0.7, 0.7, 500) end end)
+	-- the voice on the radio: only your own side hears it. The others get a warning, if there is one
+	function FX.radio(d)
+		if type(d) ~= "table" then return end
+		if d.side ~= ctx.mine() then if d.warn then ctx.tell(d.warn, true) end return end
+		require(Modules:WaitForChild("RadioCall")).play(d)
 	end
-	function FX.strike(pos, dir, wait_, side)
-		warnAt(pos, wait_ + 1, "AIR STRIKE", side)
-		local v = HG:FindFirstChild("Vehicles")
-		local tpl = v and v:FindFirstChild("TLN_Jet")
-		local speed, high = 330, 62
-		local from = pos - dir * speed * wait_ + Vector3.new(0, high, 0)
-		local host = at(from)
-		local s = new("Sound", { SoundId = "rbxassetid://122942867574393", Volume = 1.6, PlaybackSpeed = 0.42, Looped = true, RollOffMode = Enum.RollOffMode.InverseTapered, RollOffMinDistance = 60, RollOffMaxDistance = 1600, Parent = host })
-		s:Play()
-		local jet = tpl and tpl:Clone()
-		if jet then for _, d in ipairs(jet:GetDescendants()) do if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false end end jet.Parent = workspace.CurrentCamera end
-		local t0 = os.clock()
-		local conn
-		conn = RunService.RenderStepped:Connect(function()
+	-- one round leaves a gun: fire, smoke, dust, and the whole gun kicks back
+	local SMOKE, FIRE = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/fire_main.dds"
+	local GREY = ColorSequence.new(Color3.fromRGB(168, 160, 148), Color3.fromRGB(98, 94, 88))
+	local function seq(...) local t, k = { ... }, {} for i = 1, #t, 2 do k[#k + 1] = NumberSequenceKeypoint.new(t[i], t[i + 1]) end return NumberSequence.new(k) end
+	local function puff(parent, n, props) local e = new("ParticleEmitter", { Rate = 0, Rotation = NumberRange.new(0, 360) }) for k, v in pairs(props) do e[k] = v end e.Parent = parent e:Emit(n) end
+	local kicking = {}
+	local function shotFrom(cf, gun)
+		local d = (workspace.CurrentCamera.CFrame.Position - cf.Position).Magnitude
+		task.delay(math.min(0.6, d / 1100), sound, 138533090376585, cf.Position, 1.5, 0.62, 1500)
+		if d > 900 then return end
+		local p = at(cf.Position)
+		p.CFrame = cf
+		Debris:AddItem(p, 8)
+		puff(p, 14, { Texture = FIRE, Speed = NumberRange.new(24, 60), Lifetime = NumberRange.new(0.06, 0.14), SpreadAngle = Vector2.new(16, 16), Size = seq(0, 2, 1, 6), Transparency = seq(0, 0.2, 1, 1),
+			Color = ColorSequence.new(Color3.fromRGB(255, 190, 116), Color3.fromRGB(186, 82, 36)), LightEmission = 0.3, LightInfluence = 0.2, EmissionDirection = Enum.NormalId.Front })
+		puff(p, 30, { Texture = SMOKE, Speed = NumberRange.new(10, 46), Drag = 2.6, Lifetime = NumberRange.new(3, 6), SpreadAngle = Vector2.new(20, 20), RotSpeed = NumberRange.new(-14, 14), Size = seq(0, 2.4, 0.3, 9, 1, 19),
+			Transparency = seq(0, 0.3, 0.4, 0.6, 1, 1), Color = GREY, LightInfluence = 1, Acceleration = Vector3.new(1, 1.2, 0.3), EmissionDirection = Enum.NormalId.Front })
+		if typeof(gun) ~= "Instance" or not gun.Parent or kicking[gun] then return end
+		local home = gun:GetPivot()
+		local g = at((home * CFrame.new(0, 0.6, 2)).Position)
+		Debris:AddItem(g, 6)
+		puff(g, 22, { Texture = SMOKE, Speed = NumberRange.new(10, 26), Drag = 4, Lifetime = NumberRange.new(1.6, 3.4), SpreadAngle = Vector2.new(80, 80), Size = seq(0, 1.4, 1, 8), Transparency = seq(0, 0.5, 1, 1),
+			Color = GREY, LightInfluence = 1, EmissionDirection = Enum.NormalId.Top })
+		kicking[gun] = true
+		local t0, c = os.clock(), nil
+		c = RunService.Heartbeat:Connect(function()
 			local t = os.clock() - t0
-			local p = from + dir * speed * t
-			host.Position = p
-			if jet then jet:PivotTo(CFrame.lookAt(p, p + dir)) end
-			if t > wait_ + 4 then conn:Disconnect() host:Destroy() if jet then jet:Destroy() end end
+			if t > 0.75 or not gun.Parent then c:Disconnect() kicking[gun] = nil if gun.Parent then gun:PivotTo(home) end return end
+			local k = t < 0.06 and t / 0.06 or (1 - (t - 0.06) / 0.69) ^ 2
+			gun:PivotTo(home * CFrame.new(0, 0, 0.55 * k) * CFrame.Angles(math.rad(-0.5 * k), 0, 0))
 		end)
 	end
+	-- and comes down: you hear it before you see it
+	local function comesDown(to, from)
+		sound(122942867574393, to + Vector3.new(0, 50, 0), 0.8, 0.7, 520)
+		task.wait(0.75)
+		local way = (to - from) * Vector3.new(1, 0, 1)
+		way = way.Magnitude > 1 and way.Unit or Vector3.xAxis
+		local up = to - way * 60 + Vector3.new(0, 150, 0)
+		local p = new("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.7, 0.7, 3.4), Material = Enum.Material.Metal, Color = Color3.fromRGB(52, 50, 44), CFrame = CFrame.lookAt(up, to), Parent = workspace.Terrain })
+		Debris:AddItem(p, 1)
+		game:GetService("TweenService"):Create(p, TweenInfo.new(0.32, Enum.EasingStyle.Linear), { Position = to }):Play()
+	end
+	-- shots = { { gun = the howitzer or nil, from = its muzzle, t = when it fires (server clock), to, flight }, ... }
+	function FX.artillery(pos, side, shots)
+		if type(shots) ~= "table" then return end
+		local last = shots[#shots]
+		warnAt(pos, last and last.t + last.flight - now() + 0.5 or 8, "ARTILLERY", side)
+		for _, s in ipairs(shots) do
+			task.delay(math.max(0, s.t - now()), shotFrom, s.from, s.gun)
+			task.delay(math.max(0, s.t + s.flight - 1.07 - now()), comesDown, s.to, s.from.Position)
+		end
+	end
+	function FX.strike(pos, wait_, side) warnAt(pos, wait_, "AIR STRIKE", side) end -- the gunship itself: GunshipClient
 	return FX
 end
 return Kit

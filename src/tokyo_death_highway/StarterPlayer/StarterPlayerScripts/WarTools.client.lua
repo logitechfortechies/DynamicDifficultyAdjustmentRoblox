@@ -95,10 +95,9 @@ for i = 1, 2 do
 	local t = text(r, "", { font = OSW(W.Medium), size = 20, color = C.AMBER, x = RX, sz = UDim2.fromOffset(60, 26), pos = UDim2.new(1, -12, 0, 11), anchor = Vector2.new(1, 0), z = 9 })
 	rows[i] = { r = r, k = k, n = n, t = t }
 end
-local away = text(info, "", { font = OSW(W.Medium), size = 17, color = C.SOFT, x = CX, sz = UDim2.new(1, 0, 0, 22), pos = UDim2.fromOffset(0, 94), z = 9 })
-new("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.4, Parent = away })
 
 local glass, zoom, job = false, 6, nil
+local spot = false -- the binoculars everybody has, to mark who is in sight (PointClient holds the button); no fire missions through them
 local restore
 local function closeGlass()
 	if not glass then return end
@@ -110,27 +109,28 @@ local function closeGlass()
 	cam.FieldOfView = restore or 70
 	if _G.HandWorkStop then pcall(_G.HandWorkStop) end
 end
-local function openGlass()
+local function openGlass(u)
 	local ch, hum = rig()
 	if not ch or hum.SeatPart then return end
+	spot = u ~= nil and u.spot == true
+	zoom = spot and 3 or 6
 	job = _G.HandWork and _G.HandWork("glass", nil, 60, { item = "Binocular" })
 	if not job then return end
 	glass, restore = true, cam.FieldOfView
 	_G.TOOL_OPEN = "glass" -- ItemHands waits for it
 	MK.sound(MK.SND.click, 0.25)
 	local cls = mine()
-	local acts = cls and cls.acts or {}
+	local acts = not spot and cls and cls.acts or {}
 	for i, r in ipairs(rows) do
 		local a = acts[i]
-		r.r.Visible = a ~= nil
+		r.r.Visible = a ~= nil and a.id ~= "mark" -- marking needs no words
 		if a then
 			r.r.Position = UDim2.new(0.5, #acts == 1 and 0 or (i == 1 and -152 or 152), 0, 40)
 			r.k.Text, r.n.Text = "[" .. a.button .. "]", a.name
 		end
 	end
-	away.Text = "[Q]  PUT AWAY     \u{00B7}     [WHEEL]  ZOOM"
 	local t0 = os.clock()
-	local nextMark = 0
+	local nextMark, looked = 0, 0
 	RunService:BindToRenderStep("WarGlass", Enum.RenderPriority.Camera.Value + 6, function()
 		local c, h = rig()
 		if not c or h.SeatPart or job.dead or _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true or _G.OVERLAY_OPEN == true then closeGlass() return end
@@ -152,7 +152,7 @@ local function openGlass()
 		dist.Text = hit and ("%d m"):format(math.floor((hit.Position - eye).Magnitude * 0.28 + 0.5)) or "- - -"
 		for i, a in ipairs(acts) do
 			local w_ = wait_(a.id)
-			rows[i].t.Text, rows[i].n.TextColor3 = (w_ > 0 and a.cd > 3) and tostring(math.ceil(w_)) or "", (w_ > 0 and a.cd > 3) and C.DIM or C.BONE
+			if a.id ~= "mark" then rows[i].t.Text, rows[i].n.TextColor3 = (w_ > 0 and a.cd > 3) and tostring(math.ceil(w_)) or "", (w_ > 0 and a.cd > 3) and C.DIM or C.BONE end
 		end
 		-- recon: whoever stands in the middle of the glass gets marked by himself
 		if acts[1] and acts[1].id == "mark" and t > nextMark then
@@ -167,9 +167,14 @@ local function openGlass()
 				return to.Magnitude < 620 and to.Unit:Dot(dir) > 0.9975
 			end
 			local any = false
-			for _, m in ipairs(en and en:GetChildren() or {}) do if see(m, m:GetAttribute("Side")) then any = true break end end
+			for _, v in ipairs(workspace:FindFirstChild("Vehicles") and workspace.Vehicles:GetChildren() or {}) do -- what they drive
+				local ch, s = v:FindFirstChild("Chassis"), v:GetAttribute("WarSide")
+				if ch and s ~= nil and s ~= me and not v:GetAttribute("Wreck") then local to = ch.Position + Vector3.new(0, 4, 0) - eye if to.Magnitude < 800 and to.Unit:Dot(dir) > 0.992 then any = true break end end
+			end
+			if not any then for _, m in ipairs(en and en:GetChildren() or {}) do if see(m, m:GetAttribute("Side")) then any = true break end end end
 			if not any and War.on() then for _, p in ipairs(Players:GetPlayers()) do if p ~= player and see(p.Character, p:GetAttribute("WarSide")) then any = true break end end end
-			if any and wait_("mark") <= 0 then act("mark", eye + dir * 300) nextMark = t + 1.3 end
+			looked = any and looked + 0.4 or 0 -- a trained eye: 1.5 seconds are enough
+			if any and looked >= 1.5 and wait_("mark") <= 0 then act("mark", eye + dir * 300) looked, nextMark = 0, t + 1.3 end
 		end
 	end)
 end
@@ -206,6 +211,7 @@ local function stopBuild()
 	RunService:UnbindFromRenderStep("WarBuildGhost")
 	ghostF:ClearAllChildren()
 	bar.Enabled, ghost = false, nil
+	for _, x in ipairs(player.Character and player.Character:GetDescendants() or {}) do if x:IsA("BasePart") then x.LocalTransparencyModifier = 0 end end
 	_G.IS_WORKING = nil
 	if _G.ShowEquippedWeapon then pcall(_G.ShowEquippedWeapon) end
 end
@@ -241,6 +247,7 @@ local function startBuild(u)
 		local bcf, size = ghost:GetBoundingBox()
 		ghost:PivotTo(ghost:GetPivot() + Vector3.new(0, putAt.Y - (bcf.Position.Y - size.Y / 2), 0))
 		for _, x in ipairs(ghost:GetDescendants()) do if x:IsA("BasePart") then x.Color, x.Material = canPut and OK or NO, Enum.Material.SmoothPlastic end end
+		for _, x in ipairs(c:GetDescendants()) do if x:IsA("BasePart") then x.LocalTransparencyModifier = math.max(x.LocalTransparencyModifier, 0.72) end end -- you step out of your own way
 	end)
 end
 local function put()
@@ -289,9 +296,31 @@ local function brokenAhead()
 	return best
 end
 
+-- the medkit in your hands: whose wounds it is for, and how bad it is
+local tgui = new("ScreenGui", { Name = "TreatWho", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 9, Enabled = false, Parent = pg })
+local tl = text(tgui, "", { font = OSW(W.Bold), size = 22, x = CX, sz = UDim2.fromOffset(500, 28), pos = UDim2.new(0.5, 0, 0.5, 54), anchor = Vector2.new(0.5, 0), rich = true })
+new("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.35, Thickness = 1.3, Parent = tl })
+task.spawn(function()
+	while true do
+		task.wait(0.12)
+		local on = _G.ITEM_HELD == "tool:treat"
+		tgui.Enabled = on
+		if on then
+			local m = mateAhead()
+			local h = m and m:FindFirstChildOfClass("Humanoid")
+			if h then
+				local p = Players:GetPlayerFromCharacter(m)
+				local who = (p and p.DisplayName or m:GetAttribute("Callsign") or m.Name):upper():gsub("[<>&]", "")
+				local whole = h.Health >= h.MaxHealth
+				tl.Text = whole and ('<font color="#8C887E">%s IS NOT HURT</font>'):format(who) or ('%s   <font color="#CEAE74">%d / %d</font>'):format(who, math.ceil(h.Health), math.ceil(h.MaxHealth))
+			else tl.Text = '<font color="#8C887E">STAND BESIDE SOMEONE WHO IS HURT</font>' end
+		end
+	end
+end)
+
 ---------------------------------------------------------------------- one door for all of them
 local TOOL = {}
-function TOOL.glass() if glass then closeGlass() else openGlass() end end
+function TOOL.glass(u) if glass then closeGlass() else openGlass(u) end end
 function TOOL.eat(u)
 	if _G.HandHeal then _G.HandHeal({ id = u.item, sec = u.sec }, function() local _, _, r = rig() if r then act(u.id, r.Position) end end) end
 end
@@ -336,11 +365,11 @@ UIS.InputBegan:Connect(function(i, typed)
 	local lmb, rmb = i.UserInputType == Enum.UserInputType.MouseButton1, i.UserInputType == Enum.UserInputType.MouseButton2
 	if glass then
 		local cls = mine()
-		local a = cls and cls.acts and cls.acts[lmb and 1 or rmb and 2 or 0]
+		local a = not spot and cls and cls.acts and cls.acts[lmb and 1 or rmb and 2 or 0]
 		if a then
 			if wait_(a.id) > 0 then MK.sound(MK.SND.deny or MK.SND.click, 0.25) return end
 			local at, hit = look(900)
-			if a.id == "mark" then act("mark", at) elseif hit then act(a.id, at) MK.sound(MK.SND.confirm or MK.SND.click, 0.35) end
+			if a.id == "mark" then return elseif hit then act(a.id, at) MK.sound(MK.SND.confirm or MK.SND.click, 0.35) end
 		elseif i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.Space or i.KeyCode.Name == "One" or i.KeyCode.Name == "Two" then closeGlass() end
 	elseif building and not building.busy then
 		if lmb then put()
@@ -351,7 +380,7 @@ end)
 UIS.InputChanged:Connect(function(i)
 	if i.UserInputType ~= Enum.UserInputType.MouseWheel then return end
 	local up = i.Position.Z > 0
-	if glass then zoom = math.clamp(zoom * (up and 1.35 or 1 / 1.35), 4, 11)
+	if glass then zoom = math.clamp(zoom * (up and 1.35 or 1 / 1.35), spot and 2.5 or 4, 11)
 	elseif building and not building.busy then ghostI = (ghostI - 1 + (up and 1 or -1)) % #War.BUILD + 1 makeGhost() end
 end)
 for _, a in ipairs({ "WarClass", "Role" }) do player:GetAttributeChangedSignal(a):Connect(function() closeGlass() stopBuild() end) end

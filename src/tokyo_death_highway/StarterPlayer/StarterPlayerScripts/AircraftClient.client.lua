@@ -9,7 +9,7 @@
 --       no engine: hold the lever down and the air keeps the rotor turning, pull it up late and it sets you down (autorotation);
 --       no tail rotor: it turns round itself, the more lift the faster.
 --     W / S nose down / up   A / D roll   mouse: the nose follows   Space / Shift lever up / down (let go: it holds the height)
---     LMB weapon, Q next weapon, RMB zoom (MountedGunClient)   C seat (VehicleCrew)   hold E: get out
+--     LMB weapon, Q next weapon, RMB zoom (MountedGunClient)   C seat (VehicleCrew)   hold X: get out
 --   The card in the lower right corner is VehicleCrew's; _G.FLIGHT_WARN = { text, quiet } is what it says in red.
 local RS = game:GetService("ReplicatedStorage")
 local HG = RS:WaitForChild("HorrorGame")
@@ -23,6 +23,7 @@ local CAS = game:GetService("ContextActionService")
 local PPS = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
 local T = require(Modules:WaitForChild("GunshipTune"))
+local Keybinds = require(Modules:WaitForChild("Keybinds"))
 local VData = require(Modules:WaitForChild("VehicleData"))
 local player = Players.LocalPlayer
 local vehicles = workspace:WaitForChild("Vehicles", 60)
@@ -206,11 +207,12 @@ local function stopFlying()
 	holdE = nil
 end
 
+local function leaveKey(input) return Keybinds.is(input, "VehicleLeave") or input.KeyCode == Enum.KeyCode.ButtonX end
 UIS.InputBegan:Connect(function(input)
-	if fly and input.KeyCode == Enum.KeyCode.E then holdE = os.clock() end
+	if fly and not UIS:GetFocusedTextBox() and leaveKey(input) then holdE = os.clock() end
 end)
 UIS.InputEnded:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.E then holdE = nil end
+	if leaveKey(input) then holdE = nil end
 end)
 
 -- a heavy thing follows what the stick asks for: it gathers speed, and it stops turning late
@@ -333,12 +335,12 @@ local function step(dt)
 		lastLever, sentLever = os.clock(), f.lever
 		control:FireServer("coll", f.lever)
 	end
-	-- get out: hold E (on the ground or low and slow)
+	-- get out: hold X (on the ground or low and slow)
 	if holdE and os.clock() - holdE > 0.45 then
 		holdE = nil
 		if agl < 8 and v.Magnitude < 12 then
 			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-			if hum then hum.Sit = false end
+			if hum then _G.SEAT_LEFT = os.clock() hum.Sit = false end
 		else f.warnUntil = os.clock() + 2 end
 	end
 	local fuel = (m:GetAttribute("Fuel") or 0) / math.max(1, m:GetAttribute("FuelMax") or 1)

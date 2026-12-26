@@ -906,6 +906,29 @@ local function populateRESettings(scrollContainer, compact)
 	addSection("IF THE GAME IS SLOW")
 	addToggle("PerformanceMode", "Fast mode", "Turns off the heavy effects. More frames per second.", true)
 
+	-- the keys have their own page (showKeybinds)
+	addSection("CONTROLS")
+	local kbBtn = addAction("CHANGE THE KEYS  \u{203A}", function()
+		if showKeybinds then showKeybinds(scrollContainer, compact) end
+	end)
+	local function kbRefresh()
+		local n = 0
+		for _ in pairs(Keybinds.overrides()) do n += 1 end
+		kbBtn.Text = n > 0 and ("CHANGE THE KEYS  \u{00B7}  %d CHANGED  \u{203A}"):format(n) or "CHANGE THE KEYS  \u{203A}"
+	end
+	table.insert(myRefreshers, kbRefresh)
+	kbRefresh()
+
+	addSection("CAMERA")
+	addToggle("AimFirst",    "First person when you aim", "On: you look through your sights. Off: third person. In War it is always on.")
+	addSlider("FOV",         "How wide you see",  40, 110, 1,    "%.0f")
+	addSlider("PullbackZ",   "Camera distance",   2.0, 12.0, 0.1, "%.1f")
+	addSlider("ShoulderX",   "Camera to the side", 0.0, 4.0,  0.1, "%.1f")
+	addSlider("HeightY",     "Camera height",     0.5, 3.0,  0.1, "%.1f")
+	addSlider("Sensitivity", "Mouse speed",       0.25, 2.0, 0.05, "%.2fx")
+	addToggle("InvertY",     "Flip up and down",  "Mouse up looks down.")
+	addToggle("CameraShake", "Camera shake",      "When you shoot or get hit.")
+
 	addSection("SOUND")
 	addSlider("MasterVolume", "Volume", 0, 100, 1, "%d%%")
 	addToggle("MuteNarrator", "Mute the radio voices", "You still see what they say.")
@@ -914,16 +937,6 @@ local function populateRESettings(scrollContainer, compact)
 		"THE BROADCASTER",
 		"THE ORACLE",
 	})
-
-	addSection("CAMERA")
-	addSlider("FOV",         "How wide you see",  40, 110, 1,    "%.0f")
-	addSlider("PullbackZ",   "Camera distance",   2.0, 12.0, 0.1, "%.1f")
-	addSlider("ShoulderX",   "Camera to the side", 0.0, 4.0,  0.1, "%.1f")
-	addSlider("HeightY",     "Camera height",     0.5, 3.0,  0.1, "%.1f")
-	addSlider("Sensitivity", "Mouse speed",       0.25, 2.0, 0.05, "%.2fx")
-	addToggle("InvertY",     "Flip up and down",  "Mouse up looks down.")
-	addToggle("AimFirst",    "Aim in first person", "Right mouse looks through your sights. In War it is always on.")
-	addToggle("CameraShake", "Camera shake",      "When you shoot or get hit.")
 
 	addSection("PICTURE")
 	addSlider("Brightness",   "Brightness",     -50, 50,   1,  "%+d")
@@ -950,19 +963,6 @@ local function populateRESettings(scrollContainer, compact)
 		"R15 (NEW)",
 		"R6 (CLASSIC)",
 	})
-
-	-- Controls (Nov 28 2026): the key list has its own page (showKeybinds), so Settings stays short
-	addSection("CONTROLS")
-	local kbBtn = addAction("CHANGE THE KEYS  \u{203A}", function()
-		if showKeybinds then showKeybinds(scrollContainer, compact) end
-	end)
-	local function kbRefresh()
-		local n = 0
-		for _ in pairs(Keybinds.overrides()) do n += 1 end
-		kbBtn.Text = n > 0 and ("CHANGE THE KEYS  \u{00B7}  %d CHANGED  \u{203A}"):format(n) or "CHANGE THE KEYS  \u{203A}"
-	end
-	table.insert(myRefreshers, kbRefresh)
-	kbRefresh()
 
 	addSection("HELP")
 	addAction("RESET THE CAMERA", function()
@@ -1217,7 +1217,7 @@ startCapture = function(id)
 	refreshAllViews()
 	captureConn = UIS.InputBegan:Connect(function(inp)
 		if inp.UserInputType ~= Enum.UserInputType.Keyboard then return end
-		if not (gui.Enabled or _G.INVENTORY_OPEN == true) then stopCapture() return end
+		if not (gui.Enabled or _G.INVENTORY_OPEN == true or _G.HUB_TAB == "SETTINGS") then stopCapture() return end
 		local name = inp.KeyCode.Name
 		if name == "Escape" or name == "Backspace" then stopCapture() return end
 		if not Keybinds.allowed(name) then
@@ -1387,7 +1387,7 @@ UIS.InputBegan:Connect(function(i, processed)
 	elseif gui.Enabled and not Keybinds.capturing and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.Backspace or i.KeyCode == Enum.KeyCode.ButtonB) then
 		close()
 	elseif not processed and i.KeyCode == Enum.KeyCode.F1 and not _G.MENU_OPEN then
-		if gui.Enabled then close() else _G.OpenSettings() end
+		if gui.Enabled then close() elseif _G.HUB_OPEN == true and _G.OpenLobbyHub then _G.OpenLobbyHub("SETTINGS") else _G.OpenSettings() end
 	end
 end)
 
@@ -1398,3 +1398,5 @@ end)
 -- (menu 3) Dec 25 2026
 
 -- (aim 1) Dec 25 2026
+
+-- (order 1) Dec 26 2026

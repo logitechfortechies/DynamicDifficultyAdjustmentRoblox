@@ -248,6 +248,7 @@ local function build(spawnPart)
 	local t = templates:FindFirstChild(name)
 	if not t then warn("[VehicleService] no template " .. name) return end
 	local m = t:Clone()
+	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- everybody has all of it, or nothing: half a vehicle has a dead gun
 	m.Name = name
 	m:SetAttribute("Spawn", spawnPart.Name)
 	local ch = m:WaitForChild("Chassis")
@@ -351,7 +352,7 @@ local function build(spawnPart)
 		pr.HoldDuration = 0.25
 		pr.MaxActivationDistance = d_ and 9 or 8
 		pr.RequiresLineOfSight = false
-		pr.KeyboardKeyCode = Enum.KeyCode.E
+		pr.KeyboardKeyCode = Enum.KeyCode.F -- (E works too: VehicleDoor)
 		pr:SetAttribute("Seats", table.concat(pd.seats, ","))
 		pr.Parent = at
 	end
@@ -617,7 +618,7 @@ local function setup(m, spawnPart)
 				if _G.TLN_War and m:GetAttribute("WarSide") and m:GetAttribute("WarSide") ~= p:GetAttribute("WarSide") then return end -- not yours
 				local order = string.split(pr:GetAttribute("Seats"), ",")
 				-- on the Highway the truck is the whole game: whoever gets in first gets the wheel, whichever door they used
-				if workspace:GetAttribute("PlaceMode") == "Endless" and order[1] ~= "Gunner" then table.insert(order, 1, "DriveSeat") end
+				if workspace:GetAttribute("PlaceMode") == "Endless" and order[1] ~= "Gunner" and not VData.of(m) then table.insert(order, 1, "DriveSeat") end
 				for _, sn in ipairs(order) do
 					local seat = m.Seats:FindFirstChild(sn)
 					if seat and not seat.Occupant then

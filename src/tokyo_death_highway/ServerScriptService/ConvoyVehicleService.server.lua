@@ -531,6 +531,16 @@ convoyApi.OnInvoke = function(action, arg1, arg2)
 		return convState
 	elseif action == "GetHMV" then
 		return convHMV
+	elseif action == "GetLead" then -- the truck, or a tank / helicopter with a driver that is further up the road
+		local best = convHMV
+		local ch = best and best:FindFirstChild("Chassis")
+		local z = ch and ch.Position.Z or 0
+		local vf = workspace:FindFirstChild("Vehicles")
+		for _, v in ipairs(vf and vf:GetChildren() or {}) do
+			local c = v ~= convHMV and v:GetAttribute("Driver") ~= nil and v:FindFirstChild("Chassis")
+			if c and c.Position.Z < z then best, z = v, c.Position.Z end
+		end
+		return best
 	elseif action == "TakeCarried" then -- (player, cargo type): out of their hands and gone, for TruckBuildServer
 		local m = carrying[arg1]
 		if not m or m:GetAttribute("CargoType") ~= arg2 then return false end
@@ -681,3 +691,5 @@ end)
 -- (loop 8) Dec 24 2026
 
 -- (drive 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026

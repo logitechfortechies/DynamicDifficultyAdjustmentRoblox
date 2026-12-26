@@ -95,6 +95,7 @@ local function build(sp)
 	local t = D and templates:FindFirstChild(name)
 	if not t then warn("[AircraftService] no template " .. tostring(name)) return end
 	local m = t:Clone()
+	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	m:SetAttribute("Spawn", sp.Name)
 	m:SetAttribute("CamDist", D.cam.dist) m:SetAttribute("CamHeight", D.cam.height) m:SetAttribute("CamPitch", D.cam.pitch)
 	local ch = m:WaitForChild("Chassis")
@@ -159,7 +160,7 @@ local function build(sp)
 		pr.HoldDuration = 0.3
 		pr.MaxActivationDistance = 10
 		pr.RequiresLineOfSight = false
-		pr.KeyboardKeyCode = Enum.KeyCode.E
+		pr.KeyboardKeyCode = Enum.KeyCode.F -- (E works too: VehicleDoor)
 		pr:SetAttribute("Seats", table.concat(pd.seats, ","))
 		pr.Parent = at
 	end

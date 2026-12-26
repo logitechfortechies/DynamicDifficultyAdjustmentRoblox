@@ -137,7 +137,9 @@ gui.Enabled = false
 frame(gui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.14, ZIndex = 1 })
 MK.title(scr, "Choose your class", "Only for this battle. Your own gear stays home, safe.")
 local info = text(scr, "", { size = 22, color = C.SOFT, sz = UDim2.fromOffset(1500, 30), pos = UDim2.fromOffset(150, 176), z = 4, rich = true })
+info.Text = ('Hold <font color="#DCD6CA">[%s]</font> in the battle: the wheel has everything your class carries. What is <font color="#CEAE74">yellow</font> here only your class has.'):format(require(Modules:WaitForChild("Keybinds")).label("WeaponCycle"))
 local clsCards = {}
+task.spawn(function() while true do task.wait(0.4) if gui.Enabled then for _, c in pairs(clsCards) do if c.count then c.count() end end end end end)
 local Reg = require(Modules:WaitForChild("ItemRegistry"))
 local function gunName(id)
 	return War.item(player:GetAttribute("WarArmy"), id, Reg.get) or id
@@ -157,12 +159,18 @@ for i, id in ipairs(War.CLASS_ORDER) do
 		local t = {}
 		for _, e in ipairs(k.gear) do
 			local r = Reg.get(gunName(e[1]))
-			if r and not e[1]:find("^ammo:") and e[1] ~= "pistol" and e[1] ~= "CombatKnife" and e[1] ~= "HealthInjector" then t[#t + 1] = (e[2] and e[2] > 1 and e[2] .. "x " or "") .. r.name end
+			if r and not e[1]:find("^ammo:") and e[1] ~= "pistol" and e[1] ~= "CombatKnife" and e[1] ~= "HealthInjector" and e[1] ~= "Round84" then t[#t + 1] = (e[2] and e[2] > 1 and e[2] .. "x " or "") .. r.name end
 		end
-		card.set({ name = k.name, line = k.line, gun = Reg.get(gunName(k.gear[1][1])), gear = k.off or table.concat(t, "   \u{00B7}   "), use = k.use, acts = k.acts, army = army, look = id, on = player:GetAttribute("WarClass") == id })
+		local shown = War.classFor(id, army) or k -- the tanks have the names of your own army
+		card.set({ name = k.name, line = k.line, gun = Reg.get(gunName(k.gear[1][1])), gear = k.off or table.concat(t, "   \u{00B7}   "), use = #shown.use > 0 and shown.use or k.own, acts = shown.acts, army = army, look = id, on = player:GetAttribute("WarClass") == id })
+		clsCards[id].count()
+	end, count = function() -- how many of your side have it
+		local n = 0
+		for _, q in ipairs(Players:GetPlayers()) do if q:GetAttribute("WarSide") == mine() and q:GetAttribute("WarClass") == id then n += 1 end end
+		clsCards[id].full = card.count(n, k.max, player:GetAttribute("WarClass") == id)
 	end }
 	card.btn.Activated:Connect(function()
-		if k.off then MK.sound(MK.SND.deny or MK.SND.click, 0.25) return end
+		if k.off or clsCards[id].full then MK.sound(MK.SND.deny or MK.SND.click, 0.25) return end
 		MK.sound(MK.SND.click, 0.3)
 		actRE:FireServer("class", id)
 		task.wait(0.1)
@@ -175,7 +183,7 @@ do
 	clsCards._side = { refresh = function()
 		local a = player:GetAttribute("WarArmy") or ""
 		local pk = Perk.of(player)
-		side.set({ key = a, name = (War.ARMY[a] or {}).name or "", perk = pk.name or "", perkLine = pk.line or "", line = "Everyone also carries a pistol, a blade and two injectors." })
+		side.set({ key = a, name = (War.ARMY[a] or {}).name or "", perk = pk.name or "", perkLine = pk.line or "", line = "Everyone also carries a pistol, a blade and injectors." })
 	end }
 end
 local foot = text(scr, "", { font = OSW(W.Medium), size = 20, color = C.DIM, sz = UDim2.fromOffset(1600, 28), pos = UDim2.fromOffset(150, 966), z = 4 })
@@ -377,7 +385,8 @@ UIS.InputBegan:Connect(function(input, typed)
 	if gui.Enabled then
 		local n = NUM[k.Name]
 		local id = n and War.CLASS_ORDER[n]
-		if id and not War.CLASSES[id].off then pickedAt = os.clock() MK.sound(MK.SND.click, 0.3) actRE:FireServer("class", id) task.wait(0.1) setOpen(false)
+		if id and clsCards[id].full then MK.sound(MK.SND.deny or MK.SND.click, 0.25)
+		elseif id and not War.CLASSES[id].off then pickedAt = os.clock() MK.sound(MK.SND.click, 0.3) actRE:FireServer("class", id) task.wait(0.1) setOpen(false)
 		elseif k == Enum.KeyCode.B then setSides(true)
 		elseif k == Enum.KeyCode.P or k == Enum.KeyCode.Escape then setOpen(false) end
 		return

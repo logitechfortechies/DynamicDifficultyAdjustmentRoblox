@@ -370,7 +370,7 @@ RunService.Heartbeat:Connect(function(dt)
 			local activeCount = enemies and #enemies:GetChildren() or 0
 			local cap = (phase == "BloodMoon") and 22 or 16
 			if activeCount < cap then
-				local hmv = convoyApi:Invoke("GetHMV")
+				local hmv = convoyApi:Invoke("GetLead")
 				local ch = hmv and (hmv:FindFirstChild("Chassis") or hmv.PrimaryPart)
 				if ch then
 					-- Spawn agile ambushers ahead & flanking both shoulders of the moving HMV!
@@ -388,3 +388,5 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 -- (loop 8) Dec 24 2026
+
+-- (door 1) Dec 26 2026

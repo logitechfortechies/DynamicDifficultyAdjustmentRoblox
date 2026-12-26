@@ -8,7 +8,8 @@ local fx = remotes:FindFirstChild("LauncherFx") or Instance.new("RemoteEvent")
 fx.Name, fx.Parent = "LauncherFx", remotes
 local EnemyBrain = require(RS.HorrorGame.Modules:WaitForChild("EnemyBrain"))
 local M = {}
-local SPEED, DROP, LIFE, TUBE = 230, 20, 3.2, 2.6
+local SPEED, DROP, LIFE, TUBE = 340, 22, 2.6, 2.6
+local War = require(RS.HorrorGame.Modules:WaitForChild("WarConfig"))
 local n = 0
 
 local function burn(player, char, origin, dir, perk)
@@ -41,6 +42,29 @@ local function burn(player, char, origin, dir, perk)
 	end
 end
 
+-- into the steel of a vehicle: a share of its full health, by the side it was hit on
+local function pierce(player, part, at, from)
+	local f = workspace:FindFirstChild("Vehicles")
+	local v = f and part and part:IsDescendantOf(f) and part or nil
+	while v and v.Parent ~= f do v = v.Parent end
+	local max = v and tonumber(v:GetAttribute("WarMaxHP"))
+	if not max or not _G.TLN_VehicleHurt then return nil end
+	local Data = require(RS.HorrorGame.Modules:WaitForChild("VehicleData"))
+	local L, share = War.LAUNCHER, nil
+	if v:GetAttribute("Tracked") then
+		local ch = v:FindFirstChild("Chassis")
+		local t = ch and ch:GetAttribute("ChToVeh")
+		local l = (ch and ch.CFrame * (typeof(t) == "CFrame" and t or CFrame.new()) or v:GetPivot()):PointToObjectSpace(from)
+		local d = Data.of(v)
+		local x, z = math.abs(l.X) / (d and d.half.X or 7), math.abs(l.Z) / (d and d.half.Z or 15)
+		share = x > z and L.side or l.Z < 0 and L.front or L.rear
+	else share = Data.air(v) and L.air or L.light end
+	local d = Data.of(v) or Data.air(v)
+	local steel = d and d.armour and d.armour.missile or 1.4 -- (ArmourService multiplies by this)
+	_G.TLN_VehicleHurt(v, max * share / steel, player, "missile", nil, at, part)
+	return v
+end
+
 function M.fire(player, char, origin, dir, stats, damage)
 	n += 1
 	local shot = n
@@ -61,8 +85,11 @@ function M.fire(player, char, origin, dir, stats, damage)
 		fx:FireAllClients("land", shot, at)
 		if player.Parent and player:GetAttribute("InGame") ~= true then return end -- the range in the Sanctuary: a puff, no blast
 		local opts = { radius = tonumber(stats.blast) or 18, damage = damage, building = 900, hurtPlayers = 60, kind = "missile", player = player, noise = 380 }
+		local struck = hit and pierce(player, hit.Instance, at, origin)
 		if _G.TLN_Explode then
+			_G.TLN_BlastSkip = struck and { struck } or nil -- the shell itself has done its work on that one
 			_G.TLN_Explode(at + (hit and hit.Normal or Vector3.yAxis) * 0.6, opts)
+			_G.TLN_BlastSkip = nil
 		else
 			local hooks = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
 			local ev = hooks and hooks:FindFirstChild("Explode")
@@ -93,3 +120,5 @@ function M.fire(player, char, origin, dir, stats, damage)
 	end)
 end
 return M
+
+-- (armour 1) Dec 26 2026

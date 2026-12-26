@@ -273,46 +273,75 @@ define("Deploy", {"toward"}, ";deploy <player> - sends a player into the ward", 
 	if not ok then reply(tostring(message)) end
 end)
 
-define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable army HMV in front of you", function(player)
-	local spawnVehicle = _G.TLN_AdminSpawnVehicle
-	if type(spawnVehicle) ~= "function" then reply("No vehicle service is running on this server") return end
+-- (Dec 26 2026) vehicles: every way to say it. ;tank t80   ;tanks abrams union   ;helicopter hind   ;t14   ;black hawk
+local MACHINES = {
+	{ "TLN_Abrams", "tank", "abrams", "abram", "m1a2", "m1" }, { "TLN_Bradley", "ifv", "bradley", "brad", "m2a4", "m2", "ifv", "apc" },
+	{ "TLN_T80", "tank", "t80bvm", "t80vbm", "t80", "bvm" }, { "TLN_T14", "tank", "t14armata", "armata", "t14" },
+	{ "TLN_HMV", "car", "humvees", "humvee", "hummer", "hmv" }, { "TLN_Tigr", "car", "tigr", "tiger", "gaz" },
+	{ "TLN_Apache", "air", "apache", "ah64" }, { "TLN_Hind", "air", "hind", "mi24", "krokodil" }, { "TLN_Blackhawk", "air", "blackhawk", "uh60", "hawk" }, { "TLN_Hip", "air", "hip", "mi8" },
+}
+local NATIONS = { "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }
+local PACT = { Union = true, Dragon = true, Great = true }
+local PACT_MADE = { TLN_T80 = true, TLN_T14 = true, TLN_Tigr = true, TLN_Hind = true, TLN_Hip = true }
+local PACT_NAME = { tank = "TLN_T80", car = "TLN_Tigr", air = "TLN_Hind", ifv = "TLN_T80" }
+local HALF = { tank = Vector3.new(8.4, 0, 18), ifv = Vector3.new(7.4, 0, 14.4), car = Vector3.new(5.2, 0, 11) }
+local function bringVehicle(player, args, name, kind, list, exact)
 	local root = characterRoot(player)
 	if not root then reply("You have no character to summon beside") return end
-	local look = root.CFrame.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
-	if not spawnVehicle(root.Position + flat * 16, "TLN_HMV", root.Position) then
-		reply("The HMV template is missing from the game")
+	local nation, words = nil, {}
+	for _, w in ipairs(args or {}) do
+		local x = string.lower(tostring(w)):gsub("[^%w]", "")
+		local hit
+		for _, n in ipairs(NATIONS) do if #x >= 4 and string.lower(n):sub(1, #x) == x then hit = n end end
+		if hit then nation = nation or hit elseif x ~= "" and x ~= "nation" and x ~= "island" then words[#words + 1] = x end
 	end
-end)
-
-define("Tank", {"armour", "armor"}, ";tank <bradley|abrams|t80|t14> <nation> - a tank or fighting vehicle in front of you", function(player, args)
-	local spawnVehicle = _G.TLN_AdminSpawnVehicle
-	if type(spawnVehicle) ~= "function" then reply("No vehicle service is running on this server") return end
-	local root = characterRoot(player)
-	if not root then reply("You have no character to summon beside") return end
-	local name = ({ bradley = "TLN_Bradley", ifv = "TLN_Bradley", abrams = "TLN_Abrams", t80 = "TLN_T80", t14 = "TLN_T14", armata = "TLN_T14", tigr = "TLN_Tigr", humvee = "TLN_HMV", hmv = "TLN_HMV" })[string.lower(tostring(args[1] or "bradley"))]
-	local nation
-	for _, n in ipairs({ "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }) do if args[2] and string.lower(tostring(args[2])) == string.lower(n) then nation = n end end
+	local own = nation == nil and player:GetAttribute("WarArmy") or nil -- in a war: a machine of your own army, unless you name another one
+	nation = nation or own
+	local said = table.concat(words) -- "black hawk", "t 80" and "T-80" are all one word now
+	if said ~= "" then
+		local best
+		for _, m in ipairs(MACHINES) do for i = 3, #m do
+			if said:sub(1, #m[i]) == m[i] and (not best or #m[i] > best) then best, name, kind = #m[i], m[1], m[2] end
+		end end
+		if not best then reply("Say one of: " .. list) return end
+	elseif nation and PACT[nation] and not exact then name = PACT_NAME[kind] or name end
+	if own and (PACT_MADE[name] ~= nil) ~= (PACT[own] ~= nil) then nation = nil end -- no T-80 in Sakura's paint
+	local make = kind == "air" and _G.TLN_AdminSpawnAircraft or kind ~= "air" and _G.TLN_AdminSpawnVehicle
+	if type(make) ~= "function" then reply("No vehicle service is running on this server") return end
 	local look = root.CFrame.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
-	if not name or not spawnVehicle(root.Position + flat * 30, name, root.Position + flat * 90, nation, true) then reply("Say one of: bradley, abrams, t80, t14") end
+	local face = Vector3.new(look.X, 0, look.Z)
+	face = face.Magnitude > 0.1 and face.Unit or Vector3.new(0, 0, -1)
+	local fp = ServerStorage:FindFirstChild("FreePlace")
+	local at, way
+	if fp then
+		fp = require(fp)
+		if kind == "air" then
+			at, way = fp(root.Position, face, Vector3.new(29, 0, 29), nil, 20) -- room for the rotor
+			if not at then at, way = fp(root.Position, face, Vector3.new(12, 0, 24), nil, 14) end
+		else at, way = fp(root.Position, face, HALF[kind]) end
+	end
+	at, way = at or root.Position + face * (kind == "air" and 44 or 30), way or face
+	if not make(at + Vector3.new(0, 1, 0), name, at + way * 60, nation, true) then reply("That one is missing from the game") end
+end
+define("Humvee", { "hmv", "vehicle", "humvees", "hummer" }, ";humvee <tigr> <nation> - an armoured truck with a roof gun in front of you", function(player, args)
+	bringVehicle(player, args, "TLN_HMV", "car", "humvee, tigr")
 end)
-
-define("Heli", {"helicopter", "chopper"}, ";heli <apache|hind|blackhawk|hip> <nation> - a helicopter in front of you", function(player, args)
-	local spawnAircraft = _G.TLN_AdminSpawnAircraft
-	if type(spawnAircraft) ~= "function" then reply("No aircraft service is running on this server") return end
-	local root = characterRoot(player)
-	if not root then reply("You have no character to summon beside") return end
-	local name = ({ apache = "TLN_Apache", hind = "TLN_Hind", blackhawk = "TLN_Blackhawk", hawk = "TLN_Blackhawk", hip = "TLN_Hip" })[string.lower(tostring(args[1] or "apache"))]
-	local nation
-	for _, n in ipairs({ "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }) do if args[2] and string.lower(tostring(args[2])) == string.lower(n) then nation = n end end
-	local look = root.CFrame.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
-	if not name or not spawnAircraft(root.Position + flat * 44, name, root.Position + flat * 120, nation, true) then reply("Say one of: apache, hind, blackhawk, hip") end
+define("Tank", { "tanks", "armour", "armor" }, ";tank <abrams|bradley|t80|t14> <nation> - a tank or fighting vehicle in front of you", function(player, args)
+	bringVehicle(player, args, "TLN_Abrams", "tank", "abrams, bradley, t80, t14")
 end)
+define("Ifv", { "ifvs", "apc" }, ";ifv <nation> - a Bradley in front of you, six soldiers fit in the back", function(player, args)
+	bringVehicle(player, args, "TLN_Bradley", "ifv", "bradley, t80, t14, abrams")
+end)
+define("Heli", { "helicopter", "helicopters", "helis", "chopper", "choppers" }, ";helicopter <apache|hind|blackhawk|hip> <nation> - a helicopter in front of you", function(player, args)
+	bringVehicle(player, args, "TLN_Apache", "air", "apache, hind, blackhawk, hip")
+end)
+for _, m in ipairs({ { "Abrams", { "abram", "m1a2" }, 1 }, { "Bradley", { "brad" }, 2 }, { "T80", { "t-80", "t80bvm" }, 3 }, { "T14", { "t-14", "armata" }, 4 },
+	{ "Tigr", { "tiger", "gaz" }, 6 }, { "Apache", {}, 7 }, { "Hind", {}, 8 }, { "Blackhawk", { "hawk", "black" }, 9 }, { "Hip", {}, 10 } }) do
+	define(m[1], m[2], ";" .. string.lower(m[1]) .. " <nation> - brings one, in front of you", function(player, args)
+		if args[1] == "hawk" then args = { args[2] } end
+		bringVehicle(player, args, MACHINES[m[3]][1], MACHINES[m[3]][2], "a nation: federation, sakura, jade, union, dragon, great", true)
+	end)
+end
 
 define("Squad", {"soldiers", "backup", "allies"}, ";squad <count> <kit> - allied NPCs rally around you and hunt the nearest anomalies (kits: soldier, medic, officer, police, firefighter)", function(player, args)
 	local summonSquad = _G.TLN_SummonSquad
@@ -791,3 +820,7 @@ print("[ChatCommands] Active - say ;help in chat for the admin command list")
 -- (tanks 1) Dec 26 2026
 
 -- (air 1) Dec 26 2026
+
+-- (door 1) Dec 26 2026
+
+-- (rides 1) Dec 26 2026
