@@ -48,6 +48,8 @@ local ItemRegistry    = require(modules:WaitForChild("ItemRegistry"))
 local ServerInventory = require(modules:WaitForChild("ServerInventory"))
 local WardInfo        = require(modules:WaitForChild("WardInfo"))
 local WeaponUpgrades  = require(modules:WaitForChild("WeaponUpgrades"))
+local Attach          = require(modules:WaitForChild("WeaponAttachments")) -- (real weapons)
+local Realism         = require(modules:WaitForChild("WeaponRealism"))
 local Data            = require(ServerStorage:WaitForChild("WardSecretsData"))
 local hooks           = ServerStorage:WaitForChild("GameHooks")
 local templates       = ServerStorage:WaitForChild("ItemTemplates")
@@ -299,6 +301,16 @@ local function cleanClaims(t)
 	return out
 end
 
+-- parts made at the crafting table: { [weaponId] = "RDS2*,SUPR1" } (WeaponAttachments)
+local function cleanAttach(t)
+	local out = {}
+	if type(t) ~= "table" then return out end
+	for wid in pairs(Attach.GUNS) do
+		if type(t[wid]) == "string" and #t[wid] < 200 then out[wid] = Attach.encode(wid, Attach.parse(wid, t[wid])) end
+	end
+	return out
+end
+
 local function copyUpgrades(t)
 	local out = {}
 	for id, lv in pairs(t or {}) do out[id] = table.clone(lv) end
@@ -381,12 +393,21 @@ local function publish(player)
 	local n = 0
 	for _ in pairs(prof.files) do n += 1 end
 	player:SetAttribute("FilesFound", n)
+	do
+		local rn, e = 0, {}
+		for id in pairs(prof.files) do if FILE[id] and FILE[id].road then rn += 1 end end
+		player:SetAttribute("RoadFiles", rn)
+		for id in pairs(type(prof.ext) == "table" and type(prof.ext.ends) == "table" and prof.ext.ends or {}) do table.insert(e, id) if id == "neutral" then player:SetAttribute("UnlockedTitle_Comrade", true) end end
+		table.sort(e)
+		player:SetAttribute("Endings", table.concat(e, ","))
+	end
 	for _, o in ipairs(WardInfo.Ofuda) do
 		player:SetAttribute("Ofuda_" .. o.key, prof.ofuda[o.key] or 0)
 	end
 	for id in pairs(WeaponUpgrades.WEAPONS) do
 		player:SetAttribute("Upg_" .. id, WeaponUpgrades.encode(prof.upgrades[id]))
 	end
+	for id in pairs(Attach.GUNS) do player:SetAttribute("Att_" .. id, prof.attach and prof.attach[id] or nil) end
 	for _, id in ipairs(SpellData.ORDER) do
 		player:SetAttribute("SpellLv_" .. id, prof.spells[id] or SpellData.SPELLS[id].start or 0)
 	end
@@ -411,7 +432,7 @@ local function publish(player)
 end
 
 local function loadProfile(player)
-	local prof = { yen = WardInfo.StartingYen, files = {}, safes = {}, ofuda = {}, upgrades = {}, spells = {}, loadout = {}, combos = {}, daily = { day = 0, streak = 0 },
+	local prof = { yen = WardInfo.StartingYen, files = {}, safes = {}, ofuda = {}, upgrades = {}, attach = {}, spells = {}, loadout = {}, combos = {}, daily = { day = 0, streak = 0 },
 		stats = cleanStats(nil), camp = {}, claims = {}, prog = cleanProg(nil), campaign1Done = false, campaign2Done = false, campaign3Done = false, ext = {},
 		canSave = false, dirty = false, ready = false }
 	if store and player.UserId > 0 then
@@ -452,6 +473,7 @@ local function loadProfile(player)
 			prof.safes = cleanSet(stored.safes, Data.Safes)
 			prof.ofuda = cleanOfuda(stored.ofuda)
 			prof.upgrades = cleanUpgrades(stored.upgrades)
+			prof.attach = cleanAttach(stored.attach)
 			prof.spells = cleanSpells(stored.spells)
 			prof.loadout = cleanLoadout(stored.loadout)
 			prof.combos = cleanCombos(stored.combos)
@@ -464,6 +486,7 @@ local function loadProfile(player)
 			prof.campaign2Done = stored.campaign2Done == true
 			prof.campaign3Done = stored.campaign3Done == true
 			prof.ext = cleanExt(stored.ext)
+			for id in pairs(type(prof.ext.road) == "table" and prof.ext.road or {}) do if FILE[id] then prof.files[id] = true end end -- found on the Highway: ext is kept by every place
 		end
 		prof.canSave = claimed and not failed
 		if not prof.canSave then
@@ -480,7 +503,7 @@ local function saveProfile(player, release)
 	local prof = profiles[player]
 	if not prof or not prof.canSave or not store then return end
 	local snap = { yen = prof.yen, files = table.clone(prof.files), safes = table.clone(prof.safes), ofuda = table.clone(prof.ofuda),
-		upgrades = copyUpgrades(prof.upgrades), spells = table.clone(prof.spells), loadout = table.clone(prof.loadout or {}), combos = table.clone(prof.combos or {}), daily = table.clone(prof.daily),
+		upgrades = copyUpgrades(prof.upgrades), attach = table.clone(prof.attach or {}), spells = table.clone(prof.spells), loadout = table.clone(prof.loadout or {}), combos = table.clone(prof.combos or {}), daily = table.clone(prof.daily),
 		stats = table.clone(prof.stats), camp = table.clone(prof.camp), claims = table.clone(prof.claims), prog = copyProg(prof.prog),
 		campaign1Done = prof.campaign1Done == true, campaign2Done = prof.campaign2Done == true, campaign3Done = prof.campaign3Done == true, ext = cleanExt(prof.ext) }
 	prof.dirty = false
@@ -492,7 +515,7 @@ local function saveProfile(player, release)
 					lost = true
 					return nil
 				end
-				return { v = 1, yen = snap.yen, files = snap.files, safes = snap.safes, ofuda = snap.ofuda, upgrades = snap.upgrades,
+				return { v = 1, yen = snap.yen, files = snap.files, safes = snap.safes, ofuda = snap.ofuda, upgrades = snap.upgrades, attach = snap.attach,
 					spells = snap.spells, loadout = snap.loadout, combos = snap.combos, daily = snap.daily,
 					stats = snap.stats, camp = snap.camp, claims = snap.claims, prog = snap.prog,
 					campaign1Done = snap.campaign1Done, campaign2Done = snap.campaign2Done, campaign3Done = snap.campaign3Done, ext = snap.ext, lock = (not release) and { job = game.JobId, t = os.time() } or nil }
@@ -731,8 +754,36 @@ Players.PlayerRemoving:Connect(function(p) counted[p] = nil end)
 ---------------------------------------------------------------------------
 -- Files
 ---------------------------------------------------------------------------
-local function fileView(f)
-	return { id = f.id, title = f.title, category = f.category, style = f.style, header = f.header, body = f.body }
+local COUNT = { "One", "Two", "Three", "Four" }
+local function fileView(f, player)
+	local body = f.body
+	if f.road then -- the reader is in it
+		local names = {}
+		for _, p in ipairs(Players:GetPlayers()) do table.insert(names, "Pvt. " .. p.DisplayName) end
+		local fill = { me = player and player.DisplayName or "you", squad = table.concat(names, "\n"), count = COUNT[math.clamp(#names, 1, 4)] }
+		body = body:gsub("{(%a+)}", fill)
+	end
+	return { id = f.id, title = f.title, category = f.category, style = f.style, header = f.header, body = body }
+end
+local okEnds, Ends = pcall(function() return require(modules:WaitForChild("RoadEndings", 5)) end)
+-- what is still missing shows as ???, but only as far as you have been on that road
+local function roadRows(prof, list)
+	local ext = type(prof.ext) == "table" and prof.ext or {}
+	local far = tonumber(ext.roadMax) or 0
+	for _, f in ipairs(Data.Files) do
+		if f.road and not prof.files[f.id] and f.loop <= math.max(far, 0) then table.insert(list, { id = "?" .. f.id, title = "???", category = f.category, style = "typed", locked = true, body = f.where }) end
+	end
+	if not okEnds or type(Ends) ~= "table" then return end
+	local ends = type(ext.ends) == "table" and ext.ends or {}
+	if far < 2 and next(ends) == nil then return end
+	local have = 0
+	for _, id in ipairs(Ends.ORDER) do if ends[id] then have += 1 end end
+	local cat = ("Endings   %d / %d"):format(have, #Ends.ORDER)
+	for _, id in ipairs(Ends.ORDER) do
+		local d = Ends.DEF[id]
+		if ends[id] then table.insert(list, { id = "End_" .. id, title = d.title, category = cat, style = "typed", header = d.kind, body = table.concat(d.lines, "\n\n") })
+		else table.insert(list, { id = "?End_" .. id, title = "???", category = cat, style = "typed", locked = true, body = d.hint }) end
+	end
 end
 
 local function syncFiles(player, openId, isNew)
@@ -740,11 +791,14 @@ local function syncFiles(player, openId, isNew)
 	if not prof then return end
 	local list = {}
 	for _, f in ipairs(Data.Files) do
-		if prof.files[f.id] then table.insert(list, fileView(f)) end
+		if prof.files[f.id] then table.insert(list, fileView(f, player)) end
 	end
-	fileSync:FireClient(player, { files = list, total = #Data.Files, categories = Data.Categories, open = openId, isNew = isNew })
+	local found = #list
+	pcall(roadRows, prof, list)
+	fileSync:FireClient(player, { files = list, count = found, total = #Data.Files, categories = Data.Categories, open = openId, isNew = isNew })
 end
 
+_G.TLN_SyncFiles = function(p) if profiles[p] then syncFiles(p) end end
 fileSync.OnServerEvent:Connect(function(player)
 	if not allow(player, "FileSync", 0.5, 3) then return end
 	local t0 = os.clock()
@@ -777,6 +831,7 @@ local function setupFile(model)
 		local isNew = not prof.files[f.id]
 		if isNew then
 			prof.files[f.id] = true
+			if f.road and type(prof.ext) == "table" then prof.ext.road = type(prof.ext.road) == "table" and prof.ext.road or {} prof.ext.road[f.id] = true end
 			prof.dirty = true
 			publish(player)
 		end
@@ -1264,7 +1319,7 @@ end
 local function wireBench(bench)
 	local part = bench and (bench.PrimaryPart or bench:FindFirstChildWhichIsA("BasePart", true))
 	if part and not part:FindFirstChild("GunsmithPrompt") then
-		promptOn(part, { Name = "GunsmithPrompt", ActionText = "Tune weapons", ObjectText = bench:GetAttribute("ShopName") or "Workbench",
+		promptOn(part, { Name = "GunsmithPrompt", ActionText = "Craft and upgrade", ObjectText = bench:GetAttribute("ShopName") or "Workbench",
 			HoldDuration = 0, MaxActivationDistance = 8, attrs = { Gunsmith = true } })
 	end
 end
@@ -1277,6 +1332,61 @@ task.spawn(function()
 	for _, m in ipairs(CS:GetTagged("GunsmithBench")) do wireBench(m) end
 	CS:GetInstanceAddedSignal("GunsmithBench"):Connect(wireBench)
 end)
+
+-- CRAFTING TABLE (Dec 24 2026): make, fit, take off and upgrade weapon parts; make weapons. The client only asks.
+local attachRequest = remote("AttachRequest", "RemoteFunction")
+attachRequest.OnServerInvoke = function(player, action, weaponId, part)
+	if not allow(player, "Attach", 5, 5) then return false, "Slow down." end
+	local prof = profiles[player]
+	if type(action) ~= "string" or type(weaponId) ~= "string" or not prof then return false, "Try again." end
+	if player:GetAttribute("InGame") == true then return false, "The table is back in the Sanctuary." end
+	if not nearBench(player) then return false, "You're too far from the table." end
+	if action == "craft" then
+		local c = Realism.CRAFT[weaponId]
+		if not c or not ItemRegistry.get(weaponId) then return false, "You can't make that." end
+		if prof.yen < c.yen then return false, "Not enough yen." end
+		if ServerInventory.GetTotalQuantity(player, "Scrap") < c.scrap then return false, ("You need %d Scrap."):format(c.scrap) end
+		if not ServerInventory.AddItem(player, weaponId, 1) then return false, "Your inventory is full." end
+		ServerInventory.RemoveById(player, "Scrap", c.scrap)
+		addYen(player, -c.yen)
+		prof.dirty = true
+		hooks.InventoryChanged:Fire(player)
+		saveSoon(player)
+		return true, { made = weaponId }
+	end
+	if type(part) ~= "string" or not Attach.fits(weaponId, part) or not ItemRegistry.get(weaponId) then return false, "That doesn't fit." end
+	if ServerInventory.GetTotalQuantity(player, weaponId) < 1 then return false, "Bring the weapon to the table first." end
+	prof.attach = prof.attach or {}
+	local set = Attach.parse(weaponId, prof.attach[weaponId])
+	local have = set[part]
+	if action == "make" or action == "upgrade" then
+		if action == "make" and have then return false, "You already have it." end
+		if action == "upgrade" and not have then return false, "Make it first." end
+		local level = have and have.level + 1 or 1
+		local yen, scrap = Attach.cost(part, level)
+		if not yen then return false, "It can't get any better." end
+		if prof.yen < yen then return false, "Not enough yen." end
+		if ServerInventory.GetTotalQuantity(player, "Scrap") < scrap then return false, ("You need %d Scrap."):format(scrap) end
+		ServerInventory.RemoveById(player, "Scrap", scrap)
+		addYen(player, -yen)
+		set[part] = { level = level, on = have and have.on or false }
+		hooks.InventoryChanged:Fire(player)
+	elseif action == "off" then
+		if have then have.on = false end
+	elseif action ~= "fit" or not have then
+		return false, "Make it first."
+	end
+	if action == "fit" or action == "make" then -- a new part goes straight on
+		for p, e in pairs(set) do
+			if Attach.PARTS[p].slot == Attach.PARTS[part].slot then e.on = p == part end
+		end
+	end
+	prof.attach[weaponId] = Attach.encode(weaponId, set)
+	prof.dirty = true
+	publish(player)
+	saveSoon(player)
+	return true, { weaponId = weaponId, part = part, level = set[part] and set[part].level }
+end
 
 upgradeRequest.OnServerInvoke = function(player, weaponId, stat)
 	if not allow(player, "Upgrade", 3, 3) then return false, "Slow down." end
@@ -1378,3 +1488,7 @@ end
 local safeCount = 0
 for _ in pairs(Data.Safes) do safeCount += 1 end
 print(("[WardSecrets] Active - %d files, %d safes, %s"):format(#Data.Files, safeCount, store and "saving on" or "saving off"))
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (titles 1) Dec 24 2026: titles in the chat

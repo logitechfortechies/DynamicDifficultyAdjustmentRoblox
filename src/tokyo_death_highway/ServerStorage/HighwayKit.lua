@@ -1,4 +1,4 @@
--- HighwayKit (edit-time tool, Dec 22 2026): the roadside of Tokyo Death Highway, modelled in Blender
+-- HighwayKit (edit-time tool, Dec 22 2026): the roadside of Tokoyo Death Highway, modelled in Blender
 -- (Tools\ward_kit\highway_kit.py, highway_props.py, highway_props2.py) and uploaded under Alex's account.
 -- Seven buildings you can walk into, loot and fight in, plus the road's own pieces and wrecks.
 --

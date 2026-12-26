@@ -1,6 +1,6 @@
 --!nocheck
 -- HighwayHeliClient (StarterPlayerScripts/HighwayHeliClient)
--- Client-side animated Kestrel 2 Helicopter Extraction visuals for TOKYO DEATH HIGHWAY:
+-- Client-side animated Kestrel 2 Helicopter Extraction visuals for TOKOYO DEATH HIGHWAY:
 --   * Rising red signal flare & swirling crimson LZ smoke column
 --   * Full TLN_Kestrel animated rig via BulkMoveTo: spinning main & tail rotors, blur rotor disc,
 --     blinking aviation beacons, searchlight sweeping the highway, rotor-wash dust, sliding cabin doors,
@@ -23,6 +23,7 @@ local templates = HG:WaitForChild("Vehicles", 20)
 if not heliEv or not templates then return end
 
 local player = Players.LocalPlayer
+local Cine = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")) -- the ride home has the camera alone
 local ROTOR_SOUND = "rbxassetid://18630771616"
 local DOOR_SOUND  = "rbxassetid://142897445"
 
@@ -135,10 +136,8 @@ local function cleanupActive()
 	if active.rig and active.rig.model and active.rig.model.Parent then active.rig.model:Destroy() end
 	if active.smokePart and active.smokePart.Parent then active.smokePart:Destroy() end
 	if active.washPart and active.washPart.Parent then active.washPart:Destroy() end
-	if active.boardedCam then
-		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-	end
 	active = nil
+	Cine.release("evac")
 end
 
 local function spawnLzSmokeAndWash(padPos)
@@ -197,15 +196,15 @@ heliEv.OnClientEvent:Connect(function(kind, data)
 	elseif kind == "boarded" then
 		if active then
 			active.boardedCam = true
-			local char = player.Character
-			if char then
-				for _, d in ipairs(char:GetDescendants()) do
-					if d:IsA("BasePart") then d.LocalTransparencyModifier = 1 end
-				end
-			end
+			Cine.take("evac") -- HUD, spells and your own body stay out of the shot
 		end
+	elseif kind == "cancel" then -- a new loop started
+		cleanupActive()
 	end
 end)
+player.CharacterAdded:Connect(function() if active then active.boardedCam = false end Cine.release("evac") end)
+local camParams = RaycastParams.new()
+camParams.FilterType = Enum.RaycastFilterType.Exclude
 
 local spinAngle = 0
 RunService.RenderStepped:Connect(function(dt)
@@ -301,8 +300,16 @@ RunService.RenderStepped:Connect(function(dt)
 	-- Cinematic chase camera once player boards Kestrel 2!
 	if active.boardedCam then
 		local cam = workspace.CurrentCamera
-		cam.CameraType = Enum.CameraType.Scriptable
-		local camPos = cf.Position + Vector3.new(44, 18, 48)
-		cam.CFrame = CFrame.lookAt(camPos, cf.Position + Vector3.new(0, 4, 0))
+		-- from the road beside it, then after it; never inside a tree or a wall
+		local look = cf.Position + Vector3.new(0, 6, 0)
+		local up = nowT > s.departAt and smooth((nowT - s.departAt) / (s.doneAt - s.departAt) * 1.5) or 0
+		local camPos = (pad + Vector3.new(17, 7, 42)):Lerp(cf.Position + Vector3.new(34, 12, 64), up)
+		camParams.FilterDescendantsInstances = { fxFolder, player.Character, workspace:FindFirstChild("Enemies"), workspace:FindFirstChild("Allies") }
+		local hit = workspace:Raycast(look, camPos - look, camParams)
+		if hit then camPos = look + (hit.Position - look) * 0.92 end
+		cam.CFrame = CFrame.lookAt(camPos, look)
+		cam.FieldOfView = 60
 	end
 end)
+
+-- (cam 1) Dec 24 2026

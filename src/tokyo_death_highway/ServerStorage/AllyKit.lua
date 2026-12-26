@@ -1,11 +1,11 @@
 -- AllyKit (edit-time tool, Nov 20 2026)
 --
 -- The ally cast, high-poly R6 (Tools\ward_kit\ally_r6.py + ally_cast.py, headless Blender):
---   AK_Soldier     JGSDF rifleman
---   AK_Medic       JGSDF medic (treats wounds)
+--   AK_Soldier     SDF rifleman
+--   AK_Medic       SDF medic (treats wounds)
 --   AK_Officer     Capt. H. Arai, 2nd Company (gives orders)
 --   AK_Police      Officer Sato, Kamiyama Street koban (spare rounds)
---   AK_Firefighter Shimokawa fire brigade
+--   AK_Firefighter Yomikawa fire brigade
 --   AK_Worker      Hoshizora tunnel worker (shares supplies)
 --   AK_Doctor      Dr. Ayako Mori, clinic quarantine wing (treats wounds, unarmed)
 --   AK_Keeper      the shrine keeper of Kamiyama (blessing, unarmed)
@@ -57,7 +57,7 @@ local M = Enum.Material
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 -- { material, colour, transparency?, castShadow? }
 AK.STYLE = {
-	-- JGSDF
+	-- SDF
 	Uniform = { M.Fabric, rgb(112, 118, 82) }, CamoG = { M.Fabric, rgb(52, 72, 42) }, CamoB = { M.Fabric, rgb(96, 72, 48) },
 	Gear = { M.Fabric, rgb(78, 86, 58) }, Strap = { M.Fabric, rgb(62, 60, 48) }, Pack = { M.Fabric, rgb(92, 86, 64) },
 	Pad = { M.Rubber, rgb(52, 54, 48) }, Mag = { M.Metal, rgb(30, 30, 32) }, Helmet = { M.Fabric, rgb(84, 92, 62) },

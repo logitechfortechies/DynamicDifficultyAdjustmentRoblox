@@ -267,7 +267,7 @@ local function playDeathRattle(head, bank)
 end
 
 local function attach(model)
-	if voices[model] or not model:IsA("Model") then return end
+	if voices[model] or not model:IsA("Model") or model:GetAttribute("Human") then return end
 	local hum = model:FindFirstChildOfClass("Humanoid") or model:WaitForChild("Humanoid", 5)
 	local head = model:FindFirstChild("Head") or model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
 	if not hum or not head or not model.Parent then return end
@@ -350,3 +350,4 @@ while true do
 		end
 	end
 end
+-- (loop 8) Dec 24 2026

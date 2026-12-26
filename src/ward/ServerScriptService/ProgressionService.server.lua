@@ -316,7 +316,7 @@ local function onDeploy(p)
 	p:SetAttribute("RaidSearches", 0)
 	if PlaceConfig.matchMode() ~= "Endless" then -- the Highway has no purge clock
 	p:SetAttribute("RaidStart", workspace:GetServerTimeNow())
-	p:SetAttribute("RaidEndsAt", workspace:GetServerTimeNow() + P.RAID_TIME)
+	p:SetAttribute("RaidEndsAt", workspace:GetServerTimeNow() + (workspace:GetAttribute("MatchMode") == "Campaign" and 35 * 60 or P.RAID_TIME))
 	end
 	p:SetAttribute("Rookie", (prof.stats.Raids or 0) <= P.ROOKIE_RAIDS)
 	task.delay(2.5, function()

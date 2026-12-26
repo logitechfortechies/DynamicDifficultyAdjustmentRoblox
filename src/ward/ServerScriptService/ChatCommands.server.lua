@@ -273,7 +273,7 @@ define("Deploy", {"toward"}, ";deploy <player> - sends a player into the ward", 
 	if not ok then reply(tostring(message)) end
 end)
 
-define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable JGSDF HMV in front of you", function(player)
+define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable army HMV in front of you", function(player)
 	local spawnVehicle = _G.TLN_AdminSpawnVehicle
 	if type(spawnVehicle) ~= "function" then reply("No vehicle service is running on this server") return end
 	local root = characterRoot(player)
@@ -284,6 +284,34 @@ define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable JGSDF HMV in
 	if not spawnVehicle(root.Position + flat * 16, "TLN_HMV", root.Position) then
 		reply("The HMV template is missing from the game")
 	end
+end)
+
+define("Tank", {"armour", "armor"}, ";tank <bradley|abrams|t80|t14> <nation> - a tank or fighting vehicle in front of you", function(player, args)
+	local spawnVehicle = _G.TLN_AdminSpawnVehicle
+	if type(spawnVehicle) ~= "function" then reply("No vehicle service is running on this server") return end
+	local root = characterRoot(player)
+	if not root then reply("You have no character to summon beside") return end
+	local name = ({ bradley = "TLN_Bradley", ifv = "TLN_Bradley", abrams = "TLN_Abrams", t80 = "TLN_T80", t14 = "TLN_T14", armata = "TLN_T14", tigr = "TLN_Tigr", humvee = "TLN_HMV", hmv = "TLN_HMV" })[string.lower(tostring(args[1] or "bradley"))]
+	local nation
+	for _, n in ipairs({ "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }) do if args[2] and string.lower(tostring(args[2])) == string.lower(n) then nation = n end end
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
+	if not name or not spawnVehicle(root.Position + flat * 30, name, root.Position + flat * 90, nation, true) then reply("Say one of: bradley, abrams, t80, t14") end
+end)
+
+define("Heli", {"helicopter", "chopper"}, ";heli <apache|hind|blackhawk|hip> <nation> - a helicopter in front of you", function(player, args)
+	local spawnAircraft = _G.TLN_AdminSpawnAircraft
+	if type(spawnAircraft) ~= "function" then reply("No aircraft service is running on this server") return end
+	local root = characterRoot(player)
+	if not root then reply("You have no character to summon beside") return end
+	local name = ({ apache = "TLN_Apache", hind = "TLN_Hind", blackhawk = "TLN_Blackhawk", hawk = "TLN_Blackhawk", hip = "TLN_Hip" })[string.lower(tostring(args[1] or "apache"))]
+	local nation
+	for _, n in ipairs({ "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }) do if args[2] and string.lower(tostring(args[2])) == string.lower(n) then nation = n end end
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
+	if not name or not spawnAircraft(root.Position + flat * 44, name, root.Position + flat * 120, nation, true) then reply("Say one of: apache, hind, blackhawk, hip") end
 end)
 
 define("Squad", {"soldiers", "backup", "allies"}, ";squad <count> <kit> - allied NPCs rally around you and hunt the nearest anomalies (kits: soldier, medic, officer, police, firefighter)", function(player, args)
@@ -559,13 +587,13 @@ define("Boss", {"spawnboss", "oni", "shogun"}, ";boss [shogun|tengu|random] [wel
 	end
 	local pos
 	if useLandmark == "well" then
-		pos = Vector3.new(-485, -22, 6)
+		pos = Vector3.new(0, -59, -332)
 	elseif useLandmark == "altar" or useLandmark == "shrine" then
-		pos = Vector3.new(-183, 4, -56)
+		pos = Vector3.new(0, 3, -118)
 	elseif root then
 		pos = root.Position + root.CFrame.LookVector * 28
 	else
-		pos = (bossId == "Tengu") and Vector3.new(-183, 4, -56) or Vector3.new(-485, -22, 6)
+		pos = (bossId == "Tengu") and Vector3.new(0, 3, -118) or Vector3.new(0, -59, -332)
 	end
 	local ok, spawnedName = _G.SpawnWardBoss(pos, player.Name, bossId)
 	if ok == false then
@@ -578,7 +606,7 @@ end)
 define("Tengu", {"daitengu", "stormboss"}, ";tengu [altar] - awakens Yomi no Daitengu (Storm Lord Raid Boss) near you or at Sakura Park Storm Altar", function(player, args)
 	if type(_G.SpawnWardBoss) ~= "function" then reply("BossService is not active") return end
 	local root = characterRoot(player)
-	local pos = Vector3.new(-183, 4, -56)
+	local pos = Vector3.new(0, 3, -118)
 	if args[1] ~= "altar" and root then
 		pos = root.Position + root.CFrame.LookVector * 28
 	end
@@ -608,50 +636,50 @@ end)
 define("TpTengu", {"tpaltar", "stormaltar"}, ";tptengu - teleport to the Tengu Storm Altar in Kamikawa Sakura Park", function(player)
 	local char = player.Character
 	if not char then return end
-	local dest = Vector3.new(-183, 5, -54)
+	local dest = Vector3.new(0, 4, -110)
 	pcall(function() player:RequestStreamAroundAsync(dest, 2.5) end)
-	char:PivotTo(CFrame.lookAt(dest, Vector3.new(-183, 6, -72)))
-	reply("Teleported to Kamikawa Sakura Park — Tengu Storm Altar.")
+	char:PivotTo(CFrame.lookAt(dest, Vector3.new(0, 5, -140)))
+	reply("Teleported to the hospital square.")
 end)
 
 define("TpWell", {"well"}, ";tpwell - teleport to the Cursed Well in CastleCourtyard", function(player)
 	local char = player.Character
 	if not char then return end
-	local dest = Vector3.new(-482, -20, 18)
+	local dest = Vector3.new(0, -58, -280)
 	pcall(function() player:RequestStreamAroundAsync(dest, 2.5) end)
-	char:PivotTo(CFrame.lookAt(dest, Vector3.new(-497, -21, 6)))
-	reply("Teleported to Castle Courtyard Cursed Well.")
+	char:PivotTo(CFrame.lookAt(dest, Vector3.new(0, -58, -306)))
+	reply("Teleported to the well.")
 end)
 
 define("TpVault", {"vault"}, ";tpvault - teleport to Castle Keep Vault interior", function(player)
 	local char = player.Character
 	if not char then return end
-	local dest = Vector3.new(-534, -23.5, -15)
+	local dest = Vector3.new(90, 48, -280)
 	pcall(function() player:RequestStreamAroundAsync(dest, 2.5) end)
-	char:PivotTo(CFrame.lookAt(dest, Vector3.new(-534, -24, -36)))
-	reply("Teleported to Castle Keep Vault.")
+	char:PivotTo(CFrame.lookAt(dest, Vector3.new(0, 80, -306)))
+	reply("Teleported to the castle yard.")
 end)
 
 define("TpER", {"er", "hospitaler"}, ";tper - teleport to Hospital ER Wing interior", function(player)
 	local char = player.Character
 	if not char then return end
-	local dest = Vector3.new(88, 6.5, -248)
+	local dest = Vector3.new(0, 5, -150)
 	pcall(function() player:RequestStreamAroundAsync(dest, 2.5) end)
-	char:PivotTo(CFrame.lookAt(dest, Vector3.new(120, 6.5, -248)))
-	reply("Teleported to Hospital ER Wing.")
+	char:PivotTo(CFrame.lookAt(dest, Vector3.new(0, 5, -180)))
+	reply("Teleported to the hospital.")
 end)
 
-define("TpShelter", {"shelter", "b1"}, ";tpshelter - teleport inside Flooded B1 Emergency Shelter under Shimokawa Underground", function(player)
+define("TpShelter", {"shelter", "b1"}, ";tpshelter - teleport inside Flooded B1 Emergency Shelter under Yomikawa Underground", function(player)
 	local char = player.Character
 	if not char then return end
-	local dest = Vector3.new(317, -18.5, 16)
+	local dest = Vector3.new(0, -17, 170)
 	pcall(function() player:RequestStreamAroundAsync(dest, 2.5) end)
-	char:PivotTo(CFrame.lookAt(dest, Vector3.new(317, -18.5, 42)))
-	reply("Teleported to Flooded B1 Emergency Shelter.")
+	char:PivotTo(CFrame.lookAt(dest, Vector3.new(0, -17, 200)))
+	reply("Teleported to the underpass.")
 end)
 
 define("Breakers", {"power", "restorepower"}, ";breakers - activates all Interior Emergency Power Breakers (ER & B1 Shelter)", function(player)
-	if type(_G.TLN_TriggerAllBreakers) ~= "function" then reply("InteriorBreakerService not loaded") return end
+	if type(_G.TLN_TriggerAllBreakers) ~= "function" then reply("This map has no breakers") return end
 	local n = _G.TLN_TriggerAllBreakers(player)
 	reply(n > 0 and ("Restored " .. n .. " interior emergency breaker(s)!") or "All emergency breakers are already active.")
 end)
@@ -760,3 +788,6 @@ end
 task.spawn(bindDeliveryFilter)
 
 print("[ChatCommands] Active - say ;help in chat for the admin command list")
+-- (tanks 1) Dec 26 2026
+
+-- (air 1) Dec 26 2026

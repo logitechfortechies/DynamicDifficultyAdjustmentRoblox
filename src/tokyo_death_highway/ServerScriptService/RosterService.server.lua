@@ -27,6 +27,11 @@ local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
 local R = require(Modules:WaitForChild("RoleData"))
 local P = require(Modules:WaitForChild("Progression"))
 local ServerInventory = require(Modules:WaitForChild("ServerInventory"))
+local Perk = require(Modules:WaitForChild("NationPerk"))
+local Uniform = require(SS:WaitForChild("ArmyUniform"))
+local ItemReg = require(Modules:WaitForChild("ItemRegistry"))
+local function getItem(id) return ItemReg.get(id) end
+local wearUniform -- further down
 local IS_MATCH = PlaceConfig.isMatch()
 
 local Remotes = HG:WaitForChild("Remotes")
@@ -83,8 +88,8 @@ end
 
 ---------------------------------------------------------------------------- nametags
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-local GOTHAM_B = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
-local GOTHAM_M = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium)
+local GOTHAM_B = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+local GOTHAM_M = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 local TAG_DIST = IS_MATCH and 45 or 80
 
 local function label(parent, name, font, size, color, order)
@@ -168,7 +173,7 @@ local function tag(p)
 	local title = p:GetAttribute("RankTitle") or P.title(lvn)
 	if role then
 		local c = role.color
-		g.Sub.Text = ("%s  ·  <font color=\"#%02x%02x%02x\">%s</font>"):format(title, math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5), role.name)
+		g.Sub.Text = ("%s  ·  <font color=\"#%02x%02x%02x\">%s</font>"):format(title, math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5), role.full or role.name)
 	else
 		g.Sub.Text = title
 	end
@@ -185,7 +190,10 @@ local function publish(p)
 	if not R.unlocked(role, levelOf(prof), forceClasses) then role = R.baseOf(role) end -- a locked specialisation: back to its class
 	local cls = R.classOf(role)
 	p:SetAttribute("RoleClass", cls and cls.name or nil)
+	p:SetAttribute("Nation", R.ROLES[role].nation)
+	p:SetAttribute("UniformOn", e.noUniform ~= true)
 	p:SetAttribute("Role", role)
+	if wearUniform then task.spawn(wearUniform, p) end
 	local r = type(e.ration) == "table" and e.ration or {}
 	p:SetAttribute("RationNext", R.nextStreak(r, P.today()) or 0)
 	p:SetAttribute("RationStreak", tonumber(r.streak) or 0)
@@ -200,6 +208,8 @@ _G.TLN_RoleMult = function(p, kind)
 	if kind == "gun" or kind == "melee" or kind == "spell" or kind == "explosive" then
 		local ru = p:GetAttribute("RallyUntil")
 		if type(ru) == "number" and ru > now() then m *= R.RALLY.mult end
+		local fu = kind == "melee" and p:GetAttribute("FocusUntil")
+		if type(fu) == "number" and fu > now() then m *= 1.35 end
 	end
 	return m
 end
@@ -214,7 +224,7 @@ _G.TLN_AdminUnlockClasses = function(p, enabled)
 		dirty(p)
 		publish(p)
 	end
-	return true, (on and ("Unlocked all 3 classes & 9 specialisations for " .. p.Name) or ("Restored rank locks on classes for " .. p.Name))
+	return true, (on and ("Unlocked every class for " .. p.Name) or ("Restored rank locks on classes for " .. p.Name))
 end
 
 _G.TLN_AdminSetRole = function(p, rawId)
@@ -223,7 +233,7 @@ _G.TLN_AdminSetRole = function(p, rawId)
 	local matchedId = nil
 	if q ~= "" then
 		for id, def in pairs(R.ROLES) do
-			if id:lower() == q or def.name:lower():gsub("[%s_%-]", "") == q then
+			if id:lower():gsub("_", "") == q or (def.full or def.name):lower():gsub("[%s_%-]", "") == q then
 				matchedId = id
 				break
 			end
@@ -238,7 +248,7 @@ _G.TLN_AdminSetRole = function(p, rawId)
 		end
 		if not matchedId then
 			for id, def in pairs(R.ROLES) do
-				if id:lower():sub(1, #q) == q or def.name:lower():gsub("[%s_%-]", ""):sub(1, #q) == q then
+				if id:lower():gsub("_", ""):sub(1, #q) == q or (def.full or def.name):lower():gsub("[%s_%-]", ""):sub(1, #q) == q then
 					matchedId = id
 					break
 				end
@@ -246,13 +256,9 @@ _G.TLN_AdminSetRole = function(p, rawId)
 		end
 	end
 	if not matchedId then
-		return false, "Roles: Soldier, Officer, Medic, Command, DevilCleanser, ShrineMaiden, TalismanUser, Exorcist, Civilian, MartialArtist, Doctor, Engineer"
+		return false, "Nation and class, like SakuraAssault, UnionRecon, JadeMedic. Yomikawa: Civilian, DevilCleanser, ShrineMaiden, MartialArtist, TalismanUser, Doctor, Exorcist"
 	end
 	p:SetAttribute("ClassesUnlocked", true)
-	cds[p] = {}
-	for actId in pairs(R.ACTIONS) do
-		p:SetAttribute("RoleCD_" .. actId, nil)
-	end
 	local prof = profile(p)
 	if prof then
 		local e = ext(prof)
@@ -334,203 +340,198 @@ local function charList()
 	return t
 end
 
----------------------------------------------------------------------------- role actions
-local cds = {} -- player -> { action -> ready at (server time) }
-local barricades = {} -- player -> { models }
-local summons = {} -- player -> { part, model }
-
-local function buildBarricade(p)
-	local r0 = root(p)
-	if not r0 then return false end
-	local look = r0.CFrame.LookVector * Vector3.new(1, 0, 1)
-	look = look.Magnitude > 0.1 and look.Unit or Vector3.new(0, 0, -1)
-	local hit = groundBelow(r0.Position + look * 5, charList())
-	if not hit or math.abs(hit.Position.Y - (r0.Position.Y - 3)) > 4 then return false, "No footing for sandbags there." end
-	local base = CFrame.lookAt(hit.Position, hit.Position + look)
-	local op = OverlapParams.new()
-	op.FilterType = Enum.RaycastFilterType.Exclude
-	op.FilterDescendantsInstances = charList()
-	for _, x in ipairs(workspace:GetPartBoundsInBox(base * CFrame.new(0, 2.3, 0), Vector3.new(8.6, 3.6, 1.6), op)) do
-		if x.CanCollide and x.Transparency < 1 then return false, "Not enough room for a wall there." end
-	end
-	local m = Instance.new("Model")
-	m.Name = "Barricade"
-	m:SetAttribute("Owner", p.UserId)
-	local rnd = Random.new()
-	for row = 0, 3 do
-		local n = row == 3 and 3 or 4
-		for i = 1, n do
-			local bag = Instance.new("Part")
-			bag.Name = "Bag"
-			bag.Size = Vector3.new(2.15, 1.0, 1.35)
-			bag.Material = Enum.Material.Fabric
-			local c = 0.92 + rnd:NextNumber() * 0.14
-			bag.Color = Color3.fromRGB(122 * c, 110 * c, 82 * c)
-			bag.Anchored = true
-			bag.CanCollide = false
-			bag.CanQuery = false
-			bag.CanTouch = false
-			local x = (i - (n + 1) / 2) * 2.12 + (row % 2) * 0.35
-			bag.CFrame = base * CFrame.new(x, 0.5 + row * 0.98, (rnd:NextNumber() - 0.5) * 0.15) * CFrame.Angles(0, math.rad(rnd:NextNumber() * 6 - 3), math.rad(rnd:NextNumber() * 4 - 2))
-			local mesh = Instance.new("SpecialMesh")
-			mesh.MeshType = Enum.MeshType.Sphere
-			mesh.Scale = Vector3.new(1, 0.95, 1)
-			mesh.Parent = bag
-			bag.Parent = m
-		end
-	end
-	local col = Instance.new("Part")
-	col.Name = "Collider"
-	col.Size = Vector3.new(8.6, 4.2, 1.5)
-	col.CFrame = base * CFrame.new(0, 2.1, 0)
-	col.Transparency = 1
-	col.Anchored = true
-	col.CanCollide = true
-	col.Parent = m
-	m.PrimaryPart = col
-	m.Parent = workspace
-	Debris:AddItem(m, 150)
-	local list = barricades[p] or {}
-	barricades[p] = list
-	table.insert(list, m)
-	while #list > 3 do
-		local old = table.remove(list, 1)
-		if old and old.Parent then old:Destroy() end
-	end
-	return true
+---------------------------------------------------------------------------- the tools of a class: two keys and the binoculars
+-- (Dec 25 2026) the same functions as the WAR mode (ServerStorage.ClassActions). The WAR mode has its own door (WarService).
+local fxRE, actRE = remote("WarFx"), remote("WarAction")
+local function inWar() return workspace:GetAttribute("MatchMode") == "War" end
+local function fxHint(p, t, bad) fxRE:FireClient(p, "hint", t, bad == true) end
+local function alive(m)
+	local h, r = m and m:FindFirstChildOfClass("Humanoid"), m and m:FindFirstChild("HumanoidRootPart")
+	return h and r and h.Health > 0 and r or nil
 end
-
-local function humveeSpot(p)
-	local r0 = root(p)
-	if not r0 then return end
-	local look = r0.CFrame.LookVector * Vector3.new(1, 0, 1)
-	look = look.Magnitude > 0.1 and look.Unit or Vector3.new(0, 0, -1)
-	local op = OverlapParams.new()
-	op.FilterType = Enum.RaycastFilterType.Exclude
-	op.FilterDescendantsInstances = charList()
-	for _, ang in ipairs({ 0, 90, -90, 45, -45, 180 }) do
-		local dir = CFrame.Angles(0, math.rad(ang), 0):VectorToWorldSpace(look)
-		for _, dist in ipairs({ 16, 24, 32 }) do
-			local hit = groundBelow(r0.Position + dir * dist + Vector3.new(0, 6, 0), charList())
-			if hit and math.abs(hit.Position.Y - (r0.Position.Y - 3)) < 5 then
-				local box = CFrame.lookAt(hit.Position, hit.Position + dir) * CFrame.new(0, 6.5, 0)
-				local clear = true
-				for _, x in ipairs(workspace:GetPartBoundsInBox(box, Vector3.new(12, 10, 24), op)) do
-					if x.CanCollide then clear = false break end
-				end
-				if clear then return hit.Position, hit.Position + dir end
-			end
-		end
+local function friends() -- everyone who is with you: players out there and the people of the Sanctuary
+	local t = {}
+	for _, q in ipairs(Players:GetPlayers()) do if q:GetAttribute("InGame") == true then t[#t + 1] = alive(q.Character) end end
+	local f = workspace:FindFirstChild("Allies")
+	for _, m in ipairs(f and f:GetChildren() or {}) do t[#t + 1] = alive(m) end
+	return t
+end
+local function foes()
+	local t = {}
+	local f = workspace:FindFirstChild("Enemies")
+	for _, m in ipairs(f and f:GetChildren() or {}) do t[#t + 1] = alive(m) end
+	return t
+end
+local USE = {}
+if IS_MATCH then
+	USE = require(SS:WaitForChild("ClassActions"))({
+		fx = fxRE, hint = fxHint, hurt = 30, buildTime = 240,
+		side = function() return 1 end,
+		people = friends, foes = foes,
+		friend = function(_, m) return Players:GetPlayerFromCharacter(m) ~= nil or (workspace:FindFirstChild("Allies") ~= nil and m:IsDescendantOf(workspace.Allies)) end,
+		over = function() return false end,
+		ammo = function() return { { "AmmoRifle", 90 }, { "Ammo9mm", 60 }, { "AmmoShotgun", 16 } } end,
+	})
+	-- the truck of the Highway counts as well: a hammer brings some of its body back (a dead engine needs a repair kit)
+	local wrench = USE.repair
+	USE.repair = function(p, at, r0, what)
+		local hp, max = typeof(what) == "Instance" and what:GetAttribute("HullHP"), typeof(what) == "Instance" and tonumber(what:GetAttribute("HullMax"))
+		if not hp then return wrench(p, at, r0, what) end
+		local api = hooks:FindFirstChild("ConvoyServiceAPI")
+		if not api or not max then return "NOTHING TO REPAIR" end
+		if (what:GetPivot().Position - r0.Position).Magnitude > 28 then return "TOO FAR" end
+		if hp <= 0 then return "THE ENGINE IS DEAD. IT NEEDS A REPAIR KIT" end
+		if hp >= max then return "IT IS WHOLE" end
+		pcall(function() api:Invoke("DamageHull", -math.min(max - hp, 60)) end)
 	end
 end
-
 local ACT = {}
-ACT.Focus = function(p)
-	if not _G.TLN_AddHeat then return false, "No fight in you yet." end
-	_G.TLN_AddHeat(p, 100)
-	return true, "FOCUS - Heat full"
+function ACT.focus(p)
+	p:SetAttribute("FocusUntil", now() + 12)
+	return true, "FOCUSED. HIT THEM"
 end
-ACT.Rally = function(p)
+function ACT.rally(p)
 	local list = squadNear(p, R.RALLY.radius, true)
-	local untilT = now() + R.RALLY.time
 	for _, q in ipairs(list) do
-		q:SetAttribute("RallyUntil", untilT)
+		q:SetAttribute("RallyUntil", now() + R.RALLY.time)
 		heal(q, R.RALLY.heal)
 	end
-	return true, ("RALLY - %d rallied"):format(#list)
+	return true, ("%d RALLIED"):format(#list)
 end
-ACT.Triage = function(p)
+function ACT.blessing(p)
 	local n = 0
-	for _, q in ipairs(squadNear(p, 16, true)) do
-		if heal(q, 35) > 0 then n += 1 end
-	end
-	return true, ("TRIAGE - %d patched up"):format(n)
+	for _, q in ipairs(squadNear(p, 20, true)) do if heal(q, 30) > 0 then n += 1 end end
+	if n == 0 then return false, "NOBODY IS HURT" end
+	return true, ("%d BLESSED"):format(n)
 end
-ACT.Blessing = function(p)
-	local n = 0
-	for _, q in ipairs(squadNear(p, 20, true)) do
-		if heal(q, 25) > 0 then n += 1 end
-	end
-	return true, ("BLESSING - %d blessed"):format(n)
-end
-ACT.Resupply = function(p)
-	local got = give(p, { { "AmmoRifle", 30 }, { "Ammo9mm", 24 }, { "AmmoShotgun", 6 } })
-	if #got == 0 then return false, "No room in your pack for ammo." end
-	return true, "RESUPPLY - ammo from the webbing"
-end
-ACT.Purify = function(p)
-	local ok = ServerInventory.AddItem(p, "Kegare", 20)
-	if not ok then return false, "No room for the Kegare. Free up a slot." end
+function ACT.purify(p)
+	if not ServerInventory.AddItem(p, "Kegare", 20) then return false, "NO ROOM FOR THE KEGARE" end
 	local ic = hooks:FindFirstChild("InventoryChanged")
 	if ic then ic:Fire(p) end
 	p:SetAttribute("Kegare", ServerInventory.GetTotalQuantity(p, "Kegare") or 0)
-	return true, "PURIFY - +20 Kegare"
+	return true, "+20 KEGARE"
 end
-ACT.Barricade = function(p)
-	local ok, msg = buildBarricade(p)
-	if not ok then return false, msg end
-	return true, "BARRICADE - sandbags down"
+local lastUse = {}
+actRE.OnServerEvent:Connect(function(p, what, id, at, b, c)
+	if what ~= "use" or type(id) ~= "string" or #id > 20 or inWar() or not IS_MATCH then return end
+	if (lastUse[p] or 0) + 0.15 > os.clock() then return end
+	lastUse[p] = os.clock()
+	local u = R.ability(p:GetAttribute("Role"), id)
+	local r0, h = root(p), hum(p)
+	if not u or not r0 or not h or h.Health <= 0 or p:GetAttribute("InGame") ~= true or p.Character:GetAttribute("Downed") == true then return end
+	if (tonumber(p:GetAttribute("WarReady_" .. id)) or 0) > now() then return end
+	if typeof(at) ~= "Vector3" or at ~= at or (at - r0.Position).Magnitude > 900 then return end
+	local why, good
+	if ACT[id] then
+		local ok, msg = ACT[id](p)
+		if ok then good = msg else why = msg or "" end
+	elseif USE[id] then why = USE[id](p, id == "mark" and at or USE._floor(at), r0, b, c)
+	else return end
+	if why then if why ~= "" then fxHint(p, why, true) end return end
+	p:SetAttribute("WarReady_" .. id, now() + u.cd * (Perk.of(p).cool or 1))
+	if good then fxHint(p, good, false) end
+end)
+Players.PlayerRemoving:Connect(function(p)
+	lastUse[p] = nil
+	local car = USE._rides and USE._rides[p]
+	if car then USE._rides[p] = nil if car.Parent then car:Destroy() end end
+end)
+
+---------------------------------------------------------------------------- the uniform
+-- a soldier of a nation wears it, in the lobby and out there; the townspeople and whoever switched it off keep their own clothes
+wearUniform = function(p)
+	if inWar() then return end
+	local ch = p.Character
+	if not ch then return end
+	local role = R.ROLES[p:GetAttribute("Role") or ""]
+	local want = role and role.army and p:GetAttribute("UniformOn") ~= false and Uniform.army(role.army, role.look) or nil
+	if want and not Uniform.template(want) then want = nil end
+	if ch:GetAttribute("Uniform") == want then return end
+	if want then Uniform.dress(p, ch, want) else Uniform.off(ch) end
 end
-ACT.Gunship = function(p, aim)
-	if workspace:GetAttribute("GunshipBusy") then return false, "Raijin 1-1 is already on station." end
-	if not _G.TLN_CallGunship then return false, "No answer on the air net." end
-	local r0 = root(p)
-	local focus = (typeof(aim) == "Vector3" and r0 and (aim - r0.Position).Magnitude < 260) and aim or (r0 and r0.Position)
-	local ok = _G.TLN_CallGunship(focus, p.DisplayName .. " (command)", { nearest = true })
-	if not ok then return false, "Raijin 1-1 can't take the tasking right now." end
-	return true, "RAIJIN 1-1 inbound on your mark"
-end
-ACT.Humvee = function(p)
-	if not _G.TLN_AdminSpawnVehicle then return false, "The motor pool isn't answering." end
-	local pos, face = humveeSpot(p)
-	if not pos then return false, "Find open road - no room for a Humvee here." end
-	local old = summons[p]
-	if old then
-		if old.part and old.part.Parent then old.part:Destroy() end
-		if old.model and old.model.Parent then
-			local seated = false
-			for _, s in ipairs(old.model:GetDescendants()) do
-				if (s:IsA("Seat") or s:IsA("VehicleSeat")) and s.Occupant then seated = true break end
-			end
-			if not seated then old.model:Destroy() end
+-- the seven people on the cards of a nation, made when somebody opens it for the first time
+local shown = {}
+local function showNation(key, p)
+	local n = R.CLASSES[key]
+	if n and not n.army then -- the townspeople: you, in your own clothes
+		local looks = RS:FindFirstChild("WarLooks") or Instance.new("Folder")
+		looks.Name, looks.Parent = "WarLooks", RS
+		local name = "Own_" .. p.UserId
+		if looks:FindFirstChild(name) then return end
+		local ok, m = pcall(function() return Players:CreateHumanoidModelFromDescription(Players:GetHumanoidDescriptionFromUserId(math.max(1, p.UserId)), Enum.HumanoidRigType.R15) end)
+		if not ok or not m or not p.Parent or looks:FindFirstChild(name) then return end
+		for _, d in ipairs(m:GetDescendants()) do if d:IsA("BaseScript") then d:Destroy() elseif d:IsA("BasePart") then d.CastShadow = false end end
+		m.Name = name
+		m.Parent = looks
+		p.Destroying:Once(function() m:Destroy() end)
+		return
+	end
+	if not n or shown[key] then return end
+	shown[key] = true
+	local looks = RS:FindFirstChild("WarLooks") or Instance.new("Folder")
+	looks.Name, looks.Parent = "WarLooks", RS
+	for _, id in ipairs(n.roles) do
+		local role = R.ROLES[id]
+		local t = Uniform.template(Uniform.army(role.army, role.look))
+		if t and not looks:FindFirstChild(role.army .. "_" .. role.look) then
+			local m = t:Clone()
+			for _, d in ipairs(m:GetDescendants()) do if d:IsA("BaseScript") or d:IsA("ProximityPrompt") or d:IsA("BillboardGui") then d:Destroy() end end
+			m.Name = role.army .. "_" .. role.look
+			m.Parent = looks
+			task.wait()
 		end
 	end
-	local spawns = workspace:FindFirstChild("VehicleSpawns")
-	local before = {}
-	for _, c in ipairs(spawns and spawns:GetChildren() or {}) do before[c] = true end
-	local ok, model = pcall(_G.TLN_AdminSpawnVehicle, pos + Vector3.new(0, 1, 0), "TLN_HMV", face)
-	if not ok or not model then return false, "The motor pool couldn't send one." end
-	local part
-	for _, c in ipairs(spawns and spawns:GetChildren() or {}) do if not before[c] then part = c end end
-	summons[p] = { part = part, model = typeof(model) == "Instance" and model or nil }
-	return true, "HUMVEE on the road beside you"
 end
 
-local function doAction(p, id, aim)
-	local role = R.ROLES[p:GetAttribute("Role") or ""]
-	local def = R.ACTIONS[id]
-	if not role or not def or not table.find(role.actions, id) then return end
-	if def.ward and not IS_MATCH then
-		shoutFx:FireClient(p, { kind = "denied", id = id, text = "Only in the ward." })
-		return
+---------------------------------------------------------------------------- the perk of your nation and of your class, on the body
+local function hookBody(p, char)
+	local h = char:WaitForChild("Humanoid", 10)
+	if not h then return end
+	local function eyes() -- how far away enemies notice you
+		if inWar() then return end
+		local role = R.ROLES[p:GetAttribute("Role") or ""]
+		local k = (Perk.of(p).seen or 1) * (role and role.seen or 1)
+		char:SetAttribute("SeenShare", k < 1 and k or nil)
 	end
-	local h = hum(p)
-	if not h or h.Health <= 0 or (p.Character and p.Character:GetAttribute("Downed")) then return end
-	cds[p] = cds[p] or {}
-	local readyAt = cds[p][id] or 0
-	if now() < readyAt then
-		shoutFx:FireClient(p, { kind = "denied", id = id, text = ("%s ready in %ds"):format(def.label, math.ceil(readyAt - now())) })
-		return
-	end
-	local ok, msg = ACT[id](p, aim)
-	if not ok then
-		shoutFx:FireClient(p, { kind = "denied", id = id, text = msg or "Can't do that now." })
-		return
-	end
-	cds[p][id] = now() + def.cd
-	p:SetAttribute("RoleCD_" .. id, cds[p][id])
-	local r0 = root(p)
-	broadcast(p, { uid = p.UserId, kind = "action", id = id, text = msg, pos = r0 and r0.Position })
+	eyes()
+	local conn = p:GetAttributeChangedSignal("Role"):Connect(eyes)
+	char.Destroying:Once(function() conn:Disconnect() end)
+	if not IS_MATCH then return end
+	local last = h.Health
+	h.HealthChanged:Connect(function(v)
+		local lost = last - v
+		last = v
+		if inWar() or lost < 0.5 or v <= 0 then return end
+		char:SetAttribute("HurtAt", now())
+		local role = R.ROLES[p:GetAttribute("Role") or ""]
+		local g = (role and role.guard or 0) + (p:GetAttribute("PerkOn") == true and Perk.of(p).guard or 0)
+		if g > 0 then
+			last = math.min(h.MaxHealth, v + lost * g)
+			h.Health = last
+		end
+	end)
+end
+if IS_MATCH then
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			if inWar() then continue end
+			for _, p in ipairs(Players:GetPlayers()) do
+				local k, on = Perk.of(p), nil
+				local h, r = hum(p), root(p)
+				if (k.heal or k.guard) and h and r and h.Health > 0 and p:GetAttribute("InGame") == true and p.Character:GetAttribute("Downed") ~= true then
+					on = false
+					if k.guard then
+						for _, q in ipairs(friends()) do if q ~= r and (q.Position - r.Position).Magnitude < k.near then on = true break end end
+					elseif h.Health < h.MaxHealth * 0.6 and now() - (p.Character:GetAttribute("HurtAt") or 0) > 8 then
+						on = true
+						h.Health = math.min(h.MaxHealth * 0.6, h.Health + k.heal * 0.25)
+					end
+				end
+				if p:GetAttribute("PerkOn") ~= on then p:SetAttribute("PerkOn", on) end
+			end
+		end
+	end)
 end
 
 ---------------------------------------------------------------------------- remotes
@@ -549,16 +550,19 @@ shoutRemote.OnServerEvent:Connect(function(p, kind, id, aim)
 		local pos = (s.mark == "aim" and aim) or r0.Position
 		broadcast(p, { uid = p.UserId, kind = "shout", id = id, pos = pos })
 		-- allies within earshot answer (AllyService, Nov 28 2026)
-		if _G.TLN_AllyHearShout then pcall(_G.TLN_AllyHearShout, p, id, s.mark == "aim" and aim or nil) end
-	elseif kind == "action" then
-		doAction(p, id, aim)
+		local at = (id == "Point" or id == "Ride") and aim or nil
+		local ok, heard = false, false
+		if _G.TLN_SoldierHearShout then ok, heard = pcall(_G.TLN_SoldierHearShout, p, id, at) if not ok then warn("[RosterService] soldiers: " .. tostring(heard)) end end
+		if not (ok and heard == true) and _G.TLN_AllyHearShout then local ok2, err = pcall(_G.TLN_AllyHearShout, p, id, at) if not ok2 then warn("[RosterService] allies: " .. tostring(err)) end end
 	end
 end)
 
 request.OnServerInvoke = function(p, what, arg)
 	local t = os.clock()
-	if (lastReq[p] or 0) + 0.4 > t then return false, "Slow down." end
-	lastReq[p] = t
+	if what ~= "looks" then
+		if (lastReq[p] or 0) + 0.3 > t then return false, "Slow down." end
+		lastReq[p] = t
+	end
 	if what == "role" then
 		if IS_MATCH then return false, "Pick your role at the Barracks in the Sanctuary." end
 		if not R.valid(arg) then return false, "Unknown role." end
@@ -573,6 +577,16 @@ request.OnServerInvoke = function(p, what, arg)
 		dirty(p)
 		publish(p)
 		return true, def.name
+	elseif what == "looks" then
+		if type(arg) == "string" then showNation(arg, p) end
+		return true
+	elseif what == "uniform" then
+		local prof = profile(p)
+		if not prof then return false, "Your record isn't loaded yet." end
+		ext(prof).noUniform = arg ~= true or nil
+		dirty(p)
+		publish(p)
+		return true
 	elseif what == "ration" then
 		if IS_MATCH then return false, "Rations are drawn at the Sanctuary." end
 		return claimRation(p)
@@ -590,9 +604,12 @@ local function onJoin(p)
 	publish(p)
 	p.CharacterAdded:Connect(function(char)
 		char:WaitForChild("Head", 10)
+		task.spawn(hookBody, p, char)
+		task.spawn(wearUniform, p)
 		task.wait(0.3)
 		tag(p)
 	end)
+	if p.Character then task.spawn(hookBody, p, p.Character) end
 	for _, a in ipairs({ "Rank", "RankTitle", "Role" }) do
 		p:GetAttributeChangedSignal(a):Connect(function() tag(p) end)
 	end
@@ -609,10 +626,7 @@ Players.PlayerAdded:Connect(onJoin)
 for _, p in ipairs(Players:GetPlayers()) do task.spawn(onJoin, p) end
 
 Players.PlayerRemoving:Connect(function(p)
-	cds[p], lastShout[p], lastReq[p] = nil, nil, nil
-	for _, m in ipairs(barricades[p] or {}) do if m.Parent then m:Destroy() end end
-	barricades[p] = nil
-	summons[p] = nil
+	lastShout[p], lastReq[p] = nil, nil
 end)
 
 if not IS_MATCH then
@@ -653,6 +667,11 @@ end
 local loaned = {} -- player -> { { id, n } }
 local issued = {} -- player -> true once this raid's issue went out
 
+local function bagReady(p) -- InventoryService says when the saved bag is in
+	local t0 = os.clock()
+	while p.Parent and p:GetAttribute("BagLoaded") ~= true and os.clock() - t0 < 45 do task.wait(0.25) end
+end
+
 local function onDeploy(p)
 	if issued[p] then return end
 	issued[p] = true
@@ -664,21 +683,33 @@ local function onDeploy(p)
 		p:SetAttribute("Rested", true)
 	end
 	task.delay(3.2, function()
+		bagReady(p)
 		if not p.Parent then return end
 		local id = p:GetAttribute("Role")
 		local role = R.ROLES[id or ""]
 		if not role then return end
 		local names = {}
-		for _, e in ipairs(R.loanList(id)) do
+		for _, e in ipairs(R.loanList(id, getItem)) do
 			if (ServerInventory.GetTotalQuantity(p, e[1]) or 0) == 0 and #give(p, { e }) > 0 then
 				loaned[p] = loaned[p] or {}
 				table.insert(loaned[p], e)
-				table.insert(names, e[1] .. " (loan)")
+				table.insert(names, ((getItem(e[1]) or {}).name or e[1]) .. " (on loan)")
 			end
 		end
-		for _, e in ipairs(give(p, R.issueList(id))) do table.insert(names, (e[2] > 1 and (e[2] .. "x ") or "") .. e[1]) end
-		if #names > 0 then hint(p, ("%s ISSUE: %s"):format(role.name, table.concat(names, ", ")), "info") end
+		for _, e in ipairs(give(p, R.issueList(id, getItem))) do table.insert(names, (e[2] > 1 and (e[2] .. "x ") or "") .. ((getItem(e[1]) or {}).name or e[1])) end
+		if #names > 0 then hint(p, ("%s: %s"):format(role.full or role.name, table.concat(names, ", ")), "info") end
 	end)
+end
+
+-- lend something for one trip (the Marine pass): nothing happens if they already carry one
+_G.TLN_Lend = function(p, id, n)
+	bagReady(p)
+	if (ServerInventory.GetTotalQuantity(p, id) or 0) > 0 then return false end
+	local e = { id, n or 1 }
+	if #give(p, { e }) == 0 then return false end
+	loaned[p] = loaned[p] or {}
+	table.insert(loaned[p], e)
+	return true
 end
 
 _G.TLN_BeforeExtract = function(p)
@@ -687,7 +718,7 @@ _G.TLN_BeforeExtract = function(p)
 	for _, e in ipairs(list or {}) do
 		if (ServerInventory.GetTotalQuantity(p, e[1]) or 0) >= e[2] then
 			ServerInventory.RemoveById(p, e[1], e[2])
-			hint(p, ("Armoury: %s returned. Thanks for bringing it back."):format(e[1]), "info")
+			hint(p, ("%s went back to the armoury."):format((getItem(e[1]) or {}).name or e[1]), "info")
 		end
 	end
 	local ic = hooks:FindFirstChild("InventoryChanged")
@@ -696,7 +727,7 @@ end
 
 local function watch(p)
 	local function check()
-		if p:GetAttribute("InGame") == true and (p:GetAttribute("Mode") == "Survival" or p:GetAttribute("Mode") == "Campaign") then
+		if p:GetAttribute("InGame") == true and not inWar() then
 			task.spawn(onDeploy, p)
 		end
 	end
@@ -731,3 +762,13 @@ task.spawn(function()
 end)
 
 print("[RosterService] Active (ward) - roles, perks, field issue, shouts")
+
+-- (store 1) Dec 24 2026: new passes, emblems
+
+-- (nations 1) Dec 25 2026
+
+-- (bag 1) Dec 25 2026
+
+-- (calls 1) Dec 25 2026
+
+-- (no heat 1) Dec 26 2026

@@ -297,6 +297,14 @@ if ROLE == "Match" then
 		local now = os.clock()
 		if now - (lastRequest[player] or 0) < REQUEST_COOLDOWN then return end
 		lastRequest[player] = now
+		if action == "leave_run" then -- the menu's way home (LeaveRun): what they carry is lost, like closing the game
+			local mode = player:GetAttribute("Mode")
+			if (mode ~= "Survival" and mode ~= "War") or player:GetAttribute("Boarded") == true or leaving[player] then return end
+			player:SetAttribute("LastExit", "leave")
+			print(("[LobbyService] %s goes back to the lobby"):format(player.Name))
+			task.spawn(sendToLobby, player, "leave")
+			return
+		end
 		if action ~= "return_lobby" or player:GetAttribute("Mode") ~= "Survival" then return end
 		-- alive players leave the ward by extracting
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -308,6 +316,7 @@ if ROLE == "Match" then
 	-- extraction (ExtractionService): save the gear, then go home
 	hooks:WaitForChild("ReturnToLobby").OnInvoke = function(player, reason)
 		if not player or not player.Parent or player:GetAttribute("Mode") ~= "Survival" then return false end
+		if _G.TLN_BeforeExtract then pcall(_G.TLN_BeforeExtract, player) end -- loans go back before the bag is saved
 		setMode(player, "Extracted") -- InventoryService saves what they carry on this change
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if hum and hum.Health > 0 then hum.Health = hum.MaxHealth end
@@ -357,3 +366,7 @@ task.spawn(function()
 end)
 
 print(("[LobbyService] Active (%s place)."):format(ROLE))
+
+-- (store 1) Dec 24 2026: new passes, emblems
+
+-- (leave 1) Dec 26 2026

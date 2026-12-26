@@ -13,6 +13,7 @@
 -- effective stats from WeaponUpgrades.forPlayer, so server and client agree.
 -- The stock numbers stay in ItemRegistryData; this only holds the steps.
 
+local Attach = require(script.Parent:WaitForChild("WeaponAttachments"))
 local WeaponUpgrades = {}
 
 WeaponUpgrades.STATS = {
@@ -43,7 +44,7 @@ WeaponUpgrades.WEAPONS = {
 		damage = { 0, 0.15, 0.30, 0.50, 0.70 }, capacity = { 0, 1, 2, 3, 4 },
 		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.15, 1.30 } },
 	Judge = { price = 800,
-		damage = { 0, 0.15, 0.30, 0.50 },       capacity = { 0, 1 },
+		damage = { 0, 0.15, 0.30, 0.50 },       capacity = { 0 }, -- two barrels are two barrels
 		reload = { 1, 0.85, 0.70 },            rate = { 1, 1.15 } },
 	M4 = { price = 900,
 		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 5, 10, 15, 20 },
@@ -51,6 +52,30 @@ WeaponUpgrades.WEAPONS = {
 	HuntingRifle = { price = 1000,
 		damage = { 0, 0.20, 0.40, 0.65, 0.90 }, capacity = { 0, 1, 2, 3 },
 		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.15, 1.30 } },
+	Type20 = { price = 950,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 5, 10, 15, 20 },
+		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.08, 1.16 } },
+	M249 = { price = 1700,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 20, 40, 70, 100 },
+		reload = { 1, 0.86, 0.74, 0.62 },      rate = { 1, 1.05, 1.1 } },
+	PKP = { price = 1800,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 20, 40, 70, 100 },
+		reload = { 1, 0.86, 0.74, 0.62 },      rate = { 1, 1.05, 1.1 } },
+	SVD = { price = 1250,
+		damage = { 0, 0.15, 0.30, 0.45, 0.60 }, capacity = { 0, 2, 4, 6, 10 },
+		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.1, 1.2 } },
+	PP19 = { price = 800,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 5, 10, 15, 20 },
+		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.08, 1.16 } },
+	AK12 = { price = 1050,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 5, 10, 15, 20 },
+		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.08, 1.16 } },
+	QBZ191 = { price = 1030,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 5, 10, 15, 20 },
+		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.08, 1.16 } },
+	STV215 = { price = 980,
+		damage = { 0, 0.12, 0.25, 0.40, 0.55 }, capacity = { 0, 5, 10, 15, 20 },
+		reload = { 1, 0.85, 0.72, 0.60 },      rate = { 1, 1.08, 1.16 } },
 	Magnum44 = { price = 1200,
 		damage = { 0, 0.20, 0.40, 0.65, 0.90 }, capacity = { 0, 2, 4 },
 		reload = { 1, 0.85, 0.70 },            rate = { 1, 1.15 } },
@@ -130,7 +155,10 @@ function WeaponUpgrades.stats(weaponId, base, levels)
 end
 
 function WeaponUpgrades.forPlayer(player, weaponId, base)
-	return WeaponUpgrades.stats(weaponId, base, WeaponUpgrades.levelsFor(player, weaponId))
+	local out = WeaponUpgrades.stats(weaponId, base, WeaponUpgrades.levelsFor(player, weaponId))
+	local mods = Attach.mods(player, weaponId) -- a long magazine (real weapons)
+	if mods then out.magazineSize += mods.rounds end
+	return out
 end
 
 -- how a stat reads in the menu ("12", "1.85s", "2.3/s")
@@ -143,3 +171,7 @@ function WeaponUpgrades.format(stat, stats)
 end
 
 return WeaponUpgrades
+
+-- (rifles 1) Dec 25 2026
+
+-- (guns 2) Dec 25 2026

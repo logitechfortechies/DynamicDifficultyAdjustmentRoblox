@@ -173,7 +173,7 @@ end
 -- Wave spawning -----------------------------------------------------------
 --------------------------------------------------------------------------
 
--- Shimokawa's anomalies (bodies from ServerStorage.AnomalyKit; the template's
+-- Yomikawa's anomalies (bodies from ServerStorage.AnomalyKit; the template's
 -- Type value picks the EnemyConfig). perRound adds weight as rounds go on,
 -- minRound keeps a type out of the early rounds, heavy keeps it out of hordes.
 -- The old kit zombies (NormalZombie1-4, RunnerZombie1, TankZombie1) are kept
@@ -546,9 +546,11 @@ local function deployedRoots()
 	return list
 end
 
+local deepFolder = workspace:FindFirstChild("DeepSpawns") -- (town 1)
 -- Street-level ground with headroom (not a roof, not inside a building).
 local function groundAt(x, z)
 	if x > LOBBY.x0 and x < LOBBY.x1 and z > LOBBY.z0 and z < LOBBY.z1 then return nil end
+	if deepFolder and (x < -244 or x > 256 or z < -200 or z > 184) then return nil end -- (town 1) not behind the walls
 	groundParams.FilterDescendantsInstances = { enemiesFolder }
 	local hit = workspace:Raycast(Vector3.new(x, 80, z), Vector3.new(0, -140, 0), groundParams)
 	if not hit or hit.Position.Y < -6 or hit.Position.Y > 8 then return nil end
@@ -556,8 +558,28 @@ local function groundAt(x, z)
 	return hit.Position
 end
 
+-- (town 1) under the ground and up at the castle they come from their own places (Workspace.DeepSpawns: Deep, High)
+local deepFolder = workspace:FindFirstChild("DeepSpawns")
+local function levelOf(p)
+	if not deepFolder then return nil end
+	if p.Y < -10 then return "Deep" elseif p.Y > 40 and p.Z < -205 then return "High" end
+end
+local function levelPoint(level, around, minR, maxR, roots)
+	local ok = {}
+	for _, s in ipairs(deepFolder:GetChildren()) do
+		if s.Name == level then
+			local d = (s.Position - around).Magnitude
+			local free = d >= minR and d <= maxR
+			for _, r in ipairs(roots or {}) do if free and (r.Position - s.Position).Magnitude < minR then free = false end end
+			if free then table.insert(ok, s.Position) end
+		end
+	end
+	return ok[math.random(1, math.max(1, #ok))]
+end
 -- A spot minR..maxR from `around` that no deployed player is standing near.
 local function pointNear(around, minR, maxR, roots)
+	local lv = levelOf(around)
+	if lv then return levelPoint(lv, around, 24, 130, roots) end
 	for _ = 1, 10 do
 		local a = math.random() * math.pi * 2
 		local r = minR + math.random() * (maxR - minR)
@@ -614,6 +636,10 @@ local function startHorde(origin, size, reason)
 			if p then table.insert(entries, p); break end
 			a += 0.35
 		end
+	end
+	if levelOf(origin) then
+		entries = {}
+		for _ = 1, 3 do local p = levelPoint(levelOf(origin), origin, 22, 140, roots) or levelPoint(levelOf(origin), origin, 8, 260) if p then table.insert(entries, p) end end
 	end
 	if #entries == 0 then
 		local p = pointNear(origin, 60, 140, roots)
@@ -707,7 +733,7 @@ local function runThreatDirector()
 			print("[ZombieDirector] Survivors deployed - ward is live")
 		end
 		inWave = hordeActive
-		pressure = wardPressure()
+		pressure = workspace:GetAttribute("MatchMode") == "War" and 4 or wardPressure()
 
 		-- Threat cools off once things go quiet.
 		if not hordeActive and now - lastNoiseAt > 5 then
@@ -720,6 +746,8 @@ local function runThreatDirector()
 		-- RE layer: keep shamblers around the survivors.
 		local target = math.min(AMBIENT_MAX, AMBIENT_BASE + AMBIENT_PER_PLAYER * (inGame - 1))
 		if campaign then target = math.floor(target * 0.7) end
+		local war = workspace:GetAttribute("MatchMode") == "War"
+		if war then target = 12 end
 		target = Director.ambientTarget(target, AMBIENT_MAX) -- fewer in Relax, scaled by the squad's condition
 		if alive.ambient < target and aliveThisWave < MAX_CONCURRENT and now - lastAmbient > 0.9 then
 			lastAmbient = now
@@ -789,7 +817,7 @@ local function runThreatDirector()
 				for _, plr in ipairs(Players:GetPlayers()) do
 					local c = plr.Character
 					local h = c and c:FindFirstChildOfClass("Humanoid")
-					if plr:GetAttribute("InGame") == true and h and h.Health > 0 then
+					if not war and plr:GetAttribute("InGame") == true and h and h.Health > 0 then
 						local kills = hordeKills[plr] or 0
 						local bonus = ROUND_BONUS_BASE + ROUND_BONUS_PRESSURE * pressure + ROUND_BONUS_KILL * kills
 						addYenHook:Fire(plr, bonus)
@@ -799,9 +827,11 @@ local function runThreatDirector()
 				end
 				hordeKills = {}
 			end
-		elseif now - lastHordeEnd > HORDE_COOLDOWN and (threat >= THREAT_MAX or (not campaign and (now - wardLiveAt >= INITIAL_GRACE) and Director.pressureHordeReady(now - lastHordeEnd, pressureHordeGap(pressure)))) then
+		elseif war then
+			if now - lastHordeEnd > 120 and now - wardLiveAt > 60 then startHorde(nil, 12, "pressure") end
+		elseif now - lastHordeEnd > (war and 100 or HORDE_COOLDOWN) and (threat >= THREAT_MAX or (not campaign and (now - wardLiveAt >= INITIAL_GRACE) and Director.pressureHordeReady(now - lastHordeEnd, pressureHordeGap(pressure)))) then
 			local loud = threat >= THREAT_MAX
-			local size = math.min(HORDE_CAP, HORDE_BASE + HORDE_PER_PLAYER * inGame + 2 * pressure)
+			local size = math.min(war and 16 or HORDE_CAP, HORDE_BASE + HORDE_PER_PLAYER * inGame + 2 * pressure)
 			if not loud then size = math.floor(size * 0.7 * Director.hordeScale()) end
 			startHorde(loud and lastNoisePos or nil, size, loud and "noise" or "pressure")
 		end
@@ -951,3 +981,9 @@ setupAnimations()
 task.spawn(runThreatDirector)
 
 print("[ZombieRoundDirector] Active.")
+
+-- (war 1) Dec 25 2026
+
+-- (war steady) Dec 25 2026
+
+-- (war report) Dec 25 2026

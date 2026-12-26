@@ -273,7 +273,7 @@ RunService.Heartbeat:Connect(function(dt)
 					local cTitle = tostring(p:GetAttribute("Cosmetic_TitleLabel") or "")
 					if cTitle ~= "" then
 						t.state.Text = cTitle:upper()
-						t.state.TextColor3 = Color3.fromRGB(235, 195, 92)
+						t.state.TextColor3 = p:GetAttribute("Cosmetic_TitleColor") or Color3.fromRGB(235, 195, 92)
 						t.state.TextTransparency = 0.1
 					else
 						t.state.Text = ""
@@ -283,3 +283,5 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 end)
+
+-- (titles 1) Dec 24 2026: titles in the chat

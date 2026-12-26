@@ -1,5 +1,5 @@
 if workspace:GetAttribute("MatchMode") == "Endless" or workspace:GetAttribute("PlaceMode") == "Endless" or game.PlaceId == 85800212472359 then return end
--- InteriorBreakerService (server, Shimokawa Ward)
+-- InteriorBreakerService (server, Yomikawa Ward)
 -- Resident Evil-style interactive emergency power breakers inside Hospital ER Wing & Flooded B1 Emergency Shelter.
 -- Restoring power stabilizes the interior's flickering emergency lights, plays a verified generator power-up sound,
 -- grants a +¥450 & +120 XP squad bonus, and unlocks an Emergency Supply Cache drop!

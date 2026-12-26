@@ -1,5 +1,5 @@
 --!nocheck
--- MarketBuilder: the Sanctuary market street 下川横丁 (Shimokawa Yokocho), on the paved
+-- MarketBuilder: the Sanctuary market street 夜見川横丁 (Yomikawa Yokocho), on the paved
 -- plain south-east of the garden. Holds the hangout shops, the sparring ring and the
 -- shooting range (moved out of the garden in Nov 2026).
 --   local MB = require(game.ServerStorage.MarketBuilder:Clone())
@@ -24,7 +24,7 @@ local C = {
 	paper = rgb(246, 228, 196), stone = rgb(150, 146, 136),
 }
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local JP = "rbxasset://fonts/families/GothamSSm.json"
+local JP = "rbxasset://fonts/families/RobotoCondensed.json"
 
 local function part(parent, name, props)
 	local p = Instance.new("Part")
@@ -188,7 +188,7 @@ function M.stairs()
 	torii(M.STAIR_FOOT_Z - 3, yFoot)
 	-- signs at both ends
 	M.sign(f, "GardenSign", CFrame.new(x + 6.2, yLawn + 4, M.STAIR_TOP_Z + 3) * CFrame.Angles(0, math.rad(-35), 0), Vector3.new(4.6, 3.4, 0.3), {
-		{ text = "下川横丁", jp = true, h = 0.42 },
+		{ text = "夜見川横丁", jp = true, h = 0.42 },
 		{ text = "MARKET · RANGE · RING", h = 0.3, col = rgb(240, 200, 120) },
 		{ text = "↓ DOWN THE BACK STAIRS", h = 0.24 },
 	}, { face = Enum.NormalId.Back })
@@ -262,8 +262,8 @@ function M.dressing()
 		part(f, "GatePost", { Size = Vector3.new(0.9, 14, 0.9), CFrame = CFrame.new(gx, G + 7, z), Color = C.black, Material = Enum.Material.Metal })
 	end
 	M.sign(f, "GateSign", CFrame.new(gx, G + 13.2, (z0 + z1) / 2) * CFrame.Angles(0, math.rad(90), 0), Vector3.new(z1 - z0 + 3, 3.4, 0.5), {
-		{ text = "下川横丁", jp = true, h = 0.55, col = rgb(255, 214, 140) },
-		{ text = "SHIMOKAWA YOKOCHŌ  ·  SANCTUARY MARKET", h = 0.35 },
+		{ text = "夜見川横丁", jp = true, h = 0.55, col = rgb(255, 214, 140) },
+		{ text = "YOMIKAWA YOKOCHŌ  ·  SANCTUARY MARKET", h = 0.35 },
 	}, { glow = true, face = Enum.NormalId.Front })
 	M.sign(f, "GateSignBack", CFrame.new(gx + 0.5, G + 13.2, (z0 + z1) / 2) * CFrame.Angles(0, math.rad(-90), 0), Vector3.new(z1 - z0 + 3, 3.4, 0.2), {
 		{ text = "← GARDEN  ·  BACK STAIRS", h = 0.5 },
@@ -305,7 +305,7 @@ function M.dressing()
 		seat(yt, Vector3.new(sx, G + 1.8, cz - 3.6), 180, Vector3.new(1.4, 0.4, 1.4))
 	end
 
-	-- JGSDF mess tables in the konbini forecourt, under a camo canopy
+	-- SDF mess tables in the konbini forecourt, under a camo canopy
 	local mess = Instance.new("Model"); mess.Name = "MessArea"; mess.Parent = f
 	for i, tx in ipairs({ 100, 108 }) do
 		for _, tz in ipairs({ 111.5, 117.5 }) do
@@ -336,7 +336,7 @@ function M.dressing()
 	local benchSrc = workspace.Lobby:FindFirstChild("Workbench")
 	if benchSrc then
 		local b = M.place(f, benchSrc, Vector3.new(124, 0, 108.6), 0, { name = "ArmourerBench" })
-		b:SetAttribute("ShopName", "JGSDF Armourer")
+		b:SetAttribute("ShopName", "SDF Armourer")
 		CS:AddTag(b, "GunsmithBench")
 		M.sign(f, "ArmourerSign", CFrame.new(124, G + 7.5, 110.2), Vector3.new(7, 1.6, 0.3), {
 			{ text = "武器整備  ARMOURER", h = 1 },

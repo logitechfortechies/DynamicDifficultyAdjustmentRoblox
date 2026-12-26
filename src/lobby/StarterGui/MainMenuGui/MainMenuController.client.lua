@@ -27,6 +27,7 @@ local fade          = gui:WaitForChild("Fade")
 local footer        = gui:WaitForChild("Footer")
 local controlsPanel = gui:WaitForChild("ControlsPanel")
 local quitConfirm   = gui:WaitForChild("QuitConfirm")
+local creditsPanel  = gui:WaitForChild("CreditsPanel")
 local titleBlock    = content:WaitForChild("TitleBlock")
 local menu          = content:WaitForChild("Menu")
 local pressAny      = content:WaitForChild("PressAny")
@@ -45,29 +46,34 @@ shotFade.BorderSizePixel = 0
 shotFade.ZIndex = 4
 shotFade.Parent = gui
 
+-- the corner the words stand in is darker (as on the loading screens)
+local shade = Instance.new("Frame")
+shade.Name, shade.Size, shade.BackgroundColor3, shade.BorderSizePixel, shade.ZIndex = "Shade", UDim2.fromScale(0.55, 1), Color3.fromRGB(6, 7, 8), 0, 3
+local shadeG = Instance.new("UIGradient")
+shadeG.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(0.55, 0.55), NumberSequenceKeypoint.new(1, 1) })
+shadeG.Parent = shade
+shade.Parent = gui
+
 ---------------------------------------------------------------------------
 -- Camera shots (fictional location captions)
 ---------------------------------------------------------------------------
 local SHOTS = {
-	-- Dec 22 2026: re-shot for the bigger shrine grounds
-	{ place = "SHIMOKAWA WARD  \u{2014}  THE SANCTUARY", time = "23:47   \u{00B7}   THE FIRST NIGHT",
+	-- Dec 24 2026: the Sanctuary at war, at dusk (the same light as the loading pictures)
+	{ place = "THE SANCTUARY", time = "17:20   \u{00B7}   THE LAST SAFE PLACE IN THE NORTH",
+	  from = Vector3.new(-56, 32, 150), to = Vector3.new(-50, 30, 160),
+	  lookFrom = Vector3.new(-72, 21, 270), lookTo = Vector3.new(-70, 21, 272), dur = 11 },
+	{ place = "NORTHERN COMMAND", time = "17:31   \u{00B7}   TWO FLAGS, ONE LINE",
+	  from = Vector3.new(-22, 31, 62), to = Vector3.new(-28, 32, 70),
+	  lookFrom = Vector3.new(-75, 15, 220), lookTo = Vector3.new(-75, 17, 220), dur = 10 },
+	{ place = "THE CONVOY", time = "17:44   \u{00B7}   EVERY TRUCK THAT STILL RUNS",
+	  from = Vector3.new(-84, 5, 186), to = Vector3.new(-80, 5.2, 182),
+	  lookFrom = Vector3.new(-112, 9, 140), lookTo = Vector3.new(-112, 9.5, 138), dur = 10 },
+	{ place = "HEADQUARTERS", time = "17:52   \u{00B7}   HOLD THE NORTH",
+	  from = Vector3.new(-84, 5.4, 150), to = Vector3.new(-81, 5.6, 144),
+	  lookFrom = Vector3.new(-52, 13, 105), lookTo = Vector3.new(-52, 14, 105), dur = 9 },
+	{ place = "THE TORII GATE", time = "18:03   \u{00B7}   NOTHING CROSSES IT",
 	  from = Vector3.new(-98, 30, 205), to = Vector3.new(-90, 25, 211),
 	  lookFrom = Vector3.new(-52, 14, 272), lookTo = Vector3.new(-50, 14, 272), dur = 10 },
-	{ place = "THE TORII GATE", time = "00:12   \u{00B7}   NOTHING CROSSES IT",
-	  from = Vector3.new(-64, 5.6, 238), to = Vector3.new(-60, 5.8, 244),
-	  lookFrom = Vector3.new(-47, 17, 270), lookTo = Vector3.new(-47, 15, 272), dur = 9 },
-	{ place = "THE KOI POND", time = "00:31   \u{00B7}   STILL WATER",
-	  from = Vector3.new(-107, 6, 243), to = Vector3.new(-102, 6.4, 246),
-	  lookFrom = Vector3.new(-60, 9, 232), lookTo = Vector3.new(-58, 9, 234), dur = 9 },
-	{ place = "THE LAST SHOP", time = "01:05   \u{00B7}   THE LIGHTS STILL WORK",
-	  from = Vector3.new(-41, 5.4, 210), to = Vector3.new(-39.5, 5.2, 207),
-	  lookFrom = Vector3.new(-36, 5.4, 194), lookTo = Vector3.new(-36.5, 5.4, 194), dur = 9 },
-	{ place = "THE CONVOY", time = "01:20   \u{00B7}   THE ROAD BACK IN",
-	  from = Vector3.new(-101, 5.2, 206), to = Vector3.new(-99, 4.6, 199),
-	  lookFrom = Vector3.new(-97, 3.5, 172), lookTo = Vector3.new(-97, 3.5, 169), dur = 9 },
-	{ place = "THE PAGODA", time = "01:40   \u{00B7}   SAFE ZONE",
-	  from = Vector3.new(-72, 5.8, 248), to = Vector3.new(-75, 6.4, 252),
-	  lookFrom = Vector3.new(-102, 30, 298), lookTo = Vector3.new(-102, 40, 298), dur = 10 },
 }
 
 ---------------------------------------------------------------------------
@@ -127,7 +133,7 @@ do
 		local title, subtitle
 		if role == "Match" then
 			local def = PlaceConfig.MODES[mode] or {}
-			title, subtitle = def.map or "SHIMOKAWA WARD", "Stay quiet   \u{00B7}   Extract at the LZ or the convoy"
+			title, subtitle = def.map or "YOMIKAWA WARD", "Stay quiet   \u{00B7}   Extract at the LZ or the convoy"
 		elseif arrived.exit == "extract" then
 			title, subtitle = "EXTRACTED", "Loot secured   \u{00B7}   Store it at the stash chest"
 		elseif arrived.exit == "death" then
@@ -217,9 +223,9 @@ end
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name = "MenuGrade"
 grade.Saturation = -0.22
-grade.Contrast = 0.16
-grade.Brightness = 0.09
-grade.TintColor = Color3.fromRGB(222, 230, 240)
+grade.Contrast = 0.2
+grade.Brightness = -0.02
+grade.TintColor = Color3.fromRGB(244, 232, 222)
 grade.Parent = camera
 
 local dof = Instance.new("DepthOfFieldEffect")
@@ -232,7 +238,7 @@ dof.Parent = camera
 
 local savedClock = Lighting.ClockTime
 local savedFov = camera.FieldOfView
-Lighting.ClockTime = 0.8 -- the city is set at night
+Lighting.ClockTime = 17.4 -- dusk
 camera.FieldOfView = 55
 
 ---------------------------------------------------------------------------
@@ -388,7 +394,7 @@ do
 	list.Padding = UDim.new(0, 22)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = capHints
-	for i, h in ipairs({ { "W/S", "Navigate" }, { "Enter", "Select" }, { "Esc", "Back" } }) do
+	for i, h in ipairs({ { "W/S", "Navigate" }, { "Enter", "Select" }, { "Tab", "Back" } }) do
 		local row = KeyCapUI.hint(capHints, h[1], h[2], 22)
 		row.LayoutOrder = i
 	end
@@ -514,146 +520,15 @@ local function restoreWorld()
 	end
 end
 
-local function showPlayTransition(firstNight)
-	local function track(s)
-		local out = {}
-		for _, cp in utf8.codes(s) do table.insert(out, utf8.char(cp)) end
-		return table.concat(out, "\u{2009}")
+local function showPlayTransition(firstNight) -- the same screen as every other change of place (ReplicatedFirst.ScreenKit)
+	local Kit = require(game:GetService("ReplicatedFirst"):WaitForChild("ScreenKit"))
+	local h = Kit.open({ to = firstNight and "road" or "home", where = firstNight and "THE FIRST NIGHT   \u{00B7}   THE CONVOY IS LEAVING" or "THE SANCTUARY   \u{00B7}   SAFE ZONE", name = "PlayTransitionScreen", order = 210, p = 0.12, fade = 0.5,
+		tips = firstNight and { "Loot what you find. Get out alive, and it is yours." } or { "Press [P] to go back out.", "Press [Tab] for your bag.", "What you carry is lost if you die. What you leave in the stash is safe.", "Nothing crosses the torii." } })
+	return function(v, msg) h:set(v, msg) end, function()
+		h:set(1, "READY")
+		task.wait(0.5)
+		h:close()
 	end
-	local tg = Instance.new("ScreenGui")
-	tg.Name = "PlayTransitionScreen"
-	tg.IgnoreGuiInset = true
-	tg.ResetOnSpawn = false
-	tg.DisplayOrder = 210
-	tg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	tg:SetAttribute("MenuOverlay", true)
-	tg.Parent = player:WaitForChild("PlayerGui")
-
-	local bg = Instance.new("Frame")
-	bg.Size = UDim2.fromScale(1, 1)
-	bg.BackgroundColor3 = Color3.fromRGB(7, 8, 10)
-	bg.BackgroundTransparency = 1
-	bg.BorderSizePixel = 0
-	bg.ZIndex = 1
-	bg.Parent = tg
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Color = ColorSequence.new(Color3.fromRGB(22, 24, 28), Color3.fromRGB(6, 7, 9))
-	grad.Parent = bg
-
-	local rain = {}
-	for i = 1, 40 do
-		local s = Instance.new("Frame")
-		s.BorderSizePixel = 0
-		s.BackgroundColor3 = Color3.fromRGB(150, 160, 175)
-		s.BackgroundTransparency = 1
-		s.Size = UDim2.fromOffset(1, math.random(60, 150))
-		s.Rotation = 14
-		s.Position = UDim2.fromScale(math.random(), math.random())
-		s.ZIndex = 1
-		s.Parent = bg
-		rain[i] = { f = s, speed = 0.25 + math.random() * 0.35, target = 0.88 + math.random() * 0.08 }
-	end
-
-	local rt = Instance.new("Frame")
-	rt.Size = UDim2.fromOffset(1920, 1080)
-	rt.AnchorPoint = Vector2.new(0.5, 0.5)
-	rt.Position = UDim2.fromScale(0.5, 0.5)
-	rt.BackgroundTransparency = 1
-	rt.ZIndex = 2
-	rt.Parent = tg
-	local sc = Instance.new("UIScale")
-	local vp = camera and camera.ViewportSize or Vector2.new(1920, 1080)
-	sc.Scale = math.min(vp.X / 1920, vp.Y / 1080)
-	sc.Parent = rt
-
-	local function lbl(txt, font, sz, col, pos, size, align)
-		local l = Instance.new("TextLabel")
-		l.BackgroundTransparency = 1
-		l.Text = txt
-		l.FontFace = font
-		l.TextSize = sz
-		l.TextColor3 = col
-		l.Position = pos
-		l.Size = size
-		l.AnchorPoint = align == Enum.TextXAlignment.Center and Vector2.new(0.5, 0.5) or (align == Enum.TextXAlignment.Right and Vector2.new(1, 0) or Vector2.zero)
-		l.TextXAlignment = align
-		l.TextTransparency = 1
-		l.ZIndex = 3
-		l.Parent = rt
-		return l
-	end
-	local OSW = function(w) return Font.new("rbxasset://fonts/families/Oswald.json", w or Enum.FontWeight.Medium) end
-	local GOT = function(w) return Font.new("rbxasset://fonts/families/GothamSSm.json", w or Enum.FontWeight.Regular) end
-	local AMBER = Color3.fromRGB(192, 44, 40) -- the title's red
-	local BONE = Color3.fromRGB(232, 224, 210)
-	local DIM = Color3.fromRGB(116, 118, 122)
-
-	local tTitle = lbl(track(firstNight and "THE FIRST NIGHT" or "THE SANCTUARY"), OSW(Enum.FontWeight.Bold), 92, BONE, UDim2.fromOffset(960, 445), UDim2.fromOffset(1600, 110), Enum.TextXAlignment.Center)
-	local tRule = Instance.new("Frame")
-	tRule.BackgroundColor3 = AMBER; tRule.BorderSizePixel = 0; tRule.AnchorPoint = Vector2.new(0.5, 0)
-	tRule.Position = UDim2.fromOffset(960, 520); tRule.Size = UDim2.fromOffset(0, 3); tRule.ZIndex = 3; tRule.Parent = rt
-	local tSub = lbl(track(firstNight and "THE CONVOY LEAVES FOR THE HIGHWAY" or "SAFE ZONE  ·  SHIMOKAWA PERIMETER"), OSW(Enum.FontWeight.Medium), 22, DIM, UDim2.fromOffset(960, 566), UDim2.fromOffset(1000, 30), Enum.TextXAlignment.Center)
-	local tTipTag = lbl("TIP", OSW(Enum.FontWeight.Medium), 18, AMBER, UDim2.fromOffset(80, 948), UDim2.fromOffset(60, 24), Enum.TextXAlignment.Left)
-	local TIPS = {
-		"Press [P] to deploy.",
-		"Press [Tab] for your bag.",
-		"What you carry is lost if you die. What you leave in the stash is safe.",
-		"Nothing crosses the torii.",
-	}
-	if firstNight then
-		TIPS = { "Loot what you find. Get out alive, and it is yours." }
-	end
-	local tTip = lbl(TIPS[math.random(1, #TIPS)], GOT(), 19, Color3.fromRGB(180, 176, 168), UDim2.fromOffset(140, 948), UDim2.fromOffset(1500, 24), Enum.TextXAlignment.Left)
-	local tStatus = lbl(track("ENTERING THE SANCTUARY"), OSW(), 14, DIM, UDim2.fromOffset(80, 1004), UDim2.fromOffset(500, 18), Enum.TextXAlignment.Left)
-	local tPct = lbl("15%", GOT(), 14, DIM, UDim2.fromOffset(1840, 1004), UDim2.fromOffset(200, 18), Enum.TextXAlignment.Right)
-	local barTrack = Instance.new("Frame")
-	barTrack.BackgroundColor3 = Color3.fromRGB(40, 42, 46); barTrack.BorderSizePixel = 0
-	barTrack.Position = UDim2.fromOffset(80, 1030); barTrack.Size = UDim2.fromOffset(1760, 2); barTrack.BackgroundTransparency = 1; barTrack.ZIndex = 3; barTrack.Parent = rt
-	local barFill = Instance.new("Frame")
-	barFill.BackgroundColor3 = AMBER; barFill.BorderSizePixel = 0; barFill.Size = UDim2.fromScale(0.15, 1); barFill.ZIndex = 4; barFill.Parent = barTrack
-
-	local rainConn = RunService.RenderStepped:Connect(function(dt)
-		for _, r in ipairs(rain) do
-			local p = r.f.Position
-			local y = p.Y.Scale + r.speed * dt
-			local x = p.X.Scale - r.speed * dt * 0.25
-			if y > 1.1 then y = -0.15; x = math.random() * 1.2 end
-			r.f.Position = UDim2.fromScale(x, y)
-		end
-	end)
-
-	tween(bg, 0.45, { BackgroundTransparency = 0 })
-	for _, r in ipairs(rain) do tween(r.f, 0.5, { BackgroundTransparency = r.target }) end
-	tween(tTitle, 0.55, { TextTransparency = 0 })
-	tween(tRule, 0.55, { Size = UDim2.fromOffset(220, 3) })
-	tween(tSub, 0.55, { TextTransparency = 0.1 })
-	tween(tTipTag, 0.5, { TextTransparency = 0 })
-	tween(tTip, 0.5, { TextTransparency = 0 })
-	tween(tStatus, 0.5, { TextTransparency = 0 })
-	tween(tPct, 0.5, { TextTransparency = 0 })
-	tween(barTrack, 0.5, { BackgroundTransparency = 0 })
-
-	local function setP(v, msg)
-		tween(barFill, 0.3, { Size = UDim2.fromScale(math.clamp(v, 0, 1), 1) })
-		tPct.Text = math.floor(math.clamp(v, 0, 1) * 100 + 0.5) .. "%"
-		if msg then tStatus.Text = track(msg) end
-	end
-	local function dismiss()
-		setP(1, "READY")
-		task.wait(0.28)
-		for _, o in ipairs({ tTitle, tSub, tTipTag, tTip, tStatus, tPct }) do tween(o, 0.45, { TextTransparency = 1 }) end
-		tween(tRule, 0.45, { BackgroundTransparency = 1 })
-		tween(barFill, 0.45, { BackgroundTransparency = 1 })
-		tween(barTrack, 0.45, { BackgroundTransparency = 1 })
-		task.wait(0.22)
-		tween(bg, 0.65, { BackgroundTransparency = 1 })
-		for _, r in ipairs(rain) do tween(r.f, 0.65, { BackgroundTransparency = 1 }) end
-		task.wait(0.7)
-		rainConn:Disconnect()
-		tg:Destroy()
-	end
-	return setP, dismiss
 end
 
 local function enterGame(openSettings)
@@ -680,7 +555,7 @@ local function enterGame(openSettings)
 	-- Bring up the cohesive transitional loading screen while spawning & streaming the Sanctuary
 	local setProg, dismissTransition = showPlayTransition(firstNight)
 	task.wait(0.5)
-	setProg(0.4, "WAKING THE SANCTUARY")
+	setProg(0.4, "LOADING")
 	do
 		local w0 = os.clock()
 		while not _G.OpenLobbyHub and os.clock() - w0 < 6 do task.wait(0.1) end
@@ -691,7 +566,7 @@ local function enterGame(openSettings)
 			local cw = os.clock()
 			while not player.Character and os.clock() - cw < 5 do task.wait(0.1) end
 		end
-		setProg(0.72, "STREAMING SANCTUARY")
+		setProg(0.72, "ALMOST THERE")
 		if player.Character then
 			local hrp = player.Character:WaitForChild("HumanoidRootPart", 3)
 			player.Character:WaitForChild("Humanoid", 3)
@@ -788,11 +663,25 @@ local function activate(i)
 		else
 			enterGame(true)
 		end
+	elseif name == "LORE" then
+		if _G.OpenLore then
+			playClick()
+			state = "lore"
+			_G.OpenLore(function() task.defer(function() state = "menu" end) end)
+		end
+	elseif name == "CONTROLS" and _G.OpenKeybinds then
+		playClick()
+		state = "settings"
+		_G.OpenKeybinds(function() state = "menu" end)
 	elseif name == "CONTROLS" then
 		playClick()
 		state = "controls"
 		relabelControls()
 		showPanel(controlsPanel)
+	elseif name == "CREDITS" then
+		playClick()
+		state = "credits"
+		showPanel(creditsPanel)
 	elseif name == "QUIT" then
 		playClick()
 		state = "quit"
@@ -809,6 +698,10 @@ controlsPanel.Inner.Back.Activated:Connect(function()
 	if state ~= "controls" then return end
 	playClick(); hidePanel(controlsPanel); state = "menu"
 end)
+creditsPanel.Inner.Back.Activated:Connect(function()
+	if state ~= "credits" then return end
+	playClick(); hidePanel(creditsPanel); state = "menu"
+end)
 quitConfirm.Inner.Stay.Activated:Connect(function()
 	if state ~= "quit" then return end
 	playClick(); hidePanel(quitConfirm); state = "menu"
@@ -824,7 +717,7 @@ end)
 local UP   = { [Enum.KeyCode.W] = true, [Enum.KeyCode.Up] = true, [Enum.KeyCode.DPadUp] = true }
 local DOWN = { [Enum.KeyCode.S] = true, [Enum.KeyCode.Down] = true, [Enum.KeyCode.DPadDown] = true }
 local OK   = { [Enum.KeyCode.Return] = true, [Enum.KeyCode.KeypadEnter] = true, [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true }
-local BACK = { [Enum.KeyCode.Escape] = true, [Enum.KeyCode.Backspace] = true, [Enum.KeyCode.ButtonB] = true }
+local BACK = { [Enum.KeyCode.Tab] = true, [Enum.KeyCode.Escape] = true, [Enum.KeyCode.Backspace] = true, [Enum.KeyCode.ButtonB] = true }
 
 local PRESS_TYPES = {
 	[Enum.UserInputType.Keyboard] = true, [Enum.UserInputType.MouseButton1] = true,
@@ -847,7 +740,13 @@ UserInputService.InputBegan:Connect(function(input)
 		end
 	elseif state == "controls" and BACK[k] then
 		playClick(); hidePanel(controlsPanel); state = "menu"
+	elseif state == "credits" and BACK[k] then
+		playClick(); hidePanel(creditsPanel); state = "menu"
 	elseif state == "quit" and BACK[k] then
 		playClick(); hidePanel(quitConfirm); state = "menu"
 	end
 end)
+
+-- (lore 1) Dec 25 2026
+
+-- (menu 2) Dec 25 2026

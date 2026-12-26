@@ -447,6 +447,10 @@ function SU.fly(d)
 	if not rig then return end
 	local start, dir, length, speed, wind = d.pos, d.dir, d.length or 60, d.speed or 58, d.wind or 0.8
 	local col = d.color or FLAME
+	-- (Dec 23 2026) it rises in front of the caster, not through the camera; the lead melts away along the run
+	local LEAD = 11
+	local caster0 = start
+	start += dir * LEAD
 	local g = { pos = start + V3(0, 3, 0), look = dir }
 	if d.key then birds[d.key] = g end
 	local h = K.holder(CF(start), V3(4, 1.4, 6))
@@ -495,7 +499,7 @@ function SU.fly(d)
 			local run = t - wind
 			local dist = speed * run
 			if dist < length then
-				local p = start + dir * dist
+				local p = caster0 + dir * (dist + LEAD * (1 - dist / length))
 				local gp = K.ground(V3(p.X, y + 2, p.Z), 7, 16)
 				if gp and math.abs(gp.Y - y) < 7 then y += (gp.Y - y) * clamp(dt * 10, 0, 1) end
 				pos = V3(p.X, y + 5.4 + sin(run * 5) * 0.5, p.Z)
@@ -513,7 +517,7 @@ function SU.fly(d)
 				if not passed then passed = true sayAt(SND.firePass, pos, 1.2, 1, 3.4, { parent = h, bass = true, maxDist = 400 }) end
 			else -- up and over
 				local u = clamp((run - length / speed) / 0.9, 0, 1.6)
-				local e = V3(start.X, 0, start.Z) + V3(dir.X, 0, dir.Z) * length
+				local e = V3(caster0.X, 0, caster0.Z) + V3(dir.X, 0, dir.Z) * length
 				local a = u * 1.9
 				pos = V3(e.X, y + 5.4, e.Z) + dir * (9 * sin(a)) + V3(0, 27 * (1 - cos(math.min(a, 2.6))) * 0.62, 0)
 				look = unit(dir * cos(a) + V3(0, sin(a), 0) + dir * 0.05)

@@ -1,10 +1,10 @@
 --!nocheck
 -- HighwayChunkStreamer (ServerScriptService/HighwayChunkStreamer.server.lua)
--- Massive 360 KM Expressway Generator for TOKYO DEATH HIGHWAY (東京死道):
+-- Massive 360 KM Expressway Generator for TOKOYO DEATH HIGHWAY (常世死道):
 --   * Smooth 4-lane Japanese expressway with flush shoulders, continuous Z-aligned steel guardrails,
 --     NEXCO live SurfaceGui overhead gantries, sodium-amber streetlights, and highway overpasses
 --   * Lush biome-adaptive terrain embankments, terraced slopes, multi-layer cedar/autumn/sakura
---     forests, industrial container yards, hillside pagodas, and Tokyo Bay urban skylines
+--     forests, industrial container yards, hillside pagodas, and Tokoyo Bay urban skylines
 --   * 100% ground-level enterable roadside POIs via HighwayPOIBuilder (zero floating/buried models!)
 --   * 10 km Fortified Safe Shrine Waystations with painted Kestrel 2 Helipad LZ & Torii Fog Tunnel re-origin!
 
@@ -22,6 +22,9 @@ end
 
 local Cfg = require(Modules:WaitForChild("HighwayConfig"))
 local POI = require(ServerStorage:WaitForChild("HighwayPOIBuilder"))
+local LoopMod = require(Modules:WaitForChild("HighwayLoop"))
+local LOOP = LoopMod.on()
+local Stage = require(ServerStorage:WaitForChild("HighwayStage"))
 
 local function tryModule(name)
 	local m = ServerStorage:FindFirstChild(name)
@@ -83,6 +86,7 @@ local kmOffset = 0      -- increments by +10 every Torii Fog Tunnel crossing (0 
 local legIndex = 0
 local legStuds = Cfg.WAYSTATION_KM * Cfg.STUDS_PER_KM
 local maxChunkIdx = math.ceil(legStuds / Cfg.CHUNK_LEN) -- 32 chunks per 10 km leg
+if LOOP then maxChunkIdx, kmOffset = Stage.layout().chunks, Stage.layout().km end
 local isReorigining = false
 local booted = false -- the first chunks are built at once, later ones write their land in slices
 
@@ -210,6 +214,8 @@ local function hookServicePrompt(prompt, svcType, anchor)
 	end)
 end
 
+Stage.use({ groundPlace = groundPlace, makePart = makePart, POI = POI, Land = Land, spawnCargo = spawnCargoPickup, placeLoot = placeLootContainer, hookService = hookServicePrompt, mapRoot = mapRoot })
+
 -- (Dec 22 2026) The road's own pieces are meshes from ServerStorage.HighwayTemplates (Blender, see HighwayKit), the land is
 -- smooth Terrain from ServerStorage.HighwayLand. Nothing here is Neon.
 local ROAD_TEX = { "rbxassetid://130139425724553", "rbxassetid://101517837790442" }
@@ -248,12 +254,16 @@ local SIGN_GREEN, SIGN_WHITE = Color3.fromRGB(16, 78, 54), Color3.fromRGB(236, 2
 local function buildNexcoGantry(parent, zPos, approxKm, biome, G)
 	local m = groundPlace("HK_Gantry", 0, G, zPos, math.pi, parent)
 	if not m then return end
-	local remTokyo = math.max(0, math.floor(Cfg.BARRIER_ZERO_KM - approxKm + 0.5))
+	local remTokoyo = math.max(0, math.floor(Cfg.BARRIER_ZERO_KM - approxKm + 0.5))
 	local nextWsKm = (math.floor(approxKm / Cfg.WAYSTATION_KM) + 1) * Cfg.WAYSTATION_KM
 	local remWs = math.max(0.1, math.floor((nextWsKm - approxKm) * 10 + 0.5) / 10)
 	for _, at in ipairs(m.PrimaryPart:GetChildren()) do
 		if at:GetAttribute("Kind") == "sign" then
-			POI.sign(m.PrimaryPart, at, SIGN_GREEN, SIGN_WHITE, ("東京 TOKYO   %d km"):format(remTokyo), ("休憩所 REST STOP   %.1f km"):format(remWs))
+			if LOOP then
+				POI.sign(m.PrimaryPart, at, SIGN_GREEN, SIGN_WHITE, Stage.sign(math.round(-zPos / Cfg.CHUNK_LEN), math.max(0.1, (maxChunkIdx * Cfg.CHUNK_LEN + zPos) / Cfg.STUDS_PER_KM)))
+			else
+				POI.sign(m.PrimaryPart, at, SIGN_GREEN, SIGN_WHITE, ("常世 TOKOYO   %d km"):format(remTokoyo), ("休憩所 REST STOP   %.1f km"):format(remWs))
+			end
 		end
 	end
 end
@@ -354,7 +364,7 @@ local function placeWrecks(chunk, idx, zCenter, G, poiSide)
 				if k == "loot" and rng:NextNumber() < 0.8 then
 					placeLootContainer(at:GetAttribute("Tpl"), m.PrimaryPart.CFrame * at.CFrame, chunk.Name)
 				elseif k == "sign" then
-					POI.sign(m.PrimaryPart, at, Color3.fromRGB(30, 30, 30), Color3.fromRGB(222, 186, 96), "旭川駅  ASAHIKAWA")
+					POI.sign(m.PrimaryPart, at, Color3.fromRGB(30, 30, 30), Color3.fromRGB(222, 186, 96), "市内循環  CITY LOOP")
 				end
 			end
 		end
@@ -463,7 +473,7 @@ local function buildWaystationChunk(idx, zCenter, targetKm)
 			end
 		end
 	end
-	local tf = makePart(model, "TunnelFloor", Vector3.new(Cfg.ROAD_WIDTH + 14, 2, 98), CFrame.new(0, G - 1, tunnelZ), Enum.Material.Asphalt, ASPHALT, true)
+	local tf = makePart(model, "TunnelFloor", Vector3.new(Cfg.ROAD_WIDTH + 14, 2, 98), CFrame.new(0, G - 0.96, tunnelZ), Enum.Material.Asphalt, ASPHALT, true)
 	POI.topTexture(tf, ROAD_TEX[1], Cfg.ROAD_WIDTH, 48, 0, 0)
 	makePart(model, "TunnelEnd", Vector3.new(64, 30, 2), CFrame.new(0, G + 14, tunnelZ - 47), Enum.Material.Rock, Color3.fromRGB(8, 8, 9), true)
 
@@ -480,9 +490,15 @@ end
 local function buildChunk(idx)
 	if activeChunks[idx] then return activeChunks[idx] end
 	local zCenter = -(idx * Cfg.CHUNK_LEN)
+	if LOOP then rng = Random.new(Stage.seed * 1000 + idx) end -- the same road every time
 	local approxKm = kmOffset + (idx * Cfg.CHUNK_LEN) / Cfg.STUDS_PER_KM
 	local biome = Cfg.getBiome(approxKm)
 
+	if LOOP and idx == maxChunkIdx then
+		local tn = Stage.tunnel(idx, zCenter, booted)
+		activeChunks[idx] = tn
+		return tn
+	end
 	if idx == maxChunkIdx then
 		local ws = buildWaystationChunk(idx, zCenter, kmOffset + Cfg.WAYSTATION_KM)
 		activeChunks[idx] = ws
@@ -502,7 +518,10 @@ local function buildChunk(idx)
 	-- Decide if a roadside Enterable POI sits on this chunk (every 2 chunks, starting at chunk 1!)
 	local poiSide = 0
 	local chosenPoiKey = nil
-	if idx >= 1 and idx % 2 == 1 then
+	if LOOP then
+		chosenPoiKey = Stage.place(idx, rng)
+		if chosenPoiKey then poiSide = ((idx // 2) % 2 == 0) and 1 or -1 end
+	elseif idx >= 1 and idx % 2 == 1 then
 		poiSide = ((idx // 2) % 2 == 0) and 1 or -1
 		local entries = {}
 		for k, w in pairs(biome.poiWeights) do
@@ -511,16 +530,21 @@ local function buildChunk(idx)
 		chosenPoiKey = Cfg.pickWeighted(rng, entries).key
 	end
 
-	local lot = poiSide ~= 0 and POI.lot(chosenPoiKey) or nil
+	local lot = poiSide ~= 0 and (LOOP and Stage.lot[chosenPoiKey] or POI.lot(chosenPoiKey)) or nil
 	local bridgeZ = (idx % 6 == 2) and zCenter - 70 or nil
-	Land.begin(idx, zCenter, biome, kmOffset, { [poiSide ~= 0 and poiSide or 2] = lot }, { bridgeZ = bridgeZ })
+	local backZ = LOOP and idx == 0 and Stage.PORTAL + 10 or nil
+	Land.begin(idx, zCenter, biome, kmOffset, { [poiSide ~= 0 and poiSide or 2] = lot }, { bridgeZ = bridgeZ, backZ = backZ })
 	chunk:SetAttribute("BridgeZ", bridgeZ)
-	if idx == 0 then -- what you see through the gate behind you
+	if backZ then -- the mountain you came out of
+		Land.begin(-1, Cfg.CHUNK_LEN, biome, kmOffset, {}, { backZ = backZ })
+		Land.write(-1, true)
+	elseif idx == 0 then -- what you see through the gate behind you
 		Land.begin(-1, Cfg.CHUNK_LEN, biome, kmOffset, {})
 		Land.write(-1, true)
 		POI.topTexture(makePart(chunk, "RoadBehind", Vector3.new(Cfg.ROAD_WIDTH + Cfg.SHOULDER_WIDTH * 2, 2, len), CFrame.new(0, G - 1, Cfg.CHUNK_LEN), Enum.Material.Asphalt, Color3.fromRGB(62, 64, 68), true), SHOULDER_TEX, 48, 48)
 	end
 	if booted then task.spawn(Land.write, idx) else Land.write(idx, true) end
+	if backZ then Land.capBack(0) end
 
 	-- 1. Four-lane Flush Japanese Expressway Deck + Shoulders + Markings
 	local deck = makePart(chunk, "RoadDeck", Vector3.new(Cfg.ROAD_WIDTH, 2, len), CFrame.new(0, G - 1, zCenter), Enum.Material.Asphalt, Color3.fromRGB(62, 64, 68), true)
@@ -546,7 +570,7 @@ local function buildChunk(idx)
 		end
 	end
 
-	if idx > 0 and idx % 2 == 0 then
+	if (LOOP and idx % 4 == 2) or (not LOOP and idx > 0 and idx % 2 == 0) then
 		buildNexcoGantry(chunk, zCenter, approxKm, biome, G)
 	end
 	if bridgeZ then buildOverpassBridge(chunk, bridgeZ, G) end
@@ -557,7 +581,7 @@ local function buildChunk(idx)
 			if at:GetAttribute("Kind") == "sign" then POI.sign(toll.PrimaryPart, at, SIGN_GREEN, SIGN_WHITE, table.remove(names, 1) or "ETC") end
 		end
 	end
-	if idx > 0 and idx % 8 == 0 then
+	if not LOOP and idx > 0 and idx % 8 == 0 then
 		groundPlace("Torii_Red", 0, G, zCenter - 40, 0, chunk, 1.95)
 	end
 
@@ -565,7 +589,12 @@ local function buildChunk(idx)
 	dressFlank(chunk, -1, zCenter, poiSide == -1 and lot or nil, biome, G)
 	dressFlank(chunk, 1, zCenter, poiSide == 1 and lot or nil, biome, G)
 
-	-- 4. Chunk 0 Starter Launch Ramp (Shimokawa Quarantine Exit Gate + Helpful Starter Garrison!)
+	-- 4. Chunk 0 Starter Launch Ramp (Yomikawa Quarantine Exit Gate + Helpful Starter Garrison!)
+	if LOOP and idx == 0 then
+		Stage.wreck(chunk, rng)
+		activeChunks[idx] = chunk
+		return chunk
+	end
 	if idx == 0 then
 		groundPlace("WK_CastleGate", 0, G, 52, 0, chunk)
 		groundPlace("LK_TWall", -34, G, 52, 0, chunk)
@@ -585,7 +614,7 @@ local function buildChunk(idx)
 			posts.Name = "AllyPosts"; posts.Parent = workspace
 			local starters = {
 				{ kit = "Officer", callsign = "Capt. Arai", template = "R15_Officer", pos = Vector3.new(-22, G, 6), yaw = 90,
-					lines = "Tokyo is 360 km that way. Load the truck and stay alive.|There is a rest stop every 10 km. The helicopter lands there. Press [P] when you have had enough." },
+					lines = "Tokoyo is 360 km that way. Load the truck and stay alive.|There is a rest stop every 10 km. The helicopter lands there. Press [P] when you have had enough." },
 				{ kit = "Soldier", callsign = "Cpl. Ono", template = "R15_Soldier_1", pos = Vector3.new(22, G, 6), yaw = -90,
 					lines = "Take the red can and the ammo before you go. You can walk into every building on this road." },
 				{ kit = "Keeper", callsign = "Haruka · Trader", template = "Keeper_R15", pos = Vector3.new(24, G, -12), yaw = -90,
@@ -624,19 +653,31 @@ local function buildChunk(idx)
 	end
 
 	-- 5. Properly Grounded Expressway Wrecks (offset to edges/lanes so HMV weaves cleanly!)
-	if idx >= 2 and idx < maxChunkIdx - 1 then placeWrecks(chunk, idx, zCenter, G, poiSide) end
+	if idx >= 2 and idx < maxChunkIdx - 1 and not (LOOP and (idx == Stage.layout().ambush or chosenPoiKey == "Union" or Stage.quiet(idx) or Stage.eventAt(idx))) then placeWrecks(chunk, idx, zCenter, G, poiSide) end
 
 	-- 6. Build 100% Ground-Level Enterable Roadside POI Complex!
 	local poiSpawns = {}
-	if poiSide ~= 0 and chosenPoiKey then
+	if LOOP and chosenPoiKey and Stage.custom[chosenPoiKey] then
+		task.spawn(Stage.custom[chosenPoiKey], chunk, poiSide, zCenter, rng)
+	elseif poiSide ~= 0 and chosenPoiKey then
 		local _, anchors = POI.buildPOI(chunk, chosenPoiKey, poiSide, zCenter, biome, rng, {
 			placeLoot = placeLootContainer,
 			spawnCargo = spawnCargoPickup,
 			hookService = hookServicePrompt,
+			stage = LOOP and Stage.stage(chosenPoiKey, idx) or nil,
 		})
 		poiSpawns = anchors
+		if LOOP then Stage.stop(chunk, idx, chosenPoiKey, poiSide, zCenter, rng) end
 	end
 
+	if LOOP then
+		if idx == Stage.layout().ambush then task.spawn(Stage.ambush, chunk, zCenter, rng) end
+		Stage.lamps(chunk, zCenter)
+		if Stage.eventAt(idx) then task.spawn(Stage.event, chunk, idx, zCenter) end
+		Stage.wrong(chunk, idx, zCenter)
+		task.delay(2, Stage.settle, chunk) -- nothing stands inside something else
+		if idx > 0 and idx % 8 == 0 and not Stage.quiet(idx) then Stage.torii(chunk, idx, zCenter) end
+	end
 	activeChunks[idx] = chunk
 	onChunkSpawned:Fire(chunk, idx, approxKm, biome, poiSpawns)
 	return chunk
@@ -751,12 +792,36 @@ local function reoriginConvoy()
 end
 
 reoriginHook.Event:Connect(reoriginConvoy)
+if LOOP then -- a new loop: throw the road away and lay it again from the wreck (HighwayLoopServer moves the truck and the people)
+	local again = hooks:FindFirstChild("HighwayLoopRebuild") or Instance.new("BindableFunction")
+	again.Name = "HighwayLoopRebuild"
+	again.OnInvoke = function()
+		isReorigining = true
+		local lay = Stage.layout()
+		legIndex, maxChunkIdx, kmOffset = Stage.n - 1, lay.chunks, lay.km
+		workspace:SetAttribute("Highway_KmOffset", kmOffset)
+		workspace:SetAttribute("Highway_CurrentKm", kmOffset)
+		workspace:SetAttribute("Highway_LegIndex", legIndex)
+		clearAllChunks()
+		Land.clearAll()
+		booted = false
+		buildChunk(0)
+		buildChunk(1)
+		booted = true
+		task.spawn(function()
+			for i = 2, math.min(Cfg.STREAM_AHEAD, maxChunkIdx) do buildChunk(i) task.wait() end
+			isReorigining = false
+		end)
+		return true
+	end
+	again.Parent = hooks
+end
 
 ---------------------------------------------------------------------------
 -- Initial Build & Continuous Streaming Heartbeat
 ---------------------------------------------------------------------------
 Land.clearAll()
-for i = 0, Cfg.STREAM_AHEAD do
+for i = 0, math.min(Cfg.STREAM_AHEAD, maxChunkIdx) do
 	buildChunk(i)
 	task.wait()
 end
@@ -792,8 +857,17 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 
+	-- never the ground somebody is standing on: the truck may drive off without them
+	local stoodOn = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			local at = math.floor(math.max(0, -hrp.Position.Z + Cfg.CHUNK_LEN * 0.5) / Cfg.CHUNK_LEN)
+			for i = at - 1, at + 1 do stoodOn[i] = true end
+		end
+	end
 	for idx, m in pairs(activeChunks) do
-		if idx < curIdx - Cfg.STREAM_BEHIND then
+		if idx < curIdx - Cfg.STREAM_BEHIND and not stoodOn[idx] then
 			local tag = m and m.Name
 			if m and m.Parent then m:Destroy() end
 			activeChunks[idx] = nil
@@ -803,3 +877,5 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 end)
+
+-- (loop 8) Dec 24 2026

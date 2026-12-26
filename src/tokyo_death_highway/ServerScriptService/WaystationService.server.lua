@@ -1,7 +1,7 @@
 --!nocheck
 -- WaystationService (ServerScriptService/WaystationService)
 -- Manages fortified 10 km Safe Shrine Waystations, 360 km Barrier Zero Bridge,
--- AND all Roadside R15 NPC Services across TOKYO DEATH HIGHWAY (Traders, Mechanics, Cooks, Officers):
+-- AND all Roadside R15 NPC Services across TOKOYO DEATH HIGHWAY (Traders, Mechanics, Cooks, Officers):
 --   * Spawns Blocky R15 Waystation Cast via AllyPosts contract (Daichi, Aoi, Goro, Saki, Inoue, Capt. Arai, Kuroda, Sgt. Sato)
 --   * Safe-Zone Ward Bubble: pushes non-boss roamers outside the Waystation Torii perimeter
 --   * Full Highway Trader Market (Cargo, Meds, Ammo, Weapons, Evac Flare Gun, RAIJIN 1-1 Strike + Sell Welded Relics!)
@@ -132,7 +132,7 @@ Players.PlayerAdded:Connect(function(p)
 end)
 for _, p in ipairs(Players:GetPlayers()) do task.spawn(initPlayerHighwayYen, p) end
 
--- Award live Yen bounties on hostile kills along Tokyo Death Highway!
+-- Award live Yen bounties on hostile kills along Tokoyo Death Highway!
 local function watchEnemyBounty(e)
 	if not e:IsA("Model") then return end
 	local hum = e:FindFirstChildOfClass("Humanoid") or e:WaitForChild("Humanoid", 4)
@@ -406,7 +406,7 @@ onWaystationBuilt.Event:Connect(function(wsModel, targetKm, centerPos, gateBar, 
 		serveHotRamen(p, "Goro")
 	end)
 
-	-- 4. Capt. Arai's JGSDF Gunship Air Support Radio
+	-- 4. Capt. Arai's SDF Gunship Air Support Radio
 	local araiAnchor = Instance.new("Part")
 	araiAnchor.Name = "AraiRadioAnchor"
 	araiAnchor.Anchored = true; araiAnchor.CanCollide = false; araiAnchor.Transparency = 1

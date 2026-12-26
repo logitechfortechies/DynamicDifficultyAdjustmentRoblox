@@ -1,0 +1,116 @@
+-- WeaponRealism (shared module, Dec 24 2026): every weapon as the real thing, in one place. ItemRegistry runs this over
+-- ItemRegistryData, so names, numbers and perks can be changed here without touching the big table. Item ids never change
+-- (saves, shops, trades and skins use them): SMG is the PM-9, USP the SFP9, Judge the Miroku, HuntingRifle the Howa M1500.
+-- New ids: Type20, Shovel. `perk` = the one thing a weapon is good at { name, line, ... numbers read by the scripts }.
+local R = {}
+local function id(n) return "rbxassetid://" .. n end
+
+R.PERKS = {
+	Handgun      = { name = "PAYBACK",      line = "A kill puts 2 rounds back in the gun.", refund = 2 },
+	USP          = { name = "QUICK HANDS",  line = "Fast draw, fast reload.", draw = 1.9 },
+	SMG          = { name = "FROM THE HIP", line = "Accurate without aiming. Shooting never slows you.", freeMove = true },
+	Judge        = { name = "POINT BLANK",  line = "Knocks down anything close.", floorRange = 16 },
+	Shotgun      = { name = "BREACHER",     line = "Blows open doors and walls.", world = 3 },
+	M4           = { name = "STEADY",       line = "Aiming takes away half the kick.", adsRecoil = 0.5 },
+	Type20       = { name = "RHYTHM",       line = "Every hit in a row does more damage.", step = 0.05, cap = 0.5, hold = 1.6 },
+	Magnum44     = { name = "HEAVY ROUND",  line = "Headshots throw them off their feet.", floorHead = true },
+	HuntingRifle = { name = "COLD SHOT",    line = "Wait 3 seconds: the next shot hits much harder.", wait = 3, mult = 1.6 },
+	CombatKnife  = { name = "SILENT KILL",  line = "Anything that hasn't seen you dies quietly.", unseen = 6 },
+	FireAxe      = { name = "BREAKER",      line = "Heavy swings smash walls and barricades.", world = 6 },
+	Crowbar      = { name = "LEVER",        line = "Opens crates and trunks twice as fast.", open = 0.5 },
+	Shovel       = { name = "BELL RINGER",  line = "A heavy blow leaves them stunned.", stun = 3.2 },
+	M95          = { name = "THROUGH AND THROUGH", line = "One round goes through everyone in its way.", pierce = 6, world = 4 },
+	Gustaf       = { name = "BACKBLAST",    line = "The fire behind you burns too. Look back before you shoot.", back = 16 },
+	Kanabo       = { name = "ONI'S CLUB",   line = "A heavy swing throws them all off their feet.", floorAll = true },
+}
+
+R.SET = {
+	Handgun = { name = "Makarov PM", description = "A Union officer's 9mm. They came with the landing in the north and never went home.", magazineSize = 8 },
+	USP = { name = "SFP9", description = "The Sakura Defense Force's 9mm pistol. Fifteen rounds and quick on the draw.", magazineSize = 15, damage = 8, fireRate = 3, reloadTime = 1.35 },
+	SMG = { name = "PM-9", description = "The Sakura Defense Force's machine pistol. Small, loud and fast.", magazineSize = 25, fireRate = 11, reloadTime = 2.0, spread = 1.0, hipSpread = 1.7, adsSpread = 0.9 },
+	Judge = { name = "Miroku Sawn-off", description = "A Kochi double barrel, cut short with a hacksaw. Two shells. Get close.",
+		magazineSize = 2, damage = 13, pellets = 9, spread = 7, fireRate = 2.8, reloadTime = 0.62, range = 60, twoHanded = true, breakOpen = true },
+	Shotgun = { name = "Remington 870", description = "A Federation 12-gauge pump. They brought it for doors." },
+	M4 = { name = "M4A1", description = "The Federation marines' 5.56 carbine. Easy to hold on target.", adsZoom = 1.5 },
+	Magnum44 = { name = "Model 29 .44", description = "A Federation pilot's own revolver. Six rounds of .44 Magnum. Stops almost anything." },
+	HuntingRifle = { name = "Howa M1500", description = "The police marksman's bolt rifle. Five rounds, a real scope, very long reach.", adsZoom = 4.2, reticle = "mil" },
+	CombatKnife = { name = "Type 89 Bayonet", description = "A Sakura soldier's bayonet, held in the hand. [X] to swing, hold [X] to drive it in." },
+	FireAxe = { name = "Fire Brigade Axe", description = "A hook on one side, an edge on the other. Hits hard and cuts through two at once. Breaks sooner than a bar." },
+	Crowbar = { name = "Steel Bar", description = "A forged wrecking bar. [X] to swing, hold [X] for an overhead blow. Wears out with use." },
+	ASVAL = { description = "The Union scouts' silent rifle. The silencer is the barrel. Heavy slow rounds: they hit harder than rifle ammo, nobody hears them, and they lose power far away.", reticle = "pso" },
+}
+
+-- the two new weapons start from a gun / a bar that already works and change what is different
+R.NEW = {
+	Type20 = { from = "M4", set = { name = "Howa Type 20", weaponId = "Type20", modelName = "TLN_Type20", icon = id(0), hudIcon = id(0),
+		description = "The Sakura Defense Force's newest rifle. Stay on target and it gets better.",
+		damage = 8, fireRate = 7, range = 130, magazineSize = 30, reloadTime = 3.0, spread = 0.4, recoilPitch = 9, recoilYawMax = 0.22, adsZoom = 1.6,
+		reloadSoundId = id(9113104176), emptySoundId = id(9120094547) } },
+	Shovel = { from = "Crowbar", set = { name = "Field Shovel", icon = id(0), description = "A folding army shovel with a sharpened edge. [X] to swing, hold [X] to ring their bell.",
+		meleeRank = 2, meleeLight = 12, meleeHeavy = 26, meleeStaggerLight = 0.25, meleeStaggerHeavy = 1, meleeCleave = 2, durability = 70, bladed = true, twoHanded = true } },
+	-- (Alex, Dec 24 09:47) two big guns and the oni's club
+	M95 = { from = "HuntingRifle", set = { twoHanded = true, name = "Barrett M95", weaponId = "M95", modelName = "TLN_M95", icon = id(0), hudIcon = id(0),
+		description = "A Federation 12.7mm rifle, made to stop trucks. Five rounds. Everyone hears it.", ammoId = "Ammo50",
+		damage = 130, fireRate = 0.62, range = 600, magazineSize = 5, reloadTime = 3.8, scope = true, adsZoom = 5, reticle = "mil",
+		recoilPitch = 46, recoilYawMax = 2.2, recoilBack = 0.2, ragdollForce = 62, heavy = true, critChance = 0 } },
+	Gustaf = { from = "HuntingRifle", set = { twoHanded = true, name = "Carl Gustaf 84mm", weaponId = "Gustaf", modelName = "TLN_Gustaf", icon = id(0), hudIcon = id(0),
+		description = "A Federation 84mm launcher. One shell, then you open the back and load another. Nobody stands behind it.", ammoId = "Round84",
+		launcher = true, gripPosX = 0.36, gripPosZ = -0.12, damage = 190, blast = 20, fireRate = 0.5, range = 600, magazineSize = 1, reloadTime = 4.2, scope = false, adsZoom = 1.7, pumpAction = false, pumpAnimId = "",
+		recoilPitch = 30, recoilYawMax = 1.4, recoilBack = 0.26, ragdollForce = 70, heavy = true, critChance = 0, breakOpen = true,
+		fireSoundId = id(9118173988), hitMultipliers = { head = 1, upperTorso = 1, lowerTorso = 1 } } },
+	Kanabo = { from = "FireAxe", set = { name = "Kanabo", icon = id(0), description = "An iron-studded club from the castle. Slow. Whatever it hits stays hit. [X] to swing, hold [X] to flatten them.",
+		meleeRank = 4, meleeLight = 22, meleeHeavy = 56, meleeStaggerLight = 0.6, meleeStaggerHeavy = 1, meleeCleave = 5, meleeCleaveLight = 2, meleeCone = -0.1, meleeReach = 1, durability = 110, bladed = false, twoHanded = true } },
+	Ammo50 = { from = "Ammo308", set = { name = "12.7mm Rounds", icon = id(0), description = "Big rounds for the Barrett. Rare.", maxStack = 20 } },
+	Round84 = { from = "Ammo308", set = { name = "84mm Shell", icon = id(0), description = "One shot for the Carl Gustaf.", maxStack = 4 } },
+}
+
+-- what the crafting table can make: yen + Scrap (cheaper than the machine, but you have to bring the scrap home)
+R.CRAFT = {
+	Crowbar = { yen = 80, scrap = 4 }, CombatKnife = { yen = 120, scrap = 4 }, Shovel = { yen = 200, scrap = 5 }, FireAxe = { yen = 300, scrap = 7 },
+	Handgun = { yen = 350, scrap = 5 }, USP = { yen = 600, scrap = 8 }, SMG = { yen = 950, scrap = 12 }, Shotgun = { yen = 1100, scrap = 14 },
+	Judge = { yen = 1200, scrap = 14 }, M4 = { yen = 1600, scrap = 18 }, Type20 = { yen = 1800, scrap = 20 }, HuntingRifle = { yen = 1900, scrap = 20 },
+	Magnum44 = { yen = 2200, scrap = 22 }, Kanabo = { yen = 1500, scrap = 20 }, M95 = { yen = 6500, scrap = 45 }, Gustaf = { yen = 8000, scrap = 55 },
+}
+
+R.ICONS = {} -- id -> icon asset (filled by the build)
+-- ICONS_BEGIN
+R.ICONS = {
+	ASVAL = "125250719452429", Ammo308 = "73066886559914", Ammo44 = "138389118646594", Ammo50 = "122549274791826",
+	Ammo9mm = "73197555696202", Ammo9x39 = "83928394399227", AmmoBelt = "120635927477653", AmmoRifle = "91993012232888",
+	AmmoShotgun = "109454900451656", ArmoryKey = "126805133913382", CombatKnife = "121812790710638", Crowbar = "99255349082324",
+	FieldRadio = "129519261577534", FireAxe = "132809754668815", FlareGun = "110316134342294", GunPowder = "76753576265014",
+	Gustaf = "97312382909876", Handgun = "73763708524062", HuntingRifle = "86760272781038", Judge = "100491843888160",
+	Kanabo = "99145251674180", M4 = "72948434647058", M95 = "99259214521259", Magnum44 = "85805085530996",
+	PoliceKey = "111893260864194", Round84 = "105553544065502", SMG = "127279290341752", Scrap = "77251138451024",
+	Shotgun = "102843735391161", Shovel = "138815243663345", Type20 = "96444051235540", USP = "87567567510137",
+}
+-- ICONS_END
+
+function R.apply(data)
+	for nid, n in pairs(R.NEW) do
+		if data[n.from] and not data[nid] then
+			local e = table.clone(data[n.from])
+			for k, v in pairs(n.set) do e[k] = v end
+			data[nid] = e
+		end
+	end
+	for wid, set in pairs(R.SET) do
+		local e = data[wid]
+		if e then for k, v in pairs(set) do e[k] = v end end
+	end
+	for wid, p in pairs(R.PERKS) do
+		local e = data[wid]
+		if e then e.perk = p end
+	end
+	for wid, img in pairs(R.ICONS) do
+		local e = data[wid]
+		if e then
+			e.icon = id(img)
+			if e.isWeapon then e.hudIcon = id(img) end
+		end
+	end
+	return data
+end
+
+function R.perk(wid) return R.PERKS[wid] end
+return R

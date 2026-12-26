@@ -62,7 +62,7 @@ fx.OnClientEvent:Connect(function(kind, pos, radius)
 		if near <= 0 then return end
 		if _G.TriggerCameraShake then pcall(_G.TriggerCameraShake, 0.35 + 0.9 * near, 0.6 + 0.8 * near) end
 		pulseBlur(6 + 14 * near, 1.4)
-		if near > 0.3 and _G.ShowHint then pcall(_G.ShowHint, "A shriek tears through the ward. They heard it.", "warn") end
+		if near > 0.3 and _G.ShowHint then pcall(_G.ShowHint, "A shriek. All of them heard it.", "warn") end
 	elseif kind == "spithit" then
 		splat.BackgroundTransparency = 0.25
 		TweenService:Create(splat, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
@@ -73,3 +73,5 @@ fx.OnClientEvent:Connect(function(kind, pos, radius)
 		TweenService:Create(burn, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 	end
 end)
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings

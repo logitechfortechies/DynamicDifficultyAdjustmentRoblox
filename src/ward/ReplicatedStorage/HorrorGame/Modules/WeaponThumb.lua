@@ -21,8 +21,8 @@ local WeaponThumb = {}
 
 local VF_NAME   = "WeaponThumbVF"
 local CAM_FOV   = 22
-local AMBIENT   = Color3.fromRGB(158, 156, 152) -- (was near white: pale skins washed out)
-local LIGHT_COL = Color3.fromRGB(226, 218, 204)
+local AMBIENT   = Color3.fromRGB(214, 212, 206) -- (was near white: pale skins washed out)
+local LIGHT_COL = Color3.fromRGB(255, 247, 232)
 -- Camera sits on +X looking toward origin (-X); light comes from +X/+Y/-Z
 -- so the visible side of blued-steel / matte firearms reads clearly on dark HUDs.
 local LIGHT_DIR = Vector3.new(-0.92, -0.34, 0.22)
@@ -289,3 +289,4 @@ function WeaponThumb.apply(target, itemOrId, opts)
 end
 
 return WeaponThumb
+-- (real weapons 5) Dec 24 2026

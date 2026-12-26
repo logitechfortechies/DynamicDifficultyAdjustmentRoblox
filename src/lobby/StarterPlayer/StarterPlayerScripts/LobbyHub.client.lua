@@ -4,7 +4,7 @@
 --   PLAY        raid brief for Survival / Campaign, DEPLOY (Remotes.HubDeploy -> QueueService puts
 --               you in that convoy's boarding box), survivor record, radio ticker
 --   CHARACTER   loadout summary, what you carry, your stash (StashRequest / StashSync)
---   TRADERS     Hoshi Mart, the JGSDF armourer, the Purify Shrine (their own menus), the people
+--   TRADERS     Hoshi Mart, the SDF armourer, the Purify Shrine (their own menus), the people
 --   TASKS       the story so far, Chapter 1 briefing, ward files, survivor record
 --   SANCTUARY   the camp: build stations, collect per-raid supplies, the radio log (CampRequest)
 --   SETTINGS    the existing settings panel
@@ -210,13 +210,13 @@ frame(topBar, { Size = UDim2.new(1, -80, 0, 1), Position = UDim2.new(0, 40, 1, -
 text(topBar, track("THE LAST NOOBIAN"), { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, sz = UDim2.fromOffset(330, 30), pos = UDim2.fromOffset(78, 22), z = 3 })
 text(topBar, track("THE SANCTUARY"), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(330, 16), pos = UDim2.fromOffset(79, 54), z = 3 })
 
-local TABS = { "PLAY", "CHARACTER", "ARMORY", "CASES", "SHOP", "TRADE", "TASKS", "SANCTUARY", "TRADERS", "SETTINGS" }
+local TABS = { "PLAY", "CLASS", "CHARACTER", "ARMORY", "CASES", "SHOP", "TRADE", "TASKS", "SANCTUARY", "TRADERS", "SETTINGS" }
 local TAB_LABEL = { CHARACTER = "STASH", SANCTUARY = "CAMP" }
 -- a first-timer sees four tabs, not eight. TRADERS (walk up to them) and SETTINGS ([F1]) have no button.
-local ROOKIE_TABS = { PLAY = true, CHARACTER = true, ARMORY = true, SHOP = true }
+local ROOKIE_TABS = { PLAY = true, CLASS = true, CHARACTER = true, ARMORY = true, SHOP = true }
 local tabButtons, tabFrames, current = {}, {}, nil
 local tabRow = frame(topBar, { Name = "Tabs", Position = UDim2.fromOffset(384, 0), Size = UDim2.fromOffset(1270, 92), BackgroundTransparency = 1, ZIndex = 3 })
-new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 26), VerticalAlignment = Enum.VerticalAlignment.Center,
+new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 18), VerticalAlignment = Enum.VerticalAlignment.Center,
 	SortOrder = Enum.SortOrder.LayoutOrder })
 local function setTab(name) end -- forward
 for i, name in ipairs(TABS) do
@@ -300,56 +300,52 @@ end
 -- check, DEPLOY. Everything else that used to sit here has its own tab.
 ---------------------------------------------------------------------------
 local P = tabFrames.PLAY
-local MODES = { "Endless", "Campaign" }
+local MODES = { "Endless", "Campaign", "War" } -- (ops 1) three places to go, one picture each
 local modeIndex = 1
-local selectedChapter = 1
 local BRASS = MenuKit.C.AMBER
 text(P, track("WHERE TO?"), { font = OSW(Enum.FontWeight.Bold), size = 44, sz = UDim2.fromOffset(700, 54), pos = UDim2.fromOffset(40, -66), z = 3 })
 
 local PLACES = {
-	Endless = { title = "TOKYO DEATH HIGHWAY", line = "Drive as far as you can. Loot. Get out alive.", image = "rbxassetid://120461829482020" },
-	Campaign = { title = "SHIMOKAWA WARD", line = "The story. Three chapters, three bosses.", image = "rbxassetid://115262813170876" },
+	Endless = { kind = "ENDLESS", title = "TOKOYO DEATH HIGHWAY", line = "Drive. Loot. Get out alive.", image = "rbxassetid://112943482663100" },
+	Campaign = { kind = "STORY", title = "YOMIKAWA WARD", line = "One town. The only way is down.", image = "rbxassetid://136516168899277" },
+	War = { kind = "WAR", title = "BATTLE FOR YOMIKAWA", line = "Two armies, and the dead in between.", image = "rbxassetid://122424184779560" },
 }
 local function modeKey() return MODES[modeIndex] end
 local refreshPlay -- forward
-local placeCards, chPills = {}, {}
+local placeCards = {}
+local okKit, LoadKit = pcall(function() return require(game:GetService("ReplicatedFirst"):WaitForChild("ScreenKit", 5)) end)
+local function pickMode(i)
+	modeIndex = i
+	refreshPlay()
+	if okKit and MODES[i] ~= "Endless" then -- the picture of that trip, before you leave
+		local to = MODES[i] == "War" and "war" or "ward"
+		if not (LoadKit.next and LoadKit.next[to]) then task.spawn(LoadKit.warm, to, false, player:GetAttribute("Nation")) end
+	end
+end
 for i, key in ipairs(MODES) do
 	local info = PLACES[key]
 	local def = PlaceConfig.MODES[key] or {}
 	local card = new("TextButton", { Name = key, Text = "", AutoButtonColor = false, BorderSizePixel = 0, BackgroundColor3 = CARD_BG, ClipsDescendants = true,
-		Position = UDim2.fromOffset(40 + (i - 1) * 930, 0), Size = UDim2.fromOffset(910, 500), ZIndex = 3, Parent = P })
+		Position = UDim2.fromOffset(40 + (i - 1) * 620, 0), Size = UDim2.fromOffset(600, 500), ZIndex = 3, Parent = P })
 	local st = MenuKit.stroke(card, C.BONE, 0.8, 1)
 	local img = new("ImageLabel", { Name = "Shot", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Crop, Image = def.image or info.image, ZIndex = 3, Parent = card })
-	local floor = frame(card, { Name = "Floor", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 260), BackgroundColor3 = Color3.fromRGB(6, 6, 7), ZIndex = 4 })
-	new("UIGradient", { Parent = floor, Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.25), NumberSequenceKeypoint.new(1, 0.05) }) })
-	text(card, track(info.title), { font = OSW(Enum.FontWeight.Bold), size = 50, sz = UDim2.fromOffset(780, 60), pos = UDim2.fromOffset(30, 360), z = 5 })
-	text(card, info.line, { font = MenuKit.typewriter(), size = 22, color = C.SOFT, sz = UDim2.fromOffset(780, 28), pos = UDim2.fromOffset(32, 424), z = 5 })
-	local foot = text(card, "", { font = OSW(Enum.FontWeight.Medium), size = 19, color = C.SOFT, rich = true, sz = UDim2.fromOffset(780, 26), pos = UDim2.fromOffset(32, 458), z = 5 })
-	local edge = frame(card, { Name = "Edge", Size = UDim2.new(1, 0, 0, 6), BackgroundColor3 = C.AMBER, Visible = false, ZIndex = 6 })
+		ScaleType = Enum.ScaleType.Crop, Image = info.image, ZIndex = 3, Parent = card })
+	local floor = frame(card, { Name = "Floor", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 280), BackgroundColor3 = Color3.fromRGB(6, 6, 7), ZIndex = 4 })
+	new("UIGradient", { Parent = floor, Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.55, 0.25), NumberSequenceKeypoint.new(1, 0.04) }) })
+	text(card, track(info.kind), { font = OSW(Enum.FontWeight.Medium), size = 19, color = BRASS, sz = UDim2.fromOffset(540, 24), pos = UDim2.fromOffset(28, 334), z = 5 })
+	local title = text(card, track(info.title), { font = OSW(Enum.FontWeight.Bold), size = 40, sz = UDim2.fromOffset(546, 52), pos = UDim2.fromOffset(27, 358), z = 5 })
+	title.TextScaled = true
+	new("UITextSizeConstraint", { MaxTextSize = 40, Parent = title })
+	text(card, info.line, { font = MenuKit.typewriter(), size = 21, color = C.SOFT, sz = UDim2.fromOffset(546, 28), pos = UDim2.fromOffset(28, 416), z = 5 })
+	local foot = text(card, "", { font = OSW(Enum.FontWeight.Medium), size = 18, color = C.SOFT, rich = true, sz = UDim2.fromOffset(546, 26), pos = UDim2.fromOffset(28, 454), z = 5 })
+	local edge = frame(card, { Name = "Edge", Size = UDim2.new(1, 0, 0, 6), BackgroundColor3 = C.ACCENT, Visible = false, ZIndex = 6 })
 	placeCards[key] = { b = card, stroke = st, img = img, foot = foot, edge = edge, def = def }
 	card.MouseEnter:Connect(function() if modeKey() ~= key then MenuKit.sound(MenuKit.SND.hover, 0.14) tween(img, 0.2, { ImageTransparency = 0.25 }) end end)
 	card.MouseLeave:Connect(function() if modeKey() ~= key then tween(img, 0.2, { ImageTransparency = 0.55 }) end end)
 	card.Activated:Connect(function()
 		MenuKit.sound(MenuKit.SND.click, 0.25)
-		modeIndex = i
-		refreshPlay()
+		pickMode(i)
 	end)
-end
--- the story's chapters: three numbered keys on its picture
-do
-	local card = placeCards.Campaign.b
-	for ci = 1, 3 do
-		local b = button(card, tostring(ci), { name = "Chapter" .. ci, sz = UDim2.fromOffset(64, 56), pos = UDim2.fromOffset(910 - 24 - (3 - ci) * 74, 24), anchor = Vector2.new(1, 0), size = 26, z = 7 })
-		b.BackgroundTransparency = 0.1
-		chPills[ci] = b
-		b.Activated:Connect(function()
-			MenuKit.sound(MenuKit.SND.click, 0.25)
-			modeIndex = 2
-			selectedChapter = ci
-			refreshPlay()
-		end)
-	end
 end
 
 -- kit check: gun, ammo, healing
@@ -416,6 +412,37 @@ local deployBtn, deployLabel = MenuKit.primary(P, "Deploy", { key = "Enter", siz
 local fillBtn = MenuKit.primary(P, "Fill my kit from the stash", { plain = true, key = "G", size = 22, sz = UDim2.fromOffset(910, 58), pos = UDim2.fromOffset(40, 640), z = 4 })
 local deployNote = text(P, "", { size = 20, color = C.SOFT, sz = UDim2.fromOffset(910, 28), pos = UDim2.fromOffset(972, 644), z = 3 })
 
+-- your class, under DEPLOY: a click (or C) opens the CLASS tab
+do
+local classRow = new("TextButton", { Name = "Class", Text = "", AutoButtonColor = false, BorderSizePixel = 0, BackgroundColor3 = C.INK, BackgroundTransparency = 0.25, Position = UDim2.fromOffset(970, 718), Size = UDim2.fromOffset(910, 104), ZIndex = 3, Parent = P })
+local classSt = MenuKit.stroke(classRow, C.LINE, 0.85)
+local classEm = new("ImageLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(18, 12), Size = UDim2.fromOffset(80, 80), ScaleType = Enum.ScaleType.Fit, ZIndex = 4, Parent = classRow })
+text(classRow, track("YOUR CLASS"), { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.DIM, sz = UDim2.fromOffset(300, 22), pos = UDim2.fromOffset(118, 20), z = 4 })
+local classT = text(classRow, "", { font = OSW(Enum.FontWeight.Bold), size = 32, sz = UDim2.fromOffset(560, 40), pos = UDim2.fromOffset(118, 44), z = 4 })
+text(classRow, track("CHANGE"), { font = OSW(Enum.FontWeight.Medium), size = 19, color = C.SOFT, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(160, 104), pos = UDim2.fromOffset(662, 0), z = 4 })
+local classKey = frame(classRow, { Position = UDim2.fromOffset(844, 32), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = C.INK, BackgroundTransparency = 0.1, ZIndex = 4 })
+MenuKit.stroke(classKey, C.BONE, 0.4, 1.5)
+text(classKey, "C", { font = OSW(Enum.FontWeight.Medium), size = 20, x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 5 })
+classRow.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.14) classSt.Transparency = 0.4 end)
+classRow.MouseLeave:Connect(function() classSt.Transparency = 0.85 end)
+classRow.Activated:Connect(function() setTab("CLASS") end)
+local RoleBook, ClassArt = require(Modules:WaitForChild("RoleData")), require(Modules:WaitForChild("Emblems"))
+do -- (ops 1) the armies of the war, side against side
+	local card = placeCards.War.b
+	for i, n in ipairs({ "Union", "Dragon", "Sakura", "Federation" }) do
+		new("ImageLabel", { Name = "Army" .. n, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(600 - 22 - (4 - i) * 62 - (i <= 2 and 22 or 0), 24), Size = UDim2.fromOffset(54, 54),
+			ScaleType = Enum.ScaleType.Fit, Image = ClassArt.ID[n] or "", ZIndex = 5, Parent = card })
+	end
+	frame(card, { Name = "Between", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(600 - 22 - 124 - 11, 32), Size = UDim2.fromOffset(2, 38), BackgroundColor3 = C.BONE, BackgroundTransparency = 0.5, ZIndex = 5 })
+end
+local function refreshClass()
+	local r = RoleBook.ROLES[RoleBook.resolve(player:GetAttribute("Role")) or RoleBook.DEFAULT]
+	if r then classT.Text, classEm.Image = r.full, ClassArt.ID[r.nation] or "" end
+end
+player:GetAttributeChangedSignal("Role"):Connect(refreshClass)
+refreshClass()
+end
+
 -- who you are: one line at the bottom
 local nameBig = text(P, "", { font = OSW(Enum.FontWeight.Bold), size = 34, rich = true, sz = UDim2.fromOffset(910, 42), pos = UDim2.fromOffset(40, 742), z = 3 })
 local xpTrack = frame(P, { Size = UDim2.fromOffset(910, 4), Position = UDim2.fromOffset(40, 790), BackgroundColor3 = C.FAINT, ZIndex = 3 })
@@ -427,22 +454,15 @@ refreshPlay = function()
 	for k, c in pairs(placeCards) do
 		local on = k == key
 		c.edge.Visible = on
-		c.stroke.Color = on and C.AMBER or C.BONE
+		c.stroke.Color = on and C.ACCENT or C.BONE
 		c.stroke.Thickness = on and 3 or 1
 		c.stroke.Transparency = on and 0 or 0.8
 		tween(c.img, 0.25, { ImageTransparency = on and 0 or 0.55 })
 	end
 	local best = tonumber(player:GetAttribute("BestHighwayKm")) or 0
 	placeCards.Endless.foot.Text = "1 - 4 PLAYERS" .. (best > 0 and ('     \u{00B7}     YOUR BEST  <font color="#CEAE74">%.1f KM</font>'):format(best) or "     \u{00B7}     ENDLESS")
-	local ch = PlaceConfig.getChapter and PlaceConfig.getChapter(selectedChapter)
-	placeCards.Campaign.foot.Text = "1 - 4 PLAYERS" .. (ch and ("     \u{00B7}     CHAPTER %d  \u{00B7}  %s"):format(selectedChapter, ch.title) or "")
-	for ci, b in ipairs(chPills) do
-		local on = ci == selectedChapter
-		local done = player:GetAttribute("Campaign" .. ci .. "Done") == true
-		b.Text = ci .. (done and " \u{2713}" or "")
-		b.BackgroundColor3 = on and ACCENT_DEEP or BTN_BG
-		b.TextColor3 = on and C.BONE or C.SOFT
-	end
+	placeCards.Campaign.foot.Text = "1 - 4 PLAYERS     \u{00B7}     " .. (player:GetAttribute("Campaign1Done") == true and '<font color="#CEAE74">FINISHED</font>' or "ABOUT 25 MINUTES")
+	placeCards.War.foot.Text = "ARMY AGAINST ARMY     \u{00B7}     JOIN ANY TIME"
 
 	local k = kitCheck()
 	local function box(name, ok, value, iconId)
@@ -454,10 +474,11 @@ refreshPlay = function()
 		b.icon.ImageTransparency = ok and 0 or 0.6
 		kitIcon(b.icon, iconId)
 	end
-	box("GUN", k.gun ~= nil, k.gun or "NONE", k.gunId or "Handgun")
-	box("AMMO", k.ammo > 0, k.ammo > 0 and tostring(k.ammo) or "NONE", k.ammoId or "Ammo9mm")
-	box("HEALING", k.heal > 0, k.heal > 0 and ("\u{00D7} " .. k.heal) or "NONE", "GreenHerb")
-	fillBtn.Visible = #stashPlan(k) > 0
+	local war = key == "War" -- the army hands out everything there
+	box("GUN", war or k.gun ~= nil, war and "ARMY ISSUE" or k.gun or "NONE", not war and k.gunId or "Handgun")
+	box("AMMO", war or k.ammo > 0, war and "ARMY ISSUE" or k.ammo > 0 and tostring(k.ammo) or "NONE", not war and k.ammoId or "Ammo9mm")
+	box("HEALING", war or k.heal > 0, war and "ARMY ISSUE" or k.heal > 0 and ("\u{00D7} " .. k.heal) or "NONE", "GreenHerb")
+	fillBtn.Visible = not war and #stashPlan(k) > 0
 
 	local def = PlaceConfig.MODES[key] or {}
 	if player:GetAttribute("QueuePad") then
@@ -471,16 +492,16 @@ refreshPlay = function()
 	else
 		MenuKit.setLabel(deployBtn, "Deploy")
 		MenuKit.setEnabled(deployBtn, true)
-		deployNote.Text = not k.gun and "You have no gun." or "What you carry is lost if you die. What you bring back is yours."
+		deployNote.Text = war and "Your class brings the gun. You cannot lose your own things." or not k.gun and "You have no gun." or "What you carry is lost if you die. What you bring back is yours."
 	end
-	deployNote.TextColor3 = not k.gun and C.RED or C.SOFT
+	deployNote.TextColor3 = not war and not k.gun and C.RED or C.SOFT
 
 	local isVip = player:GetAttribute("Pass_VIP") == true
 	local rank = tonumber(player:GetAttribute("Rank")) or 1
 	local cTitle = tostring(player:GetAttribute("Cosmetic_TitleLabel") or "")
 	local rTitle = cTitle ~= "" and cTitle or tostring(player:GetAttribute("RankTitle") or "SURVIVOR")
 	local rxp, rneed = tonumber(player:GetAttribute("RankXP")) or 0, math.max(1, tonumber(player:GetAttribute("RankNeed")) or 100)
-	nameBig.Text = track((player.DisplayName or player.Name):upper()) .. ('   <font color="#74767A" size="22">RANK %d  \u{00B7}  %s%s</font>'):format(rank, rTitle:upper(), isVip and "  \u{00B7}  VIP" or "")
+	nameBig.Text = track((player.DisplayName or player.Name):upper()) .. ('   <font color="#74767A" size="22">RANK %d  \u{00B7}  %s%s</font>'):format(rank, rTitle:upper(), isVip and rTitle:upper() ~= "SAKURA OFFICER" and "  \u{00B7}  OFFICER" or "")
 	xpFill.Size = UDim2.fromScale(math.clamp(rxp / rneed, 0, 1), 1)
 	local raids, ext = stat("Raids"), stat("Extracts")
 	statLine.Text = raids == 0 and "Your first run. Good luck." or ("RAIDS %d     OUT ALIVE %d     KILLS %d     XP %d / %d"):format(raids, ext, stat("Kills"), rxp, rneed)
@@ -505,7 +526,7 @@ local function closeHub() end -- forward
 local function deploy()
 	if deployBtn:GetAttribute("Off") or not hubDeploy then return end
 	MenuKit.sound(MenuKit.SND.click, 0.35)
-	hubDeploy:FireServer(modeKey(), selectedChapter)
+	hubDeploy:FireServer(modeKey(), 1)
 	closeHub()
 end
 deployBtn.Activated:Connect(deploy)
@@ -717,7 +738,7 @@ local shopHead = panel(SH, { Position = UDim2.fromOffset(40, 0), Size = UDim2.fr
 frame(shopHead, { Size = UDim2.fromOffset(48, 3), BackgroundColor3 = C.AMBER, ZIndex = 3 })
 text(shopHead, track("GAME PASSES"), { font = OSW(Enum.FontWeight.Bold), size = 34, color = C.BONE, sz = UDim2.fromOffset(600, 40), pos = UDim2.fromOffset(26, 14), z = 3 })
 text(shopHead, "BUY ONCE, KEEP FOREVER. THEY WORK EVERYWHERE IN THE GAME.", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.DIM, sz = UDim2.fromOffset(900, 18), pos = UDim2.fromOffset(28, 60), z = 3 })
-local shopCountL = text(shopHead, "0 / 5 ACTIVE", { font = OSW(Enum.FontWeight.Medium), size = 24, color = C.AMBER, sz = UDim2.fromOffset(300, 32), pos = UDim2.fromOffset(1812, 32), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
+local shopCountL = text(shopHead, "0 / 6 ACTIVE", { font = OSW(Enum.FontWeight.Medium), size = 24, color = C.AMBER, sz = UDim2.fromOffset(300, 32), pos = UDim2.fromOffset(1812, 32), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 
 for _, gp in ipairs(okGP and GamepassConfig and GamepassConfig.PASSES or {}) do gp.accent = MenuKit.C.AMBER end -- one accent, not five
 local shopCards = {}
@@ -730,7 +751,7 @@ local function refreshShop()
 		if owned then active += 1 end
 		local ui = shopCards[gp.key]
 		if ui then
-			ui.ownedPill.Visible = owned
+			ui.ownedPill.Visible = false -- the button already says it
 			ui.cardStroke.Color = owned and C.LINE or gp.accent
 			ui.cardStroke.Transparency = owned and 0.75 or 0.55
 			if owned then
@@ -742,7 +763,7 @@ local function refreshShop()
 				local info = passMetaCache[gp.id]
 				local onSale = info and info.IsForSale == true
 				local price = (info and tonumber(info.PriceInRobux)) or gp.suggestedRobux
-				ui.buyBtn.Text = onSale and ("R$ " .. tostring(price) .. "  \u{00B7}  BUY") or ("PREVIEW  \u{00B7}  R$ " .. tostring(price))
+				ui.buyBtn.Text = onSale and ("R$ " .. tostring(price) .. "  \u{00B7}  BUY") or "NOT FOR SALE YET"
 				ui.buyBtn.BackgroundColor3 = onSale and ACCENT_DEEP or Color3.fromRGB(52, 54, 60)
 				ui.buyBtn.TextColor3 = C.BONE
 				setDisabled(ui.buyBtn, false, onSale)
@@ -754,42 +775,39 @@ end
 
 if okGP and GamepassConfig then
 	local list = GamepassConfig.PASSES
-	local cardW = 352
-	local gap = 20
+	local cardW, cardH, gap = 600, 329, 20
 	for i, gp in ipairs(list) do
-		local x = 40 + (i - 1) * (cardW + gap)
-		local c = panel(SH, { Position = UDim2.fromOffset(x, 118), Size = UDim2.fromOffset(cardW, 678), BackgroundColor3 = Color3.fromRGB(14, 16, 20), BackgroundTransparency = 0.08, ZIndex = 2 })
+		local x = 40 + ((i - 1) % 3) * (cardW + gap)
+		local c = panel(SH, { Position = UDim2.fromOffset(x, 118 + math.floor((i - 1) / 3) * (cardH + gap)), Size = UDim2.fromOffset(cardW, cardH), BackgroundColor3 = Color3.fromRGB(14, 16, 20), BackgroundTransparency = 0.08, ZIndex = 2 })
 		local cStroke = MenuKit.stroke(c, gp.accent, 0.55)
-		frame(c, { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = gp.accent, ZIndex = 4 })
+		frame(c, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = gp.accent, ZIndex = 4 })
 		new("UIGradient", { Parent = c, Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(28, 30, 36), Color3.fromRGB(11, 12, 15)) })
 
-		-- 3D Blender icon showcase box
-		local artFrame = frame(c, { Position = UDim2.fromOffset(26, 24), Size = UDim2.fromOffset(300, 210), BackgroundColor3 = Color3.fromRGB(10, 11, 14), BackgroundTransparency = 0.15, ZIndex = 3 })
-		MenuKit.stroke(artFrame, gp.accent, 0.72)
-		local iconImg = new("ImageLabel", { Size = UDim2.fromOffset(188, 188), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 4, Parent = artFrame })
-		MenuKit.setIcon(iconImg, gp.icon)
-		local ownedPill = frame(artFrame, { Size = UDim2.fromOffset(86, 24), Position = UDim2.new(1, -10, 0, 10), AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = Color3.fromRGB(26, 56, 36), Visible = false, ZIndex = 6 })
+		-- the emblem with what you get lying on it
+		local artFrame = frame(c, { Position = UDim2.fromOffset(20, 24), Size = UDim2.fromOffset(212, 212), BackgroundTransparency = 1, ZIndex = 3 })
+		local iconImg = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Image = gp.icon, ZIndex = 4, Parent = artFrame })
+		new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = iconImg })
+		local ownedPill = frame(artFrame, { Size = UDim2.fromOffset(86, 24), Position = UDim2.new(0.5, 0, 1, -6), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = Color3.fromRGB(26, 56, 36), Visible = false, ZIndex = 6 })
 		MenuKit.stroke(ownedPill, C.GREEN, 0.2)
 		text(ownedPill, "ACTIVE", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.GREEN, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 7 })
 
-		text(c, (gp.badge or gp.jp or "UPGRADE"):upper(), { font = GOT(Enum.FontWeight.Bold), size = 11, color = gp.accent, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(26, 248), z = 4 })
-		text(c, track(gp.name:upper()), { font = OSW(Enum.FontWeight.Bold), size = 26, color = C.BONE, sz = UDim2.fromOffset(300, 34), pos = UDim2.fromOffset(26, 266), z = 4 })
-		text(c, (gp.blurb or ""), { size = 14, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(300, 68), pos = UDim2.fromOffset(26, 306), z = 4 })
-		frame(c, { Size = UDim2.fromOffset(300, 1), Position = UDim2.fromOffset(26, 384), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.78, ZIndex = 4 })
-
+		text(c, (gp.badge or gp.jp or "PASS"):upper(), { font = GOT(Enum.FontWeight.Bold), size = 11, color = gp.accent, sz = UDim2.fromOffset(324, 16), pos = UDim2.fromOffset(256, 22), z = 4 })
+		text(c, track(gp.name:upper()), { font = OSW(Enum.FontWeight.Bold), size = 25, color = C.BONE, sz = UDim2.fromOffset(330, 34), pos = UDim2.fromOffset(256, 40), z = 4 })
+		text(c, (gp.blurb or ""), { size = 15, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(324, 42), pos = UDim2.fromOffset(256, 80), z = 4 })
+		frame(c, { Size = UDim2.fromOffset(324, 1), Position = UDim2.fromOffset(256, 130), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.78, ZIndex = 4 })
 		for bi, bullet in ipairs(gp.perks or {}) do
-			local by = 400 + (bi - 1) * 44
-			frame(c, { Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(28, by + 7), BackgroundColor3 = gp.accent, ZIndex = 4 })
-			text(c, bullet, { font = GOT(Enum.FontWeight.Medium), size = 14, color = C.BONE, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(284, 38), pos = UDim2.fromOffset(44, by), z = 4 })
+			local by = 146 + (bi - 1) * (#gp.perks > 3 and 43 or 56)
+			frame(c, { Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(257, by + 7), BackgroundColor3 = gp.accent, ZIndex = 4 })
+			text(c, bullet, { font = GOT(Enum.FontWeight.Medium), size = 15, color = C.BONE, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(306, 54), pos = UDim2.fromOffset(274, by), z = 4 })
 		end
 
-		local buyBtn = button(c, "R$ " .. tostring(gp.suggestedRobux), { primary = true, sz = UDim2.fromOffset(300, 54), pos = UDim2.fromOffset(26, 602), size = 20, z = 5 })
+		local buyBtn = button(c, "R$ " .. tostring(gp.suggestedRobux), { primary = true, sz = UDim2.fromOffset(212, 52), pos = UDim2.fromOffset(20, 254), size = 18, z = 5 })
 		buyBtn.Activated:Connect(function()
 			if player:GetAttribute(gp.attr) == true then return end
 			MenuKit.sound(MenuKit.SND.click, 0.3)
 			local info = passMetaCache[gp.id]
-			if info and info.IsForSale == false then
-				say(gp.name .. " is in preview (off-sale). Enable it in Creator Hub when ready!", C.AMBER)
+			if gp.id == 0 or (info and info.IsForSale == false) then
+				say(gp.name .. " is not for sale yet.", C.AMBER)
 				return
 			end
 			pcall(function() MarketplaceService:PromptGamePassPurchase(player, gp.id) end)
@@ -807,7 +825,7 @@ if okGP and GamepassConfig then
 	end
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(p, passId, wasPurchased)
 		if p == player and wasPurchased then
-			say("Requisition confirmed! Perks activated.", C.GREEN)
+			say("Thank you. The pass is active.", C.GREEN)
 			task.delay(0.5, function()
 				if isOpen then refreshShop(); refreshPlay() end
 			end)
@@ -823,7 +841,7 @@ local TRADERS = {
 	{ name = "HOSHI MART", jp = "\u{307B}\u{3057}\u{30DE}\u{30FC}\u{30C8}", who = "Supplies, buy and sell",
 	  text = "The konbini that never closed. The army fills its shelves; you pay in yen and sell back what you drag up the hill.",
 	  lines = { "Ammunition, herbs, injectors", "Sells back anything you bring", "Two machines on the market lane" }, open = "OpenVendingShop" },
-	{ name = "JGSDF ARMOURER", jp = "\u{6B66}\u{5668}\u{6574}\u{5099}", who = "Weapon tuning",
+	{ name = "SDF ARMOURER", jp = "\u{6B66}\u{5668}\u{6574}\u{5099}", who = "Weapon tuning",
 	  text = "A bench, a vice and a corporal who has rebuilt every rifle in the company twice. Yen and scrap buy you an edge.",
 	  lines = { "Damage, capacity, reload, rate of fire", "Bring the weapon and the scrap", "By the pharmacy, and in the shrine yard" }, open = "OpenGunsmith" },
 	{ name = "PURIFY SHRINE", jp = "\u{7953}\u{3044}\u{306E}\u{793E}", who = "OFUDA AND ONMY\u{014C}D\u{014C}",
@@ -859,7 +877,7 @@ local PEOPLE = {
 	{ "Capt. Arai", "2nd Company. Runs the convoy. Deployment." },
 	{ "Dr. Ishida", "Clinic doctor. Treats your wounds." },
 	{ "The Keeper", "Shrine keeper. Purification." },
-	{ "Cpl. Nakano", "JGSDF medic, by the market." },
+	{ "Cpl. Nakano", "SDF medic, by the market." },
 	{ "Kondo", "Hoshizora tunnel worker. Spare supplies." },
 }
 for i, p in ipairs(PEOPLE) do
@@ -873,55 +891,63 @@ end
 -- TASKS
 ---------------------------------------------------------------------------
 local TA = tabFrames.TASKS
+-- (ops 1) what there is to do: the story, the road, the war. Click one and read it on the right.
 local story = panel(TA, { Position = UDim2.fromOffset(40, 0), Size = UDim2.fromOffset(560, 800), ZIndex = 2 })
 frame(story, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-text(story, track("THE CAMPAIGN"), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(500, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
-text(story, "3-CHAPTER STORY · KESTREL 2 INSERTION · CLICK TO SELECT", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(510, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
-local taskChapterSel = 1
-local chCards = {} -- [1..3] -> { btn, stroke, stLbl, tagLbl }
-local STORY_ENTRIES = {
-	{ ch = 0, tag = "PROLOGUE", title = "The First Night", text = "23:41. The dead reach the relay gate, drawn by the generator. The ward goes dark." },
-	{ ch = 1, tag = "CHAPTER 01", title = PlaceConfig.CAMPAIGN_CHAPTERS[1].title, text = PlaceConfig.CAMPAIGN_CHAPTERS[1].blurb },
-	{ ch = 2, tag = "CHAPTER 02", title = PlaceConfig.CAMPAIGN_CHAPTERS[2].title, text = PlaceConfig.CAMPAIGN_CHAPTERS[2].blurb },
-	{ ch = 3, tag = "CHAPTER 03", title = PlaceConfig.CAMPAIGN_CHAPTERS[3].title, text = PlaceConfig.CAMPAIGN_CHAPTERS[3].blurb },
+text(story, track("WHAT TO DO"), { font = OSW(Enum.FontWeight.Medium), size = 24, sz = UDim2.fromOffset(500, 30), pos = UDim2.fromOffset(22, 18), z = 3 })
+local taskSel = "Campaign"
+local taskCards = {}
+local LAST = PlaceConfig.getChapter(1)
+local TASK_LIST = {
+	{ tag = "2 NOVEMBER, 23:41", title = "THE FIRST NIGHT", text = "The noise of a generator brought them to the arcade. Then the whole town went dark." },
+	{ key = "Campaign", tag = "STORY", title = LAST.title, text = "Light the arcade. Find the doctor's key. Follow the army's dig down to the well.", steps = LAST.steps },
+	{ key = "Endless", tag = "ENDLESS", title = "TOKOYO DEATH HIGHWAY", text = "360 kilometres to the capital. Nobody has come back.", steps = {
+		"Get in a truck. It seats four.",
+		"Find fuel and parts. No fuel, no drive.",
+		"Every 10 km there is a rest stop. It is safe there.",
+		"Press [P] at a rest stop to fly home with everything you carry.",
+		"The farther you get, the more your loot is worth.",
+		"The capital is 360 km away. Find out what is there.",
+	} },
+	{ key = "War", tag = "WAR", title = "BATTLE FOR YOMIKAWA", text = "The Pact wants the harbour and the well. The Coalition wants them back.", steps = {
+		"Pick a class. Your army gives you the gun and the uniform.",
+		"Hold the places. Every place and every kill gives points.",
+		"In an assault, take one place after the other, or hold them until the time runs out.",
+		"The dead attack both sides. So do worse things.",
+		"[P] changes your class. [U] and [I] call what your class can call.",
+		"Spells are sealed. You cannot lose your own things.",
+	} },
 }
 local refreshTasks -- forward
-for i, ent in ipairs(STORY_ENTRIES) do
-	local y = 84 + (i - 1) * 172
-	local isPlayable = ent.ch > 0
-	local c = new(isPlayable and "TextButton" or "Frame", {
-		Text = isPlayable and "" or nil,
-		AutoButtonColor = isPlayable and false or nil,
-		Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(528, 160),
-		BackgroundColor3 = C.PANEL, BackgroundTransparency = isPlayable and 0.26 or 0.45,
-		BorderSizePixel = 0, ZIndex = 3, Parent = story,
-	})
-	local st = MenuKit.stroke(c, isPlayable and C.AMBER or C.LINE, isPlayable and 0.45 or 0.8)
-	local tagLbl = text(c, track(ent.tag), { font = GOT(Enum.FontWeight.Bold), size = 12, color = isPlayable and C.AMBER or C.DIM, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(20, 16), z = 4 })
-	local stLbl = text(c, isPlayable and "OPEN" or "SEEN", { font = GOT(Enum.FontWeight.Bold), size = 12, color = isPlayable and C.AMBER or C.GREEN,
-		sz = UDim2.fromOffset(180, 16), pos = UDim2.fromOffset(508, 16), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
-	text(c, track(ent.title:upper()), { font = OSW(Enum.FontWeight.Bold), size = 28, color = C.BONE, sz = UDim2.fromOffset(490, 34), pos = UDim2.fromOffset(20, 36), z = 4 })
-	text(c, ent.text, { size = 14, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(488, 72), pos = UDim2.fromOffset(20, 74), z = 4 })
-	if isPlayable then
-		chCards[ent.ch] = { btn = c, stroke = st, stLbl = stLbl, tagLbl = tagLbl }
+for i, ent in ipairs(TASK_LIST) do
+	local open = ent.key ~= nil
+	local c = new(open and "TextButton" or "Frame", { Position = UDim2.fromOffset(16, 72 + (i - 1) * 178), Size = UDim2.fromOffset(528, 166), BackgroundColor3 = C.PANEL, BackgroundTransparency = open and 0.3 or 0.5, BorderSizePixel = 0, ZIndex = 3, Parent = story })
+	if open then c.Text, c.AutoButtonColor = "", false end
+	local st = MenuKit.stroke(c, C.LINE, 0.8)
+	text(c, track(ent.tag), { font = OSW(Enum.FontWeight.Medium), size = 17, color = open and C.AMBER or C.DIM, sz = UDim2.fromOffset(300, 22), pos = UDim2.fromOffset(20, 14), z = 4 })
+	local state = text(c, open and "" or track("SEEN"), { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.DIM, sz = UDim2.fromOffset(200, 22), pos = UDim2.fromOffset(508, 14), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
+	text(c, track(ent.title), { font = OSW(Enum.FontWeight.Bold), size = 29, sz = UDim2.fromOffset(492, 38), pos = UDim2.fromOffset(20, 38), z = 4 })
+	text(c, ent.text, { size = 18, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(488, 72), pos = UDim2.fromOffset(20, 84), z = 4 })
+	if open then
+		taskCards[ent.key] = { btn = c, stroke = st, state = state, ent = ent }
+		c.MouseEnter:Connect(function() MenuKit.sound(MenuKit.SND.hover, 0.14) end)
 		c.Activated:Connect(function()
 			MenuKit.sound(MenuKit.SND.click, 0.25)
-			taskChapterSel = ent.ch
-			selectedChapter = ent.ch
+			taskSel = ent.key
 			refreshTasks()
 		end)
 	end
 end
 local brief = panel(TA, { Position = UDim2.fromOffset(620, 0), Size = UDim2.fromOffset(720, 800), ZIndex = 2 })
 frame(brief, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-local briefHeader = text(brief, track("CHAPTER 01 · LAST LIGHT"), { font = OSW(Enum.FontWeight.Medium), size = 22, sz = UDim2.fromOffset(660, 28), pos = UDim2.fromOffset(22, 18), z = 3 })
-local briefSub = text(brief, "", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(670, 16), pos = UDim2.fromOffset(23, 48), z = 3 })
-local briefStepsBox = frame(brief, { Position = UDim2.fromOffset(0, 78), Size = UDim2.fromOffset(720, 620), BackgroundTransparency = 1, ZIndex = 3 })
-local campaignBtn = button(brief, "Deploy to Chapter 01", { primary = true, sz = UDim2.fromOffset(672, 64), pos = UDim2.fromOffset(24, 712), size = 22, z = 4 })
+local briefHeader = text(brief, "", { font = OSW(Enum.FontWeight.Medium), size = 24, sz = UDim2.fromOffset(660, 30), pos = UDim2.fromOffset(22, 18), z = 3 })
+local briefSub = text(brief, "", { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.AMBER, sz = UDim2.fromOffset(670, 22), pos = UDim2.fromOffset(23, 50), z = 3 })
+local briefStepsBox = frame(brief, { Position = UDim2.fromOffset(0, 88), Size = UDim2.fromOffset(720, 610), BackgroundTransparency = 1, ZIndex = 3 })
+local campaignBtn = button(brief, "Go", { primary = true, sz = UDim2.fromOffset(672, 64), pos = UDim2.fromOffset(24, 712), size = 22, z = 4 })
 campaignBtn.Activated:Connect(function()
-	selectedChapter = taskChapterSel
-	modeIndex = 2
+	modeIndex = table.find(MODES, taskSel) or 1
 	setTab("PLAY")
+	refreshPlay()
 end)
 local record = panel(TA, { Position = UDim2.fromOffset(1360, 0), Size = UDim2.fromOffset(520, 800), ZIndex = 2 })
 frame(record, { Size = UDim2.fromOffset(40, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
@@ -951,35 +977,29 @@ function refreshTasks()
 	local safes = player:GetAttribute("SafesOpened")
 	recRows["SAFES OPENED"].Text = tostring(type(safes) == "string" and safes ~= "" and #string.split(safes, ",") or 0)
 
-	for ci = 1, 3 do
-		local card = chCards[ci]
-		if card then
-			local done = player:GetAttribute("Campaign" .. ci .. "Done") == true
-			local sel = (ci == taskChapterSel)
-			card.stLbl.Text = done and "COMPLETED ✓" or "OPEN"
-			card.stLbl.TextColor3 = done and C.GREEN or C.AMBER
-			card.stroke.Color = sel and C.AMBER or C.LINE
-			card.stroke.Transparency = sel and 0.1 or 0.78
-			card.btn.BackgroundTransparency = sel and 0.14 or 0.34
-		end
+	-- (ops 1) the three things to do
+	local best = tonumber(player:GetAttribute("BestHighwayKm")) or 0
+	local done = player:GetAttribute(LAST.doneAttr) == true
+	for key, card in pairs(taskCards) do
+		local sel = key == taskSel
+		card.stroke.Color, card.stroke.Transparency, card.stroke.Thickness = sel and C.ACCENT or C.LINE, sel and 0 or 0.8, sel and 2 or 1
+		card.btn.BackgroundTransparency = sel and 0.12 or 0.34
+		card.state.Text = track(key == "Campaign" and (done and "FINISHED" or "OPEN") or key == "Endless" and best > 0 and ("BEST %.1f KM"):format(best) or "OPEN")
+		card.state.TextColor3 = (key == "Campaign" and done or key == "Endless" and best > 0) and C.AMBER or C.SOFT
 	end
-
-	local chDef = PlaceConfig.getChapter(taskChapterSel)
-	briefHeader.Text = track((chDef.tag .. " · " .. chDef.title):upper())
-	local doneCur = player:GetAttribute(chDef.doneAttr) == true
-	briefSub.Text = ("BOSS: %s   \u{00B7}   REWARD %s%s%s"):format(
-		chDef.boss, SYM, fmtYen(chDef.rewardYen),
-		doneCur and " (CLEARED)" or ("  +  " .. SYM .. fmtYen(chDef.firstClearBonus) .. " FIRST CLEAR"))
+	local ent = taskCards[taskSel].ent
+	briefHeader.Text = track(ent.title)
+	briefSub.Text = track(taskSel == "Campaign" and ("REWARD  %s%s"):format(SYM, fmtYen(LAST.rewardYen + (done and 0 or LAST.firstClearBonus))) or taskSel == "Endless" and "YOU KEEP WHAT YOU BRING HOME" or "UNION, DRAGON NATION  AGAINST  SAKURA, FEDERATION")
 	clear(briefStepsBox)
-	local stepGap = (#chDef.steps <= 6) and 82 or 66
-	for i, s in ipairs(chDef.steps) do
-		local y = 10 + (i - 1) * stepGap
-		local n = frame(briefStepsBox, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(24, y), BackgroundColor3 = C.PANEL, ZIndex = 4 })
+	local gap = #ent.steps > 7 and 60 or 78
+	for i, s in ipairs(ent.steps) do
+		local y = 6 + (i - 1) * gap
+		local n = frame(briefStepsBox, { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(24, y), BackgroundColor3 = C.PANEL, ZIndex = 4 })
 		MenuKit.stroke(n, C.AMBER, 0.55)
-		text(n, tostring(i), { font = OSW(Enum.FontWeight.Medium), size = 18, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 5 })
-		text(briefStepsBox, s, { font = GOT(Enum.FontWeight.Medium), size = 17, color = C.SOFT, wrap = true, sz = UDim2.fromOffset(620, 44), pos = UDim2.fromOffset(76, y - 2), z = 4 })
+		text(n, tostring(i), { font = OSW(Enum.FontWeight.Medium), size = 19, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 5 })
+		text(briefStepsBox, s, { size = 20, color = C.SOFT, wrap = true, sz = UDim2.fromOffset(610, 50), pos = UDim2.fromOffset(80, y - 6), z = 4 })
 	end
-	campaignBtn.Text = "\u{2191}  " .. track(("DEPLOY TO " .. chDef.title):upper())
+	campaignBtn.Text = track(taskSel == "Campaign" and "PLAY THE STORY" or taskSel == "Endless" and "TAKE THE ROAD" or "JOIN THE WAR")
 end
 
 ---------------------------------------------------------------------------
@@ -1225,6 +1245,7 @@ function setTab(name)
 		tween(old.bar, 0.15, { Size = UDim2.new(0, 0, 0, 3) })
 		tabFrames[current].Visible = false
 		if current == "ARMORY" and armoryCtrl then armoryCtrl.setVisible(false) end
+		if current == "CLASS" and _G.DutyRosterEmbed then _G.DutyRosterEmbed(nil) end
 		if current == "CASES" and lootboxCtrl then lootboxCtrl.onHide() end
 	end
 	current = name
@@ -1232,8 +1253,9 @@ function setTab(name)
 	local t = tabButtons[name]
 	tween(t.b, 0.15, { TextColor3 = C.BONE })
 	tween(t.bar, 0.25, { Size = UDim2.new(1, 0, 0, 3) }, Enum.EasingStyle.Quart)
-	tween(veil, 0.3, { BackgroundTransparency = name == "PLAY" and 0.5 or 0.38 })
+	tween(veil, 0.3, { BackgroundTransparency = name == "PLAY" and 0.5 or name == "CLASS" and 0.12 or 0.38 })
 	setHints(name == "PLAY" and { { "A/D", "Where" }, { "Enter", "Deploy" }, { "F1", "Settings", function() if _G.OpenSettings then _G.OpenSettings(function() end) end end } }
+		or name == "CLASS" and { { "A/D", "Nation" }, { "1-7", "Class" }, { "F", "Uniform on / off" } }
 		or { { "F1", "Settings", function() if _G.OpenSettings then _G.OpenSettings(function() end) end end } })
 	local f = tabFrames[name]
 	f.Visible = true
@@ -1244,6 +1266,7 @@ function setTab(name)
 		if stashRequest then stashRequest:FireServer({ action = "refresh" }) end
 	end
 	if name == "ARMORY" and armoryCtrl then armoryCtrl.setVisible(true) end
+	if name == "CLASS" and _G.DutyRosterEmbed then _G.DutyRosterEmbed(f) end
 	if REFRESH[name] then REFRESH[name]() end
 	MenuKit.sound(MenuKit.SND.click, 0.22)
 end
@@ -1333,11 +1356,6 @@ local function openHub(tab)
 	topBar.Position = UDim2.fromOffset(0, -20)
 	tween(topBar, 0.45, { Position = UDim2.fromOffset(0, 0) }, Enum.EasingStyle.Quint)
 	updateTabs()
-	-- the story opens on the first chapter you haven't finished
-	for ci = 1, 3 do
-		selectedChapter = ci
-		if player:GetAttribute("Campaign" .. ci .. "Done") ~= true then break end
-	end
 	stashRequest:FireServer({ action = "refresh" })
 	local want = tab or "PLAY" -- [P] always opens on the same page
 	current = nil
@@ -1367,6 +1385,7 @@ function closeHub()
 	_G.HUB_OPEN = false
 	_G.HUB_TAB = nil
 	if armoryCtrl then armoryCtrl.setVisible(false) end
+	if _G.DutyRosterEmbed then _G.DutyRosterEmbed(nil) end
 	if lootboxCtrl then lootboxCtrl.onHide() end
 	task.defer(function()
 		if not isOpen then ProximityPromptService.Enabled = true end
@@ -1463,6 +1482,7 @@ UIS.InputBegan:Connect(function(input, processed)
 		local k = input.KeyCode
 		if k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA then deploy()
 		elseif k == Enum.KeyCode.G or k == Enum.KeyCode.ButtonX then fillKit()
+		elseif k == Enum.KeyCode.C then setTab("CLASS")
 		elseif k == Enum.KeyCode.A or k == Enum.KeyCode.D or k == Enum.KeyCode.Left or k == Enum.KeyCode.Right or k == Enum.KeyCode.DPadLeft or k == Enum.KeyCode.DPadRight then
 			MenuKit.sound(MenuKit.SND.click, 0.22)
 			modeIndex = modeIndex % #MODES + 1
@@ -1548,3 +1568,11 @@ task.spawn(function()
 	local lgr = Remotes:WaitForChild("LobbyGuiReady", 10)
 	if lgr then lgr:FireServer() end
 end)
+
+-- (ui 2) Dec 24 2026: plain words, one look
+
+-- (store 1) Dec 24 2026: new passes, emblems
+
+-- (titles 1) Dec 24 2026: titles in the chat
+
+-- (class tab 1) Dec 25 2026

@@ -115,214 +115,10 @@ local function portraitFrame(parent, x, y, w, h)
 	return { bg = bg, glow = glow, vp = vp, shade = shade, lock = lock, tag = tag }
 end
 
----------------------------------------------------------------------------- DUTY ROSTER
-local roster = shell("DutyRoster", "DUTY ROSTER", "3rd Platoon, Shimokawa forward base. Serve in a class, specialise as you rise in rank - change it here between raids.")
-roster.footer.Text = "[Up / Down] Class     [Left / Right] Role     [Enter] Assign     [Backspace] Leave"
-local N = 4 -- cards per class: the base class + three specialisations
-local classSel, cardSel = 1, 1
+-- (Dec 25 2026) the Duty Roster is NationRoster now
 local busy = false
-local tabs, cards = {}, {}
-local stops = {}
-
-local function clearStages()
-	for _, stop in ipairs(stops) do pcall(stop) end
-	stops = {}
-end
-
--- class tabs
-for i, cid in ipairs(R.CLASS_ORDER) do
-	local cd = R.CLASSES[cid]
-	local b = MenuKit.button(roster.root, cd.name .. "   " .. cd.jp, { font = MenuKit.oswald(), size = 24, bgT = 1, sz = UDim2.fromOffset(320, 46),
-		pos = UDim2.fromOffset(150 + (i - 1) * 340, 158), z = 3 })
-	b.TextXAlignment = Enum.TextXAlignment.Left
-	local bar = frame(b, { Size = UDim2.new(1, 0, 0, 3), Position = UDim2.new(0, 0, 1, -3), BackgroundColor3 = cd.color, ZIndex = 4 })
-	local dot = text(b, "\u{25CF} ASSIGNED", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 11, color = cd.color, sz = UDim2.fromOffset(120, 14),
-		pos = UDim2.new(1, -4, 0, 2), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
-	tabs[i] = { btn = b, bar = bar, dot = dot, id = cid }
-end
-frame(roster.root, { Size = UDim2.fromOffset(1620, 1), Position = UDim2.fromOffset(150, 205), BackgroundColor3 = C.LINE, BackgroundTransparency = 0.6, ZIndex = 3 })
-
--- the class banner
-local banner = frame(roster.root, { Size = UDim2.fromOffset(1620, 84), Position = UDim2.fromOffset(150, 216), BackgroundColor3 = C.INK,
-	BackgroundTransparency = 0.35, ZIndex = 2 })
-MenuKit.stroke(banner, C.LINE, 0.65)
-local bannerBar = frame(banner, { Size = UDim2.new(0, 5, 1, -20), Position = UDim2.fromOffset(10, 10), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-local bannerName = text(banner, "", { font = MenuKit.oswald(), size = 26, sz = UDim2.fromOffset(500, 32), pos = UDim2.fromOffset(28, 8), z = 3 })
-local bannerBlurb = text(banner, "", { size = 15, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(880, 40),
-	pos = UDim2.fromOffset(28, 42), z = 3 })
-text(banner, "CLASS PERKS  \u{00B7}  EVERY ROLE IN THE CLASS", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 11, color = C.DIM,
-	sz = UDim2.fromOffset(600, 14), pos = UDim2.fromOffset(960, 12), z = 3 })
-local bannerPerks = text(banner, "", { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 15, color = C.BONE, wrap = true,
-	y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(640, 54), pos = UDim2.fromOffset(960, 30), z = 3 })
-
-local assign
-local CW, GAP = 390, 20
-local function buildCard(i)
-	local card = MenuKit.button(roster.root, "", { bg = C.PANEL, bgT = 0.3, sz = UDim2.fromOffset(CW, 648),
-		pos = UDim2.fromOffset(150 + (i - 1) * (CW + GAP), 314), z = 2 })
-	local st = MenuKit.stroke(card, C.BONE, 0.85)
-	local pt = portraitFrame(card, 12, 12, CW - 24, 300)
-	local bar = frame(card, { Size = UDim2.fromOffset(4, 296), Position = UDim2.fromOffset(12, 326), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-	local name = text(card, "", { font = MenuKit.oswald(), size = 28, sz = UDim2.fromOffset(250, 36), pos = UDim2.fromOffset(26, 322), z = 3 })
-	local jp = text(card, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 19, sz = UDim2.fromOffset(120, 36),
-		pos = UDim2.fromOffset(CW - 14, 322), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
-	local kind = text(card, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(CW - 40, 14),
-		pos = UDim2.fromOffset(26, 358), z = 3 })
-	local blurb = text(card, "", { size = 14, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(CW - 40, 58),
-		pos = UDim2.fromOffset(26, 380), z = 3 })
-	local perksTitle = text(card, "PERKS", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(300, 14),
-		pos = UDim2.fromOffset(26, 444), z = 3 })
-	local perks = frame(card, { Size = UDim2.fromOffset(CW - 40, 92), Position = UDim2.fromOffset(26, 462), BackgroundTransparency = 1, ZIndex = 3 })
-	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = perks })
-	text(card, "SHOUT WHEEL  [V]", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(200, 14),
-		pos = UDim2.fromOffset(26, 556), z = 3 })
-	local chips = frame(card, { Size = UDim2.fromOffset(CW - 40, 26), Position = UDim2.fromOffset(26, 572), BackgroundTransparency = 1, ZIndex = 3 })
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = chips })
-	local btn = MenuKit.button(card, "ASSIGN", { font = MenuKit.oswald(), size = 20, bg = Color3.fromRGB(44, 46, 50), sz = UDim2.fromOffset(CW - 40, 36),
-		pos = UDim2.fromOffset(26, 604), z = 3 })
-	local bst = MenuKit.stroke(btn, C.BONE, 0.3)
-	local c = { card = card, stroke = st, pt = pt, bar = bar, name = name, jp = jp, kind = kind, blurb = blurb, perksTitle = perksTitle,
-		perks = perks, chips = chips, btn = btn, bstroke = bst }
-	card.MouseEnter:Connect(function() if cardSel ~= i then cardSel = i MenuKit.sound(MenuKit.SND.hover, 0.12) if current then current.refresh() end end end)
-	card.Activated:Connect(function() cardSel = i if current then current.refresh() end end)
-	btn.Activated:Connect(function() cardSel = i assign() end)
-	return c
-end
-for i = 1, N do cards[i] = buildCard(i) end
-
-local function classRoles(cid)
-	local cd = R.CLASSES[cid]
-	local list = { cd.base }
-	for _, id in ipairs(cd.roles) do table.insert(list, id) end
-	return list
-end
-
--- fill the four cards with the selected class: its base role, then its specialisations
-local shownClass
-local function showClass()
-	local cid = R.CLASS_ORDER[classSel]
-	local cd = R.CLASSES[cid]
-	bannerName.Text = cd.name .. "  " .. cd.jp
-	bannerName.TextColor3 = cd.color
-	bannerBar.BackgroundColor3 = cd.color
-	bannerBlurb.Text = cd.blurb
-	local lines = {}
-	for _, pk in ipairs(cd.perks) do table.insert(lines, "\u{2022}  " .. pk) end
-	bannerPerks.Text = table.concat(lines, "\n")
-	for i, id in ipairs(classRoles(cid)) do
-		local c = cards[i]
-		local def = R.ROLES[id]
-		c.id, c.def = id, def
-		c.name.Text = def.name
-		c.jp.Text = def.jp
-		c.jp.TextColor3 = def.color
-		c.bar.BackgroundColor3 = def.color
-		c.pt.glow.BackgroundColor3 = def.color
-		c.blurb.Text = def.blurb
-		c.kind.Text = def.base and "BASE CLASS  \u{00B7}  OPEN TO EVERY SURVIVOR" or ("SPECIALISATION  \u{00B7}  SURVIVOR RANK %d"):format(def.rank or 1)
-		c.kind.TextColor3 = def.base and C.DIM or def.color
-		c.pt.tag.Text = def.base and "BASE CLASS" or ("SPECIALISATION " .. (i - 1))
-		-- a base class has the class perks only; a specialisation adds its own
-		local list = def.base and cd.perks or def.perks
-		c.perksTitle.Text = def.base and "PERKS  \u{00B7}  THE CLASS PERKS" or "PERKS  \u{00B7}  ON TOP OF THE CLASS PERKS"
-		for _, ch in ipairs(c.perks:GetChildren()) do if ch:IsA("TextLabel") then ch:Destroy() end end
-		for k, perk in ipairs(list) do
-			local neg = string.find(perk, "-%d") ~= nil
-			local l = text(c.perks, "\u{2022}  " .. perk, { font = MenuKit.gotham(Enum.FontWeight.Medium), size = 14, color = neg and C.DIM or C.BONE,
-				wrap = true, z = 3 })
-			l.AutomaticSize = Enum.AutomaticSize.Y
-			l.Size = UDim2.new(1, 0, 0, 0)
-			l.LayoutOrder = k
-		end
-		for _, ch in ipairs(c.chips:GetChildren()) do if ch:IsA("Frame") then ch:Destroy() end end
-		if #def.actions == 0 then
-			chip(c.chips, "Shouts only - specialise for a role action", C.DIM, true)
-		else
-			for _, a in ipairs(def.actions) do chip(c.chips, R.ACTIONS[a].label, def.color) end
-		end
-	end
-	if shownClass ~= cid and current and current.key == "roster" then
-		clearStages()
-		for _, c in ipairs(cards) do
-			task.spawn(function()
-				local ok, stop = pcall(Portraits.stage, c.pt.vp, c.id)
-				if ok and stop then table.insert(stops, stop) end
-			end)
-		end
-	end
-	shownClass = cid
-end
-
-local function refreshRoster()
-	local mine = myRole()
-	local md = R.ROLES[mine]
-	local mc = R.classOf(mine)
-	roster.big.Text = "ASSIGNED: " .. (md and md.base and md.name or ((mc and (mc.name .. " \u{00B7} ") or "") .. (md and md.name or "-")))
-	roster.big.TextColor3 = md and md.color or C.AMBER
-	roster.small.Text = ("SURVIVOR RANK %d  \u{00B7}  %s"):format(rank(), player:GetAttribute("RankTitle") or P.title(rank()))
-	for i, t in ipairs(tabs) do
-		local on = i == classSel
-		t.btn.TextColor3 = on and C.BONE or C.DIM
-		t.bar.Visible = on
-		t.dot.Visible = md ~= nil and md.class == t.id
-	end
-	for i, c in ipairs(cards) do
-		if c.def then
-			local locked = not R.unlocked(c.id, rank(), player:GetAttribute("ClassesUnlocked") == true)
-			local isMine = c.id == mine
-			c.stroke.Color = (i == cardSel) and C.AMBER or (isMine and c.def.color or C.BONE)
-			c.stroke.Transparency = (i == cardSel) and 0 or (isMine and 0.2 or 0.85)
-			c.stroke.Thickness = (i == cardSel or isMine) and 2 or 1
-			c.card.BackgroundTransparency = (i == cardSel) and 0.15 or 0.3
-			c.pt.lock.Text = locked and ("LOCKED  \u{00B7}  SURVIVOR RANK %d"):format(c.def.rank) or ""
-			c.pt.shade.BackgroundTransparency = locked and 0.45 or 1
-			if locked then
-				c.btn.Text = ("REACH SURVIVOR RANK %d"):format(c.def.rank)
-				c.btn.TextColor3 = C.RED
-				c.bstroke.Transparency = 0.8
-			elseif isMine then
-				c.btn.Text = "ASSIGNED"
-				c.btn.TextColor3 = C.AMBER
-				c.bstroke.Transparency = 0.8
-			else
-				c.btn.Text = "ASSIGN"
-				c.btn.TextColor3 = C.BONE
-				c.bstroke.Transparency = 0.3
-			end
-		end
-	end
-end
-
-local function setClass(i)
-	classSel = (i - 1) % #R.CLASS_ORDER + 1
-	MenuKit.sound(MenuKit.SND.click, 0.25)
-	showClass()
-	refreshRoster()
-end
-for i, t in ipairs(tabs) do t.btn.Activated:Connect(function() if classSel ~= i then cardSel = 1 setClass(i) end end) end
-
-assign = function()
-	local c = cards[cardSel]
-	if busy or not c or not c.def or not request then return end
-	if c.id == myRole() then setStatus(roster, ("You already serve as %s."):format(c.def.name), C.DIM) return end
-	busy = true
-	local okCall, ok, res = pcall(function() return request:InvokeServer("role", c.id) end)
-	busy = false
-	if okCall and ok then
-		MenuKit.sound(MenuKit.SND.craft, 0.45)
-		local cd = R.classOf(c.id)
-		local label = c.def.base and c.def.name or ((cd and (cd.name .. " \u{00B7} ") or "") .. c.def.name)
-		setStatus(roster, ("Assigned: %s. The duty sergeant pins your name under it."):format(label), C.GREEN)
-	else
-		MenuKit.sound(MenuKit.SND.click, 0.3, 0.6)
-		setStatus(roster, okCall and tostring(res) or "The roster won't take your name right now.", C.RED)
-	end
-	refreshRoster()
-end
-roster.close.Activated:Connect(closePanel)
-
 ---------------------------------------------------------------------------- DAILY RATION
-local ration = shell("DailyRation", "DAILY RATION  \u{00B7}  \u{914D}\u{7D66}", "One draw a day from the JGSDF ration post. Keep the streak going - miss a day and the ladder starts again at day 1.")
+local ration = shell("DailyRation", "DAILY RATION  \u{00B7}  \u{914D}\u{7D66}", "One draw a day from the SDF ration post. Keep the streak going - miss a day and the ladder starts again at day 1.")
 ration.footer.Text = "[Enter] Draw     [Backspace] Leave"
 local tiles = {}
 for d, rw in ipairs(R.RATION) do
@@ -405,24 +201,10 @@ drawBtn.Activated:Connect(draw)
 ration.close.Activated:Connect(closePanel)
 
 ---------------------------------------------------------------------------- input
-local function openRoster(part)
-	local mine = myRole()
-	local md = R.ROLES[mine]
-	classSel = table.find(R.CLASS_ORDER, md and md.class or "Soldier") or 1
-	cardSel = table.find(classRoles(R.CLASS_ORDER[classSel]), mine) or 1
-	shownClass = nil
-	if openPanel("DutyRoster", roster, part, refreshRoster, "roster", function() clearStages() shownClass = nil end) then
-		showClass()
-		refreshRoster()
-	end
-end
 local function openRation(part) openPanel("DailyRation", ration, part, refreshRation, "ration") end
-_G.OpenDutyRoster = function() openRoster(nil) end
 _G.OpenDailyRation = function() openRation(nil) end
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
-	if prompt:GetAttribute("RosterBoard") == true then
-		openRoster(prompt.Parent)
-	elseif prompt:GetAttribute("RationPost") == true then
+	if prompt:GetAttribute("RationPost") == true then
 		openRation(prompt.Parent)
 	end
 end)
@@ -433,21 +215,7 @@ UIS.InputBegan:Connect(function(input)
 	if k == Enum.KeyCode.Backspace or k == Enum.KeyCode.Escape or k == Enum.KeyCode.ButtonB then
 		closePanel()
 	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.KeypadEnter or k == Enum.KeyCode.ButtonA then
-		if current.key == "roster" then assign() else draw() end
-	elseif current.key == "roster" then
-		if k == Enum.KeyCode.Right or k == Enum.KeyCode.D or k == Enum.KeyCode.DPadRight then
-			cardSel = cardSel % N + 1
-			MenuKit.sound(MenuKit.SND.hover, 0.15)
-			refreshRoster()
-		elseif k == Enum.KeyCode.Left or k == Enum.KeyCode.A or k == Enum.KeyCode.DPadLeft then
-			cardSel = (cardSel - 2) % N + 1
-			MenuKit.sound(MenuKit.SND.hover, 0.15)
-			refreshRoster()
-		elseif k == Enum.KeyCode.Down or k == Enum.KeyCode.S or k == Enum.KeyCode.DPadDown or k == Enum.KeyCode.ButtonR1 then
-			setClass(classSel + 1)
-		elseif k == Enum.KeyCode.Up or k == Enum.KeyCode.W or k == Enum.KeyCode.DPadUp or k == Enum.KeyCode.ButtonL1 then
-			setClass(classSel - 1)
-		end
+		draw()
 	end
 end)
 
@@ -466,3 +234,5 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 local died = HG.Remotes:FindFirstChild("PlayerDied")
 if died then died.OnClientEvent:Connect(closePanel) end
+
+-- (nations 1) Dec 25 2026

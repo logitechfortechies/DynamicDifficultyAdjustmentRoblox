@@ -31,149 +31,33 @@ local frame, text, new, tween = MenuKit.frame, MenuKit.text, MenuKit.new, MenuKi
 local function now() return workspace:GetServerTimeNow() end
 
 ---------------------------------------------------------------------------- the wheel
-local gui, root, scale = MenuKit.screen("ShoutWheel", 45)
-local CX, CY = 960, 560
-local OUTER_R, INNER_R = 300, 178
-local veil = frame(gui, { Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.55, ZIndex = 1 })
-
-local hub = frame(root, { Name = "Hub", Size = UDim2.fromOffset(196, 196), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, CY),
-	BackgroundColor3 = C.INK, BackgroundTransparency = 0.25, ZIndex = 2 })
-MenuKit.corner(hub)
-MenuKit.stroke(hub, C.LINE, 0.6)
-local hubTitle = text(hub, "SHOUTS", { font = MenuKit.oswald(), size = 30, sz = UDim2.new(1, -30, 0, 40), pos = UDim2.new(0.5, 0, 0.5, -26),
-	anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, z = 3 })
-local hubDesc = text(hub, "", { size = 14, color = C.DIM, wrap = true, sz = UDim2.new(1, -44, 0, 52), pos = UDim2.new(0.5, 0, 0.5, 22),
-	anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, y = Enum.TextYAlignment.Top, z = 3 })
-local footer = text(root, "MOVE ONTO A CHOICE  ·  RELEASE TO USE  ·  RELEASE IN THE CENTRE TO CANCEL", { font = MenuKit.gotham(Enum.FontWeight.Bold),
-	size = 14, color = C.DIM, sz = UDim2.fromOffset(900, 20), pos = UDim2.fromOffset(CX, CY + OUTER_R + 90), anchor = Vector2.new(0.5, 0.5),
-	x = Enum.TextXAlignment.Center, z = 3 })
-
-local function slot(parent, label, w, h)
-	local f = frame(parent, { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = C.PANEL,
-		BackgroundTransparency = 0.2, ZIndex = 3 })
-	local st = MenuKit.stroke(f, C.LINE, 0.6)
-	local fill = frame(f, { Name = "Cooldown", Size = UDim2.fromScale(1, 0), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1),
-		BackgroundColor3 = C.FAINT, BackgroundTransparency = 0.25, ZIndex = 3, Visible = false })
-	local t = text(f, label, { font = MenuKit.oswald(), size = 22, sz = UDim2.new(1, -16, 1, 0), pos = UDim2.fromOffset(8, 0),
-		x = Enum.TextXAlignment.Center, z = 4 })
-	return { frame = f, stroke = st, label = t, fill = fill }
-end
-
-local outer = {}
-for i, s in ipairs(R.SHOUTS) do
-	local a = (i - 1) / #R.SHOUTS * math.pi * 2
-	local sl = slot(root, s.label, 178, 58)
-	sl.frame.Position = UDim2.fromOffset(CX + math.sin(a) * OUTER_R, CY - math.cos(a) * OUTER_R)
-	sl.angle = a
-	sl.def = s
-	if s.color then frame(sl.frame, { Size = UDim2.new(0, 4, 1, -16), Position = UDim2.fromOffset(6, 8), BackgroundColor3 = s.color, ZIndex = 4 }) end
-	outer[i] = sl
-end
-
-local inner = {}
-local innerRole
-local function buildInner()
-	for _, sl in ipairs(inner) do sl.frame:Destroy() end
-	inner = {}
-	innerRole = player:GetAttribute("Role")
-	local role = R.ROLES[innerRole or ""]
-	if not role then return end
-	local n = #role.actions
-	for i, id in ipairs(role.actions) do
-		local def = R.ACTIONS[id]
-		-- spread the actions across the lower half of the inner ring
-		local a = math.pi + (i - (n + 1) / 2) * 0.95
-		local sl = slot(root, def.label, 150, 50)
-		sl.frame.Position = UDim2.fromOffset(CX + math.sin(a) * INNER_R * 1.2, CY - math.cos(a) * INNER_R)
-		sl.angle = a
-		sl.id = id
-		sl.def = def
-		sl.label.TextColor3 = role.color
-		sl.label.TextSize = 20
-		inner[i] = sl
+-- (Dec 25 2026) drawn by WheelKit, the same ring as the weapon wheel. The tools of your class have their own keys now (ClassClient, U and I).
+local WheelKit = require(Modules:WaitForChild("WheelKit"))
+local PICTURE = { FollowMe = 1, Salute = 2, Point = 3, Cheer = 4, Help = 5, Wave = 6, Thanks = 7, Hold = 8, HoldFire = 10, FallBack = 11, Ride = 12 }
+local NOTE = { FollowMe = "Soldiers close by come with you.", Salute = "For the ones who earned it.", Point = "Shoot that one, or go and look there.", Cheer = "Everybody near hears it.", Help = "A medic comes, the others cover you.", Wave = "Everybody near hears it.", Thanks = "Everybody near hears it.", Hold = "Whoever is with you stays here.", HoldFire = "No shots until something comes for you. Say it again to lift it.", FallBack = "Everybody back to you.", Ride = "Into the vehicle next to you." }
+local wheel = WheelKit.new("ShoutWheel", 45, { kicker = "SIGNAL" })
+do
+	local list = {}
+	for i, s in ipairs(R.SHOUTS) do
+		list[i] = { name = s.label, sub = s.say and ("\u{201C}" .. s.say .. "\u{201D}") or "", note = NOTE[s.id], shout = s,
+			draw = function(holder, big) if PICTURE[s.id] then WheelKit.gesture(holder, PICTURE[s.id], s.id == "Help" and C.RED or C.BONE) end end }
 	end
+	wheel.set(list)
 end
-
-local open_, hovered = false, nil
-local function setHover(sl)
-	if hovered == sl then return end
-	if hovered then
-		hovered.stroke.Color = C.LINE
-		hovered.stroke.Transparency = 0.6
-		hovered.frame.BackgroundTransparency = 0.2
-	end
-	hovered = sl
-	if sl then
-		sl.stroke.Color = C.AMBER
-		sl.stroke.Transparency = 0
-		sl.frame.BackgroundTransparency = 0.05
-		MenuKit.sound(MenuKit.SND.hover, 0.12)
-		if sl.id then
-			local ready = (player:GetAttribute("RoleCD_" .. sl.id) or 0) - now()
-			hubTitle.Text = sl.def.label
-			local wardOnly = sl.def.ward and player:GetAttribute("InGame") ~= true
-			hubDesc.Text = wardOnly and "Only in the ward." or (ready > 0 and ("Ready in %ds"):format(math.ceil(ready)) or sl.def.text)
-			hubDesc.TextColor3 = (wardOnly or ready > 0) and C.RED or C.SOFT
-		else
-			hubTitle.Text = sl.def.label
-			hubDesc.Text = sl.def.say and ("\"" .. sl.def.say .. "\"") or "Gesture"
-			hubDesc.TextColor3 = C.SOFT
-		end
-	else
-		hubTitle.Text = "SHOUTS"
-		local role = R.ROLES[player:GetAttribute("Role") or ""]
-		hubDesc.Text = role and role.name or ""
-		hubDesc.TextColor3 = role and role.color or C.DIM
-	end
-end
-
-local function angleDiff(a, b)
-	local d = (a - b) % (math.pi * 2)
-	if d > math.pi then d -= math.pi * 2 end
-	return math.abs(d)
-end
-
-local function pick()
-	local m = UIS:GetMouseLocation()
-	local v = workspace.CurrentCamera.ViewportSize
-	local s = scale.Scale > 0 and scale.Scale or 1
-	local dx, dy = (m.X - v.X / 2) / s, (m.Y - v.Y / 2) / s - (CY - 540)
-	local dist = math.sqrt(dx * dx + dy * dy)
-	if dist < 60 then return nil end
-	local a = math.atan2(dx, -dy)
-	local list = (dist < (INNER_R + OUTER_R) / 2 and #inner > 0) and inner or outer
-	local best, bd
-	for _, sl in ipairs(list) do
-		local d = angleDiff(a, sl.angle)
-		if not bd or d < bd then best, bd = sl, d end
-	end
-	return best
-end
-
+local open_ = false
 local function canOpen()
 	if _G.MENU_OPEN or MenuKit.hasFocus() then return false end
 	if player:GetAttribute("Boarded") == true then return false end
 	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	return h ~= nil and h.Health > 0
 end
-
 local function openWheel()
 	if open_ or not canOpen() then return end
 	open_ = true
-	if innerRole ~= player:GetAttribute("Role") or #inner == 0 then buildInner() end
-	setHover(nil)
 	MenuKit.pushFocus("ShoutWheel")
-	gui.Enabled = true
-	veil.BackgroundTransparency = 1
-	tween(veil, 0.15, { BackgroundTransparency = 0.55 })
-	for _, sl in ipairs(outer) do
-		local target = sl.frame.Position
-		sl.frame.Position = UDim2.fromOffset(CX + (target.X.Offset - CX) * 0.8, CY + (target.Y.Offset - CY) * 0.8)
-		tween(sl.frame, 0.16, { Position = target }, Enum.EasingStyle.Quint)
-	end
-	MenuKit.sound(MenuKit.SND.click, 0.2, 1.2)
+	wheel.idle = "Tell your squad something."
+	wheel.show({ { Keybinds.label("Shouts"), "Let go to use it" }, { "Middle", "Cancel" } })
 end
-
 local function aimPoint()
 	local cam = workspace.CurrentCamera
 	local rp = RaycastParams.new()
@@ -183,44 +67,26 @@ local function aimPoint()
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * 400, rp)
 	return hit and hit.Position or (ray.Origin + ray.Direction * 120)
 end
-
 local function closeWheel(use)
 	if not open_ then return end
 	open_ = false
-	local sl = use and pick() or nil
-	gui.Enabled = false
+	local e = use and wheel.pick() or nil
+	wheel.hide()
 	MenuKit.popFocus("ShoutWheel")
-	setHover(nil)
-	if not sl then return end
-	if sl.id then
-		shoutRemote:FireServer("action", sl.id, aimPoint())
-	else
-		shoutRemote:FireServer("shout", sl.def.id, aimPoint())
-	end
+	if e then shoutRemote:FireServer("shout", e.shout.id, aimPoint()) end
 end
-
-local function isWheelKey(input)
-	return Keybinds.is(input, "Shouts")
-end
+local function isWheelKey(input) return Keybinds.is(input, "Shouts") end
 UIS.InputBegan:Connect(function(input, gp)
 	if isWheelKey(input) and not (gp and input.KeyCode ~= Enum.KeyCode.DPadDown) then openWheel() end
 end)
 UIS.InputEnded:Connect(function(input)
 	if isWheelKey(input) then closeWheel(true) end
 end)
-
 RunService.RenderStepped:Connect(function()
 	if not open_ then return end
 	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not h or h.Health <= 0 or player:GetAttribute("Boarded") == true or _G.MENU_OPEN then closeWheel(false) return end
-	setHover(pick())
-	for _, sl in ipairs(inner) do
-		local ready = (player:GetAttribute("RoleCD_" .. sl.id) or 0) - now()
-		local wardOnly = sl.def.ward and player:GetAttribute("InGame") ~= true
-		sl.fill.Visible = ready > 0
-		if ready > 0 then sl.fill.Size = UDim2.fromScale(1, math.clamp(ready / sl.def.cd, 0, 1)) end
-		sl.label.TextTransparency = (wardOnly or ready > 0) and 0.5 or 0
-	end
+	wheel.hover(wheel.pick())
 end)
 
 ---------------------------------------------------------------------------- what everyone sees
@@ -364,7 +230,7 @@ end)
 
 ---------------------------------------------------------------------------- RALLIED
 local pill = frame(fxGui, { Name = "Rallied", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 30), AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 92), BackgroundColor3 = C.INK, BackgroundTransparency = 0.2, Visible = false })
+	Position = UDim2.new(0.5, 0, 0, 176), BackgroundColor3 = C.INK, BackgroundTransparency = 0.2, Visible = false })
 MenuKit.stroke(pill, C.AMBER, 0.1)
 new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14), Parent = pill })
 local pillText = text(pill, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 18, color = C.AMBER, sz = UDim2.fromOffset(0, 30),
@@ -386,3 +252,9 @@ player:GetAttributeChangedSignal("RallyUntil"):Connect(function()
 		tween(pill, 0.3, { Size = UDim2.fromOffset(0, 30) })
 	end
 end)
+
+-- (pill 1) Dec 25 2026
+
+-- (wheel 1) Dec 25 2026
+
+-- (calls 1) Dec 25 2026

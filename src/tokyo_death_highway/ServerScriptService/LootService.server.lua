@@ -44,16 +44,16 @@ local TABLES = {
 		{ "GreenHerb", 50, 1, 1 }, { "HealthInjector", 25, 1, 1 }, { "GunPowder", 10, 1, 2 }, { "Scrap", 10, 1, 2 },
 	} },
 	Weapon = { rolls = { 1, 1 }, label = "Munitions Case", bonusAmmo = true, entries = {
-		{ "Handgun", 18, 1, 1 }, { "USP", 14, 1, 1 }, { "Shotgun", 18, 1, 1 }, { "M4", 12, 1, 1 },
+		{ "Handgun", 18, 1, 1 }, { "USP", 14, 1, 1 }, { "Shotgun", 18, 1, 1 }, { "M4", 12, 1, 1 }, { "Type20", 9, 1, 1 }, { "AK12", 4, 1, 1 }, { "PP19", 5, 1, 1 }, { "SVD", 2, 1, 1 }, { "QBZ191", 4, 1, 1 }, { "STV215", 4, 1, 1 }, { "Shovel", 12, 1, 1 },
 		{ "Magnum44", 8, 1, 1 }, { "FireAxe", 16, 1, 1 }, { "Crowbar", 10, 1, 1 },
-		{ "SMG", 12, 1, 1 }, { "HuntingRifle", 7, 1, 1 }, { "Judge", 7, 1, 1 }, { "CombatKnife", 8, 1, 1 },
+		{ "SMG", 12, 1, 1 }, { "HuntingRifle", 7, 1, 1 }, { "Judge", 7, 1, 1 }, { "M95", 2, 1, 1 }, { "Kanabo", 5, 1, 1 }, { "CombatKnife", 8, 1, 1 },
 		{ "FlareGun", 5, 1, 1 }, { "Grenade", 12, 2, 2 },
 	} },
 	-- locked (RequiresKey)
 	Armory = { rolls = { 2, 3 }, label = "Armory Cabinet", bonusAmmo = true,
 		onUnlock = { { id = "M4", q = 1 }, { id = "AmmoRifle", q = 30 } }, entries = {
-		{ "M4", 12, 1, 1 }, { "Shotgun", 16, 1, 1 }, { "AmmoRifle", 24, 20, 30 }, { "AmmoShotgun", 20, 6, 10 },
-		{ "Ammo9mm", 16, 12, 20 }, { "GunPowder", 12, 2, 4 }, { "HuntingRifle", 8, 1, 1 }, { "Ammo308", 14, 4, 8 },
+		{ "M4", 12, 1, 1 }, { "Type20", 12, 1, 1 }, { "AK12", 6, 1, 1 }, { "PP19", 7, 1, 1 }, { "SVD", 4, 1, 1 }, { "M249", 2, 1, 1 }, { "PKP", 2, 1, 1 }, { "QBZ191", 6, 1, 1 }, { "STV215", 6, 1, 1 }, { "Shotgun", 16, 1, 1 }, { "AmmoRifle", 24, 20, 30 }, { "AmmoShotgun", 20, 6, 10 },
+		{ "Ammo9mm", 16, 12, 20 }, { "GunPowder", 12, 2, 4 }, { "HuntingRifle", 8, 1, 1 }, { "Ammo308", 14, 4, 8 }, { "M95", 3, 1, 1 }, { "Gustaf", 3, 1, 1 }, { "Ammo50", 7, 3, 5 }, { "Round84", 5, 1, 2 },
 		{ "Grenade", 16, 2, 3 },
 	} },
 	Evidence = { rolls = { 2, 3 }, label = "Evidence Locker", bonusAmmo = true,
@@ -62,8 +62,8 @@ local TABLES = {
 		{ "GreenHerb", 20, 1, 1 },
 	} },
 }
-local AMMO_FOR = { Handgun = { "Ammo9mm", 12 }, USP = { "Ammo9mm", 12 }, Shotgun = { "AmmoShotgun", 6 }, M4 = { "AmmoRifle", 20 }, Magnum44 = { "Ammo44", 5 },
-	SMG = { "Ammo9mm", 24 }, HuntingRifle = { "Ammo308", 5 }, Judge = { "AmmoShotgun", 5 } }
+local AMMO_FOR = { Handgun = { "Ammo9mm", 12 }, USP = { "Ammo9mm", 12 }, Shotgun = { "AmmoShotgun", 6 }, M4 = { "AmmoRifle", 20 }, Type20 = { "AmmoRifle", 20 }, AK12 = { "AmmoRifle", 20 }, M249 = { "AmmoRifle", 60 }, PKP = { "AmmoRifle", 60 }, SVD = { "Ammo308", 10 }, PP19 = { "Ammo9mm", 24 }, QBZ191 = { "AmmoRifle", 20 }, STV215 = { "AmmoRifle", 20 }, Magnum44 = { "Ammo44", 5 },
+	SMG = { "Ammo9mm", 24 }, HuntingRifle = { "Ammo308", 5 }, M95 = { "Ammo50", 5 }, Gustaf = { "Round84", 2 }, Judge = { "AmmoShotgun", 5 }, ASVAL = { "Ammo9x39", 20 }, Minigun = { "AmmoBelt", 60 } }
 local LOOT_LIFETIME = 180 -- unclaimed loot is cleared at the next wave after this long
 local BAG_LIFETIME = 600
 
@@ -367,11 +367,9 @@ hooks:WaitForChild("DropBag").Event:Connect(function(position, list, ownerName)
 		bag.PrimaryPart = body
 	end
 
-	local light = Instance.new("PointLight")
-	light.Color = Color3.fromRGB(255, 70, 60); light.Range = 9; light.Brightness = 1.2; light.Parent = body
 	local tag = Instance.new("BillboardGui")
-	tag.Size = UDim2.fromOffset(200, 24); tag.StudsOffset = Vector3.new(0, 2.2, 0); tag.AlwaysOnTop = true
-	tag.MaxDistance = 120; tag.LightInfluence = 0; tag.Parent = body
+	tag.Size = UDim2.fromOffset(200, 24); tag.StudsOffset = Vector3.new(0, 2.2, 0); tag.AlwaysOnTop = false
+	tag.MaxDistance = 60; tag.LightInfluence = 0.4; tag.Parent = body
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1); t.BackgroundTransparency = 1; t.TextScaled = true
 	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
@@ -396,3 +394,13 @@ hooks:WaitForChild("DropBag").Event:Connect(function(position, list, ownerName)
 end)
 
 print("[LootService] Active - " .. #containers:GetChildren() .. " containers")
+
+-- (real weapons) Dec 24 2026
+
+-- (real weapons 5) Dec 24 2026
+
+-- (store 1) Dec 24 2026: the bag is a backpack, no red lamp on it
+
+-- (rifles 1) Dec 25 2026
+
+-- (guns 2) Dec 25 2026

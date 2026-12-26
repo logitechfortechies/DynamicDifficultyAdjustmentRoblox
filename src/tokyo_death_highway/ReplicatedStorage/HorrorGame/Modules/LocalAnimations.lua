@@ -32,7 +32,7 @@ local FOLDERS = {
 	Player = function() return ReplicatedStorage:FindFirstChild("PlayerAnimSaves") or ReplicatedStorage:WaitForChild("PlayerAnimSaves", 5) end,
 	Zombie = function()
 		local zws = ReplicatedStorage:FindFirstChild("ZombieWaveSystemV1") or ReplicatedStorage:WaitForChild("ZombieWaveSystemV1", 5)
-		return zws and (zws:FindFirstChild("AnimSaves") or zws:WaitForChild("AnimSaves", 5))
+		return zws and (zws:FindFirstChild("AnimSaves") or game:GetService("RunService"):IsServer() and game:GetService("ServerStorage"):FindFirstChild("ZombieAnimSaves")) or nil -- only the server plays them: they do not travel to the players
 	end,
 	Weapon = function() return ReplicatedStorage:FindFirstChild("WeaponAnimSaves") or ReplicatedStorage:WaitForChild("WeaponAnimSaves", 5) end,
 }

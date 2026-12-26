@@ -13,12 +13,12 @@ KeyCapUI.DIM = Color3.fromRGB(150, 150, 150)
 KeyCapUI.RING = Color3.fromRGB(230, 230, 230)
 KeyCapUI.GOLD = Color3.fromRGB(255, 210, 80)
 KeyCapUI.RED = Color3.fromRGB(180, 60, 60)
-KeyCapUI.FONT = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium)
-KeyCapUI.FONT_BOLD = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+KeyCapUI.FONT = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
+KeyCapUI.FONT_BOLD = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 
 local SHORT = {
 	LeftShift = "SHIFT", RightShift = "SHIFT", LeftControl = "CTRL", RightControl = "CTRL", LeftAlt = "ALT", RightAlt = "ALT",
-	Space = "SPACE", Return = "ENTER", Tab = "TAB", CapsLock = "CAPS", Backquote = "`", Minus = "-", Equals = "=",
+	Space = "SPACE", Return = "ENTER", Tab = "TAB", CapsLock = "CAPS", Backquote = "~", Minus = "-", Equals = "=",
 	LeftBracket = "[", RightBracket = "]", BackSlash = "\\", Semicolon = ";", Quote = "'", Comma = ",", Period = ".",
 	Insert = "INS", Delete = "DEL", PageUp = "PG UP", PageDown = "PG DN",
 	ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y", ButtonL1 = "LB", ButtonR1 = "RB", ButtonL2 = "LT", ButtonR2 = "RT",

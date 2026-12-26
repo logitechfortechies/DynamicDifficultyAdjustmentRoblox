@@ -507,13 +507,13 @@ local lobbyShade = frame(lobbyGui, { Name = "Shade", Size = UDim2.fromScale(1, 1
 
 local lobbyPanel = frame(lobbyRoot, {
 	Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(960, 540),
-	Size = UDim2.fromOffset(1320, 774), BackgroundColor3 = C.INK, BackgroundTransparency = 0.14, ZIndex = 2,
+	Size = UDim2.fromOffset(1320, 774), BackgroundColor3 = C.INK, BackgroundTransparency = 0.06, ZIndex = 2,
 })
-MenuKit.stroke(lobbyPanel, Color3.fromRGB(218, 92, 168), 0.45, 1.5)
-frame(lobbyPanel, { Size = UDim2.new(0, 4, 1, -36), Position = UDim2.fromOffset(0, 18), BackgroundColor3 = C.AMBER, ZIndex = 3 })
+MenuKit.stroke(lobbyPanel, C.BONE, 0.85)
+frame(lobbyPanel, { Size = UDim2.new(0, 4, 1, -36), Position = UDim2.fromOffset(0, 18), BackgroundColor3 = C.ACCENT, ZIndex = 3 })
 
-local lobbyTitleL = text(lobbyPanel, "THE KEEPER  ·  KEGARE CUP", { font = OSW(Enum.FontWeight.Bold), size = 36, sz = UDim2.fromOffset(720, 44), pos = UDim2.fromOffset(36, 22), z = 3 })
-text(lobbyPanel, Data.DEFAULT_KEEPER_UNIT .. "   ·   SHRINE ELIXIR TRIAL", { font = GOT(Enum.FontWeight.Bold), size = 13, color = Color3.fromRGB(246, 138, 212), sz = UDim2.fromOffset(700, 18), pos = UDim2.fromOffset(36, 68), z = 3 })
+local lobbyTitleL = text(lobbyPanel, MenuKit.track("THE KEEPER'S CUP"), { font = OSW(Enum.FontWeight.Bold), size = 36, sz = UDim2.fromOffset(720, 44), pos = UDim2.fromOffset(36, 22), z = 3 })
+text(lobbyPanel, "Drink, and stay standing longer than she does.", { font = MenuKit.typewriter(), size = 17, color = C.SOFT, sz = UDim2.fromOffset(700, 18), pos = UDim2.fromOffset(36, 68), z = 3 })
 
 local lobbyWalletL = text(lobbyPanel, "¥ 0", { font = OSW(Enum.FontWeight.Medium), size = 34, color = C.AMBER, sz = UDim2.fromOffset(360, 40), pos = UDim2.new(1, -36, 0, 22), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
 local lobbyRecordL = text(lobbyPanel, "WINS 0  ·  STREAK 0", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.DIM, sz = UDim2.fromOffset(360, 16), pos = UDim2.new(1, -36, 0, 68), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 3 })
@@ -529,26 +529,26 @@ local npcBar = frame(lobbyPanel, {
 	Name = "NpcSwapBar", Position = UDim2.fromOffset(36, 542), Size = UDim2.fromOffset(1248, 54),
 	BackgroundColor3 = Color3.fromRGB(16, 14, 22), BackgroundTransparency = 0.12, ZIndex = 3,
 })
-MenuKit.stroke(npcBar, Color3.fromRGB(168, 92, 186), 0.55)
-text(npcBar, "OPPONENT NPC", { font = GOT(Enum.FontWeight.Bold), size = 11, color = Color3.fromRGB(246, 138, 212), sz = UDim2.fromOffset(118, 16), pos = UDim2.fromOffset(14, 8), z = 4 })
-local lobbyKeeperBadgeL = text(npcBar, "THE KEEPER (R15)", { font = OSW(Enum.FontWeight.Bold), size = 18, color = C.AMBER, sz = UDim2.fromOffset(230, 24), pos = UDim2.fromOffset(14, 24), z = 4 })
+MenuKit.stroke(npcBar, C.BONE, 0.9)
+text(npcBar, "WHO POURS", { font = OSW(Enum.FontWeight.Medium), size = 14, color = C.SOFT, sz = UDim2.fromOffset(118, 16), pos = UDim2.fromOffset(14, 8), z = 4 })
+local lobbyKeeperBadgeL = text(npcBar, "THE KEEPER", { font = OSW(Enum.FontWeight.Bold), size = 18, color = C.AMBER, sz = UDim2.fromOffset(230, 24), pos = UDim2.fromOffset(14, 24), z = 4 })
 
 local lobbyNpcBox = new("TextBox", {
 	Name = "NpcInput", Position = UDim2.fromOffset(258, 9), Size = UDim2.fromOffset(510, 36),
 	BackgroundColor3 = Color3.fromRGB(10, 10, 16), BackgroundTransparency = 0.05, BorderSizePixel = 0,
 	FontFace = GOT(Enum.FontWeight.Medium), TextSize = 15, TextColor3 = C.BONE,
-	PlaceholderText = "Roblox Username, UserId, 'me', or NPC (Haruka, Soldier, Medic...)",
+	PlaceholderText = "Type a player's name to put them behind the table",
 	PlaceholderColor3 = C.DIM, Text = "", ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 4, Parent = npcBar,
 })
 MenuKit.stroke(lobbyNpcBox, C.LINE, 0.55)
 new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = lobbyNpcBox })
 
-local lobbyNpcSwapBtn = MenuKit.button(npcBar, "SWAP NPC", {
-	font = OSW(Enum.FontWeight.Bold), size = 16, color = C.BONE, bg = Color3.fromRGB(58, 26, 68), bgT = 0.08,
+local lobbyNpcSwapBtn = MenuKit.button(npcBar, "CHANGE", {
+	font = OSW(Enum.FontWeight.Bold), size = 16, color = C.BONE, bg = C.BTN, bgT = 0.2,
 	sz = UDim2.fromOffset(124, 36), pos = UDim2.fromOffset(780, 9), z = 4,
 })
-MenuKit.stroke(lobbyNpcSwapBtn, Color3.fromRGB(235, 92, 200), 0.3)
+MenuKit.stroke(lobbyNpcSwapBtn, C.BONE, 0.6)
 
 local lobbyNpcResetBtn = MenuKit.button(npcBar, "RESET", {
 	font = OSW(Enum.FontWeight.Medium), size = 15, color = C.SOFT, bg = Color3.fromRGB(28, 26, 34), bgT = 0.18,
@@ -556,17 +556,17 @@ local lobbyNpcResetBtn = MenuKit.button(npcBar, "RESET", {
 })
 MenuKit.stroke(lobbyNpcResetBtn, C.LINE, 0.55)
 
-text(npcBar, "Chat: /setnpc <name|off> [r6]", { font = GOT(Enum.FontWeight.Medium), size = 12, color = C.DIM, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(224, 36), pos = UDim2.new(1, -14, 0, 9), anchor = Vector2.new(1, 0), z = 4 })
+text(npcBar, "", { font = GOT(Enum.FontWeight.Medium), size = 12, color = C.DIM, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(224, 36), pos = UDim2.new(1, -14, 0, 9), anchor = Vector2.new(1, 0), z = 4 })
 
 -- Endings Gallery Strip (6 Unlockable Endings with Hover Hints & First-Clear Bonuses!)
 EXT.galleryBar = frame(lobbyPanel, {
 	Name = "EndingsGallery", Position = UDim2.fromOffset(36, 606), Size = UDim2.fromOffset(1248, 96),
 	BackgroundColor3 = Color3.fromRGB(14, 12, 20), BackgroundTransparency = 0.12, ZIndex = 3,
 })
-MenuKit.stroke(EXT.galleryBar, C.AMBER, 0.55)
-text(EXT.galleryBar, "KEGARE CUP ENDINGS GALLERY", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.AMBER, sz = UDim2.fromOffset(220, 16), pos = UDim2.fromOffset(14, 7), z = 4 })
-EXT.galleryCountL = text(EXT.galleryBar, "0 / 6 UNLOCKED", { font = OSW(Enum.FontWeight.Bold), size = 14, color = C.BONE, sz = UDim2.fromOffset(130, 18), pos = UDim2.fromOffset(238, 5), z = 4 })
-EXT.galleryHintL = text(EXT.galleryBar, "Hover any ending badge below to view unlock hints & first-clear bonuses!", { font = GOT(Enum.FontWeight.Medium), size = 11, color = C.SOFT, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(850, 16), pos = UDim2.new(1, -14, 0, 7), anchor = Vector2.new(1, 0), z = 4 })
+MenuKit.stroke(EXT.galleryBar, C.BONE, 0.9)
+text(EXT.galleryBar, "ENDINGS", { font = OSW(Enum.FontWeight.Medium), size = 15, color = C.SOFT, sz = UDim2.fromOffset(80, 16), pos = UDim2.fromOffset(14, 7), z = 4 })
+EXT.galleryCountL = text(EXT.galleryBar, "0 / 6", { font = OSW(Enum.FontWeight.Bold), size = 15, color = C.BONE, sz = UDim2.fromOffset(130, 18), pos = UDim2.fromOffset(86, 6), z = 4 })
+EXT.galleryHintL = text(EXT.galleryBar, "Point at one for a hint.", { font = GOT(Enum.FontWeight.Medium), size = 11, color = C.SOFT, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(850, 16), pos = UDim2.new(1, -14, 0, 7), anchor = Vector2.new(1, 0), z = 4 })
 
 for idx, eid in ipairs(Data.ENDING_ORDER or {}) do
 	local ed = Data.ENDINGS[eid]
@@ -590,7 +590,7 @@ for idx, eid in ipairs(Data.ENDING_ORDER or {}) do
 			EXT.galleryHintL.Text = ("[%s · %s] %s"):format(ed.jp, ed.title, ed.epilogue)
 		else
 			EXT.galleryHintL.TextColor3 = C.AMBER
-			EXT.galleryHintL.Text = ("HINT (%s): %s  [First-Clear: +%s%s & +%d XP]"):format(ed.numeral, ed.hint, SYM, fmtYen(ed.bonusYen or 0), ed.bonusXP or 0)
+			EXT.galleryHintL.Text = ("%s   ·   %s%s and %d XP the first time"):format(ed.hint, SYM, fmtYen(ed.bonusYen or 0), ed.bonusXP or 0)
 		end
 	end)
 	slot.MouseLeave:Connect(function()
@@ -603,7 +603,7 @@ function EXT.refreshGallery(unlockedMap, unlockedCount, totalEndings)
 	EXT.unlockedMap = unlockedMap or {}
 	local tot = totalEndings or #(Data.ENDING_ORDER or {})
 	local cnt = unlockedCount or 0
-	EXT.galleryCountL.Text = ("%d / %d UNLOCKED"):format(cnt, tot)
+	EXT.galleryCountL.Text = ("%d / %d"):format(cnt, tot)
 	EXT.galleryCountL.TextColor3 = cnt >= tot and C.GREEN or C.AMBER
 	for eid, sl in pairs(EXT.gallerySlots) do
 		local got = EXT.unlockedMap[eid] == true
@@ -613,21 +613,21 @@ function EXT.refreshGallery(unlockedMap, unlockedCount, totalEndings)
 		sl.stroke.Transparency = got and 0.25 or 0.65
 		sl.numL.Text = got and (ed.numeral .. "  \u{00B7}  " .. ed.jp) or ed.numeral
 		sl.numL.TextColor3 = got and ed.color or C.DIM
-		sl.nameL.Text = got and ed.title or "???  LOCKED"
+		sl.nameL.Text = got and ed.title or "???"
 		sl.nameL.TextColor3 = got and C.BONE or C.DIM
-		sl.subL.Text = got and "\u{2713} DISCOVERED" or ("1ST CLEAR: +" .. SYM .. fmtYen(ed.bonusYen or 0))
+		sl.subL.Text = got and "\u{2713} Found" or ("+" .. SYM .. fmtYen(ed.bonusYen or 0))
 		sl.subL.TextColor3 = got and C.GREEN or C.SOFT
 	end
 end
 
 local lobbyStatusL = text(lobbyPanel, "", { font = GOT(Enum.FontWeight.Bold), size = 15, color = C.RED, sz = UDim2.fromOffset(960, 28), pos = UDim2.fromOffset(36, 720), z = 3 })
-local lobbyLeaveBtn = MenuKit.button(lobbyPanel, "×  STEP BACK   [ESC]", { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.SOFT, bg = Color3.fromRGB(28, 28, 34), bgT = 0.25, sz = UDim2.fromOffset(220, 40), pos = UDim2.new(1, -36, 1, -20), anchor = Vector2.new(1, 1), z = 4 })
+local lobbyLeaveBtn = MenuKit.button(lobbyPanel, "STEP BACK    [ESC]", { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.SOFT, bg = C.BTN, bgT = 0.35, sz = UDim2.fromOffset(220, 40), pos = UDim2.new(1, -36, 1, -20), anchor = Vector2.new(1, 1), z = 4 })
 MenuKit.stroke(lobbyLeaveBtn, C.LINE, 0.6)
 
 local function submitNpcSwap(raw)
 	playSfx(Data.SOUNDS.click, 0.28)
 	lobbyStatusL.TextColor3 = C.AMBER
-	lobbyStatusL.Text = "Swapping Kegare Cup opponent..."
+	lobbyStatusL.Text = "She is getting up."
 	event:FireServer("setKeeper", tostring(raw or ""))
 end
 lobbyNpcSwapBtn.Activated:Connect(function() submitNpcSwap(lobbyNpcBox.Text) end)
@@ -664,7 +664,7 @@ local function pickTier(tid)
 	local t = Data.getTier(tid)
 	local yen = tonumber(player:GetAttribute("Yen")) or 0
 	if t.ante > 0 and yen < t.ante then
-		lobbyStatusL.Text = ("Not enough Yen — you need %s%s to wager on %s."):format(SYM, fmtYen(t.ante), t.name)
+		lobbyStatusL.Text = ("You need %s%s to sit down here."):format(SYM, fmtYen(t.ante))
 		playSfx(Data.SOUNDS.click, 0.35, 0.65)
 		return
 	end
@@ -683,46 +683,45 @@ for i, tid in ipairs(Data.TIER_ORDER) do
 		Position = UDim2.fromOffset(cx, 0), Size = UDim2.fromOffset(cw, 336),
 		BackgroundColor3 = Color3.fromRGB(16, 15, 22), BackgroundTransparency = 0.06, ZIndex = 4, Parent = tierRow,
 	})
-	local st = MenuKit.stroke(card, t.accent, 0.55, 1.5)
-	frame(card, { Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = t.accent, ZIndex = 5 })
+	local st = MenuKit.stroke(card, C.BONE, 0.85)
 
 	local cap = KeyCapUI.make(card, tostring(i), 28)
 	cap.Position = UDim2.fromOffset(14, 16)
 	cap.ZIndex = 6
 	for _, d in ipairs(cap:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex = 7 end end
 
-	text(card, t.jp .. "  ·  " .. t.tag, { font = GOT(Enum.FontWeight.Bold), size = 10, color = t.accent, sz = UDim2.fromOffset(cw - 64, 16), pos = UDim2.fromOffset(52, 22), z = 5 })
+	text(card, t.jp, { font = GOT(Enum.FontWeight.Bold), size = 15, color = C.DIM, sz = UDim2.fromOffset(cw - 64, 16), pos = UDim2.fromOffset(52, 22), z = 5 })
 	text(card, t.name, { font = OSW(Enum.FontWeight.Bold), size = 28, color = C.BONE, sz = UDim2.fromOffset(cw - 28, 34), pos = UDim2.fromOffset(14, 54), z = 5 })
 
-	local anteL = text(card, t.ante > 0 and ("OFFERING: " .. SYM .. fmtYen(t.ante)) or "FREE ENTRY", {
+	local anteL = text(card, t.ante > 0 and (SYM .. fmtYen(t.ante) .. " TO SIT DOWN") or "FREE", {
 		font = OSW(Enum.FontWeight.Medium), size = 20, color = t.ante > 0 and C.AMBER or C.GREEN,
 		sz = UDim2.fromOffset(cw - 28, 26), pos = UDim2.fromOffset(14, 92), z = 5,
 	})
-	text(card, ("SPIRIT LIMITS:  KEEPER %d   vs   YOU %d"):format(t.keeperLimit, t.playerLimit), {
-		font = GOT(Enum.FontWeight.Bold), size = 12, color = C.SOFT, sz = UDim2.fromOffset(cw - 28, 18), pos = UDim2.fromOffset(14, 124), z = 5,
+	text(card, ("She can take %d.  You can take %d."):format(t.keeperLimit, t.playerLimit), {
+		font = GOT(Enum.FontWeight.Medium), size = 17, color = C.SOFT, sz = UDim2.fromOffset(cw - 28, 18), pos = UDim2.fromOffset(14, 124), z = 5,
 	})
-	text(card, t.desc, { size = 14, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(cw - 28, 72), pos = UDim2.fromOffset(14, 150), z = 5 })
+	text(card, t.desc, { size = 17, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(cw - 28, 72), pos = UDim2.fromOffset(14, 150), z = 5 })
 
 	local prizeBox = frame(card, { Position = UDim2.fromOffset(14, 228), Size = UDim2.fromOffset(cw - 28, 52), BackgroundColor3 = Color3.fromRGB(24, 18, 30), BackgroundTransparency = 0.15, ZIndex = 5 })
-	MenuKit.stroke(prizeBox, t.accent, 0.55)
-	text(prizeBox, "WIN REWARD:  1× " .. t.caseLabel, { font = OSW(Enum.FontWeight.Bold), size = 16, color = t.accent, sz = UDim2.fromOffset(cw - 44, 22), pos = UDim2.fromOffset(10, 5), z = 6 })
+	MenuKit.stroke(prizeBox, C.BONE, 0.9)
+	text(prizeBox, "YOU WIN   " .. t.caseLabel, { font = OSW(Enum.FontWeight.Bold), size = 17, color = C.AMBER, sz = UDim2.fromOffset(cw - 44, 22), pos = UDim2.fromOffset(10, 5), z = 6 })
 	local subPrizeL = text(prizeBox, ("+ %s%s & %d XP"):format(SYM, fmtYen(t.winYen), t.winXP), { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.BONE, sz = UDim2.fromOffset(cw - 44, 18), pos = UDim2.fromOffset(10, 28), z = 6 })
 
-	local playLbl = text(card, "BEGIN TRIAL", {
-		font = OSW(Enum.FontWeight.Bold), size = 18, color = C.BONE, x = Enum.TextXAlignment.Center,
+	local playLbl = text(card, "SIT DOWN", {
+		font = OSW(Enum.FontWeight.Bold), size = 20, color = C.BONE, x = Enum.TextXAlignment.Center,
 		sz = UDim2.fromOffset(cw - 28, 34), pos = UDim2.fromOffset(14, 290), z = 6,
 	})
-	local playBg = frame(card, { Position = UDim2.fromOffset(14, 290), Size = UDim2.fromOffset(cw - 28, 34), BackgroundColor3 = t.accent, BackgroundTransparency = 0.72, ZIndex = 5 })
-	MenuKit.stroke(playBg, t.accent, 0.3)
+	local playBg = frame(card, { Position = UDim2.fromOffset(14, 290), Size = UDim2.fromOffset(cw - 28, 34), BackgroundColor3 = C.ACCENT_DEEP, BackgroundTransparency = 0, ZIndex = 5 })
+	MenuKit.stroke(playBg, C.ACCENT_HI, 0.6)
 
 	card.MouseEnter:Connect(function()
 		playSfx(Data.SOUNDS.hover, 0.16)
-		tween(st, 0.15, { Transparency = 0.05 })
-		tween(playBg, 0.15, { BackgroundTransparency = 0.42 })
+		tween(st, 0.15, { Transparency = 0.5 })
+		tween(playBg, 0.15, { BackgroundColor3 = C.ACCENT_HI })
 	end)
 	card.MouseLeave:Connect(function()
-		tween(st, 0.2, { Transparency = 0.55 })
-		tween(playBg, 0.2, { BackgroundTransparency = 0.72 })
+		tween(st, 0.2, { Transparency = 0.85 })
+		tween(playBg, 0.2, { BackgroundColor3 = C.ACCENT_DEEP })
 	end)
 	card.Activated:Connect(function() pickTier(tid) end)
 	tierCards[tid] = { card = card, anteL = anteL, subPrizeL = subPrizeL, playLbl = playLbl, playBg = playBg }
@@ -748,11 +747,11 @@ local function openPreGameDialog()
 		local ok, info = pcall(function() return infoFn:InvokeServer() end)
 		if not ok or type(info) ~= "table" or not lobbyOpen then return end
 		lobbyWalletL.Text = SYM .. " " .. fmtYen(info.yen or yen)
-		lobbyRecordL.Text = ("WINS %d  ·  LOSSES %d  ·  STREAK %d"):format(info.wins or 0, info.losses or 0, info.streak or 0)
+		lobbyRecordL.Text = ("Won %d   ·   Lost %d   ·   In a row %d"):format(info.wins or 0, info.losses or 0, info.streak or 0)
 		if info.keeperName then
 			activeKeeperName = tostring(info.keeperName)
-			lobbyKeeperBadgeL.Text = ("%s (%s)"):format(activeKeeperName:upper(), tostring(info.keeperRig or "R15"))
-			lobbyTitleL.Text = activeKeeperName:upper() .. "  ·  KEGARE CUP"
+			lobbyKeeperBadgeL.Text = activeKeeperName:upper()
+			lobbyTitleL.Text = MenuKit.track(activeKeeperName:upper() .. "'S CUP")
 		end
 		if info.greeting then typeLobbyLine(info.greeting) end
 		if info.unlockedEndings then
@@ -765,12 +764,12 @@ local function openPreGameDialog()
 			if tc then
 				local cd = (tid == "shimokawa") and (info.freeGachaCooldown or 0) or 0
 				if cd > 0 then
-					tc.subPrizeL.Text = ("Free Gacha in %ds  ·  Bonus %s%s + %d XP"):format(cd, SYM, fmtYen(t.cooldownYen), t.winXP)
+					tc.subPrizeL.Text = ("The next free case in %ds. Now %s%s and %d XP"):format(cd, SYM, fmtYen(t.cooldownYen), t.winXP)
 				else
-					tc.subPrizeL.Text = ("+ %s%s & %d XP  ·  Guaranteed Case Spin!"):format(SYM, fmtYen(t.winYen), t.winXP)
+					tc.subPrizeL.Text = ("and %s%s and %d XP"):format(SYM, fmtYen(t.winYen), t.winXP)
 				end
 				local canAfford = (info.yen or yen) >= t.ante
-				tc.playLbl.Text = canAfford and "BEGIN TRIAL" or ("NEED " .. SYM .. fmtYen(t.ante))
+				tc.playLbl.Text = canAfford and "SIT DOWN" or ("YOU NEED " .. SYM .. fmtYen(t.ante))
 				tc.playLbl.TextColor3 = canAfford and C.BONE or C.DIM
 			end
 		end
@@ -802,15 +801,15 @@ gameRoot.ZIndex = 5 -- keep 2D glass potency tags (ZIndex=2) cleanly below HUD p
 gameRoot.Active = false
 
 -- Subtle intoxication vignette around screen edges (Active=false so it never blocks 3D glass clicks!)
-local vignetteFrame = frame(gameGui, { Name = "Vignette", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(165, 16, 78), BackgroundTransparency = 1, Active = false, ZIndex = 1 })
-local vigStroke = MenuKit.stroke(vignetteFrame, Color3.fromRGB(220, 26, 98), 1, 24)
+local vignetteFrame = frame(gameGui, { Name = "Vignette", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(165, 105, 123), BackgroundTransparency = 1, Active = false, ZIndex = 1 })
+local vigStroke = MenuKit.stroke(vignetteFrame, Color3.fromRGB(172, 109, 128), 1, 24)
 
 -- Top-left Custom AllyDialog-Style Keeper Dialogue Strip!
 local dlgPanel = frame(gameRoot, {
 	Name = "KeeperDialog", Position = UDim2.fromOffset(44, 28), Size = UDim2.fromOffset(740, 126),
 	BackgroundColor3 = C.INK, BackgroundTransparency = 0.20, ZIndex = 4,
 })
-local dlgStroke = MenuKit.stroke(dlgPanel, Color3.fromRGB(218, 92, 168), 0.55)
+local dlgStroke = MenuKit.stroke(dlgPanel, Color3.fromRGB(172, 109, 128), 0.55)
 local dlgAccent = frame(dlgPanel, { Size = UDim2.new(0, 4, 1, -24), Position = UDim2.fromOffset(0, 12), BackgroundColor3 = C.AMBER, ZIndex = 5 })
 local dlgNameL = text(dlgPanel, "THE KEEPER", { font = OSW(Enum.FontWeight.Bold), size = 24, color = C.BONE, sz = UDim2.fromOffset(300, 28), pos = UDim2.fromOffset(22, 10), z = 5 })
 local dlgMoodBadge = frame(dlgPanel, { Position = UDim2.fromOffset(180, 14), Size = UDim2.fromOffset(124, 22), BackgroundColor3 = Color3.fromRGB(32, 34, 46), ZIndex = 5 })
@@ -834,7 +833,7 @@ EXT.ostBtn = MenuKit.button(gameRoot, "♪ AUTO · Velvet Kitsune Lounge", {
 	sz = UDim2.fromOffset(310, 30), pos = UDim2.fromOffset(1876, 108), anchor = Vector2.new(1, 0), z = 5,
 })
 EXT.ostBtn.Name = "PR_OstToggleBtn"
-MenuKit.stroke(EXT.ostBtn, Color3.fromRGB(218, 92, 168), 0.55)
+MenuKit.stroke(EXT.ostBtn, Color3.fromRGB(172, 109, 128), 0.55)
 EXT.ostBtn.Activated:Connect(function()
 	playSfx(Data.SOUNDS.click, 0.22, 1.15)
 	local tracks = Data.OST_TRACKS or {}
@@ -866,9 +865,9 @@ local cardTooltip = frame(gameRoot, {
 })
 local tipStroke = MenuKit.stroke(cardTooltip, C.LINE, 0.45)
 local tipTagL = text(cardTooltip, "CRYSTAL PURIFICATION", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, -20, 0, 18), pos = UDim2.fromOffset(10, 10), z = 12 })
-local tipRibbon = frame(cardTooltip, { Position = UDim2.fromOffset(36, 34), Size = UDim2.fromOffset(448, 34), BackgroundColor3 = Color3.fromRGB(72, 238, 196), ZIndex = 12 })
+local tipRibbon = frame(cardTooltip, { Position = UDim2.fromOffset(36, 34), Size = UDim2.fromOffset(448, 34), BackgroundColor3 = Color3.fromRGB(139, 191, 145), ZIndex = 12 })
 local tipNameL = text(tipRibbon, "Frost Prism Lotus", { font = OSW(Enum.FontWeight.Bold), size = 22, color = Color3.fromRGB(10, 14, 16), x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 13 })
-local tipDescL = text(cardTooltip, "Clears 3 Spirit Overload immediately.", { font = GOT(Enum.FontWeight.Medium), size = 16, color = Color3.fromRGB(142, 244, 198), x = Enum.TextXAlignment.Center, wrap = true, sz = UDim2.new(1, -24, 0, 38), pos = UDim2.fromOffset(12, 74), z = 12 })
+local tipDescL = text(cardTooltip, "Clears 3 Spirit Overload immediately.", { font = GOT(Enum.FontWeight.Medium), size = 16, color = Color3.fromRGB(139, 191, 145), x = Enum.TextXAlignment.Center, wrap = true, sz = UDim2.new(1, -24, 0, 38), pos = UDim2.fromOffset(12, 74), z = 12 })
 
 local handContainer = frame(gameRoot, {
 	Name = "HandContainer", Position = UDim2.fromOffset(44, 842), Size = UDim2.fromOffset(960, 226),
@@ -877,13 +876,13 @@ local handContainer = frame(gameRoot, {
 
 -- Secret Ending V Trigger Button: "TOAST TOGETHER · 乾杯" (appears when both player & Keeper reach 70%+ overload!)
 EXT.pactBtn = MenuKit.button(gameRoot, "\u{4E7E}\u{676F}  TOAST TOGETHER  ·  MIDNIGHT PACT", {
-	font = OSW(Enum.FontWeight.Bold), size = 20, color = Color3.fromRGB(168, 244, 255),
+	font = OSW(Enum.FontWeight.Bold), size = 20, color = Color3.fromRGB(145, 185, 204),
 	bg = Color3.fromRGB(16, 44, 58), bgT = 0.06,
 	sz = UDim2.fromOffset(420, 48), pos = UDim2.fromOffset(1876, 876), anchor = Vector2.new(1, 1), z = 8,
 })
 EXT.pactBtn.Name = "MidnightPactBtn"
 EXT.pactBtn.Visible = false
-EXT.pactStroke = MenuKit.stroke(EXT.pactBtn, Color3.fromRGB(108, 224, 255), 0.12, 2)
+EXT.pactStroke = MenuKit.stroke(EXT.pactBtn, Color3.fromRGB(145, 185, 204), 0.12, 2)
 EXT.pactBtn.Activated:Connect(function()
 	if not state or not state.canPact or state.busy or localActionLock then return end
 	playSfx(Data.SOUNDS.clink, 0.55, 1.15)
@@ -905,7 +904,7 @@ local takeShotBtn = MenuKit.button(actionDock, "TAKE A SIP  (CLICK CUP 1–3)", 
 	font = OSW(Enum.FontWeight.Bold), size = 24, color = C.BONE, bg = Color3.fromRGB(24, 18, 28), bgT = 0.08,
 	sz = UDim2.fromOffset(420, 56), pos = UDim2.fromOffset(0, 38), z = 7,
 })
-local takeShotStroke = MenuKit.stroke(takeShotBtn, Color3.fromRGB(246, 94, 212), 0.25, 2)
+local takeShotStroke = MenuKit.stroke(takeShotBtn, Color3.fromRGB(172, 109, 128), 0.25, 2)
 
 local slotBtns = {}
 for i = 1, 3 do
@@ -936,15 +935,15 @@ local ruleBox = frame(ruleOverlay, {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(960, 620),
 	Size = UDim2.fromOffset(820, 210), BackgroundColor3 = Color3.fromRGB(12, 10, 16), BackgroundTransparency = 0.08, ZIndex = 13,
 })
-MenuKit.stroke(ruleBox, Color3.fromRGB(255, 58, 128), 0.2, 2)
+MenuKit.stroke(ruleBox, Color3.fromRGB(172, 109, 128), 0.2, 2)
 text(ruleBox, "RULE CHANGE", { font = GOT(Enum.FontWeight.Bold), size = 16, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 24), pos = UDim2.fromOffset(0, 18), z = 14 })
-local ruleRibbon = frame(ruleBox, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(410, 50), Size = UDim2.fromOffset(580, 44), BackgroundColor3 = Color3.fromRGB(255, 42, 118), ZIndex = 14 })
+local ruleRibbon = frame(ruleBox, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(410, 50), Size = UDim2.fromOffset(580, 44), BackgroundColor3 = Color3.fromRGB(172, 109, 128), ZIndex = 14 })
 local ruleTitleL = text(ruleRibbon, "I've Got Something Fun", { font = OSW(Enum.FontWeight.Bold), size = 28, color = Color3.fromRGB(255, 255, 255), x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 15 })
-local ruleDescL = text(ruleBox, "", { font = GOT(Enum.FontWeight.Medium), size = 20, color = Color3.fromRGB(255, 138, 182), x = Enum.TextXAlignment.Center, wrap = true, sz = UDim2.new(1, -60, 0, 52), pos = UDim2.fromOffset(30, 106), z = 14 })
+local ruleDescL = text(ruleBox, "", { font = GOT(Enum.FontWeight.Medium), size = 20, color = Color3.fromRGB(172, 109, 128), x = Enum.TextXAlignment.Center, wrap = true, sz = UDim2.new(1, -60, 0, 52), pos = UDim2.fromOffset(30, 106), z = 14 })
 local ruleBonusL = text(ruleBox, "", { font = GOT(Enum.FontWeight.Bold), size = 13, color = C.AMBER, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 22), pos = UDim2.fromOffset(0, 166), z = 14 })
 
 local ruleRefuseBtn = MenuKit.button(ruleOverlay, "REFUSE  (¥500)", {
-	font = OSW(Enum.FontWeight.Bold), size = 26, color = Color3.fromRGB(255, 118, 118), bg = Color3.fromRGB(26, 12, 18), bgT = 0.08,
+	font = OSW(Enum.FontWeight.Bold), size = 26, color = Color3.fromRGB(202, 63, 55), bg = Color3.fromRGB(26, 12, 18), bgT = 0.08,
 	sz = UDim2.fromOffset(300, 68), pos = UDim2.fromOffset(420, 775), anchor = Vector2.new(0.5, 0), z = 14,
 })
 MenuKit.stroke(ruleRefuseBtn, C.RED, 0.25, 2)
@@ -1003,7 +1002,7 @@ local gachaBonusL = text(gachaBox, "", { font = OSW(Enum.FontWeight.Medium), siz
 local rematchBtn = MenuKit.button(endBox, "REMATCH", { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, bg = Color3.fromRGB(30, 58, 42), bgT = 0.08, sz = UDim2.fromOffset(250, 54), pos = UDim2.fromOffset(70, 544), z = 18 })
 MenuKit.stroke(rematchBtn, C.GREEN, 0.25, 1.5)
 local changeTierBtn = MenuKit.button(endBox, "CHANGE STAKES", { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, bg = Color3.fromRGB(46, 30, 54), bgT = 0.08, sz = UDim2.fromOffset(260, 54), pos = UDim2.fromOffset(340, 544), z = 18 })
-MenuKit.stroke(changeTierBtn, Color3.fromRGB(235, 92, 200), 0.3, 1.5)
+MenuKit.stroke(changeTierBtn, Color3.fromRGB(172, 109, 128), 0.3, 1.5)
 local leaveEndBtn = MenuKit.button(endBox, "LEAVE TO SANCTUARY", { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.SOFT, bg = Color3.fromRGB(30, 26, 32), bgT = 0.12, sz = UDim2.fromOffset(250, 54), pos = UDim2.fromOffset(620, 544), z = 18 })
 MenuKit.stroke(leaveEndBtn, C.LINE, 0.5)
 
@@ -1017,8 +1016,8 @@ local function setKeeperDialogue(line, mood)
 	local tok = dlgTok
 	local moodCfg = {
 		calm     = { text = "SERENE",      col = C.AMBER },
-		tipsy    = { text = "GIDDY",       col = Color3.fromRGB(246, 128, 224) },
-		unhinged = { text = "OVERCHARGED", col = Color3.fromRGB(255, 58, 108) },
+		tipsy    = { text = "GIDDY",       col = Color3.fromRGB(172, 109, 128) },
+		unhinged = { text = "OVERCHARGED", col = Color3.fromRGB(172, 109, 128) },
 	}
 	local mc = moodCfg[mood or "calm"] or moodCfg.calm
 	dlgMoodL.Text = mc.text
@@ -1154,7 +1153,7 @@ local function spawnParticleBurst(worldPos, color, count, speedMin, speedMax, si
 
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = SPARKLE_TEX
-	pe.Color = ColorSequence.new(color or Color3.fromRGB(255, 224, 130))
+	pe.Color = ColorSequence.new(color or Color3.fromRGB(216, 182, 122))
 	pe.LightEmission = 1
 	pe.LightInfluence = 0
 	pe.Brightness = 2.6
@@ -1179,7 +1178,7 @@ local function spawnParticleBurst(worldPos, color, count, speedMin, speedMax, si
 	pe:Emit(count or 18)
 
 	local pl = Instance.new("PointLight")
-	pl.Color = color or Color3.fromRGB(255, 224, 130)
+	pl.Color = color or Color3.fromRGB(216, 182, 122)
 	pl.Brightness = 2.2
 	pl.Range = 5.5
 	pl.Parent = p
@@ -1229,13 +1228,13 @@ local function ensureCupAura(slot, kind, templateName, color, scaleMult)
 end
 
 local function updateParlorMoodLighting(mood)
-	local col = Color3.fromRGB(255, 198, 128)
+	local col = Color3.fromRGB(216, 182, 122)
 	local mult = 1.0
 	if mood == "tipsy" then
-		col = Color3.fromRGB(246, 118, 224)
+		col = Color3.fromRGB(172, 109, 128)
 		mult = 1.15
 	elseif mood == "unhinged" then
-		col = Color3.fromRGB(255, 54, 126)
+		col = Color3.fromRGB(172, 109, 128)
 		mult = 1.35
 	end
 	for _, entry in ipairs(parlorAccentLights) do
@@ -1254,10 +1253,10 @@ local function animateGlassSwap(slotA, slotB)
 	if not gA or not gB or not hA or not hB then return end
 	swapAnimBusy = true
 	playSfx(Data.SOUNDS.cardWhoosh, 0.55, 1.25)
-	spawnBlenderVFX("PR_VFX_SwapVortex", hA, Color3.fromRGB(196, 110, 255), 0.35, 1.05, 0.85, 8.0, 0.15)
-	spawnBlenderVFX("PR_VFX_SwapVortex", hB, Color3.fromRGB(255, 206, 98), 0.35, 1.05, 0.85, -8.0, 0.15)
-	spawnParticleBurst(hA.Position + Vector3.new(0, 0.35, 0), Color3.fromRGB(196, 110, 255), 14, 1.0, 2.8, 0.20, 0.45, 0.85, 90, 0.8)
-	spawnParticleBurst(hB.Position + Vector3.new(0, 0.35, 0), Color3.fromRGB(255, 206, 98), 14, 1.0, 2.8, 0.20, 0.45, 0.85, 90, 0.8)
+	spawnBlenderVFX("PR_VFX_SwapVortex", hA, Color3.fromRGB(172, 109, 128), 0.35, 1.05, 0.85, 8.0, 0.15)
+	spawnBlenderVFX("PR_VFX_SwapVortex", hB, Color3.fromRGB(216, 182, 122), 0.35, 1.05, 0.85, -8.0, 0.15)
+	spawnParticleBurst(hA.Position + Vector3.new(0, 0.35, 0), Color3.fromRGB(172, 109, 128), 14, 1.0, 2.8, 0.20, 0.45, 0.85, 90, 0.8)
+	spawnParticleBurst(hB.Position + Vector3.new(0, 0.35, 0), Color3.fromRGB(216, 182, 122), 14, 1.0, 2.8, 0.20, 0.45, 0.85, 90, 0.8)
 	task.spawn(function()
 		local dur = 0.58
 		local t0 = os.clock()
@@ -1281,7 +1280,7 @@ end
 local function animateBellRing()
 	if not bellModel or not bellHomeCF then return end
 	playSfx(Data.SOUNDS.bell, 0.5, 1.05)
-	spawnParticleBurst(bellHomeCF.Position + Vector3.new(0, 0.45, 0), Color3.fromRGB(255, 224, 128), 10, 0.8, 2.2, 0.18, 0.4, 0.75, 120, 1.2)
+	spawnParticleBurst(bellHomeCF.Position + Vector3.new(0, 0.45, 0), Color3.fromRGB(216, 182, 122), 10, 0.8, 2.2, 0.18, 0.4, 0.75, 120, 1.2)
 	task.spawn(function()
 		local t0 = os.clock()
 		while bellModel and bellModel.Parent do
@@ -1314,8 +1313,8 @@ local function animateGavelSlam()
 				p = CFrame.new(0, (1 - k) * 0.7, 0) * CFrame.Angles(math.rad(-42 + 54 * k), 0, 0)
 				if not shocked and k >= 0.75 then
 					shocked = true
-					spawnBlenderVFX("PR_VFX_GavelShockwave", gavelHomeCF * CFrame.new(0, 0.04, 0), Color3.fromRGB(255, 178, 72), 0.35, 1.85, 0.72, 2.2)
-					spawnParticleBurst(gavelHomeCF.Position + Vector3.new(0, 0.15, 0), Color3.fromRGB(255, 188, 86), 24, 2.0, 5.2, 0.24, 0.45, 0.85, 110, -2.5)
+					spawnBlenderVFX("PR_VFX_GavelShockwave", gavelHomeCF * CFrame.new(0, 0.04, 0), Color3.fromRGB(216, 182, 122), 0.35, 1.85, 0.72, 2.2)
+					spawnParticleBurst(gavelHomeCF.Position + Vector3.new(0, 0.15, 0), Color3.fromRGB(216, 182, 122), 24, 2.0, 5.2, 0.24, 0.45, 0.85, 110, -2.5)
 				end
 			else
 				local k = (el - 0.25) / 0.30
@@ -1391,26 +1390,26 @@ local function updateTableVisuals()
 					EXT.cupSteam[i].Rate = (gData.isSpiritum or gData.doubled) and 7 or 3
 				end
 				if gData.doubled then
-					ensureCupAura(i, "double", "PR_VFX_DoubleSpire", Color3.fromRGB(255, 92, 76), 0.48)
+					ensureCupAura(i, "double", "PR_VFX_DoubleSpire", Color3.fromRGB(202, 63, 55), 0.48)
 				else
 					clearCupAura(i, "double")
 				end
 				if gData.isSpiritum and gData.revealed then
-					ensureCupAura(i, "spiritum", "PR_VFX_SpiritumFlame", Color3.fromRGB(255, 34, 112), 0.56)
+					ensureCupAura(i, "spiritum", "PR_VFX_SpiritumFlame", Color3.fromRGB(172, 109, 128), 0.56)
 				else
 					clearCupAura(i, "spiritum")
 				end
 				tag.holder.Visible = (not animatingSlots[i]) and (not swapAnimBusy) and (not ruleOverlay.Visible) and (not endOverlay.Visible)
 				if gData.revealed then
 					tag.numL.Text = tostring(gData.potency)
-					tag.numL.TextColor3 = gData.potency >= 8 and Color3.fromRGB(255, 62, 108)
-						or (gData.potency >= 4 and Color3.fromRGB(255, 168, 86) or Color3.fromRGB(255, 244, 198))
+					tag.numL.TextColor3 = gData.potency >= 8 and Color3.fromRGB(202, 63, 55)
+						or (gData.potency >= 4 and Color3.fromRGB(216, 182, 122) or Color3.fromRGB(255, 244, 198))
 				else
 					tag.numL.Text = "?"
 					tag.numL.TextColor3 = Color3.fromRGB(255, 240, 206)
 				end
 				tag.subL.Text = gData.doubled and "2× DOUBLED" or (gData.isSpiritum and "SPIRITUM!" or "")
-				tag.subL.TextColor3 = gData.isSpiritum and Color3.fromRGB(255, 48, 108) or Color3.fromRGB(255, 118, 118)
+				tag.subL.TextColor3 = gData.isSpiritum and Color3.fromRGB(172, 109, 128) or Color3.fromRGB(202, 63, 55)
 			end
 			-- Update quick slot button text (dim cleanly when not player's active turn!)
 			local sb = slotBtns[i]
@@ -1470,8 +1469,8 @@ local function updateTableVisuals()
 			Color = ratio >= 0.72 and dangerCol or normalCol,
 		})
 	end
-	scaleTube(tubeKeeper, tubeKeeperBaseSz, tubeKeeperBasePos, state.keeperTox / math.max(1, state.keeperLimit), Color3.fromRGB(255, 42, 108), Color3.fromRGB(246, 92, 232))
-	scaleTube(tubePlayer, tubePlayerBaseSz, tubePlayerBasePos, state.playerTox / math.max(1, state.playerLimit), Color3.fromRGB(255, 76, 62), Color3.fromRGB(82, 246, 140))
+	scaleTube(tubeKeeper, tubeKeeperBaseSz, tubeKeeperBasePos, state.keeperTox / math.max(1, state.keeperLimit), Color3.fromRGB(172, 109, 128), Color3.fromRGB(172, 109, 128))
+	scaleTube(tubePlayer, tubePlayerBaseSz, tubePlayerBasePos, state.playerTox / math.max(1, state.playerLimit), Color3.fromRGB(202, 63, 55), Color3.fromRGB(139, 191, 145))
 
 	-- 3. Update Keeper Curse Halo intensity, mood lighting & live Blender mood animation!
 	if state.phase ~= "gameover" then
@@ -1481,7 +1480,7 @@ local function updateTableVisuals()
 	if curseHaloModel then
 		local m = state.keeperMood
 		local alpha = (m == "unhinged") and 0.08 or ((m == "tipsy") and 0.42 or 0.85)
-		local col = (m == "unhinged") and Color3.fromRGB(255, 32, 82) or Color3.fromRGB(235, 96, 212)
+		local col = (m == "unhinged") and Color3.fromRGB(202, 63, 55) or Color3.fromRGB(172, 109, 128)
 		for _, d in ipairs(curseHaloModel:GetDescendants()) do
 			if d:IsA("MeshPart") then
 				tween(d, 0.45, { Transparency = alpha, Color = col })
@@ -1516,7 +1515,7 @@ local function updateTableVisuals()
 			takeShotBtn.Text = hovValid and ("TAKE A SIP  ·  CUP " .. hoveredSlot) or "CLICK A CUP ON TABLE  [1–3]"
 		end
 		takeShotBtn.TextColor3 = C.BONE
-		takeShotStroke.Color = selectedCardIdx and C.AMBER or Color3.fromRGB(246, 94, 212)
+		takeShotStroke.Color = selectedCardIdx and C.AMBER or Color3.fromRGB(172, 109, 128)
 	elseif state.phase == "resolving" or (state.phase == "player_turn" and (state.busy or localActionLock)) then
 		roundBadgeL.Text = ("ROUND %d  ·  TAKING A SIP"):format(state.round)
 		roundBadgeL.TextColor3 = C.AMBER
@@ -1526,14 +1525,14 @@ local function updateTableVisuals()
 		takeShotStroke.Color = C.DIM
 	elseif state.phase == "keeper_turn" then
 		roundBadgeL.Text = ("ROUND %d  ·  KEEPER'S TURN"):format(state.round)
-		roundBadgeL.TextColor3 = Color3.fromRGB(246, 122, 218)
+		roundBadgeL.TextColor3 = Color3.fromRGB(172, 109, 128)
 		statusSubL.Text = "The Keeper is choosing her cup..."
 		takeShotBtn.Text = "THE KEEPER IS CHOOSING..."
 		takeShotBtn.TextColor3 = C.DIM
 		takeShotStroke.Color = C.DIM
 	elseif state.phase == "rule_offer" then
 		roundBadgeL.Text = ("ROUND %d  ·  RULE CHANGE!"):format(state.round)
-		roundBadgeL.TextColor3 = Color3.fromRGB(255, 68, 138)
+		roundBadgeL.TextColor3 = Color3.fromRGB(172, 109, 128)
 		statusSubL.Text = "Accept her new rule, or offer yen to refuse"
 		takeShotBtn.Text = "RULE CHANGE OFFERED"
 		takeShotBtn.TextColor3 = C.DIM
@@ -1593,7 +1592,7 @@ local function rebuildCardHand()
 				Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12),
 				BackgroundColor3 = Color3.fromRGB(16, 12, 20), ClipsDescendants = true, ZIndex = 7 + idx,
 			})
-			MenuKit.stroke(inner, Color3.fromRGB(214, 174, 84), 0.25, 1.4)
+			MenuKit.stroke(inner, Color3.fromRGB(214, 181, 121), 0.25, 1.4)
 
 			if hasArt then
 				new("ImageLabel", {
@@ -1891,7 +1890,7 @@ local function playDrinkAnimation(actor, slot, potency, isSpiritum)
 				spawnBlenderVFX("PR_VFX_SplashCrown", CFrame.new(burstPos), vis.color, 0.25, 0.85, 0.65, 3.2, 0.14)
 			end
 			if isSpiritum then
-				spawnBlenderVFX("PR_VFX_SpiritumFlame", CFrame.new(burstPos), Color3.fromRGB(255, 34, 112), 0.30, 0.95, 0.90, 4.2, 0.22)
+				spawnBlenderVFX("PR_VFX_SpiritumFlame", CFrame.new(burstPos), Color3.fromRGB(172, 109, 128), 0.30, 0.95, 0.90, 4.2, 0.22)
 			end
 
 			t0 = os.clock()
@@ -1942,7 +1941,7 @@ local function playDrinkAnimation(actor, slot, potency, isSpiritum)
 			spawnBlenderVFX("PR_VFX_SplashCrown", CFrame.new(fxPos), vis.color, 0.24, 0.82, 0.62, -3.0, 0.14)
 			spawnParticleBurst(fxPos, vis.color, isSpiritum and 26 or 14, 1.1, 3.2, 0.20, 0.45, 0.9, 95, 1.2)
 			if isSpiritum then
-				spawnBlenderVFX("PR_VFX_SpiritumFlame", CFrame.new(fxPos), Color3.fromRGB(255, 34, 112), 0.28, 0.95, 0.90, -4.2, 0.20)
+				spawnBlenderVFX("PR_VFX_SpiritumFlame", CFrame.new(fxPos), Color3.fromRGB(172, 109, 128), 0.28, 0.95, 0.90, -4.2, 0.20)
 			end
 			if isSpiritum or potency >= 4 then
 				shakeMag = math.max(shakeMag, isSpiritum and 0.24 or 0.11)
@@ -2007,7 +2006,7 @@ local function handleFX(fx)
 		playDrinkAnimation(fx.actor, fx.slot, fx.potency or 1, fx.isSpiritum)
 		local tag = fx.halved and ("+" .. tostring(fx.potency) .. " (WARD HALVED!)") or ("+" .. tostring(fx.potency) .. " SPIRIT OVERLOAD")
 		showToast((fx.actor == "player" and "YOU SIPPED: " or "THE KEEPER SIPPED: ") .. tag,
-			fx.isSpiritum and Color3.fromRGB(255, 42, 104) or (fx.potency >= 4 and C.RED or C.AMBER), 1.6)
+			fx.isSpiritum and Color3.fromRGB(172, 109, 128) or (fx.potency >= 4 and C.RED or C.AMBER), 1.6)
 	elseif fx.kind == "card" then
 		playSfx(Data.SOUNDS.cardWhoosh, 0.44, 1.1)
 		local cd = Data.getCard(fx.cardId)
@@ -2028,16 +2027,16 @@ local function handleFX(fx)
 			playSfx(Data.SOUNDS.chime, 0.36, 1.38)
 			local burstP = (fx.actor == "player") and playerMatPos or keeperMatPos
 			if burstP then
-				spawnBlenderVFX("PR_VFX_FrostLotus", CFrame.new(burstP), Color3.fromRGB(86, 244, 212), 0.20, 0.56, 1.00, 2.8, 0.18)
-				spawnParticleBurst(burstP + Vector3.new(0, 0.2, 0), Color3.fromRGB(132, 255, 232), 24, 1.1, 3.2, 0.22, 0.55, 1.05, 105, 0.6)
+				spawnBlenderVFX("PR_VFX_FrostLotus", CFrame.new(burstP), Color3.fromRGB(145, 185, 204), 0.20, 0.56, 1.00, 2.8, 0.18)
+				spawnParticleBurst(burstP + Vector3.new(0, 0.2, 0), Color3.fromRGB(145, 185, 204), 24, 1.1, 3.2, 0.22, 0.55, 1.05, 105, 0.6)
 			end
 			showToast((fx.actor == "player" and "FROST PRISM: " or "KEEPER USED FROST PRISM: ") .. "-3 SPIRIT OVERLOAD!", col, 1.8)
 		elseif fx.cardId == "SacredSalt" then
 			playSfx(Data.SOUNDS.chime, 0.46, 1.28)
 			local wardP = (fx.actor == "player") and playerMatPos or keeperMatPos
 			if wardP then
-				spawnBlenderVFX("PR_VFX_SaltWard", CFrame.new(wardP), Color3.fromRGB(98, 246, 174), 0.22, 0.60, 1.10, 2.4, 0.20)
-				spawnParticleBurst(wardP + Vector3.new(0, 0.2, 0), Color3.fromRGB(118, 255, 186), 22, 1.0, 3.0, 0.20, 0.55, 1.05, 100, 1.5)
+				spawnBlenderVFX("PR_VFX_SaltWard", CFrame.new(wardP), Color3.fromRGB(139, 191, 145), 0.22, 0.60, 1.10, 2.4, 0.20)
+				spawnParticleBurst(wardP + Vector3.new(0, 0.2, 0), Color3.fromRGB(139, 191, 145), 22, 1.0, 3.0, 0.20, 0.55, 1.05, 100, 1.5)
 			end
 			showToast((fx.actor == "player" and "SACRED WARD: " or "KEEPER RAISED SACRED WARD: ") .. "NEXT ELIXIR HALVED!", col, 1.8)
 		elseif fx.cardId == "SpiritSight" and fx.slot and glassHomeCF[fx.slot] then
@@ -2046,9 +2045,9 @@ local function handleFX(fx)
 			local eyePos = glassHomeCF[fx.slot].Position + Vector3.new(0, 0.92, 0)
 			-- Face PR_VFX_SpiritEye squarely toward the player's camera with zero edge-on spin!
 			local eyeCF = boothCamCF and CFrame.lookAt(eyePos, boothCamCF.Position) or CFrame.new(eyePos)
-			spawnBlenderVFX("PR_VFX_SpiritEye", eyeCF, Color3.fromRGB(255, 212, 88), 0.22, 0.62, 1.25, 0, 0.14)
+			spawnBlenderVFX("PR_VFX_SpiritEye", eyeCF, Color3.fromRGB(216, 182, 122), 0.22, 0.62, 1.25, 0, 0.14)
 			spawnBlenderVFX("PR_VFX_LiquidVortex", glassHomeCF[fx.slot], col, 0.22, 0.62, 0.90, 5.5)
-			spawnParticleBurst(eyePos, Color3.fromRGB(255, 224, 108), 20, 1.0, 2.8, 0.20, 0.5, 0.95, 90, -1.6)
+			spawnParticleBurst(eyePos, Color3.fromRGB(216, 182, 122), 20, 1.0, 2.8, 0.20, 0.5, 0.95, 90, -1.6)
 			showToast(("SPIRIT SIGHT: CUP %d IS POTENCY %d!"):format(fx.slot, fx.potency or 0), col, 2.0)
 		elseif fx.cardId == "SleightSwap" and fx.slot and fx.slotB then
 			if fx.actor == "player" then playKeeperAnim("suspicious", 0.14) end
@@ -2058,14 +2057,14 @@ local function handleFX(fx)
 			if fx.actor == "player" then playKeeperAnim("suspicious", 0.14) end
 			playSfx(Data.SOUNDS.rulePulse, 0.50, 1.25)
 			shakeMag = math.max(shakeMag, 0.14)
-			spawnBlenderVFX("PR_VFX_DoubleSpire", glassHomeCF[fx.slot], Color3.fromRGB(255, 92, 76), 0.24, 0.72, 1.05, 7.0, 0.16)
-			spawnParticleBurst(glassHomeCF[fx.slot].Position + Vector3.new(0, 0.38, 0), Color3.fromRGB(255, 118, 72), 22, 1.3, 3.6, 0.22, 0.5, 0.95, 80, 2.0)
-			showToast(("DOUBLE POUR: CUP %d POTENCY DOUBLED (2×)!"):format(fx.slot), Color3.fromRGB(255, 92, 76), 2.0)
+			spawnBlenderVFX("PR_VFX_DoubleSpire", glassHomeCF[fx.slot], Color3.fromRGB(202, 63, 55), 0.24, 0.72, 1.05, 7.0, 0.16)
+			spawnParticleBurst(glassHomeCF[fx.slot].Position + Vector3.new(0, 0.38, 0), Color3.fromRGB(202, 63, 55), 22, 1.3, 3.6, 0.22, 0.5, 0.95, 80, 2.0)
+			showToast(("DOUBLE POUR: CUP %d POTENCY DOUBLED (2×)!"):format(fx.slot), Color3.fromRGB(202, 63, 55), 2.0)
 		elseif fx.cardId == "KeepersToast" and fx.slot and fx.forcedDrink then
 			playSfx(Data.SOUNDS.chime, 0.44, 1.15)
 			if glassHomeCF[fx.slot] then
-				spawnBlenderVFX("PR_VFX_SakuraOffering", glassHomeCF[fx.slot] * CFrame.new(0, 0.15, 0), Color3.fromRGB(255, 118, 214), 0.24, 0.72, 1.10, 4.8, 0.45)
-				spawnParticleBurst(glassHomeCF[fx.slot].Position + Vector3.new(0, 0.45, 0), Color3.fromRGB(255, 138, 224), 24, 1.2, 3.4, 0.22, 0.55, 1.15, 95, 1.6)
+				spawnBlenderVFX("PR_VFX_SakuraOffering", glassHomeCF[fx.slot] * CFrame.new(0, 0.15, 0), Color3.fromRGB(172, 109, 128), 0.24, 0.72, 1.10, 4.8, 0.45)
+				spawnParticleBurst(glassHomeCF[fx.slot].Position + Vector3.new(0, 0.45, 0), Color3.fromRGB(172, 109, 128), 24, 1.2, 3.4, 0.22, 0.55, 1.15, 95, 1.6)
 			end
 			showToast(("KEEPER'S OFFERING! FORCED CUP %d (+%d)!"):format(fx.slot, fx.forcedDrink.potency), col, 2.0)
 			playKeeperAnim("shock", 0.08)
@@ -2080,7 +2079,7 @@ local function handleFX(fx)
 		task.delay(0.18, animateGavelSlam)
 		playSfx(Data.SOUNDS.rulePulse, 0.55, 0.92)
 		if glassHomeCF[2] then
-			spawnBlenderVFX("PR_VFX_GavelShockwave", glassHomeCF[2] * CFrame.new(0, 0.04, 0), Color3.fromRGB(255, 68, 138), 0.30, 1.75, 0.85, 2.0)
+			spawnBlenderVFX("PR_VFX_GavelShockwave", glassHomeCF[2] * CFrame.new(0, 0.04, 0), Color3.fromRGB(172, 109, 128), 0.30, 1.75, 0.85, 2.0)
 		end
 		local rDef = Data.RULE_CHANGES[fx.ruleId]
 		if rDef then
@@ -2092,7 +2091,7 @@ local function handleFX(fx)
 			local yen = tonumber(player:GetAttribute("Yen")) or 0
 			local canRefuse = yen >= (rDef.refuseYen or 500)
 			ruleRefuseBtn.Text = ("REFUSE  (%s%s)"):format(SYM, fmtYen(rDef.refuseYen))
-			ruleRefuseBtn.TextColor3 = canRefuse and Color3.fromRGB(255, 124, 124) or C.DIM
+			ruleRefuseBtn.TextColor3 = canRefuse and Color3.fromRGB(202, 63, 55) or C.DIM
 			ruleOverlay.Visible = true
 		end
 	elseif fx.kind == "ruleResult" then
@@ -2103,12 +2102,12 @@ local function handleFX(fx)
 			task.delay(0.16, animateGavelSlam)
 			fovPunch = math.max(fovPunch, 3.2)
 			if spiritumModel and fx.ruleId == "Spiritum" then
-				spawnBlenderVFX("PR_VFX_SpiritumFlame", spiritumModel:GetPivot(), Color3.fromRGB(255, 34, 112), 0.5, 1.8, 1.35, 6.0, 0.22)
-				spawnParticleBurst(spiritumModel:GetPivot().Position + Vector3.new(0, 0.5, 0), Color3.fromRGB(255, 42, 118), 28, 1.6, 4.4, 0.26, 0.55, 1.1, 100, 2.0)
+				spawnBlenderVFX("PR_VFX_SpiritumFlame", spiritumModel:GetPivot(), Color3.fromRGB(172, 109, 128), 0.5, 1.8, 1.35, 6.0, 0.22)
+				spawnParticleBurst(spiritumModel:GetPivot().Position + Vector3.new(0, 0.5, 0), Color3.fromRGB(172, 109, 128), 28, 1.6, 4.4, 0.26, 0.55, 1.1, 100, 2.0)
 			elseif glassHomeCF[2] then
-				spawnBlenderVFX("PR_VFX_GavelShockwave", glassHomeCF[2], Color3.fromRGB(255, 168, 72), 0.4, 1.9, 0.9, 3.5)
+				spawnBlenderVFX("PR_VFX_GavelShockwave", glassHomeCF[2], Color3.fromRGB(216, 182, 122), 0.4, 1.9, 0.9, 3.5)
 			end
-			showToast("NEW RULE ACTIVE: " .. (Data.RULE_CHANGES[fx.ruleId] and Data.RULE_CHANGES[fx.ruleId].badge or ""), Color3.fromRGB(255, 68, 138), 2.2)
+			showToast("NEW RULE ACTIVE: " .. (Data.RULE_CHANGES[fx.ruleId] and Data.RULE_CHANGES[fx.ruleId].badge or ""), Color3.fromRGB(172, 109, 128), 2.2)
 		else
 			showToast(("RULE REFUSED (-%s%s)"):format(SYM, fmtYen(fx.paid or 0)), C.SOFT, 1.8)
 		end
@@ -2120,11 +2119,11 @@ local function handleFX(fx)
 		playSfx(Data.SOUNDS.chime, 0.55, 1.05)
 		for i = 1, 3 do
 			if glassHomeCF[i] then
-				spawnBlenderVFX("PR_VFX_SakuraOffering", glassHomeCF[i] * CFrame.new(0, 0.2, 0), Color3.fromRGB(108, 224, 255), 0.24, 0.85, 1.35, 3.6, 0.5)
-				spawnParticleBurst(glassHomeCF[i].Position + Vector3.new(0, 0.45, 0), Color3.fromRGB(255, 224, 128), 20, 1.2, 3.4, 0.22, 0.65, 1.25, 110, 1.8)
+				spawnBlenderVFX("PR_VFX_SakuraOffering", glassHomeCF[i] * CFrame.new(0, 0.2, 0), Color3.fromRGB(145, 185, 204), 0.24, 0.85, 1.35, 3.6, 0.5)
+				spawnParticleBurst(glassHomeCF[i].Position + Vector3.new(0, 0.45, 0), Color3.fromRGB(216, 182, 122), 20, 1.2, 3.4, 0.22, 0.65, 1.25, 110, 1.8)
 			end
 		end
-		showToast("\u{4E7E}\u{676F}  MIDNIGHT PACT — RAISING CUPS IN TRUCE!", Color3.fromRGB(108, 224, 255), 2.4)
+		showToast("\u{4E7E}\u{676F}  MIDNIGHT PACT — RAISING CUPS IN TRUCE!", Color3.fromRGB(145, 185, 204), 2.4)
 	elseif fx.kind == "gameover" then
 		ruleOverlay.Visible = false
 		if EXT.pactBtn then EXT.pactBtn.Visible = false end
@@ -2161,7 +2160,7 @@ local function handleFX(fx)
 			local uTot = fx.totalEndings or 6
 			if fx.isNewEnding then
 				EXT.endNewBadge.Text = ("\u{2605} NEW ENDING UNLOCKED!  (+%s%s & +%d XP)  \u{00B7}  GALLERY: %d / %d"):format(SYM, fmtYen(fx.endingBonusYen or 0), fx.endingBonusXP or 0, uCnt, uTot)
-				EXT.endNewBadge.TextColor3 = Color3.fromRGB(255, 224, 92)
+				EXT.endNewBadge.TextColor3 = Color3.fromRGB(216, 182, 122)
 			else
 				EXT.endNewBadge.Text = ("%s  \u{00B7}  ENDINGS GALLERY: %d / %d"):format(tostring(ed.tag or "ENDING"), uCnt, uTot)
 				EXT.endNewBadge.TextColor3 = C.SOFT
@@ -2234,7 +2233,7 @@ local function handleFX(fx)
 			gachaBox.Visible = true
 			gachaStroke.Color = edCol
 			gachaTopBar.BackgroundColor3 = edCol
-			gachaCaseL.Text = "SHIMOKAWA SANCTUARY"
+			gachaCaseL.Text = "YOMIKAWA SANCTUARY"
 			gachaRarityL.Text = "THE KEEPER WINS"
 			gachaRarityL.TextColor3 = edCol
 			gachaItemL.Text = fx.isNewEnding and ("+" .. SYM .. fmtYen(fx.endingBonusYen or 500) .. " PITY TEA BONUS") or "NO RELIQUARY THIS ROUND"
@@ -2455,7 +2454,7 @@ local function spawnBoothKeeper(withSwapFx)
 
 	if withSwapFx and keeperBaseCF then
 		playSfx(Data.SOUNDS.chime, 0.45, 1.18)
-		spawnParticleBurst(keeperBaseCF.Position + Vector3.new(0, 1.4, 0.2), Color3.fromRGB(255, 212, 128), 24, 1.4, 3.8, 0.22, 0.55, 1.1, 110, 1.2)
+		spawnParticleBurst(keeperBaseCF.Position + Vector3.new(0, 1.4, 0.2), Color3.fromRGB(216, 182, 122), 24, 1.4, 3.8, 0.22, 0.55, 1.1, 110, 1.2)
 	end
 end
 
@@ -2581,7 +2580,7 @@ local function spawnBooth()
 	dustPart.Parent = boothModel
 	local dustPE = Instance.new("ParticleEmitter")
 	dustPE.Texture = SPARKLE_TEX
-	dustPE.Color = ColorSequence.new(Color3.fromRGB(255, 206, 138), Color3.fromRGB(246, 128, 224))
+	dustPE.Color = ColorSequence.new(Color3.fromRGB(216, 182, 122), Color3.fromRGB(172, 109, 128))
 	dustPE.LightEmission = 1; dustPE.LightInfluence = 0; dustPE.Brightness = 1.6
 	dustPE.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.08), NumberSequenceKeypoint.new(1, 0) })
 	dustPE.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.45), NumberSequenceKeypoint.new(1, 1) })
@@ -2605,7 +2604,7 @@ local function spawnBooth()
 			if corePart then
 				local cl = Instance.new("PointLight")
 				cl.Name = "ElixirLight"
-				cl.Color = Color3.fromRGB(252, 128, 198)
+				cl.Color = Color3.fromRGB(172, 109, 128)
 				cl.Brightness = 1.35
 				cl.Range = 3.8
 				cl.Parent = corePart
@@ -2614,7 +2613,7 @@ local function spawnBooth()
 				local pe = Instance.new("ParticleEmitter")
 				pe.Name = "ElixirBubbles"
 				pe.Texture = SPARKLE_TEX
-				pe.Color = ColorSequence.new(Color3.fromRGB(252, 128, 198), Color3.fromRGB(255, 232, 246))
+				pe.Color = ColorSequence.new(Color3.fromRGB(172, 109, 128), Color3.fromRGB(255, 232, 246))
 				pe.LightEmission = 1; pe.LightInfluence = 0; pe.Brightness = 1.8
 				pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.04), NumberSequenceKeypoint.new(0.45, 0.085), NumberSequenceKeypoint.new(1, 0) })
 				pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.7, 0.35), NumberSequenceKeypoint.new(1, 1) })
@@ -2675,9 +2674,9 @@ local function spawnBooth()
 			local subL = Instance.new("TextLabel")
 			subL.Name = "Sub"; subL.BackgroundTransparency = 1; subL.Active = false
 			subL.Position = UDim2.fromScale(0, 0.72); subL.Size = UDim2.new(1, 0, 0.28, 0)
-			subL.Font = Enum.Font.GothamBold; subL.TextScaled = true
+			subL.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold); subL.TextScaled = true
 			subL.TextXAlignment = Enum.TextXAlignment.Center
-			subL.TextColor3 = Color3.fromRGB(255, 108, 128)
+			subL.TextColor3 = Color3.fromRGB(202, 63, 55)
 			subL.TextStrokeTransparency = 0.12; subL.TextStrokeColor3 = Color3.fromRGB(14, 8, 16)
 			subL.Text = ""; subL.ZIndex = 2; subL.Parent = holder
 			glassBillboards[i] = { holder = holder, numL = numL, subL = subL }
@@ -2812,7 +2811,7 @@ local function spawnBooth()
 				local mp = cr:FindFirstChildWhichIsA("MeshPart", true)
 				if mp then
 					mp.Transparency = isHot and 0.05 or ((gData and gData.drunk) and 0.92 or 0.68)
-					mp.Color = (isHot and selectedCardIdx) and Color3.fromRGB(255, 86, 178) or Color3.fromRGB(255, 224, 120)
+					mp.Color = (isHot and selectedCardIdx) and Color3.fromRGB(172, 109, 128) or Color3.fromRGB(216, 182, 122)
 				end
 				if gm and not animatingSlots[i] and not swapAnimBusy and gData and not gData.drunk then
 					local lift = isHot and 0.14 or 0
@@ -3146,3 +3145,6 @@ player.CharacterRemoving:Connect(function()
 end)
 
 print("[PotionRouletteClient] Ready (Lobby-only) - Kegare Cup UI & Private Parlor Booth active!")
+-- (colours 1) Dec 24 2026: pigments, not neon
+
+-- (ui 2) Dec 24 2026: plain words, one look

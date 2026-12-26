@@ -1,7 +1,7 @@
 -- ExtractionKitService (Nov 21 2026)
 --
 -- Calling an extraction takes an item (ExtractionService): a Flare Gun for Kestrel 2 on the clinic
--- roof, a Field Radio for the convoy. The JGSDF left them at its posts in the ward:
+-- roof, a Field Radio for the convoy. The SDF left them at its posts in the ward:
 -- Workspace.ExtractionKit holds invisible spot parts with an Item attribute ("FlareGun" /
 -- "FieldRadio"). Each spot gets a world pickup (clone of ServerStorage.ItemTemplates[Item], the
 -- same pickups ItemPickupServer serves) at start-up and again at every new wave if it was taken.

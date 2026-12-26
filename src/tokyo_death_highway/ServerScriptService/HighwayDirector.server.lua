@@ -2,7 +2,7 @@
 -- HighwayDirector (ServerScriptService/HighwayDirector.server.lua)
 -- Master pacing, Day/Dusk/Nightfall (Hyakki Yagyo) cycle, POI lurkers, Blood Moon moving chases,
 -- Milestone Boss Roadblocks (20/40/60/80 km Barrier Zero Siege), and Signal 121.5 Dashboard Radio
--- for TOKYO DEATH HIGHWAY (東京死道).
+-- for TOKOYO DEATH HIGHWAY (常世死道).
 --
 -- Fully compatible with Opus's Dec 21 R6 Hostiles & EnemyBrain AI via GameHooks.SpawnAnomaly!
 
@@ -21,6 +21,8 @@ if PlaceConfig.matchMode() ~= "Endless" and workspace:GetAttribute("PlaceMode") 
 end
 
 local Cfg     = require(Modules:WaitForChild("HighwayConfig"))
+local LoopMod = require(Modules:WaitForChild("HighwayLoop"))
+local LOOP = LoopMod.on()
 local Remotes = HG:WaitForChild("Remotes")
 local gameHint = Remotes:FindFirstChild("GameHint")
 local overseerRem = Remotes:FindFirstChild("OverseerBroadcast")
@@ -95,7 +97,30 @@ onChunkSpawned.Event:Connect(function(chunk, idx, approxKm, biome, poiAnchors)
 	local enemiesF = workspace:FindFirstChild("Enemies")
 	local activeCount = enemiesF and #enemiesF:GetChildren() or 0
 	local countPerAnchor = (approxKm >= 150) and 3 or ((approxKm >= 40) and 2 or 1)
-	if poiAnchors and #poiAnchors > 0 and activeCount < 34 then
+	-- (Dec 24) they are only raised when somebody is close: 1200 studs away the director took them off the map again
+	if poiAnchors and #poiAnchors > 0 then
+		task.spawn(function()
+			local z = -(idx * Cfg.CHUNK_LEN)
+			local close = false
+			while chunk and chunk.Parent and not close do
+				for _, p in ipairs(Players:GetPlayers()) do
+					local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+					if r and math.abs(r.Position.Z - z) < 260 then close = true end
+				end
+				task.wait(0.4)
+			end
+			if not (chunk and chunk.Parent) or (enemiesF and #enemiesF:GetChildren() > 38) then return end
+			for _, anchor in ipairs(poiAnchors) do
+				if anchor.Parent then
+					for _ = 1, countPerAnchor do
+						local j = anchor:GetAttribute("Indoors") and 2.5 or 7
+						spawnBiomeHostile(anchor.Position + Vector3.new(rng:NextNumber(-j, j), 0, rng:NextNumber(-j, j)), biome, false)
+					end
+				end
+			end
+		end)
+	end
+	if false then
 		for _, anchor in ipairs(poiAnchors) do
 			for _ = 1, countPerAnchor do
 				local j = anchor:GetAttribute("Indoors") and 2.5 or 7
@@ -106,10 +131,10 @@ onChunkSpawned.Event:Connect(function(chunk, idx, approxKm, biome, poiAnchors)
 	end
 
 	-- Dynamic 360 km Highway Roadside Events (every 4th chunk starting at chunk 3!)
-	if idx >= 3 and idx % 4 == 3 then
+	if idx >= 3 and idx % 4 == 3 and not LOOP then
 		local zMid = -(idx * Cfg.CHUNK_LEN) - Cfg.CHUNK_LEN * 0.5
 		if idx % 8 == 3 then
-			-- Event A: JGSDF Relief Supply Drop on expressway shoulder
+			-- Event A: SDF Relief Supply Drop on expressway shoulder
 			local spawnCargo = _G.TLN_SpawnHighwayCargo
 			if spawnCargo then
 				local side = (idx % 2 == 0) and 1 or -1
@@ -135,13 +160,13 @@ onChunkSpawned.Event:Connect(function(chunk, idx, approxKm, biome, poiAnchors)
 end)
 
 ---------------------------------------------------------------------------
--- 2. Milestone Boss Roadblocks (Every 20 km -> 360 km TOKYO BAY BARRIER ZERO!)
+-- 2. Milestone Boss Roadblocks (Every 20 km -> 360 km TOKOYO BAY BARRIER ZERO!)
 ---------------------------------------------------------------------------
 local function runBarrierZeroSiege(centerPos, km)
 	workspace:SetAttribute("Highway_BarrierZeroActive", true)
 	workspace:SetAttribute("Highway_BossLock", true)
 	radioSignal1215("The bridge is up. It needs two minutes. Hold it.", "urgent")
-	hintAll("The Tokyo bridge. Hold it for 2 minutes.", "locked")
+	hintAll("The Tokoyo bridge. Hold it for 2 minutes.", "locked")
 
 	local biome = Cfg.getBiome(km)
 	local spawnBoss = hooks:FindFirstChild("SpawnBoss")
@@ -183,7 +208,7 @@ local function runBarrierZeroSiege(centerPos, km)
 		if addHook and addHook:IsA("BindableEvent") then pcall(function() addHook:Fire(p, 5000) end) end
 	end
 
-	radioSignal1215("You made it to Tokyo. The road does not end here.", "info")
+	radioSignal1215("You made it to Tokoyo. The road does not end here.", "info")
 	hintAll("The bridge is yours. +¥5,000. Fly home, or keep driving.", "info")
 end
 
@@ -255,16 +280,16 @@ local function applyAtmosphere(targetPhase, biome)
 		amb = Color3.fromRGB(82, 86, 98)
 		fogCol, fogEnd = biome.fogColor, biome.fogEnd
 	elseif targetPhase == "Dusk" then
-		clock, bright = 18.1, 1.35
-		amb = Color3.fromRGB(96, 62, 54)
+		clock, bright = 17.7, 1.75
+		amb = Color3.fromRGB(128, 98, 88)
 		fogCol, fogEnd = Color3.fromRGB(88, 52, 46), biome.fogEnd * 0.85
 	elseif targetPhase == "BloodMoon" then
 		clock, bright = 0.25, 1.05
-		amb = Color3.fromRGB(74, 22, 26)
+		amb = Color3.fromRGB(112, 56, 54)
 		fogCol, fogEnd = Color3.fromRGB(68, 18, 22), 210
 	else -- Night (Hyakki Yagyo)
-		clock, bright = 0.65, 1.15
-		amb = Color3.fromRGB(36, 44, 62)
+		clock, bright = 0.65, 1.6
+		amb = Color3.fromRGB(74, 84, 108)
 		fogCol, fogEnd = Color3.fromRGB(22, 28, 42), 260
 	end
 
@@ -284,6 +309,18 @@ workspace:SetAttribute("Highway_TimePhase", "Day")
 workspace:SetAttribute("Highway_PursuitActive", false)
 workspace:SetAttribute("Highway_BarrierZeroActive", false)
 
+-- (the time loop) every loop has its own hour
+local function loopHour()
+	local lay = LoopMod.layout(LoopMod.current())
+	phase = lay.phase
+	phaseTimer = lay.cycle and ({ Day = Cfg.CYCLE.DayDurationSec, Dusk = Cfg.CYCLE.DuskWarningSec, Night = Cfg.CYCLE.NightDurationSec })[phase] or lay.next and lay.after or 1e6
+	applyAtmosphere(phase, Cfg.getBiome(lay.km))
+end
+if LOOP then
+	task.defer(loopHour)
+	task.spawn(function() hooks:WaitForChild("HighwayLoopStart", 60).Event:Connect(loopHour) end)
+end
+
 RunService.Heartbeat:Connect(function(dt)
 	local km = tonumber(workspace:GetAttribute("Highway_CurrentKm")) or 0
 	local leg = math.floor(km / Cfg.WAYSTATION_KM)
@@ -291,10 +328,14 @@ RunService.Heartbeat:Connect(function(dt)
 	workspace:SetAttribute("Highway_BiomeName", biome.name)
 	workspace:SetAttribute("Highway_BiomeJP", biome.jp)
 
-	phaseTimer -= dt
+	if workspace:GetAttribute("Truck_Need") == nil then phaseTimer -= dt end -- the day waits until the truck is together
 	workspace:SetAttribute("Highway_PhaseTimeLeft", math.max(0, math.floor(phaseTimer)))
 
-	if phaseTimer <= 0 then
+	if LOOP and phaseTimer <= 0 and not LoopMod.layout(LoopMod.current()).cycle then
+		phase, phaseTimer = LoopMod.layout(LoopMod.current()).next or phase, 1e6
+		applyAtmosphere(phase, biome)
+		radioSignal1215("It is getting dark. They will hunt the truck now.", "urgent")
+	elseif phaseTimer <= 0 then
 		if phase == "Day" then
 			phase = "Dusk"
 			phaseTimer = Cfg.CYCLE.DuskWarningSec
@@ -321,10 +362,10 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	-- Nightfall / Blood Moon Moving Convoy Pursuit Spawner (respects Waystation safe zone!)
-	if (phase == "Night" or phase == "BloodMoon") and workspace:GetAttribute("Highway_InWaystation") ~= true then
+	if (phase == "Night" or phase == "BloodMoon") and workspace:GetAttribute("Highway_InWaystation") ~= true and not (LOOP and ((tonumber(workspace:GetAttribute("Loop_Left")) or 1) < 0.35 or workspace:GetAttribute("Loop_Busy"))) then
 		chaseSpawnCooldown -= dt
 		if chaseSpawnCooldown <= 0 then
-			chaseSpawnCooldown = (phase == "BloodMoon") and 5.5 or 8.0
+			chaseSpawnCooldown = ((phase == "BloodMoon") and 5.5 or 8.0) * (LOOP and string.find(workspace:GetAttribute("Loop_Helped") or "", "shrine") and 1.8 or 1)
 			local enemies = workspace:FindFirstChild("Enemies")
 			local activeCount = enemies and #enemies:GetChildren() or 0
 			local cap = (phase == "BloodMoon") and 22 or 16
@@ -345,3 +386,5 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 end)
+
+-- (loop 8) Dec 24 2026

@@ -220,7 +220,7 @@ end
 
 ---------------------------------------------------------------------------- input
 local function menusOpen()
-	return _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true or _G.OVERLAY_OPEN == true or player:GetAttribute("Boarded") == true
+	return _G.CINE_CAM ~= nil or _G.MENU_OPEN == true or _G.INVENTORY_OPEN == true or _G.OVERLAY_OPEN == true or player:GetAttribute("Boarded") == true
 		or (_G.IsInventoryOpen and _G.IsInventoryOpen()) or (_G.IsInspecting and _G.IsInspecting()) or (_G.IsFileReaderOpen and _G.IsFileReaderOpen())
 end
 local function hudOk()
@@ -290,18 +290,19 @@ local function make3DSpellCard(spellId, col, col2)
 	if host then
 		local pl = Instance.new("PointLight")
 		pl.Color = accent
-		pl.Range = isMythic and 14 or 10
-		pl.Brightness = isMythic and 2.8 or 2.0
+		pl.Range = 5 -- (Dec 23 2026) paper, not a lamp
+		pl.Brightness = isMythic and 0.6 or 0.4
 		pl.Parent = host
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Position, a1.Position = Vector3.new(0, 0.45, 0), Vector3.new(0, -0.45, 0)
 		a0.Parent, a1.Parent = host, host
 		local tr = Instance.new("Trail")
 		tr.Attachment0, tr.Attachment1 = a0, a1
-		tr.Color = ColorSequence.new(Color3.new(1, 1, 1), col2 or accent)
-		tr.LightEmission = 1
-		tr.Lifetime = isMythic and 0.34 or 0.24
-		tr.Transparency = NumberSequence.new(0.08, 1)
+		tr.Color = ColorSequence.new(Color3.fromRGB(214, 200, 176), (col2 or accent):Lerp(Color3.fromRGB(120, 110, 98), 0.4))
+		tr.LightEmission = 0.1
+		tr.LightInfluence = 0.8
+		tr.Lifetime = 0.11
+		tr.Transparency = NumberSequence.new(0.6, 1)
 		tr.Parent = host
 	end
 	return card, host, isMythic
@@ -343,31 +344,29 @@ local function spawnThrownSpellCard(caster, spellId, targetPos, col, col2)
 			local a = math.clamp((elapsed - holdDur) / flyDur, 0, 1)
 			local eased = 1 - (1 - a) * (1 - a)
 			local pos = releasePos:Lerp(endPos, eased) + Vector3.new(0, math.sin(a * math.pi) * (isMythic and 1.4 or 0.75), 0)
-			local spin = elapsed * (isMythic and 18 or 24)
+			local spin = elapsed * (isMythic and 16 or 20)
 			local lookCF = CFrame.lookAt(pos, endPos + Vector3.new(0, 0.001, 0))
 			card:PivotTo(lookCF * CFrame.Angles(math.rad(-76), spin, math.rad(12)))
 			if a >= 1 then
 				conn:Disconnect()
+				-- the paper catches fire at the end of its flight: a small flame in the colour of the spell, soot, a little ash
 				if host then
-					local pe = Instance.new("ParticleEmitter")
-					pe.Texture = FxK.TEX.spark
-					pe.Color = ColorSequence.new(Color3.new(1, 1, 1), col or AMBER)
-					pe.LightEmission = 1
-					pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, isMythic and 0.65 or 0.45), NumberSequenceKeypoint.new(1, 0) })
-					pe.Transparency = NumberSequence.new(0, 1)
-					pe.Lifetime = NumberRange.new(0.22, 0.45)
-					pe.Speed = NumberRange.new(6, 16)
-					pe.SpreadAngle = Vector2.new(180, 180)
-					pe.Rate = 0
-					pe.Parent = host
-					pe:Emit(isMythic and 24 or 14)
+					local flame = FxK.fire(host, (col or AMBER):Lerp(Color3.fromRGB(255, 140, 60), 0.35), isMythic and 1.5 or 1.05, 0, { Speed = NumberRange.new(0.3, 1.4), Lifetime = NumberRange.new(0.28, 0.5), LightEmission = 0.7, Brightness = 1.2 })
+					local soot = FxK.smoke(host, Color3.fromRGB(46, 42, 40), 0.7, 0, { Lifetime = NumberRange.new(0.6, 1.1) })
+					local ash = FxK.embers(host, Color3.fromRGB(255, 150, 70), 0, { Size = NumberSequence.new(0.1, 0.03), LightEmission = 0.6, Brightness = 1.3, Lifetime = NumberRange.new(0.5, 1.1) })
+					flame:Emit(isMythic and 7 or 4) soot:Emit(2) ash:Emit(isMythic and 9 or 5)
 				end
-				for _, d in ipairs(card:GetDescendants()) do
-					if d:IsA("BasePart") then d.Transparency = 1
-					elseif d:IsA("SurfaceGui") then d.Enabled = false
-					elseif d:IsA("PointLight") then d.Brightness = 0 end
-				end
-				Debris:AddItem(card, 0.55)
+				task.spawn(function()
+					for i = 1, 5 do -- blackens first, then it is gone
+						for _, d in ipairs(card:GetDescendants()) do
+							if d:IsA("BasePart") then d.Color = d.Color:Lerp(Color3.fromRGB(16, 13, 12), 0.45) d.Transparency = math.max(d.Transparency, (i - 2) / 3)
+							elseif d:IsA("SurfaceGui") and i >= 3 then d.Enabled = false
+							elseif d:IsA("PointLight") then d.Brightness *= 0.5 end
+						end
+						task.wait(0.03)
+					end
+				end)
+				Debris:AddItem(card, 1.2)
 			end
 		end
 	end)
@@ -401,6 +400,7 @@ local function playCastPose(spellId, hideFor)
 			end
 		end
 	end
+	if _G.ItemsAway then _G.ItemsAway() end -- the hands have to be free for a talisman
 	if _G.CancelWeaponActions then pcall(_G.CancelWeaponActions) end
 	if _G.HideEquippedWeapon then pcall(_G.HideEquippedWeapon) end
 	local tr = throwTracks[key] or throwTracks.standard
@@ -419,7 +419,7 @@ local function kegare() return player:GetAttribute("Kegare") or 0 end
 local held = {} -- id -> { t0, hasted }
 local ultHold
 local function tryCast(id)
-	if menusOpen() then return end
+	if menusOpen() or _G.IS_ADS == true or _G.MOUNTED_GUN ~= nil then return end -- aiming: the talismans stay in the pocket
 	if not charOk() then
 		if IN_LOBBY and hudOk() then
 			showToast("Step into the Sparring Ring or PvP Arena to cast spells", AMBER)
@@ -450,9 +450,35 @@ local function tryCast(id)
 	playCastPose(id, hideT)
 	lastLocalCardAt = os.clock()
 	spawnThrownSpellCard(player, id, aim, cardAccentFor(id), sp.color)
+	-- the throw has weight: the shoulders draw back, the arm snaps and the view goes with it, and it costs breath
+	local heavy = (S.isMythicCard and S.isMythicCard(id)) and true or false
+	if _G.AddCameraRecoil then
+		pcall(_G.AddCameraRecoil, math.rad(-0.35), math.rad(heavy and 0.4 or 0.22), math.rad(heavy and -0.55 or -0.3), 0) -- (yaw, roll and push are per frame: small numbers)
+		task.delay(S.castHold and S.castHold(id) or (heavy and 0.4 or 0.22), function()
+			if _G.AddCameraRecoil then pcall(_G.AddCameraRecoil, math.rad(heavy and 1.5 or 0.8), math.rad(heavy and -0.8 or -0.45), math.rad(heavy and 1 or 0.6), heavy and 0.09 or 0.05) end
+			if _G.AddBreath then pcall(_G.AddBreath, heavy and 0.2 or 0.07) end
+		end)
+	end
 	return true
 end
 
+UIS.InputBegan:Connect(function(input, gp) -- the bar on or off, straight from the game
+	if gp or not Keybinds.is(input, "SpellBar") or menusOpen() then return end
+	local on = not row.Visible
+	row.Visible = on
+	if type(_G.TLN_SETTINGS) == "table" then
+		_G.TLN_SETTINGS.ShowSpells = on
+		if _G.TLN_SaveSettings then pcall(_G.TLN_SaveSettings) end
+	end
+	showToast(on and "Spell bar on" or ("Spell bar off   \u{00B7}   " .. Keybinds.label("SpellBar") .. " brings it back"))
+end)
+task.spawn(function() -- what you chose last time
+	while true do
+		local set = _G.TLN_SETTINGS
+		if type(set) == "table" and type(set.ShowSpells) == "boolean" then row.Visible = set.ShowSpells end
+		task.wait(1)
+	end
+end)
 UIS.InputBegan:Connect(function(input, gp)
 	if gp then return end
 	for i = 1, 3 do
@@ -507,7 +533,8 @@ RunService.RenderStepped:Connect(function(dt)
 	if hudAcc < HUD_STEP then return end
 	hudAcc = 0
 	local char = hudOk()
-	gui.Enabled = char ~= nil and not menusOpen()
+	gui.Enabled = char ~= nil and not menusOpen() and _G.IS_ADS ~= true and _G.MOUNTED_GUN == nil
+	if not gui.Enabled then ultHold = nil end
 	if not gui.Enabled then return end
 	local vp = workspace.CurrentCamera.ViewportSize
 	uiScale.Scale = math.clamp(vp.Y / 1000, 0.75, 1.25)
@@ -703,7 +730,7 @@ local function worldBloomPulse(pos, intensity, tintCol, dur)
 	local life = dur or 0.48
 	local bl = Instance.new("BloomEffect")
 	bl.Name = "SpellImpactBloom"
-	bl.Intensity = math.clamp((intensity or 0.75) * att, 0.12, 1.25)
+	bl.Intensity = math.clamp((intensity or 0.75) * att * 0.4, 0.05, 0.4)
 	bl.Size = 28
 	bl.Threshold = 0.85
 	bl.Parent = Lighting
@@ -1029,6 +1056,31 @@ local ELEMENT_CAST_SFX = {
 	FORBIDDEN = { id = S.SOUNDS.voidHum,   pitch = 1.05, vol = 0.82, sub = S.SOUNDS.metalWarp or S.SOUNDS.wind, subVol = 0.55, subPitch = 0.92, reverb = true, maxDur = 2.4 },
 }
 
+-- (Dec 23 2026) one exposure for every spell: big sprites, ribbons and lamps stay under it, so fire keeps the
+-- colour of fire instead of burning out to white. Small sparks and embers are left as they are.
+local function tameSpellLight(d)
+	if d:IsA("ParticleEmitter") then
+		local big = 0
+		for _, k in ipairs(d.Size.Keypoints) do big = math.max(big, k.Value) end
+		if big > 0.6 then
+			if d.LightEmission > 0.5 then d.LightEmission = 0.5 end
+			if d.Brightness > 1.1 then d.Brightness = 1.1 end
+		end
+	elseif d:IsA("Beam") then
+		if d.LightEmission > 0.45 then d.LightEmission = 0.45 end
+		if d.Brightness > 1.1 then d.Brightness = 1.1 end
+	elseif d:IsA("PointLight") then
+		if d.Brightness > 1.6 then d.Brightness = 1.6 end
+	end
+end
+do
+	local function watch(f)
+		if f:IsA("Folder") and (f.Name == "SpellFx" or f.Name == "SpellFxLocal" or f.Name == "SpellMarks") then f.DescendantAdded:Connect(tameSpellLight) end
+	end
+	for _, f in ipairs(workspace:GetChildren()) do watch(f) end
+	workspace.ChildAdded:Connect(watch)
+end
+
 local FX = {}
 FX.cast = function(d)
 	local head = casterHead(d.caster)
@@ -1049,9 +1101,16 @@ FX.cast = function(d)
 		if d.skinId or d.element == "FORBIDDEN" then
 			magicSeal(footPos, col, col2, 4.8, 0.55, 6)
 		else
-			ring(footPos, col, 3.9, 0.42, { color2 = col2, spin = 3.2 })
+			local gp = FxK.ground(root.Position, 1, 5)
+			if gp then
+				local h = FxK.holder(CFrame.new(gp + Vector3.new(0, 0.2, 0)), Vector3.new(3, 0.2, 3))
+				local dust = FxK.smoke(h, Color3.fromRGB(112, 104, 94), 1.3, 0, { Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(80, 80), Lifetime = NumberRange.new(0.5, 0.95), Acceleration = Vector3.new(0, 0.6, 0), Drag = 3,
+					Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(1, 1) }) })
+				task.delay(S.castHold and S.castHold(d.id) or 0.22, function() dust:Emit(7) end)
+				Debris:AddItem(h, 2)
+			end
 		end
-		sparkBurst(root.Position + root.CFrame.LookVector * 1.8 + Vector3.new(0, 0.8, 0), col, col2, d.skinId and 24 or 16, 15, 0.42, { accel = Vector3.new(0, 6, 0) })
+		if d.skinId then sparkBurst(root.Position + root.CFrame.LookVector * 1.8 + Vector3.new(0, 0.8, 0), col, col2, 12, 12, 0.42, { accel = Vector3.new(0, 6, 0) }) end
 		if d.caster and d.id and (d.caster ~= player or (os.clock() - lastLocalCardAt > 0.35)) then
 			spawnThrownSpellCard(d.caster, d.id, d.pos, col, col2)
 		end
@@ -1991,13 +2050,13 @@ FX.cinematic = function(d)
 		end
 	end
 
-	if caster == player and sp then
+	if caster == player and sp and _G.CINE_CAM == nil then
 		cineTok += 1
 		local tok = cineTok
 		cineLineT.BackgroundColor3 = col
 		cineLineB.BackgroundColor3 = col
 		cineTagL.TextColor3 = col
-		cineTagL.Text = isUnknown and "?  ?  ?     " .. sp.element .. "     ?  ?  ?" or isMythic and (sp.element == "FORBIDDEN" and "\u{2605}  FORBIDDEN ONMYO RITE  \u{2605}" or "\u{2605}  MYTHIC ONMYO RITE  \u{2605}") or "COVERT ONMYO ART"
+		cineTagL.Text = (S.GACHA_TIERS[sp.gachaRarity] or S.GACHA_TIERS.Covert).short .. "  \u{00B7}  " .. sp.element
 		cineTitleL.Text = (sp.glyph or "") .. "   " .. sp.name
 		cineJpL.Text = sp.jp or ""
 		cineWrap.Visible = true
@@ -2016,27 +2075,17 @@ FX.cinematic = function(d)
 
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "SpellCineCC"
-		cc.TintColor = Color3.new(1, 1, 1):Lerp(col, isMythic and 0.42 or 0.24)
-		cc.Contrast = isMythic and 0.24 or 0.12
-		cc.Saturation = isMythic and 0.28 or 0.12
+		cc.TintColor = Color3.new(1, 1, 1):Lerp(col, isMythic and 0.12 or 0.07)
+		cc.Contrast = isMythic and 0.06 or 0.03
+		cc.Saturation = 0
 		cc.Brightness = isMythic and -0.06 or 0.02
 		cc.Parent = Lighting
 		Debris:AddItem(cc, dur + 0.5)
 
-		local cam = workspace.CurrentCamera
-		if cam and not _G.IS_ADS then
-			local baseFov = cam.FieldOfView
-			TweenService:Create(cam, TweenInfo.new(dur * 0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = baseFov - (isMythic and 9.5 or 5.5) }):Play()
-			task.delay(dur * 0.78, function()
-				if cam and not _G.IS_ADS then
-					TweenService:Create(cam, TweenInfo.new(0.14, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { FieldOfView = baseFov + (isMythic and 4.5 or 2.5) }):Play()
-					task.delay(0.16, function()
-						if cam and not _G.IS_ADS then
-							TweenService:Create(cam, TweenInfo.new(0.32, Enum.EasingStyle.Quad), { FieldOfView = baseFov }):Play()
-						end
-					end)
-				end
-			end)
+		do -- the view draws in, then kicks out with the cast (Cine: always back to where it was)
+			local Cine = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine"))
+			Cine.pull("cast", isMythic and -9.5 or -5.5, dur * 0.72, dur * 0.06, 0.12)
+			task.delay(dur * 0.78, function() Cine.pull("castkick", isMythic and 4.5 or 2.5, 0.12, 0.03, 0.32) end)
 		end
 
 		task.delay(dur * 0.78, function()
@@ -2521,3 +2570,13 @@ player:GetAttributeChangedSignal("SpellChannel"):Connect(function()
 		pcall(_G.ShowEquippedWeapon)
 	end
 end)
+
+-- (real weapons 3) Dec 24 2026
+
+-- (cam 1) Dec 24 2026
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (tanks 1) Dec 26 2026
+
+-- (gear 1) Dec 26 2026

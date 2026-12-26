@@ -1,10 +1,10 @@
 if workspace:GetAttribute("MatchMode") == "Endless" or workspace:GetAttribute("PlaceMode") == "Endless" or game.PlaceId == 85800212472359 then return end
 --!nocheck
--- HorrorAudioDirector (Unified Adaptive Japanese Wagakki OST & Horror Soundscape — Lobby & Shimokawa Ward)
+-- HorrorAudioDirector (Unified Adaptive Japanese Wagakki OST & Horror Soundscape — Lobby & Yomikawa Ward)
 -- Pure Traditional Japanese Wagakki Orchestra (Edition B, 9 tracks):
 --   1. SANCTUARY  (Lobby)     : Kamiyama Shrine Calm (Shakuhachi, Koto, Shō, Orin) + soft night breeze
 --   2. GACHA      (Lobby)     : Onmyō Reliquary Shrine (Kagura-suzu, Koto, Ryūteki) on Hub CASES tab
---   3. EXPLORE    (Ward)      : Shimokawa Yōkai Night Patrol (Shakuhachi, Biwa, Hichiriki) + wind
+--   3. EXPLORE    (Ward)      : Yomikawa Yōkai Night Patrol (Shakuhachi, Biwa, Hichiriki) + wind
 --   4. INTERIOR   (Ward)      : Kaidan Blackout Dark Ambient (Shō clusters, Orin, Kokyū) for interiors/BLACKOUT
 --   5. COMBAT     (Ward)      : Hyakki Yagyō Horde/Combat (Jo-Ha-Kyū slow-to-fast Tsugaru/Taiko ramp)
 --   6. BOSS       (Ward)      : Dual Boss Themes — Kurogane Shōgun (Horagai/Ō-daiko) & Yomi no Daitengu (Ryūteki/Shime)

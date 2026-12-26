@@ -22,7 +22,7 @@ local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1,0,0,22); title.BackgroundColor3 = Color3.fromRGB(30,30,50)
 title.BorderSizePixel = 0; title.Text = "GRIP TWEAKER  [G]"
 title.TextColor3 = Color3.fromRGB(180,185,220); title.TextSize = 10
-title.Font = Enum.Font.GothamBold; title.Parent = panel
+title.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold); title.Parent = panel
 
 local vals  = {posX=0,posY=0,posZ=0,rotX=0,rotY=0,rotZ=0}
 local MINS  = {posX=-1,posY=-1,posZ=-1,rotX=-180,rotY=-180,rotZ=-180}
@@ -120,19 +120,19 @@ local function makeRow(key, labelText, yPos)
     minus.Size=UDim2.new(0,28,0,14); minus.Position=UDim2.new(1,-94,0,35)
     minus.BackgroundColor3=Color3.fromRGB(20,20,30); minus.BorderColor3=Color3.fromRGB(60,60,80)
     minus.BorderSizePixel=1; minus.Text="−"; minus.TextColor3=Color3.fromRGB(200,200,220)
-    minus.TextSize=12; minus.Font=Enum.Font.GothamBold; minus.Parent=row
+    minus.TextSize=12; minus.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold); minus.Parent=row
 
     local plus = Instance.new("TextButton")
     plus.Size=UDim2.new(0,28,0,14); plus.Position=UDim2.new(1,-62,0,35)
     plus.BackgroundColor3=Color3.fromRGB(20,20,30); plus.BorderColor3=Color3.fromRGB(60,60,80)
     plus.BorderSizePixel=1; plus.Text="+"; plus.TextColor3=Color3.fromRGB(200,200,220)
-    plus.TextSize=12; plus.Font=Enum.Font.GothamBold; plus.Parent=row
+    plus.TextSize=12; plus.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold); plus.Parent=row
 
     local reset = Instance.new("TextButton")
     reset.Size=UDim2.new(0,28,0,14); reset.Position=UDim2.new(1,-30,0,35)
     reset.BackgroundColor3=Color3.fromRGB(20,20,30); reset.BorderColor3=Color3.fromRGB(60,60,80)
     reset.BorderSizePixel=1; reset.Text="0"; reset.TextColor3=Color3.fromRGB(160,160,180)
-    reset.TextSize=9; reset.Font=Enum.Font.GothamBold; reset.Parent=row
+    reset.TextSize=9; reset.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold); reset.Parent=row
 
     minus.MouseButton1Click:Connect(function()
         local s = isShift() and STEPF[key] or STEP[key]

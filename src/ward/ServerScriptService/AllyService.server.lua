@@ -1,5 +1,5 @@
 -- AllyService (server): the ally cast who hold posts in the ward and the Sanctuary.
--- Nov 17 2026 (JGSDF soldiers), Nov 21 2026 (the whole cast: roles, talk + services, ally-to-ally
+-- Nov 17 2026 (SDF soldiers), Nov 21 2026 (the whole cast: roles, talk + services, ally-to-ally
 -- behaviour, close-range melee).
 --
 -- Posts are Parts in workspace.AllyPosts (same script in both places). Post attributes:
@@ -46,9 +46,13 @@ local HG = RS:WaitForChild("HorrorGame")
 local Modules = HG:WaitForChild("Modules")
 local Remotes = HG:WaitForChild("Remotes")
 local LocalAnimations = require(Modules:WaitForChild("LocalAnimations"))
+require(Modules:WaitForChild("ItemRegistry")) -- (puts the real numbers on the guns first)
 local Registry = require(Modules:WaitForChild("ItemRegistryData"))
+local Body = require(Modules:WaitForChild("BodyHealth"))
 local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
 local LocoBlend = require(Modules:WaitForChild("LocoBlend"))
+local ArmyData = require(Modules:WaitForChild("ArmyData"))
+local NpcGun = require(ServerStorage:WaitForChild("NpcGun"))
 local WeaponModels = HG:WaitForChild("WeaponModel")
 local okNav, NavHelper = pcall(require, Modules:WaitForChild("NavHelper", 10))
 if not okNav then NavHelper = nil end
@@ -84,22 +88,29 @@ local function flatDist(a, b) return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnit
 -- Roles
 ---------------------------------------------------------------------------
 local ROLE = {
-	Soldier     = { unit = "陸上自衛隊 · JGSDF", weapon = "M4", service = "follow" },
-	Medic       = { unit = "陸上自衛隊 · MEDIC", weapon = "SMG", service = "treat", cooldown = 150, medic = true },
+	Soldier     = { unit = "桜国防衛隊 · SDF", weapon = "M4", service = "follow" },
+	Medic       = { unit = "桜国防衛隊 · MEDIC", weapon = "SMG", service = "treat", cooldown = 150, medic = true },
 	Officer     = { unit = "陸自 第2中隊 · CAPTAIN", weapon = "Handgun", service = "orders", officer = true },
-	Police      = { unit = "下川警察 · KOBAN", weapon = "Handgun", service = "rounds", cooldown = 180 },
-	Firefighter = { unit = "下川消防 · FIRE BRIGADE", melee = "FireAxe", service = "follow" },
+	Police      = { unit = "夜見川警察 · KOBAN", weapon = "Handgun", service = "rounds", cooldown = 180 },
+	Firefighter = { unit = "夜見川消防 · FIRE BRIGADE", melee = "FireAxe", service = "follow" },
 	Worker      = { unit = "星空建設 · TUNNEL WORKS", service = "supplies", cooldown = 240 },
-	Doctor      = { unit = "下川診療所 · CLINIC", service = "treat", cooldown = 120, medic = true },
+	Doctor      = { unit = "夜見川診療所 · CLINIC", service = "treat", cooldown = 120, medic = true },
 	Keeper      = { unit = "神山神社 · SHRINE KEEPER", service = "shrine" },
 	Civilian    = { unit = "避難民 · SANCTUARY", service = nil },
 	-- Dec 21 2026 cast
-	Hunter      = { unit = "下川猟友会 · HUNTERS' CLUB", weapon = "Shotgun", service = "follow" },
-	Marksman    = { unit = "陸上自衛隊 · MARKSMAN", weapon = "M4", service = "follow" },
-	Riot        = { unit = "下川警察 · RIOT SQUAD", weapon = "Handgun", service = "rounds", cooldown = 180 },
-	Paramedic   = { unit = "下川消防 · AMBULANCE 1", service = "treat", cooldown = 140, medic = true },
+	Hunter      = { unit = "夜見川猟友会 · HUNTERS' CLUB", weapon = "Shotgun", service = "follow" },
+	Marksman    = { unit = "桜国防衛隊 · MARKSMAN", weapon = "M4", service = "follow" },
+	Riot        = { unit = "夜見川警察 · RIOT SQUAD", weapon = "Handgun", service = "rounds", cooldown = 180 },
+	Paramedic   = { unit = "夜見川消防 · AMBULANCE 1", service = "treat", cooldown = 140, medic = true },
 	Mechanic    = { unit = "陸自 輸送隊 · MOTOR POOL", service = "supplies", cooldown = 240 },
 	Cook        = { unit = "避難所 · FIELD KITCHEN", service = nil },
+	-- Dec 24 2026: the armies (ArmyData)
+	Sakura      = { unit = "SAKURA DEFENSE FORCE", weapon = "Type20", service = "follow" },
+	Union       = { unit = "THE UNION", weapon = "AK12", service = "follow" },
+	Federation  = { unit = "FEDERATION MARINES", weapon = "M4", service = "follow" },
+	Dragon      = { unit = "DRAGON NATION", weapon = "QBZ191", service = nil },
+	Great       = { unit = "THE GREAT NATION", weapon = "STV215", service = nil },
+	GreatMech   = { unit = "GREAT NATION · MECHANIC", service = nil },
 }
 local SALUTES_OFFICER = { Soldier = true, Medic = true, Police = true, Marksman = true, Riot = true }
 
@@ -146,7 +157,7 @@ local LINES = {
 	},
 	Police = {
 		lobby = {
-			"Sato, Kamiyama Street koban. Still on duty. Nobody told me to stop.",
+			"Sato, Yomikawa police. Still on duty. Nobody told me to stop.",
 			"I left my locker key on the Humvee at the roadblock. If you're passing...",
 			"Thirty years on that street. I knew every face. I still do.",
 		},
@@ -299,7 +310,7 @@ local CHATTER = {
 	{ "You hear that?", "...Just the wind. I think." },
 	{ "Shift change at six.", "Nobody's coming at six." },
 	{ "They say the castle well is black now.", "Then stay away from the castle." },
-	{ "My sister was in Sakuragaoka.", "...We'll find her." },
+	{ "My sister was at the school.", "...We'll find her." },
 }
 local CONTACT_LINES = { "Contact!", "Contact front!", "Hostile - engaging!", "Teki da! Contact!", "Movement - engaging!" }
 local DOWN_LINES = { "Target down.", "Got it.", "One less.", "Clear." }
@@ -573,7 +584,7 @@ local function buildAlly(tpl, post, kit, role)
 	local weaponId = post:GetAttribute("Weapon")
 	if weaponId == nil then weaponId = role.weapon end
 	if weaponId == "None" or weaponId == "" then weaponId = nil end
-	local spec = weaponId and Registry[weaponId]
+	local spec = weaponId and (Registry[weaponId] or ArmyData.GUNS[weaponId])
 	if spec and not spec.isWeapon then spec = nil end
 	local muzzle, meleeGrip
 	if spec and arm then
@@ -581,6 +592,7 @@ local function buildAlly(tpl, post, kit, role)
 		if src then
 			local gun = src:Clone()
 			gun.Name = "Gun"
+			NpcGun.dress(gun, weaponId, m)
 			local handle = gun:FindFirstChild("Handle") or gun:FindFirstChildWhichIsA("BasePart", true)
 			for _, d in ipairs(gun:GetDescendants()) do if d:IsA("BasePart") then strip(d) end end
 			gun.Parent = m
@@ -659,7 +671,7 @@ local function buildAlly(tpl, post, kit, role)
 	t2.BackgroundTransparency = 1
 	t2.Position = UDim2.fromScale(0, 0.6)
 	t2.Size = UDim2.new(1, 0, 0.4, 0)
-	t2.Font = Enum.Font.Gotham
+	t2.Font = Enum.Font.RobotoCondensed
 	t2.TextScaled = true
 	t2.TextColor3 = Color3.fromRGB(178, 170, 154)
 	t2.TextStrokeTransparency = 0.7
@@ -710,7 +722,44 @@ end
 -- The cast (for ally-to-ally behaviour and the talk remote)
 ---------------------------------------------------------------------------
 local cast = {}        -- model -> entry
-local followers = {}   -- player -> entry following them
+local followers = {}   -- player -> entry following them (the first of the team)
+local TEAM_MAX, teams = 3, {} -- (npc brain) player -> everybody who walks with them
+local TEAM_SPOT = { Vector3.new(-4.5, 0, 4), Vector3.new(4.5, 0, 5.5), Vector3.new(0, 0, 9.5) }
+local TEAM_YAW = { 50, -50, 180 }
+local focusOf = setmetatable({}, { __mode = "k" }) -- ally -> { enemy, until }: the one a survivor pointed at
+local function teamOf(p)
+	local t = teams[p] or {}
+	teams[p] = t
+	for i = #t, 1, -1 do if not t[i].m.Parent or t[i].following ~= p then table.remove(t, i) end end
+	return t
+end
+local function joinTeam(p, e)
+	e.following, e.stay, e.spot, e.ride, e.slot = p, nil, nil, nil, nil
+	local t = teamOf(p)
+	local used, there = {}, false
+	for _, o in ipairs(t) do if o ~= e then used[o.slot or 1] = true else there = true end end
+	for k = 1, TEAM_MAX do if not used[k] then e.slot = k break end end
+	e.slot = e.slot or TEAM_MAX
+	if not there then t[#t + 1] = e end
+	local f = followers[p]
+	if not f or not f.m.Parent or f.following ~= p then followers[p] = e end
+end
+local function leaveTeam(p, e)
+	if e.following == p then e.following = nil end
+	e.stay, e.spot, e.slot, e.ride, e.retreat = nil, nil, nil, nil, nil
+	local t = teamOf(p)
+	if followers[p] == e then followers[p] = t[1] end
+end
+local soldierBrain -- the seats and the knife live there
+local function SB()
+	if soldierBrain == nil then
+		local ms = ServerStorage:FindFirstChild("SoldierBrain")
+		local ok, r = false, nil
+		if ms then ok, r = pcall(require, ms) end
+		soldierBrain = ok and r or false
+	end
+	return soldierBrain or nil
+end
 
 -- what each ally remembers about the survivors they've met on this server
 local memory = {}      -- entry -> { [userId] = { seen, helped, saved } }
@@ -740,7 +789,7 @@ end
 
 local function liveEnemy(e)
 	if (e:GetAttribute("ThrallUntil") or 0) > workspace:GetServerTimeNow() then return nil end -- under a command ofuda (HYAKKI): it fights for us
-	if e:GetAttribute("Spar") or e:GetAttribute("Sparring") then return nil end
+	if e:GetAttribute("Spar") or e:GetAttribute("Sparring") or e:GetAttribute("PlayDead") then return nil end
 	local h = e:FindFirstChildOfClass("Humanoid")
 	return h and h.Health > 0 and h or nil
 end
@@ -789,6 +838,15 @@ local function run(post, tpl)
 	-- rig the published R15 retargets (AnimIdsR15: rifle / pistol holds, aim, reload, walk set, sprint, crouch,
 	-- salute, melee) and an R6 rig the R6 originals. BuiltinR15Anims = true on a post keeps Roblox's stock R15 set.
 	local builtinR15 = isR15 and post:GetAttribute("BuiltinR15Anims") == true
+	local slungHere = IS_LOBBY and isR15 and spec ~= nil and post:GetAttribute("GunOut") ~= true and m:FindFirstChild("Gun") ~= nil
+	if slungHere then
+		local hand, gun = m:FindFirstChild("RightHand"), m.Gun
+		local grip = hand and hand:FindFirstChild("WeaponGrip")
+		if grip and m:FindFirstChild("LowerTorso") then
+			local c = require(RS.HorrorGame.Modules.HolsterKit).new(m, hand, function() end)
+			c:add("gun", { model = gun, motor = grip, home = grip.C0, muzzle = muzzle, kind = tostring(spec.idleAnimId or ""):find("Pistol") and "hip" or "back", inHand = false, mark = function() gun.Name = "Slung" gun:SetAttribute("NpcGun", nil) end })
+		else slungHere = false end
+	end
 	local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
 	local idle, aim, shoot, reload, walk, runT, walkB, walkL, walkR, crouchT, equipT
 	local walkFL, walkFR, walkBL, walkBR
@@ -830,7 +888,7 @@ local function run(post, tpl)
 			if hold then hold:Play(0.2) end
 		end
 	else
-		local fam = spec and (tostring(spec.idleAnimId or ""):find("Pistol") and "Weapon/Pistol" or "Weapon/Rifle") or nil
+		local fam = spec and not slungHere and (tostring(spec.idleAnimId or ""):find("Pistol") and "Weapon/Pistol" or "Weapon/Rifle") or nil
 		idle = play(animator, fam and (fam .. " Idle") or "Player/Idle", true)
 		aim = fam and play(animator, fam .. " Aim", true)
 		shoot = fam and play(animator, fam .. " Shoot", false)
@@ -901,7 +959,7 @@ local function run(post, tpl)
 	bl.Size = UDim2.fromScale(1, 1)
 	bl.BackgroundColor3 = Color3.fromRGB(14, 14, 12)
 	bl.BackgroundTransparency = 0.3
-	bl.Font = Enum.Font.GothamBold
+	bl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	bl.TextScaled = true
 	bl.TextColor3 = Color3.fromRGB(236, 230, 216)
 	bl.Parent = bubble
@@ -957,9 +1015,9 @@ local function run(post, tpl)
 		for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(ex, p.Character) end end
 		for _ = 1, 3 do
 			gp.FilterDescendantsInstances = ex
-			local hit = workspace:Raycast(pos + Vector3.new(0, 6, 0), Vector3.new(0, -20, 0), gp)
+			local hit = workspace:Raycast(pos + Vector3.new(0, 3.2, 0), Vector3.new(0, -17, 0), gp) -- (from inside the room, not from the floor above)
 			if not hit then return nil end
-			if hit.Instance.Transparency < 0.9 then return hit.Position end
+			if (hit.Instance.Transparency < 0.9 or hit.Instance.Name == "Collider") then return hit.Position end
 			table.insert(ex, hit.Instance)
 		end
 		return nil
@@ -987,6 +1045,22 @@ local function run(post, tpl)
 	local goal, wps, wi, repathAt, stuckAt, lastP, fails, maxLen = nil, nil, 0, 0, os.clock(), root.Position, 0, nil
 	local pathPending, pathToken, lastPathGoal = false, 0, nil
 	local sidestepPos, sidestepUntil = nil, 0
+	hum.UseJumpPower, hum.JumpHeight, hum.AutoJumpEnabled = false, 4.2, false
+	local hopAt = 0
+	local function hop(to, sure)
+		local t = os.clock()
+		if t < hopAt or not to then return end
+		local d = (to - root.Position) * Vector3.new(1, 0, 1)
+		if d.Magnitude < 0.3 then return end
+		d = d.Unit * 3.6
+		if not sure then
+			local q = RaycastParams.new()
+			q.FilterType, q.FilterDescendantsInstances, q.RespectCanCollide = Enum.RaycastFilterType.Exclude, { m }, true
+			if not workspace:Raycast(root.Position - Vector3.new(0, 2.1, 0), d, q) or workspace:Raycast(root.Position + Vector3.new(0, 1.8, 0), d, q) then return end
+		end
+		hopAt = t + 1.6
+		hum.Jump = true
+	end
 	local function stop()
 		goal, wps, lastPathGoal = nil, nil, nil
 		pathToken += 1
@@ -997,7 +1071,7 @@ local function run(post, tpl)
 	end
 	local function moveTo(pos, speed, maxPath)
 		if not mobile or not pos then return end
-		hum.WalkSpeed = speed
+		hum.WalkSpeed = speed * Body.legs(m)
 		maxLen = maxPath
 		if goal and flatDist(goal, pos) < 2.2 then return end
 		local hadGoal = goal ~= nil
@@ -1028,7 +1102,7 @@ local function run(post, tpl)
 			lastP, stuckAt = pos, now
 			if moved < 0.85 and hum.WalkSpeed > 1 then
 				fails += 1
-				if fails <= 2 then hum.Jump = true end
+				if fails <= 2 then hop(goal) end
 				if isUrgent and fails >= 4 and gDist > 75 and NavHelper then
 					local anchorPos = (rushRoot and rushRoot.Parent and rushRoot.Position)
 						or (followPlr and followPlr.Character and followPlr.Character:FindFirstChild("HumanoidRootPart") and followPlr.Character.HumanoidRootPart.Position)
@@ -1135,7 +1209,7 @@ local function run(post, tpl)
 				w = wps[wi]
 			end
 			if w then
-				if w.Action == Enum.PathWaypointAction.Jump then hum.Jump = true end
+				if w.Action == Enum.PathWaypointAction.Jump then hop(w.Position, true) end
 				hum:MoveTo(w.Position)
 				return true
 			end
@@ -1191,6 +1265,8 @@ local function run(post, tpl)
 									score += 25
 								end
 							end
+							local fo = focusOf[m]
+							if fo and fo[1] == e and os.clock() < fo[2] then score -= 300 end
 							table.insert(cands, { e, d, pos, score })
 						end
 						if d < 22 and (not heard or d < heard[2]) then heard = { pos, d } end
@@ -1245,6 +1321,29 @@ local function run(post, tpl)
 		engaged = false, mode = "guard", li = math.random(1, #lines), cooldowns = {},
 	}
 	cast[m] = entry
+	if armedGun and isR15 and combat then
+		local hand, gun = m:FindFirstChild("RightHand"), m:FindFirstChild("Gun")
+		local grip = hand and hand:FindFirstChild("WeaponGrip")
+		local src = ServerStorage:FindFirstChild("ItemTemplates") and ServerStorage.ItemTemplates:FindFirstChild("CombatKnife")
+		local long = not tostring(spec.idleAnimId or ""):find("Pistol")
+		if grip and gun and src and m:FindFirstChild("LowerTorso") then
+			local Kit = require(RS.HorrorGame.Modules.HolsterKit)
+			local c = Kit.new(m, hand, function(key) return play(animator, key, false) end)
+			local was = gun:GetAttribute("NpcGun")
+			local g = src:Clone()
+			g.Name = "Knife"
+			for _, d in ipairs(g:GetDescendants()) do
+				if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.Massless, d.CastShadow = false, false, false, false, true, false elseif d:IsA("ProximityPrompt") or d:IsA("BaseScript") or d:IsA("ValueBase") then d:Destroy() end
+			end
+			local handle = g:FindFirstChild("Handle") or g.PrimaryPart
+			local mo = Instance.new("Motor6D")
+			mo.Name, mo.Part0, mo.Part1 = "WeaponGripC", m.LowerTorso, handle
+			g.Parent = m
+			mo.Parent = handle
+			c:add("gun", { model = gun, motor = grip, home = grip.C0, muzzle = muzzle, kind = long and "back" or "hip", inHand = true, mark = function(on) gun.Name = on and "Gun" or "Slung" gun:SetAttribute("NpcGun", on and was or nil) end })
+			if c:add("knife", { model = g, motor = mo, home = Kit.bladeGrip(hand, -60), kind = "belt" }) then entry.carry = c end
+		end
+	end
 	function entry.say(text, force) callout(text, force) end
 	function entry.free(now)
 		return not entry.engaged and not entry.talkWith and now >= entry.busyUntil and now >= actionUntil
@@ -1340,8 +1439,7 @@ local function run(post, tpl)
 		local h = r and p.Character:FindFirstChildOfClass("Humanoid")
 		if not r or not h or h.Health <= 0 or flatDist(r.Position, root.Position) > 160 then
 			if p then
-				if followers[p] == entry then followers[p] = nil end
-				entry.following = nil
+				leaveTeam(p, entry)
 				callout("Lost you - heading back to my post.", true)
 			end
 			return nil
@@ -1352,18 +1450,31 @@ local function run(post, tpl)
 	local function routine(now)
 		local fr = entry.following and followRoot()
 		if fr then
-			homePos = fr.Position - Vector3.new(0, 2.5, 0)
+			local mv = fr.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+			if entry.stay then homePos = entry.stay
+			else
+				if mv.Magnitude > 3 or not entry.spot or flatDist(entry.spot, fr.Position) > 14 or math.abs(entry.spot.Y - fr.Position.Y) > 6 then
+					local _, yaw = fr.CFrame:ToOrientation()
+					if mv.Magnitude > 3 then yaw = math.atan2(-mv.X, -mv.Z) end
+					local want = (CFrame.new(fr.Position) * CFrame.Angles(0, yaw, 0)):PointToWorldSpace(TEAM_SPOT[entry.slot or 1])
+					local g = NavHelper and NavHelper.snapToGround(want + Vector3.new(0, 1, 0), m, 3, 9)
+					local flatWay = NavHelper and NavHelper.hasDirectClearance(fr.Position, want, 1, 2, m)
+					entry.spot = g and flatWay and math.abs(g.Y - (fr.Position.Y - 2.9)) < 4 and g or fr.Position - Vector3.new(0, 2.5, 0) - fr.CFrame.LookVector * 3
+					entry.yaw = yaw + math.rad(TEAM_YAW[entry.slot or 1] or 0)
+				end
+				homePos = entry.spot
+			end
 		else
 			homePos = postPos
 		end
-		local atHome = flatDist(root.Position, homePos) < (fr and 7 or 3)
+		local atHome = flatDist(root.Position, homePos) < (fr and 3.2 or 3)
 		if fr then
 			if not atHome then
 				local d = flatDist(root.Position, homePos)
-				local back = homePos - (fr.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit * 4
-				moveTo(back, d > 18 and 15 or 9)
-			elseif goal then
-				stop()
+				moveTo(homePos, d > 22 and 18 or d > 9 and 14 or 9)
+			else
+				if goal then stop() end
+				if entry.yaw then root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * CFrame.Angles(0, entry.yaw, 0), 0.12) end
 			end
 			mode = "guard"
 			return
@@ -1560,6 +1671,7 @@ local function run(post, tpl)
 			nextMelee, actionUntil = now + 1.1, now + 0.8
 			return true
 		end
+		if armedGun and ammo > 0 and not entry.reloadAt and not entry.knifeUntil and bestD > 4.2 and st ~= "Attack" and st ~= "Stagger" then return false end
 		local brain = brainOf(best)
 		local eh = best:FindFirstChildOfClass("Humanoid")
 		face(er.Position, 1)
@@ -1621,6 +1733,39 @@ local function run(post, tpl)
 				end)
 				nextMelee, actionUntil = now + 1.2, now + 0.7
 			end
+			return true
+		end
+		if entry.carry and not entry.knifeUntil then
+			-- a kick for room, then the rifle goes over the shoulder and the knife comes out
+			if A.kick and now > (entry.kickAt or 0) then
+				entry.kickAt = now + 3
+				A.kick:Play(0.05)
+				task.delay(0.22, function() if best.Parent and brain and brain.config and brain.config.CanBeKicked ~= false then pcall(function() brain:knockDown(fakeKicker, 10, 22) end) elseif eh and eh.Parent then eh:TakeDamage(10 * DAMAGE_SCALE) end end)
+			end
+			if aim and aim.IsPlaying then aim:Stop(0.1) end
+			if idle and idle.IsPlaying then idle:Stop(0.1) end
+			if reload and reload.IsPlaying then reload:Stop(0.1) end
+			entry.reloadAt = nil
+			local wait = A.kick and A.kick.IsPlaying and 0.45 or 0
+			entry.knifeUntil = now + 3
+			task.delay(wait, function() if m.Parent and entry.knifeUntil and not entry.downed then entry.carry:to("knife", 1.7) end end)
+			if math.random() < 0.6 then callout(pick(MELEE_LINES)) end
+			nextMelee, actionUntil = now + wait + 0.55, now + wait + 0.3
+			return true
+		elseif entry.carry then
+			strikeStep = (now - lastStrike < 2.2) and strikeStep + 1 or 1
+			lastStrike = now
+			entry.knifeUntil = now + 1.7
+			local tr = strikeStep % 2 == 1 and A.light or A.lightB or A.light
+			if tr then tr:Play(0.05) end
+			task.delay(0.2, function()
+				if eh and eh.Parent and eh.Health > 0 and flatDist(er.Position, root.Position) < 7.5 then
+					eh:TakeDamage(22 * DAMAGE_SCALE)
+					if brain and math.random() < 0.4 then pcall(function() brain:enterStagger() end) end
+				end
+			end)
+			if math.random() < 0.35 then callout(pick(MELEE_LINES)) end
+			nextMelee, actionUntil = now + 0.72, now + 0.5
 			return true
 		end
 		-- plain strikes: the same strings as a player's. The axe: two-handed
@@ -1714,6 +1859,58 @@ local function run(post, tpl)
 			task.wait(0.1)
 			continue
 		end
+		if entry.knifeUntil and now > entry.knifeUntil then
+			entry.knifeUntil = nil
+			entry.handsUntil = now + entry.carry:to("gun", 1.3, function() if idle then idle:Play(0.15) end end)
+		end
+		if entry.reloadAt and now >= entry.reloadAt then ammo, entry.reloadAt, entry.dryAt = mag, nil, nil end
+		if hum.SeatPart or entry.ride then
+			local p, v = entry.following, entry.ride
+			local ph = p and p.Parent and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			local ps = ph and ph.SeatPart
+			local inside = v and ps and ps:IsDescendantOf(v)
+			if inside then entry.rode = true end
+			local over = not v or not v.Parent or (v:GetAttribute("HP") or 1) <= 0 or not p or (entry.rode and not inside) or now > (entry.rideUntil or 0) and not inside
+			if hum.SeatPart then
+				if over then
+					local seat = hum.SeatPart
+					SB().unseat(m, hum, seat.Position + seat.CFrame.RightVector * (((entry.slot or 1) % 2 == 0) and 8 or -8))
+					entry.ride, entry.rode = nil, nil
+				else
+					setState("ride")
+					target = nil
+					entry.engaged = false
+					for _, tr in ipairs(legTracks) do if tr.IsPlaying then tr:Stop(0.2) end end
+					task.wait(0.15)
+					continue
+				end
+			elseif over then entry.ride, entry.rode = nil, nil
+			else
+				local seat = SB().freeSeats(v)[1]
+				if not seat then
+					entry.ride = nil
+					callout(pick({ "It's full.", "No seat left. I'll run behind." }), true)
+				elseif flatDist(root.Position, seat.Position) < 13 and math.abs(root.Position.Y - seat.Position.Y) < 9 then
+					stop()
+					if aim and aim.IsPlaying then aim:Stop(0.2) end
+					NpcGun.aim(m, nil)
+					SB().seat(m, hum, seat)
+					task.wait(0.15)
+					continue
+				else moveTo(seat.Position, 17, 300) end
+			end
+		elseif entry.following and SB() then
+			-- they drive off with somebody at the wheel: whoever walks with them gets in too
+			local p = entry.following
+			local ph = p.Parent and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			local ps = ph and ph.SeatPart
+			if ps and not entry.stay and now > (entry.rideAsk or 0) then
+				entry.rideAsk = now + 2
+				local v = ps:FindFirstAncestorWhichIsA("Model")
+				while v and v.Parent ~= workspace:FindFirstChild("Vehicles") and v.Parent ~= workspace do v = v.Parent end
+				if v and v:IsA("Model") and #SB().freeSeats(v) > 0 then entry.ride, entry.rideUntil = v, now + 25 end
+			end
+		end
 		-- perception (every 0.3 s)
 		if sight > 0 and combat and now >= nextPerceive and not entry.rush then -- (a Director run ignores contacts)
 			nextPerceive = now + 0.3
@@ -1796,6 +1993,12 @@ local function run(post, tpl)
 			if aim and aim.IsPlaying then aim:Stop(0.2) end
 			setCrouch(false)
 			if flatDist(root.Position, entry.rush.Position) > 5 then moveTo(entry.rush.Position, 16, 400) elseif goal then stop() end
+		elseif entry.retreat and entry.following and now < entry.retreat and flatDist(root.Position, homePos) > 5 then
+			engaged = false
+			setState("fallback")
+			setCrouch(false)
+			local fr = followRoot()
+			if fr then homePos = fr.Position - Vector3.new(0, 2.5, 0) moveTo(homePos, 17, 300) end
 		elseif target and not armedGun and not armedMelee then
 			-- unarmed: run for an armed ally (or away), within the leash
 			engaged = true
@@ -1837,7 +2040,7 @@ local function run(post, tpl)
 				setState("engage")
 				lastKnown, lastSeenAt = pos, now
 				-- too close: back off while shooting (leash allowing); far and planted: kneel
-				local tooClose = d < 10 and mobile and leash > 0
+				local tooClose = (d < 10 or d < 16 and ammo <= 0) and mobile and leash > 0 -- (with an empty gun they give ground first)
 				if tooClose then
 					local away = (root.Position - pos) * Vector3.new(1, 0, 1)
 					if away.Magnitude > 0.1 then moveTo(leashed(root.Position + away.Unit * 8) or root.Position, 9, 24) end
@@ -1847,14 +2050,27 @@ local function run(post, tpl)
 				setCrouch(not tooClose and d > 30 and now >= flankUntil)
 				if aim and not aim.IsPlaying then aim:Play(0.2) end
 				face(pos, 0.35)
-				if ammo <= 0 then
-					if reload then reload:Play(0.1) end
+				NpcGun.aim(m, pos, ammo > 0)
+				if entry.knifeUntil or entry.reloadAt or now < (entry.handsUntil or 0) then
+					-- hands busy
+				elseif ammo <= 0 then
+					entry.dryAt = entry.dryAt or now
+					-- never with one of them in arm's reach: a few steps back, the knife if it comes to that
+					if d < 13 and mobile and now - entry.dryAt < 4 then
+						if now - entry.dryAt < 0.15 then callout(pick({ "Empty! Back!", "I'm out - give me room!" }), true) end
+						stepMove(now, entry.following, entry.rush)
+						task.wait(0.1)
+						continue
+					end
+					local rt = NpcGun.reloadTime(spec)
+					NpcGun.reloadClip(reload, rt)
 					if math.random() < 0.6 then callout(pick(RELOAD_LINES), true) end
 					if reloadSound then
-						for _, p in ipairs(nearbyPlayers(root.Position, 120)) do shotRemote:FireClient(p, nil, root.Position, reloadSound, false, m) end
+						for _, p in ipairs(nearbyPlayers(root.Position, 120)) do shotRemote:FireClient(p, nil, root.Position, reloadSound, false, m, { reload = rt }) end
 					end
-					task.wait(2.2)
-					ammo = mag
+					entry.reloadAt = now + rt
+				elseif entry.quietUntil and now < entry.quietUntil and d > 13 and not table.find({ "Attack", "Grab", "Chase", "Lunge" }, target:GetAttribute("AIState")) then
+					-- told to stay quiet: it has not seen us
 				elseif now >= nextShot and now >= pauseUntil then
 					if burstLeft <= 0 then burstLeft = (pellets > 1) and 1 or math.random(3, 6) end
 					burstLeft -= 1
@@ -1862,7 +2078,7 @@ local function run(post, tpl)
 					nextShot = now + interval
 					if burstLeft <= 0 then pauseUntil = now + ((pellets > 1) and 0.9 or (0.45 + math.random() * 0.7)) end
 					if shoot then shoot:Play(0.05) end
-					local chance = math.clamp(0.82 - d / range * 0.4, 0.35, 0.85)
+					local chance = math.clamp(0.82 - d / range * 0.4, 0.35, 0.85) * Body.arms(m)
 					local hits = 0
 					for _ = 1, pellets do if math.random() < chance then hits += 1 end end
 					local th = target:FindFirstChildOfClass("Humanoid")
@@ -1881,7 +2097,7 @@ local function run(post, tpl)
 							callout(pick({ "Shield! Going around!", "Can't get through - flanking!", "Get round the shield!" }))
 						end
 					end
-					if hits > 0 and th then th:TakeDamage(dmg * hits) end
+					if hits > 0 and th then th:TakeDamage((Body.hit(target, th, Body.somewhere(0.1), dmg * hits * (target.Name:find("^Boss_") and 0.3 or 1)))) end -- the big ones are for the players
 					local from = muzzle and muzzle.Position or head.Position
 					local to = pos + (hits > 0 and Vector3.zero or Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 4)
 					broadcast(from, to, hits > 0)
@@ -1901,6 +2117,7 @@ local function run(post, tpl)
 			if p.Parent then talkRemote:FireClient(p, "close", { ally = m }) end
 		end
 		if not engaged then
+			if spec then NpcGun.aim(m, nil) end
 			if aim and aim.IsPlaying then aim:Stop(0.3) end
 			setCrouch(false)
 			local rvT = entry.reviveTarget
@@ -1933,6 +2150,11 @@ local function run(post, tpl)
 				end
 			else
 				alertPos = nil
+				if spec and ammo < mag * 0.6 and not entry.reloadAt and not entry.knifeUntil and now > (entry.handsUntil or 0) and not target and now - lastSeenAt > 3 and #crowd(25) == 0 then
+					local rt = NpcGun.reloadTime(spec)
+					NpcGun.reloadClip(reload, rt)
+					entry.reloadAt = now + rt
+				end
 				if mode ~= "guard" and mode ~= "return" and wasBusy then mode = "return" end
 				setState(entry.following and "follow" or mode)
 				routine(now)
@@ -2047,7 +2269,7 @@ local function serviceOption(entry, player)
 end
 
 -- "What's around here?": the nearest untouched supplies, the nearest way out and the threat
-local EXIT_NAMES = { EvacLZ = "the EVAC LZ on the clinic roof", Convoy = "the convoy at the JGSDF base camp" }
+local EXIT_NAMES = { EvacLZ = "the EVAC LZ on the clinic roof", Convoy = "the convoy at the SDF base camp" }
 local function intelLine(entry, player)
 	local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not r then return "..." end
@@ -2168,15 +2390,12 @@ local function doService(entry, player)
 		return "Come. Bring what you carry, and I will make it clean.", "shrine"
 	elseif role.service == "follow" then
 		if entry.following == player then
-			entry.following = nil
-			if followers[player] == entry then followers[player] = nil end
+			leaveTeam(player, entry)
 			return "Holding here. Shout if you need me."
 		end
-		local prev = followers[player]
-		if prev and prev ~= entry then prev.following = nil end
-		if entry.following and followers[entry.following] == entry then followers[entry.following] = nil end
-		entry.following = player
-		followers[player] = entry
+		if entry.following then leaveTeam(entry.following, entry) end
+		if #teamOf(player) >= TEAM_MAX then return "You have enough people. I'll hold here." end
+		joinTeam(player, entry)
 		return pick({ "On you. Lead the way.", "Moving with you.", "Right behind you." })
 	end
 	return "..."
@@ -2237,9 +2456,8 @@ local function hookPrompt(m)
 end
 
 Players.PlayerRemoving:Connect(function(p)
-	local f = followers[p]
-	if f then f.following = nil end
-	followers[p] = nil
+	for _, f in ipairs(table.clone(teamOf(p))) do leaveTeam(p, f) end
+	followers[p], teams[p] = nil, nil
 	lastAsk[p] = nil
 	for _, e in pairs(cast) do
 		e.cooldowns[p] = nil
@@ -2293,8 +2511,7 @@ local function nearestFor(kind, pos, range)
 end
 
 local function startErrand(e, p, kind, timeout)
-	e.following = p
-	if kind == "cover" then followers[p] = e end
+	if kind == "cover" then joinTeam(p, e) else e.following = p end
 	errands[e] = { player = p, kind = kind, untilT = os.clock() + timeout }
 end
 
@@ -2302,8 +2519,7 @@ local function finishErrand(e, s)
 	errands[e] = nil
 	e.rush = nil
 	local p = s.player
-	if e.following == p then e.following = nil end
-	if followers[p] == e then followers[p] = nil end
+	leaveTeam(p, e)
 	if e.m.Parent and s.kind == "cover" then e.say(pick(BACK_LINES), true) end
 end
 
@@ -2605,29 +2821,82 @@ _G.TLN_AllyHearShout = function(player, id, aim)
 	if not r or not h or h.Health <= 0 then return end
 	local now = os.clock()
 	local inWard = not IS_LOBBY and player:GetAttribute("InGame") == true
-	if id == "FollowMe" and inWard then
-		local f = followers[player]
-		if f and f.m.Parent then f.say(pick({ "Right behind you.", "Still on you.", "Lead on." }), true) return end
-		local near = alliesNear(r.Position, FOLLOW_R, function(e) return canErrand(e, "cover") end)[1]
-		if near then
-			local e = near.e
-			e.following = player
-			followers[player] = e
-			e.say(pick({ "On you. Lead the way.", "Moving with you.", "Right behind you." }), true)
-			remember(e, player)
-		else
+	-- (npc brain) at home and on a post somewhere quiet: whoever is close turns round and answers
+	if not inWard and id ~= "Salute" and id ~= "Wave" and id ~= "Cheer" and id ~= "Thanks" then
+		local a = alliesNear(r.Position, SOCIAL_R, easy)[1]
+		if a then
+			a.e.hold(2.5, r)
+			a.e.gesture("talk", 2)
+			bark(a.e, pick(({
+				FollowMe = { "I'm on duty here. Ask me again out there.", "Not today. My post is here." }, Hold = { "I wasn't going anywhere.", "Standing by." },
+				Help = { "You're safe here. The medic is inside.", "Easy. Nothing gets through that gate." }, Point = { "I see it.", "What am I looking at?" },
+				HoldFire = { "It is quiet. Let's keep it so.", "Nobody is shooting." }, FallBack = { "This is where we fall back to.", "Behind us is only the sea." },
+				Ride = { "The trucks are at the gate.", "You go. I hold the wall." },
+			})[id] or { "Survivor." }), now, 4)
+		end
+		return
+	end
+	if id == "FollowMe" then
+		local t = teamOf(player)
+		for _, e in ipairs(t) do e.stay, e.spot, e.retreat = nil, nil, nil end
+		local n = #t
+		for _, a in ipairs(alliesNear(r.Position, FOLLOW_R, function(e) return canErrand(e, "cover") end)) do
+			if n >= TEAM_MAX then break end
+			n += 1
+			joinTeam(player, a.e)
+			remember(a.e, player)
+			if n == 1 or math.random() < 0.6 then
+				local e = a.e
+				task.delay((n - 1) * 0.7, function() e.say(pick({ "On you. Lead the way.", "Moving with you.", "Right behind you.", "I have your left.", "I'll watch the back." }), true) end)
+			end
+		end
+		if n == 0 then
 			local any = alliesNear(r.Position, FOLLOW_R)[1]
 			if any then bark(any.e, pick({ "Can't leave my post.", "Not me - find a soldier.", "I hold here. Sorry." }), now, 4) end
+		elseif n == #t and t[1] then t[1].say(pick({ "Right behind you.", "Still on you.", "Lead on." }), true) end
+	elseif id == "Hold" then
+		-- they stay where you stand, each looks another way, until you say FOLLOW ME again
+		for i, e in ipairs(teamOf(player)) do
+			if errands[e] then errands[e] = nil e.rush = nil end
+			local ang = math.rad((i - 1) * 120 + 30)
+			local look = CFrame.Angles(0, select(2, r.CFrame:ToOrientation()) + ang, 0).LookVector
+			local want = r.Position + look * 4.5
+			local g = NavHelper and NavHelper.hasDirectClearance(r.Position, want, 1, 2, e.m) and NavHelper.snapToGround(want + Vector3.new(0, 1, 0), e.m, 3, 9)
+			e.stay, e.yaw, e.ride = g or (r.Position - Vector3.new(0, 2.5, 0) + look * 1.5), math.atan2(-look.X, -look.Z), nil
+			if i == 1 then e.say(pick({ "Holding here. Call me when you move.", "We stay. Eyes open.", "Copy. Not one step." }), true) end
 		end
-	elseif id == "Hold" and inWard then
-		local f = followers[player]
-		if f then
-			if errands[f] then errands[f] = nil; f.rush = nil end
-			f.following = nil
-			followers[player] = nil
-			f.say(pick({ "Holding. Shout if you need me.", "Copy - back to my post.", "Holding here." }), true)
+	elseif id == "FallBack" then
+		local list = table.clone(teamOf(player))
+		for _, a in ipairs(alliesNear(r.Position, FOLLOW_R, function(e) return canErrand(e, "cover") and e.engaged end)) do
+			if #list >= TEAM_MAX then break end
+			joinTeam(player, a.e)
+			list[#list + 1] = a.e
 		end
-	elseif id == "Help" and inWard then
+		for i, e in ipairs(list) do
+			e.stay, e.spot, e.retreat = nil, nil, now + 9
+			if i == 1 then e.say(pick({ "Falling back!", "Back! Back to you!", "Moving back - cover!" }), true) end
+		end
+	elseif id == "HoldFire" then
+		local first
+		for _, a in ipairs(alliesNear(r.Position, 60, function(e) return e.role.weapon ~= nil end)) do
+			first = first or a.e
+			if first == a.e then first.lift = first.quietUntil ~= nil and now < first.quietUntil end
+			a.e.quietUntil = not first.lift and now + 60 or nil
+		end
+		if first then first.say(first.lift and "Weapons free." or pick({ "Quiet. Got it.", "Going quiet.", "Not a sound." }), true) end
+	elseif id == "Ride" then
+		local s = SB()
+		local v = s and (aim and s.vehicleNear(aim, 12) or s.vehicleNear(r.Position, 45))
+		local t = teamOf(player)
+		for _, a in ipairs(alliesNear(r.Position, FOLLOW_R, function(e) return canErrand(e, "cover") end)) do if v and #t < TEAM_MAX then joinTeam(player, a.e) end end
+		t = teamOf(player)
+		for i, e in ipairs(t) do
+			if v and i <= #s.freeSeats(v) then
+				e.ride, e.rideUntil, e.rode, e.stay = v, now + 40, nil, nil
+				if i == 1 then e.say(pick({ "Getting in.", "On board.", "Move over." }), true) end
+			elseif i == 1 then e.say(v and "It's full." or "What vehicle?", true) end
+		end
+	elseif id == "Help" then
 		if char:GetAttribute("Downed") == true then return end -- DownedService already sent someone
 		local f = followers[player]
 		local hurt = h.Health < h.MaxHealth * 0.6
@@ -2654,6 +2923,8 @@ _G.TLN_AllyHearShout = function(player, id, aim)
 		end
 		if med then
 			startErrand(med, player, "treat", ERRAND_TIME * 2)
+			for _, e in ipairs(teamOf(player)) do e.stay, e.spot, e.retreat = nil, nil, nil end -- the others stand round you
+			if not followers[player] or followers[player] == med then local c = nearestFor("cover", r.Position, HELP_R) if c then startErrand(c, player, "cover", 45) c.say(pick({ "Covering you!", "Nobody touches them!" }), true) end end
 			med.say(pick({ "Medic coming - stay put!", "Hold on, I'm coming!", "Keep your head down - on my way!" }), true)
 			radioTo(player, med, "Heard you. Stay where you are, I'm coming to patch you up.")
 		elseif f and f.m.Parent then
@@ -2666,17 +2937,31 @@ _G.TLN_AllyHearShout = function(player, id, aim)
 				radioTo(player, e, "Heard you. On my way - keep moving towards me.")
 			end
 		end
-	elseif id == "Point" and inWard and typeof(aim) == "Vector3" then
-		local f = followers[player]
-		local e = (f and f.m.Parent and not errands[f]) and f or nil
-		if not e then
-			local near = alliesNear(r.Position, POINT_R, function(a) return (a.role.weapon or a.role.melee) and not errands[a] end)[1]
-			e = near and near.e
+	elseif id == "Point" and typeof(aim) == "Vector3" then
+		local who = {}
+		for _, e in ipairs(teamOf(player)) do if not errands[e] then who[#who + 1] = e end end
+		if #who == 0 then for _, a in ipairs(alliesNear(r.Position, POINT_R, function(a) return (a.role.weapon or a.role.melee) and not errands[a] end)) do if #who < 2 then who[#who + 1] = a.e end end end
+		if not who[1] then return end
+		-- one of them there: everybody shoots that one
+		local best, bd
+		for _, en in ipairs(workspace:FindFirstChild("Enemies") and workspace.Enemies:GetChildren() or {}) do
+			local er = en:FindFirstChild("HumanoidRootPart")
+			if er and liveEnemy(en) then local d = (er.Position - aim).Magnitude if d < 11 and (not bd or d < bd) then best, bd = en, d end end
 		end
-		if e then
-			e.alert(aim, 10)
-			e.say(pick({ "Checking it.", "Moving to look.", "On it.", "Eyes on." }), true)
+		if best then
+			for _, e in ipairs(who) do focusOf[e.m] = { best, now + 14 } e.quietUntil = nil e.alert(best:GetPivot().Position, 8) end
+			who[1].say(pick({ "That one!", "I see it!", "On that one!" }), true)
+			return
 		end
+		local s = SB()
+		local v = s and #teamOf(player) > 0 and s.vehicleNear(aim, 11)
+		if v and #s.freeSeats(v) > 0 then
+			for i, e in ipairs(who) do if i <= #s.freeSeats(v) then e.ride, e.rideUntil, e.rode, e.stay = v, now + 40, nil, nil end end
+			who[1].say(pick({ "Getting in.", "On board." }), true)
+			return
+		end
+		for i, e in ipairs(who) do e.alert(aim + (i == 1 and Vector3.zero or CFrame.Angles(0, i * 2.2, 0).LookVector * 5), 12) end
+		who[1].say(pick({ "Checking it.", "Moving to look.", "On it.", "Eyes on." }), true)
 	elseif id == "Salute" then
 		local n = 0
 		for _, a in ipairs(alliesNear(r.Position, SOCIAL_R, easy)) do
@@ -2913,7 +3198,7 @@ _G.TLN_SummonFriend = function(focus, userOrId, weaponId)
 	post:SetAttribute("Range", IS_LOBBY and 0 or 160)
 	post:SetAttribute("Leash", IS_LOBBY and 0 or 140)
 	post:SetAttribute("RoamRadius", IS_LOBBY and 10 or 25)
-	post:SetAttribute("Lines", "Got your back!|Ready when you are.|Let's clear Shimokawa Ward together.")
+	post:SetAttribute("Lines", "Got your back!|Ready when you are.|Let's clear Yomikawa Ward together.")
 	post:SetAttribute("SummonedFriend", true) -- buildAlly tags the body, so ;dismiss can send it home
 	post.CFrame = CFrame.lookAt(Vector3.new(focus.X + 4, groundY, focus.Z + 4), Vector3.new(focus.X, groundY, focus.Z))
 	post.Parent = postsFolder
@@ -2924,3 +3209,19 @@ _G.TLN_SummonFriend = function(focus, userOrId, weaponId)
 	end)
 	return true, ("Summoned R15 friend %s (UserId %d)%s!"):format(friendName, uid, IS_LOBBY and "" or " armed & ready to fight")
 end
+
+-- (loop 8) Dec 24 2026
+
+-- (npc 1) Dec 24 2026
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (rifles 1) Dec 25 2026
+
+-- (npc brain 1) Dec 25 2026
+
+-- (npc brain 2) Dec 25 2026
+
+-- (solid 1) Dec 25 2026
+
+-- (body 1) Dec 25 2026

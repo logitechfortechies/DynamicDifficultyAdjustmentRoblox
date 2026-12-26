@@ -10,13 +10,15 @@ Catalog.REEL_COUNT        = 58
 Catalog.WIN_INDEX         = 46
 
 Catalog.RARITIES = {
-	MilSpec    = { id = "MilSpec",    name = "MIL-SPEC",           short = "MIL-SPEC",   order = 1, color = Color3.fromRGB(75, 105, 255),  bg = Color3.fromRGB(20, 28, 56), dupeYen = 8000 },
-	Restricted = { id = "Restricted", name = "RESTRICTED",         short = "RESTRICTED", order = 2, color = Color3.fromRGB(136, 71, 255),  bg = Color3.fromRGB(34, 20, 58), dupeYen = 16000 },
-	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(211, 44, 230),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 28000 },
-	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(235, 75, 75),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 48000 },
-	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(255, 215, 0),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 90000 },
+	MilSpec    = { id = "MilSpec",    name = "MIL-SPEC",           short = "MIL-SPEC",   order = 1, color = Color3.fromRGB(145, 185, 204),  bg = Color3.fromRGB(20, 28, 56), dupeYen = 8000 },
+	Restricted = { id = "Restricted", name = "RESTRICTED",         short = "RESTRICTED", order = 2, color = Color3.fromRGB(172, 109, 128),  bg = Color3.fromRGB(34, 20, 58), dupeYen = 16000 },
+	Classified = { id = "Classified", name = "CLASSIFIED",         short = "CLASSIFIED", order = 3, color = Color3.fromRGB(172, 109, 128),  bg = Color3.fromRGB(50, 18, 54), dupeYen = 28000 },
+	Covert     = { id = "Covert",     name = "COVERT",             short = "COVERT",     order = 4, color = Color3.fromRGB(202, 63, 55),   bg = Color3.fromRGB(58, 20, 22), dupeYen = 48000 },
+	Mythic     = { id = "Mythic",     name = "EXCEEDINGLY RARE ★", short = "★ MYTHIC ★", order = 5, color = Color3.fromRGB(216, 182, 122),   bg = Color3.fromRGB(60, 48, 14), dupeYen = 90000 },
 	-- (Dec 19 2026) ??? tier above Mythic: 0.5% in the weapon cases (Tenku M4, Hanafubuki shotgun)
 	Unknown    = { id = "Unknown",    name = "???",                short = "???",        order = 6, color = Color3.fromRGB(236, 240, 255), bg = Color3.fromRGB(34, 36, 50), dupeYen = 150000 },
+	-- (Dec 23 2026) the owner's weapons and their skins: never in a case (not in RARITY_ORDER)
+	Admin      = { id = "Admin",      name = "ADMIN",              short = "ADMIN",      order = 9, color = Color3.fromRGB(202, 63, 55),   bg = Color3.fromRGB(44, 16, 14), dupeYen = 0 },
 }
 
 Catalog.RARITY_ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythic", "Unknown" }
@@ -24,12 +26,13 @@ Catalog.RARITY_ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythi
 Catalog.CASES = {
 	{
 		id = "ShimokawaCase",
+		line = "Any gun or blade",
 		category = "WeaponSkins",
 		pityTrack = "Weapon",
-		name = "SHIMOKAWA RELIQUARY",
-		jp = "下川遺物箱",
+		name = "YOMIKAWA RELIQUARY",
+		jp = "夜見川遺物箱",
 		price = 25000,
-		accent = Color3.fromRGB(218, 165, 76),
+		accent = Color3.fromRGB(216, 182, 122),
 		tag = "WEAPONS · 19 HIGH-POLY SKINS",
 		desc = "Sealed weapon reliquary: 19 high-poly skins for firearms and melee — 2 ★ Mythic and 2 ??? at 0.5%.",
 		odds = {
@@ -51,12 +54,13 @@ Catalog.CASES = {
 	},
 	{
 		id = "GrimoireCase",
+		line = "Spells and looks for spells",
 		category = "SpellSkins",
 		pityTrack = "Spell",
 		name = "ONMYO GRIMOIRE CASE",
 		jp = "陰陽霊装箱",
 		price = 50000,
-		accent = Color3.fromRGB(92, 224, 255),
+		accent = Color3.fromRGB(145, 185, 204),
 		tag = "FORBIDDEN SPELLS · 0.5% MYTHIC · 0.5% ???",
 		desc = "Unbox 19 Spell VFX/SFX Skins, 4 Covert Strong Spells (Mizuchi, Futsunushi, Tengu, Bonsho), 7 ★ Mythic Spells at 0.5% (YomiBaku, Shikigami, Amaterasu, Tsukuyomi, Tsuchigumo, Suzaku, Kuchisake) & 5 ??? Spells at 0.5%.",
 		odds = {
@@ -78,12 +82,13 @@ Catalog.CASES = {
 	},
 	{
 		id = "OnmyoCase",
+		line = "No common ones",
 		category = "WeaponSkins",
 		pityTrack = "Weapon",
 		name = "CURSED ONMYO CASE",
 		jp = "陰陽呪箱",
 		price = 65000,
-		accent = Color3.fromRGB(211, 44, 230),
+		accent = Color3.fromRGB(172, 109, 128),
 		tag = "ELITE WEAPONS · RESTRICTED+",
 		desc = "High-roller weapon reliquary. Zero Mil-Spec drops — tripled Covert & ★ Mythic rates, ??? at 0.5%.",
 		odds = {
@@ -144,4 +149,10 @@ function Catalog.allItemsInCase(caseDef)
 	return out
 end
 
+require(script.Parent:WaitForChild("SkinSet")).cases(Catalog) -- folklore ranks, new skins in the pools
+
 return Catalog
+
+-- (real weapons 3) Dec 24 2026
+
+-- (colours 1) Dec 24 2026: pigments, not neon

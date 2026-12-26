@@ -326,7 +326,7 @@ EnemyConfig.Types = {
 	},
 }
 
--- Infected JGSDF soldier (Anom_Soldier): moves and fights like a Ganado, but
+-- Infected SDF soldier (Anom_Soldier): moves and fights like a Ganado, but
 -- the plate carrier soaks bullets and the pouches still hold ammo.
 -- Shares Ganado's Animations table, so the director's clips apply to it too.
 do
@@ -470,7 +470,7 @@ EnemyConfig.Types.Riot = like("Ganado", {
 	},
 })
 
--- JGSDF decon trooper (Anom_Hazmat): swollen with Kegare under the suit. When it
+-- SDF decon trooper (Anom_Hazmat): swollen with Kegare under the suit. When it
 -- dies the suit tears: gas burst, a wide burning puddle and a noise (AnomalyAbilities.Burst).
 EnemyConfig.Types.Bloater = like("Ganado", {
 	MaxHealth = 150, WalkSpeed = 6, RunSpeed = 9, AttackDamage = 12, GrabChance = 0.1,
@@ -501,7 +501,7 @@ EnemyConfig.Types.Hanayome = like("Screamer", {
 	ShriekCooldown = 14, ShriekRadius = 170,
 })
 
--- Dec 22 2026: the dead of the Tokyo Death Highway.
+-- Dec 22 2026: the dead of the Tokoyo Death Highway.
 -- Long-haul trucker (Anom_Trucker): big arms, still holding the wheel he tore off.
 EnemyConfig.Types.Trucker = like("Ganado", {
 	MaxHealth = 175, WalkSpeed = 6.5, RunSpeed = 9.5, AttackDamage = 21, AttackCooldown = 2.0, AttackRange = 6, KickDamage = 40, GrabChance = 0.2,

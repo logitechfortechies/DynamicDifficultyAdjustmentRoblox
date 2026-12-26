@@ -14,7 +14,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
+local GOTHAM = "rbxasset://fonts/families/RobotoCondensed.json"
 local BONE = Color3.fromRGB(232, 224, 210)
 local SOFT = Color3.fromRGB(190, 186, 178)
 local RED  = Color3.fromRGB(226, 64, 52)
@@ -49,7 +49,7 @@ end
 --   title = string, urgent = bool, steps = { { text = string, optional = bool } } }
 local MODE = require(game:GetService("ReplicatedStorage").HorrorGame.Modules.PlaceConfig).matchMode()
 
--- Tokyo Death Highway: the truck, the next rest stop, the way home
+-- Tokoyo Death Highway: the truck, the next rest stop, the way home
 local function road()
 	local function n(a) return tonumber(workspace:GetAttribute(a)) or 0 end
 	if workspace:GetAttribute("Highway_Extracting") == true then
@@ -79,7 +79,7 @@ local function compute()
 	local char = player.Character
 	if player:GetAttribute("InGame") ~= true and (player:GetAttribute("QueuePad") or player:GetAttribute("Boarded")) then
 		return { key = "convoy", title = "Leaving soon", steps = {
-			{ text = "Stay in the box. Step out to cancel." },
+			{ text = "Wait for the others, or press ENTER. X gets you out." },
 		} }
 	end
 	if player:GetAttribute("InGame") ~= true then

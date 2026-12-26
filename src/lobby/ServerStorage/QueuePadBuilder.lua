@@ -25,7 +25,7 @@ local PADS = {
 	  bay = { minX = -110, maxX = -86, minZ = 146, maxZ = 192.5 }, -- walled loading bay
 	  drive = 90,                          -- studs it drives before it's gone
 	  color = Color3.fromRGB(205, 52, 44),
-	  title = "TOKYO DEATH HIGHWAY", sub = "0-80 km+ Endless Convoy  \u{00B7}  board at the rear" },
+	  title = "TOKOYO DEATH HIGHWAY", sub = "0-80 km+ Endless Convoy  \u{00B7}  board at the rear" },
 	{ kind = "convoy", name = "CampaignConvoy", mode = "Campaign",
 	  road = Vector3.new(100, 0, 99),     -- market lane (MarketBuilder), rear Humvee's centre
 	  face = Vector3.new(1, 0, 0),        -- drives east out through the checkpoint gap in the T-walls
@@ -112,7 +112,7 @@ local function lowestY(p)
 end
 
 local function humvee(parent, name, cf)
-	-- our own JGSDF High Mobility Vehicle (ServerStorage.OwnKit, Nov 21 2026) when it's there;
+	-- our own SDF High Mobility Vehicle (ServerStorage.OwnKit, Nov 21 2026) when it's there;
 	-- the MapKit (Toolbox) Humvee below is only the fallback
 	local okKit, OwnKit = pcall(function() return require(game:GetService("ServerStorage"):WaitForChild("OwnKit", 2)) end)
 	if okKit and type(OwnKit) == "table" and OwnKit.vehicle and OwnKit.DATA and OwnKit.DATA.LK_HMV then
@@ -282,8 +282,8 @@ local function buildConvoy(folder, spec)
 		l.FontFace = Font.new(OSWALD, font)
 		l.Parent = bg
 	end
-	boardText("JGSDF 34TH  \u{00B7}  EVAC CONVOY", 0.08, 0.16, Enum.FontWeight.Medium, Color3.fromRGB(232, 224, 200))
-	boardText("SHIMOKAWA WARD", 0.27, 0.34, Enum.FontWeight.Bold, Color3.fromRGB(240, 232, 210))
+	boardText("SDF 34TH  \u{00B7}  EVAC CONVOY", 0.08, 0.16, Enum.FontWeight.Medium, Color3.fromRGB(232, 224, 200))
+	boardText("YOMIKAWA WARD", 0.27, 0.34, Enum.FontWeight.Bold, Color3.fromRGB(240, 232, 210))
 	boardText("SQUADS OF FOUR  \u{00B7}  BOARD AT THE REAR", 0.66, 0.15, Enum.FontWeight.Regular, Color3.fromRGB(214, 176, 54))
 	boardText("ARMED PERSONNEL ONLY", 0.82, 0.12, Enum.FontWeight.Regular, Color3.fromRGB(200, 90, 70))
 
@@ -457,7 +457,7 @@ function Builder.BuildDropConvoy()
 	p = Vector3.new(p.X, ground(p.X, p.Z, { spawn }), p.Z)
 	local m = Instance.new("Model")
 	m.Name = "DropConvoy"
-	m:SetAttribute("Drive", 64) -- (Shimokawa Ward: stops short of the supply crate at the next crossroads)
+	m:SetAttribute("Drive", 64) -- (Yomikawa Ward: stops short of the supply crate at the next crossroads)
 	local v = humvee(m, "Transport", CFrame.lookAt(p, p + look))
 	m.PrimaryPart = v.PrimaryPart
 	m.Parent = workspace

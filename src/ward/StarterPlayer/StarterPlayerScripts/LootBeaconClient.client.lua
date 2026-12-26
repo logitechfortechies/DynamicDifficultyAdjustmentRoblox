@@ -1,4 +1,4 @@
--- LootBeaconClient (Shimokawa Ward)
+-- LootBeaconClient (Yomikawa Ward)
 -- Adds clean, atmospheric vertical rarity beacons & subtle pulsing light glints onto high-value dropped items
 -- in Workspace.Items (TaintedSpecimen, Kegare, rare weapons, Medkits) so boss & interior drops stand out in fog/rain.
 

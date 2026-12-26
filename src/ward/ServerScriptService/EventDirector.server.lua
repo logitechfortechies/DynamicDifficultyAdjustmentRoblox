@@ -30,13 +30,10 @@ end
 if workspace:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) == "Campaign" then return end
 
 local SPOTS = {
-	{ "Hoshizora crossing", Vector3.new(345, 6, -40) }, { "Hoshizora north", Vector3.new(345, 6, -140) },
-	{ "Hoshizora south", Vector3.new(345, 6, 100) }, { "Sakuragaoka lane 1", Vector3.new(290, 6, 300) },
-	{ "Sakuragaoka lane 2", Vector3.new(300, 6, 410) }, { "Sakuragaoka lane 3", Vector3.new(250, 6, 490) },
-	{ "the convoy yard", Vector3.new(280, 6, 200) }, { "the hospital plaza", Vector3.new(90, 8, -241) },
-	{ "Kamiyama Street", Vector3.new(0, 4, 6) }, { "Market Row", Vector3.new(-99, 4, 180) },
-	{ "Sakura Park", Vector3.new(-196, 4, -94) }, { "the old bridge", Vector3.new(-340, 3, 279) },
-	{ "the old town", Vector3.new(-560, -24, 250) }, { "the castle plaza", Vector3.new(-497, -24, 6) },
+	{ "the crossing", Vector3.new(0, 2, 0) }, { "the army gate", Vector3.new(-205, 2, 0) }, { "the harbour end", Vector3.new(205, 2, 0) }, { "the police station", Vector3.new(-130, 2, 6) },
+	{ "the department store", Vector3.new(80, 2, 4) }, { "the hospital square", Vector3.new(0, 2, -128) }, { "the underpass square", Vector3.new(-30, 2, 114) },
+	{ "the north lane, west", Vector3.new(-150, 2, -90) }, { "the north lane, east", Vector3.new(100, 2, -90) }, { "the south lane, west", Vector3.new(-160, 2, 90) }, { "the south lane, east", Vector3.new(150, 2, 90) },
+	{ "the quay", Vector3.new(246, 2, 20) },
 }
 
 local function deployedRoots()
@@ -178,7 +175,7 @@ function EVENTS.SUPPLY()
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
 	t.Size = UDim2.fromScale(1, 1)
-	t.Font = Enum.Font.GothamBlack
+	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t.TextScaled = true
 	t.TextColor3 = Color3.fromRGB(255, 90, 70)
 	t.TextStrokeTransparency = 0.3
@@ -186,7 +183,7 @@ function EVENTS.SUPPLY()
 	t.Parent = bb
 	bb.Parent = flare
 	flare.Parent = workspace
-	hintAll(("SUPPLY DROP - a JGSDF crate came down near %s. The flare will draw them in."):format(s[1]), "info")
+	hintAll(("SUPPLY DROP - a SDF crate came down near %s. The flare will draw them in."):format(s[1]), "info")
 	task.delay(20, function() if crate.Parent then horde(pos, 4) end end)
 	task.delay(240, function()
 		if flare.Parent then flare:Destroy() end
@@ -227,7 +224,7 @@ function EVENTS.BOUNTY()
 	local tl = Instance.new("TextLabel")
 	tl.BackgroundTransparency = 1
 	tl.Size = UDim2.fromScale(1, 0.6)
-	tl.Font = Enum.Font.GothamBlack
+	tl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	tl.TextScaled = true
 	tl.TextColor3 = Color3.fromRGB(255, 70, 60)
 	tl.TextStrokeTransparency = 0.3

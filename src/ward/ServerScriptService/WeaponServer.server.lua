@@ -6,6 +6,13 @@ local modules = ReplicatedStorage.HorrorGame:WaitForChild("Modules")
 local ItemRegistry    = require(modules:WaitForChild("ItemRegistry"))
 local ServerInventory = require(modules:WaitForChild("ServerInventory"))
 local WeaponUpgrades  = require(modules:WaitForChild("WeaponUpgrades"))
+local Attach = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("WeaponAttachments"))
+local Brains = require(modules:WaitForChild("EnemyBrain")) -- (real weapons)
+local Launcher = require(game:GetService("ServerScriptService"):WaitForChild("LauncherServer")) -- the 84mm
+local Body = require(modules:WaitForChild("BodyHealth")) -- head, body, arms and legs
+local perkMem = {} -- player -> { [weaponId] = { shot = time, streak = n, hit = time } }
+game:GetService("Players").PlayerRemoving:Connect(function(p) perkMem[p] = nil end)
+local Abilities = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("WeaponAbilities"))
 
 local fireWeaponEvent = remotes:FindFirstChild("FireWeapon") or Instance.new("RemoteEvent")
 fireWeaponEvent.Name = "FireWeapon"
@@ -247,8 +254,28 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	-- the player's gunsmith tune-ups (WeaponUpgrades) on top of the stock stats
 	local tuned  = WeaponUpgrades.forPlayer(player, payload.weaponId, stats)
 	local range  = math.clamp(tonumber(stats.range)  or DEFAULT_RANGE, 20, 600)
-	local damage = math.clamp(tonumber(tuned.damage) or 20, 1, 200)
+	local damage = math.clamp(tonumber(tuned.damage) or 45, 1, 1000)
+	if _G.TLN_War then damage, range = _G.TLN_War.gun(payload.weaponId, damage, range) end -- the same numbers for both sides
 	local ragdollForce = math.clamp(tonumber(stats.ragdollForce) or 18, 0, 200)
+
+	-- (Dec 23 2026) weapon abilities (WeaponAbilityServer) -- (arms patch)
+	local tNow = workspace:GetServerTimeNow()
+	local ab = Abilities[payload.weaponId]
+	local storm = ab ~= nil and ab.id == "Storm" and (tonumber(player:GetAttribute("StormUntil")) or 0) > tNow
+	if ab and ab.id == "Ghost" and (tonumber(player:GetAttribute("GhostUntil")) or 0) > tNow then damage *= ab.damage or 2 end
+	-- (Dec 24 2026) one perk per weapon (WeaponRealism) and the parts on it (WeaponAttachments)
+	local perk, mods = not _G.TLN_War and stats.perk or {}, Attach.mods(player, payload.weaponId)
+	local pm = perkMem[player]
+	if not pm then pm = {} perkMem[player] = pm end
+	local mem = pm[payload.weaponId]
+	if not mem then mem = { shot = 0, streak = 0, hit = 0 } pm[payload.weaponId] = mem end
+	if perk.wait and tNow - mem.shot >= perk.wait then damage *= perk.mult or 1.5 end
+	if perk.step then
+		if tNow - mem.hit > (perk.hold or 1.5) then mem.streak = 0 end
+		damage *= 1 + math.min(perk.cap or 0.5, perk.step * mem.streak)
+	end
+	local floored, landed = {}, false
+	local fall = type(stats.falloff) == "table" and stats.falloff or nil -- { from, to, what is left }: subsonic rounds drop off
 
 	local critChance = math.clamp(tonumber(stats.critChance) or 0, 0, 1)
 
@@ -266,12 +293,17 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 	local last = lastShotByPlayer[player] or 0
 	if now - last < MIN_FIRE_INTERVAL then return end
 	if not allowShot(player, payload.weaponId, math.clamp(tonumber(tuned.fireRate) or 3, 0.2, 20)) then return end
-	if not rangeOnly and not allowAmmo(player, payload.weaponId, stats.ammoId, tuned.magazineSize or stats.magazineSize) then return end
+	if not rangeOnly and not storm and not allowAmmo(player, payload.weaponId, stats.ammoId, tuned.magazineSize or stats.magazineSize) then return end
 	lastShotByPlayer[player] = now
+	mem.shot = tNow
+	do
+		local c, t = player.Character, workspace:GetServerTimeNow()
+		if c and t - (tonumber(c:GetAttribute("ShotAt")) or 0) > 0.5 then c:SetAttribute("ShotAt", t) end
+	end
 
 	-- Only shots that actually go off make noise (feeds the horde meter).
-	if _G.ReportEnemyNoise then
-		_G.ReportEnemyNoise(origin, math.clamp(range * 0.45, 55, 160))
+	if _G.ReportEnemyNoise and stats.silent ~= true then
+		_G.ReportEnemyNoise(origin, math.clamp(range * 0.45, 55, 160) * (mods and mods.noise or 1))
 	end
 
 	local eyePos = root.Position + Vector3.new(0, 1.5, 0)
@@ -293,6 +325,10 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		end
 	end
 
+	if stats.launcher then -- a shell, not a bullet: it flies and blows up (LauncherServer)
+		Launcher.fire(player, char, origin, direction.Unit, stats, damage)
+		return
+	end
 	local pellets   = math.clamp(math.floor(tonumber(stats.pellets) or 1), 1, 20)
 	-- (Dec 11 2026) only a pellet pattern spreads here. A single-shot gun's spread is already in the
 	-- cone the client fired through (and drew on the crosshair); adding it again made shots stray unseen.
@@ -301,7 +337,8 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = {char}
+	local ignore = { char }
+	params.FilterDescendantsInstances = ignore
 
 	local wm = (type(stats.hitMultipliers) == "table") and stats.hitMultipliers or {}
 
@@ -316,6 +353,8 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		return (baseDir + (right * math.cos(azimuth) + up * math.sin(azimuth)) * math.tan(angle)).Unit
 	end
 
+	local feel = Body.feel(damage, pellets)
+	local hitPower = math.clamp(0.45 + feel * 0.036, 0.5, 2.1) -- how hard it lands on screen (ImpactFx, HitReactions)
 	local hitHumanoids = {}
 	local dealtThisShot = {} -- humanoid -> damage queued this shot (TakeDamage is deferred)
 	local fxEnd = nil -- where the first pellet stopped: the tracer other players see
@@ -324,7 +363,15 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		claim = validateClaim(char, origin, direction.Unit, range, payload.hitPart, payload.hitPos)
 	end
 
-	for pellet = 1, pellets do
+	-- BULLET STORM: a round goes on through the body it hit
+	local passes, through = (storm and pellets == 1) and (ab.pierce or 3) or (perk.pierce and pellets == 1) and perk.pierce or pellets, nil
+	for pellet = 1, passes do
+		if passes ~= pellets and pellet > 1 then
+			if not through then break end
+			table.insert(ignore, through)
+			params.FilterDescendantsInstances = ignore
+			through = nil
+		end
 		local pelletDir = applySpread(direction.Unit, spreadRad)
 		local result = (pellet == 1 and claim) or workspace:Raycast(origin, pelletDir * range, params)
 		if pellet == 1 then fxEnd = result and result.Position or (origin + pelletDir * range) end
@@ -342,6 +389,8 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				isHumanoid = false,
 				hitPart    = hitPart,
 				skinId     = skinId,
+				dir        = pelletDir,
+				power      = hitPower,
 			})
 			local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
 			local ev = gh and gh:FindFirstChild("SpellShot")
@@ -356,6 +405,8 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				isHumanoid = false,
 				hitPart    = hitPart,
 				skinId     = skinId,
+				dir        = pelletDir,
+				power      = hitPower,
 			})
 			local sm = hitPart:FindFirstAncestorOfClass("Model")
 			if sm then sm:SetAttribute("ShieldHits", (tonumber(sm:GetAttribute("ShieldHits")) or 0) + 1) end
@@ -369,16 +420,20 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				isHumanoid = false,
 				hitPart    = hitPart,
 				skinId     = skinId,
+				dir        = pelletDir,
+				power      = hitPower,
 			})
 			-- walls, buildings, explosive barrels: DestructionService (GameHooks.WorldShot)
 			if not rangeOnly then
 				local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
 				local ws = gh and gh:FindFirstChild("WorldShot")
-				if ws then ws:Fire(player, hitPart, hitPos, hitNormal, damage) end
+				if ws then ws:Fire(player, hitPart, hitPos, hitNormal, feel * (perk.world or 1)) end
 			end
 			continue
 		end
+		through = enemyModel
 		if enemyModel:GetAttribute("Ally") == true then continue end
+		if _G.TLN_War and not _G.TLN_War.canHurt(player, enemyModel) then continue end
 		if rangeOnly and not onRangeTarget(enemyModel) then continue end
 		if char and targetHumanoid.Parent == char then continue end
 		-- more pellets of one blast on the same target: extra damage, no extra crit rolls
@@ -386,7 +441,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		-- Players still in the lobby can't be damaged.
 		local targetPlayer = Players:GetPlayerFromCharacter(enemyModel)
 		if targetPlayer and targetPlayer:GetAttribute("InGame") ~= true then continue end
-		if targetPlayer and not FRIENDLY_FIRE then continue end
+		if targetPlayer and not (FRIENDLY_FIRE or _G.TLN_War) then continue end
 		if targetPlayer and enemyModel:GetAttribute("Downed") == true then continue end -- downed: revive, don't finish
 
 		hitEffectEvent:FireAllClients({
@@ -395,6 +450,9 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 			isHumanoid = true,
 			hitPart    = hitPart,
 			skinId     = skinId,
+			dir        = pelletDir,
+			power      = hitPower * (extraPellet and 0.8 or 1),
+			zone       = getZone(hitPart.Name, hitPart),
 		})
 
 		-- Team system removed: all players can damage each other (hostile).
@@ -404,9 +462,12 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 			watchEnemy(enemyModel)
 		end
 
-		local zone       = getZone(hitPart.Name, hitPart)
-		local multiplier = wm[zone] or defaults[zone] or 1.0
-		local finalDamage = math.floor(damage * multiplier * (extraPellet and EXTRA_PELLET or 1) + 0.5)
+		local key        = Body.partOf(hitPart, enemyModel)
+		local zone       = Body.zone(key)
+		local multiplier = stats.launcher and wm[zone] or 1.0 -- the part has its own health, that is the headshot
+		if fall then multiplier *= 1 - math.clamp(((hitPos - origin).Magnitude - fall[1]) / math.max(1, fall[2] - fall[1]), 0, 1) * (1 - fall[3]) end
+		enemyModel:SetAttribute("LastHitSilent", (stats.silent == true or (mods ~= nil and mods.quiet)) or nil) -- (EnemyBrain: it doesn't know who)
+		local finalDamage = math.floor(damage * multiplier + 0.5)
 
 		local isCritical = false
 
@@ -433,6 +494,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 		end
 
 		enemyModel:SetAttribute("LastHitZone", zone)
+		enemyModel:SetAttribute("LastHitStamp", os.clock()) -- (EnemyBrain:limbHit)
 		if not extraPellet then enemyModel:SetAttribute("LastHitIsCritical", isCritical) end
 		enemyModel:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
 		hitHumanoids[targetHumanoid] = true
@@ -440,18 +502,30 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 
 		local capturedHumanoid = targetHumanoid
 		local capturedModel    = enemyModel
-		local capturedDamage   = finalDamage
+		local loss = Body.hit(enemyModel, targetHumanoid, key, finalDamage)
+		local capturedDamage   = loss
 		local capturedDir      = pelletDir
 		capturedModel:SetAttribute("LastHitDirX", capturedDir.X)
 		capturedModel:SetAttribute("LastHitDirY", capturedDir.Y)
 		capturedModel:SetAttribute("LastHitDirZ", capturedDir.Z)
 		capturedModel:SetAttribute("LastShotRagdollForce", ragdollForce)
-		if not targetPlayer then
-			local dealt = (dealtThisShot[targetHumanoid] or 0) + finalDamage
+		if not targetPlayer or _G.TLN_War then
+			local dealt = (dealtThisShot[targetHumanoid] or 0) + loss
 			dealtThisShot[targetHumanoid] = dealt
 			local willKill = targetHumanoid.Health > 0 and targetHumanoid.Health - dealt <= 0
+			landed = true
+			-- thrown off their feet: a big round in the head, or a sawn-off up close (not the big ones)
+			if not willKill and not floored[enemyModel] and ((perk.floorHead and zone == "head") or (perk.floorRange and (hitPos - origin).Magnitude <= perk.floorRange)) then
+				floored[enemyModel] = true
+				local brain = Brains.getByModel(enemyModel)
+				if brain and brain.config and brain.config.CanBeKicked ~= false then
+					task.delay(0.03, function() if targetHumanoid.Health > 0 then pcall(function() brain:knockDown(player, 1, 26) end) end end)
+				end
+			end
+			if willKill and perk.refund and ammoTrack[player] and ammoTrack[player][payload.weaponId] then ammoTrack[player][payload.weaponId].shots -= perk.refund end
 			hitConfirmEvent:FireClient(player, {
-				damage = finalDamage, zone = zone, crit = isCritical, kill = willKill,
+				refund = willKill and perk.refund or nil,
+				damage = math.floor(finalDamage + 0.5), zone = zone, crit = isCritical, kill = willKill,
 				position = hitPos, extra = extraPellet,
 			})
 		end
@@ -466,6 +540,9 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 				hitPart.Name, zone, tostring(isCritical), damage, multiplier, finalDamage))
 		end
 	end
+	if perk.step then
+		if landed then mem.streak += 1 mem.hit = tNow else mem.streak = 0 end
+	end
 	broadcastShot(player, payload.weaponId, origin, fxEnd)
 end)
 
@@ -474,3 +551,11 @@ Players.PlayerRemoving:Connect(function(player)
 	fireBuckets[player] = nil
 	ammoTrack[player] = nil
 end)
+
+-- (real weapons 5) Dec 24 2026
+
+-- (war 1) Dec 25 2026
+
+-- (shot at) Dec 25 2026
+
+-- (body 1) Dec 25 2026

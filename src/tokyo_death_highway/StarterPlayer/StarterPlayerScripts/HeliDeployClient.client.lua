@@ -1,9 +1,9 @@
 --!nocheck
--- HeliDeployClient (LocalScript, Shimokawa Ward match place only)
+-- HeliDeployClient (LocalScript, Yomikawa Ward match place only)
 -- Cinematic Campaign Helicopter Deployment featuring the real Blender TLN_Kestrel (+ TLN_ESSS):
 --   1. Low-altitude neon skyline fly-in with sweeping chase camera, letterbox bars & Operation Title Card
 --   2. Flare & hover over a crimson LZ smoke flare as DoorL/DoorR slide wide open
---   3. Fast-rope insertion from the open cabin down onto Shimokawa's rain-slick street
+--   3. Fast-rope insertion from the open cabin down onto Yomikawa's rain-slick street
 --   4. Seamless camera handover back to player control while Kestrel 2 banks hard into the dark sky!
 -- Press [SPACE] after 2.2s to skip cleanly at any time.
 
@@ -88,7 +88,7 @@ local function buildKestrelRig(parentFolder, armed)
 	if not templates then return nil end
 	local kSrc = templates:FindFirstChild("TLN_Kestrel")
 	if not kSrc then return nil end
-	local eSrc = armed and templates:FindFirstChild("TLN_ESSS") or nil
+	local eSrc = nil -- the new hull has its own wings and rockets
 
 	local m = Instance.new("Model")
 	m.Name = "Kestrel2_Deploy"
@@ -464,8 +464,7 @@ local function stopActiveCinematic(immediate)
 	end
 
 	_G.HELI_CINEMATIC = false
-	camera.CameraType = Enum.CameraType.Custom
-	camera.FieldOfView = (_G.CAM_CFG and _G.CAM_CFG.FOV) or 70
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).release("helideploy")
 	if type(_G.ApplyMouseMode) == "function" then pcall(_G.ApplyMouseMode) end
 
 	if r.ui and r.ui.gui and r.ui.gui.Parent then
@@ -536,7 +535,7 @@ local function playHeliDeploy(payload)
 	local landed = false
 	local handedOver = false
 
-	-- Flight geometry: hover cleanly above Shimokawa's rooftops & power lines (Y+56, zero clipping!)
+	-- Flight geometry: hover cleanly above Yomikawa's rooftops & power lines (Y+56, zero clipping!)
 	local approachDir = Vector3.new(-0.55, 0, -0.83).Unit
 	local departDir   = Vector3.new(0.64, 0, 0.77).Unit
 	local hoverPos    = lz + Vector3.new(0, 56, 0)
@@ -668,7 +667,7 @@ local function playHeliDeploy(payload)
 
 		-- Cinematic Camera Choreography (active until TOTAL_CIN, then hands back seamlessly!)
 		if not handedOver then
-			camera.CameraType = Enum.CameraType.Scriptable
+			if _G.CINE_CAM == nil then require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).take("helideploy", { keep = { ui and ui.gui }, body = true }) end
 			local shake = Vector3.new(
 				math.sin(el * 28) * 0.08,
 				math.cos(el * 34) * 0.08,
@@ -719,8 +718,7 @@ local function playHeliDeploy(payload)
 					handedOver = true
 					if state.skipConn then state.skipConn:Disconnect(); state.skipConn = nil end
 					_G.HELI_CINEMATIC = false
-					camera.CameraType = Enum.CameraType.Custom
-					camera.FieldOfView = targetFov
+					require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).release("helideploy")
 					if type(_G.ApplyMouseMode) == "function" then pcall(_G.ApplyMouseMode) end
 					if ui and ui.gui and ui.gui.Parent then
 						TweenService:Create(ui.topBar, TweenInfo.new(0.55, Enum.EasingStyle.Quart), { Size = UDim2.fromScale(1, 0) }):Play()
@@ -774,3 +772,7 @@ if RunService:IsStudio() then
 end
 
 print("[HeliDeployClient] Kestrel 2 Cinematic Helicopter Insertion ready.")
+
+-- (cam 1) Dec 24 2026
+
+-- (air 1) Dec 26 2026

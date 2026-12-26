@@ -310,16 +310,15 @@ local function startScene(pointName)
 		end
 	end
 	_G.CINEMATIC = true
-	camera.CameraType = Enum.CameraType.Scriptable
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).take("extraction", { keep = { gui }, body = true })
 	TweenService:Create(topBar, TweenInfo.new(0.6), { Position = UDim2.new(0, 0, 0, 0) }):Play()
 	TweenService:Create(botBar, TweenInfo.new(0.6), { Position = UDim2.new(0, 0, 0.88, 0) }):Play()
-	caption.Text = pointName == "EvacLZ" and "KESTREL 2   \u{00B7}   EVAC LZ" or "JGSDF CONVOY   \u{00B7}   SOUTH YARD"
+	caption.Text = pointName == "EvacLZ" and "KESTREL 2   \u{00B7}   EVAC LZ" or "SDF CONVOY   \u{00B7}   SOUTH YARD"
 	TweenService:Create(caption, TweenInfo.new(1.0), { TextTransparency = 0 }):Play()
 end
 local function endScene()
 	if not scene then return end
-	camera.CameraType = Enum.CameraType.Custom
-	camera.FieldOfView = scene.fov or 70
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).release("extraction")
 	for _, g in ipairs(scene.hud) do if g.Parent then g.Enabled = true end end
 	scene = nil
 	_G.CINEMATIC = nil
@@ -382,3 +381,5 @@ RunService:BindToRenderStep("ExtractionVehicles", Enum.RenderPriority.Camera.Val
 	end
 	sceneCamera(t)
 end)
+
+-- (cam 1) Dec 24 2026

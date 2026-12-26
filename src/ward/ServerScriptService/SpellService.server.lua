@@ -189,7 +189,7 @@ local function groundAt(pos)
 		rp.FilterDescendantsInstances = ex
 		local hit = workspace:Raycast(pos + Vector3.new(0, 4, 0), Vector3.new(0, -40, 0), rp)
 		if not hit then return nil end
-		if hit.Instance.Transparency < 0.9 then return hit.Position end
+		if (hit.Instance.Transparency < 0.9 or hit.Instance.Name == "Collider") then return hit.Position end
 		table.insert(ex, hit.Instance)
 	end
 	return nil
@@ -1835,6 +1835,7 @@ end
 
 castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if typeof(action) ~= "string" or typeof(id) ~= "string" then return end
+	if workspace:GetAttribute("MatchMode") == "War" then return end -- sealed
 	local sp = S.SPELLS[id]
 	if not sp or not (id == S.ULTIMATE or table.find(S.loadout(p), id)) then return end
 	local tnow = os.clock()
@@ -1877,8 +1878,22 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	local cdMult = p:GetAttribute("Pass_Onmyodo") == true and 0.85 or 1
 	setReady(p, id, t + st.cooldown * cdMult)
 	fx:FireAllClients("cast", fxPack(st, { caster = p, id = id, element = sp.element }))
-	local ok, err = pcall(SPELL[id], p, char, aimPos, st)
-	if not ok then warn("[SpellService] " .. id .. ": " .. tostring(err)) end
+	-- (Dec 23 2026) the spell leaves with the hand, not with the key: it waits for the arm to come through
+	local hold = S.castHold(id) - math.clamp(p:GetNetworkPing(), 0, 0.15)
+	local function go()
+		local ok, err = pcall(SPELL[id], p, char, aimPos, st)
+		if not ok then warn("[SpellService] " .. id .. ": " .. tostring(err)) end
+	end
+	if hold <= 0.03 then go() return end
+	task.delay(hold, function()
+		if p.Parent and canCast(p) == char then go() return end
+		if st.kegare and not IN_LOBBY then -- grabbed or knocked down in the middle of it: the talisman is not lost
+			ServerInventory.AddItem(p, S.KEGARE_ITEM, math.max(1, math.floor(st.kegare + 0.5)))
+			hooks.InventoryChanged:Fire(p)
+			refreshKegare(p)
+		end
+		setReady(p, id, now() + 1.5)
+	end)
 end)
 
 Players.PlayerRemoving:Connect(function(p)
@@ -1886,3 +1901,7 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.ORDER, ", ") .. "), loadout per player" .. (IN_LOBBY and ", sparring ring only" or ""))
+
+-- (war 1) Dec 25 2026
+
+-- (solid 1) Dec 25 2026

@@ -11,10 +11,10 @@
 --   Campaign_Boss (name or ""), Campaign_BossHP (0-1), Campaign_Complete
 --
 -- The chapter:
---   1 Reach the JGSDF ward office and read the SITREP (ops map)
+--   1 Reach the SDF ward office and read the SITREP (ops map)
 --   2 Start the relay generator (hold the prompt)
 --   3 Hold the relay while the broadcast locks (90s, two hordes)
---   4 Fetch the quarantine key from Shimokawa Pharmacy
+--   4 Fetch the quarantine key from Yomikawa Pharmacy
 --   5 Open the hospital's quarantine wing
 --   6 Kill THE WARDEN (a Kegare-oni, with its escort)
 --   7 Evac is inbound: reach the EVAC LZ and call extraction
@@ -165,7 +165,7 @@ local function step7_evac(myRun)
 	local lz = points:FindFirstChild("EvacLZ")
 	local lzPos = lz and (lz.PrimaryPart or lz:FindFirstChildWhichIsA("BasePart")).Position
 	publish("EVAC INBOUND", "The relay got through. Reach the EVAC LZ and call the helicopter.", lzPos, 0)
-	hintAll("\"Shimokawa relay, this is Kestrel 2. We have your signal. LZ at the north plaza - light it when you're ready.\"", "info")
+	hintAll("\"Yomikawa relay, this is Kestrel 2. We have your signal. LZ at the north plaza - light it when you're ready.\"", "info")
 end
 
 local function step6_boss(myRun)
@@ -245,7 +245,7 @@ end
 
 local function step4_key(myRun)
 	setStep(4)
-	publish("FIND THE QUARANTINE KEY", "Shimokawa Pharmacy, beside the hospital. The pharmacist kept the wing's key behind the counter.", PHARMACY_SHELF, 0)
+	publish("FIND THE QUARANTINE KEY", "Yomikawa Pharmacy, beside the hospital. The pharmacist kept the wing's key behind the counter.", PHARMACY_SHELF, 0)
 	local m = marker("QuarantineKey", PHARMACY_SHELF, Color3.fromRGB(255, 196, 70), Vector3.new(0.9, 0.3, 1.6))
 	local pr = makePrompt(m, "Take", "Quarantine key", 1, 9)
 	pr.Triggered:Once(function(p)
@@ -268,7 +268,7 @@ local function step3_hold(myRun)
 	end)
 	if not waitWhileStep(3, HOLD_TIME, myRun) then return end
 	publish("THE BROADCAST", "Signal locked. Listen.", gpos, 0)
-	hintAll("\"...Shimokawa General, quarantine wing. We sealed it. The key is at the pharmacy. Please - if anyone hears this...\"", "info")
+	hintAll("\"...Yomikawa General, quarantine wing. We sealed it. The key is at the pharmacy. Please - if anyone hears this...\"", "info")
 	task.wait(7)
 	if step == 3 and run == myRun then step4_key(myRun) end
 end
@@ -293,7 +293,7 @@ end
 local function step1_hq(myRun)
 	setStep(1)
 	local pos = opsMap and opsMap.Position or Vector3.new(352, 7, -129)
-	publish("REACH THE WARD OFFICE", "The JGSDF ran the ward from the office. Read their last SITREP at the ops map.", pos, 0)
+	publish("REACH THE WARD OFFICE", "The SDF ran the ward from the office. Read their last SITREP at the ops map.", pos, 0)
 	local host = opsMap or marker("OpsMap", groundAt(pos), Color3.fromRGB(255, 196, 70))
 	local pr = makePrompt(host, "Read", "SITREP", 1.5, 10)
 	pr.Triggered:Once(function(p)

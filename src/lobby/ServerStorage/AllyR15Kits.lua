@@ -19,7 +19,7 @@ local WOMAN_BODY = { Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, 
 M.MAN_BODY, M.WOMAN_BODY = MAN_BODY, WOMAN_BODY
 
 M.KITS = {
-	-- JGSDF 2nd Company riflemen: three looks
+	-- SDF 2nd Company riflemen: three looks
 	R15_Soldier_1 = { skin = SKIN_WARM, face = 8560971, shirt = 95063734424137, pants = 138510336239399,
 		hat = "114771035306248", hair = "128660233600965", front = "102311127301763", back = "70860585261214", waist = "18406141270", scales = MALE },
 	R15_Soldier_2 = { skin = SKIN_TAN, face = 7074764, shirt = 119144087477080, pants = 104415571640104,
@@ -44,7 +44,7 @@ M.KITS = {
 	R15_Worker_2 = { skin = SKIN_WARM, face = 209994929, shirt = 111350397656110, pants = 108666310906368,
 		hat = "14617421935", hair = "128660233600965", waist = "14555107378",
 		layered = { { id = 133552991429421, accType = J, order = 6 } }, scales = MALE },
-	-- Shimokawa clinic: Dr. Ishida (1) and Dr. Ayako Mori (2)
+	-- Yomikawa clinic: Dr. Ishida (1) and Dr. Ayako Mori (2)
 	R15_Doctor_1 = { skin = SKIN_LIGHT, face = 20418658, shirt = 18310774732, pants = 9379172834,
 		hair = "9678794874", neck = "116319435969182", faceAcc = "9186842626,121856497442616",
 		layered = { { id = 111428495474261, accType = J, order = 6 } }, scales = MALE },

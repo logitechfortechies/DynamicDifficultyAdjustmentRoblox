@@ -1,6 +1,6 @@
 -- WardDecayKit (edit-time tool, Dec 18 2026)
 --
--- The decay and texture pass for the Shimokawa Ward. The Dec 16 audit found 12,436 ward MeshParts on plain
+-- The decay and texture pass for the Yomikawa Ward. The Dec 16 audit found 12,436 ward MeshParts on plain
 -- Roblox materials (13 SurfaceAppearances), 1,180+ Neon parts and no decay: "a tidy town at night".
 --
 -- * Textures: ten seamless weathered PBR sets made in Blender (Tools\ward_kit\ward_tex.py, ids also in

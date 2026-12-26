@@ -1,5 +1,5 @@
 --!nocheck
--- Shimokawa Shuzo storehouses (lot 7): three plaster kura of the old sake brewery on the river bank.
+-- Yomikawa Shuzo storehouses (lot 7): three plaster kura of the old sake brewery on the river bank.
 return function(K)
 	local C, M = K.C, K.M
 	local rgb = Color3.fromRGB
@@ -55,7 +55,7 @@ return function(K)
 			b:box(Vector3.new(1.2, ridgeY - 0.8 - EAVE, 8.8), CFrame.new(x, EAVE + (ridgeY - 0.8 - EAVE) / 2, 4.4) * CFrame.Angles(0, math.pi, 0), plaster, M.Plaster, { class = "WedgePart", name = "Gable" })
 		end
 		if i == 2 then
-			b:sign(14, 3, fcf * CFrame.new(len / 2, 12.6, 0.4), { { text = "下川酒造", h = 1.3, color = rgb(236, 220, 170) }, { text = "創業 明治十年", h = 0.7, color = rgb(236, 220, 170) } }, { bg = C.darkWood, mat = M.Wood, depth = 0.5, name = "BreweryBoard" })
+			b:sign(14, 3, fcf * CFrame.new(len / 2, 12.6, 0.4), { { text = "夜見川酒造", h = 1.3, color = rgb(236, 220, 170) }, { text = "創業 明治十年", h = 0.7, color = rgb(236, 220, 170) } }, { bg = C.darkWood, mat = M.Wood, depth = 0.5, name = "BreweryBoard" })
 			b:box(Vector3.new(0.2, 2, 0.2), fcf * CFrame.new(len / 2 + 9, 13, 3.5), C.black, M.Fabric, { name = "SugidamaCord", group = "Detail", collide = false })
 			b:box(Vector3.new(3.8, 3.8, 3.8), fcf * CFrame.new(len / 2 + 9, 10.6, 3.5), rgb(96, 104, 64), M.Grass, { name = "Sugidama", group = "Detail", shape = Enum.PartType.Ball })
 			for k = 0, 5 do
@@ -66,6 +66,6 @@ return function(K)
 	-- brick chimney between the first two kura
 	b:aabb(-25, 0.5, -2.5, -20, 46, 2.5, rgb(132, 72, 54), M.Brick, { name = "Chimney" })
 	b:aabb(-25.5, 46, -3, -19.5, 47.2, 3, rgb(60, 50, 46), M.Slate, { name = "ChimneyCap" })
-	b:sign(3.6, 22, CFrame.new(-22.5, 30, -2.55) * CFrame.Angles(0, math.pi, 0), { { text = "下川酒造", vertical = true, color = rgb(236, 232, 222) } }, { bg = rgb(132, 72, 54), mat = M.Brick, depth = 0.05, collide = false, name = "ChimneyText" })
-	return b:done({ Lot = 7, Lore = "Storehouses of the old Shimokawa sake brewery (founded 1877)" })
+	b:sign(3.6, 22, CFrame.new(-22.5, 30, -2.55) * CFrame.Angles(0, math.pi, 0), { { text = "夜見川酒造", vertical = true, color = rgb(236, 232, 222) } }, { bg = rgb(132, 72, 54), mat = M.Brick, depth = 0.05, collide = false, name = "ChimneyText" })
+	return b:done({ Lot = 7, Lore = "Storehouses of the old Yomikawa sake brewery (founded 1877)" })
 end

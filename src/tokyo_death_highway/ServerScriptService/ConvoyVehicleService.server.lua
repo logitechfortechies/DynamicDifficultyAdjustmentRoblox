@@ -1,6 +1,6 @@
 --!nocheck
 -- ConvoyVehicleService (ServerScriptService/ConvoyVehicleService.server.lua)
--- Extends TLN_HMV + TLN_Turret for TOKYO DEATH HIGHWAY (東京死道):
+-- Extends TLN_HMV + TLN_Turret for TOKOYO DEATH HIGHWAY (常世死道):
 --   * Dual Fuel Tank: Gasoline (0..100) + Kegare Spirit Oil (0..100, +28% turbo speed)
 --   * Hull Integrity (HullHP / HullMaxHP), 3-Tier Armor Plates, 2-Tier Front Ram Plow
 --   * Dead Rails-style Weld-to-Truck physical cargo system (hold E to carry & weld
@@ -146,6 +146,16 @@ local function dropCarried(player)
 			p.Massless = false
 		end
 	end
+	-- set down on whatever is under it, upright
+	local rp = RaycastParams.new()
+	rp.FilterDescendantsInstances = { m, char }
+	local box, size = m:GetBoundingBox()
+	local from = hrp and (hrp.CFrame * CFrame.new(0, 0.6, -(1.1 + size.Z * 0.5))).Position or dropCF.Position + Vector3.new(0, 2, 0)
+	local hit = workspace:Raycast(from, Vector3.new(0, -14, 0), rp)
+	if hit then
+		local _, yaw = (hrp and hrp.CFrame or dropCF):ToOrientation()
+		dropCF = CFrame.new(hit.Position + Vector3.new(0, size.Y * 0.5 + 0.03, 0)) * CFrame.Angles(0, yaw, 0) * box:ToObjectSpace(m:GetPivot())
+	end
 	m:PivotTo(dropCF)
 	local pr = m.PrimaryPart:FindFirstChild("CargoPrompt")
 	if pr then
@@ -172,6 +182,15 @@ local function pickUpCargo(player, model)
 		model:SetAttribute("WeldedToConvoy", false)
 	end
 	clearWeldsOn(model)
+	-- a model of several meshes stays in one piece
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p ~= model.PrimaryPart and not p:FindFirstChild("CargoInner") then
+			local w = Instance.new("WeldConstraint")
+			w.Name = "CargoInner"
+			w.Part0, w.Part1 = model.PrimaryPart, p
+			w.Parent = p
+		end
+	end
 
 	carrying[player] = model
 	model:SetAttribute("CarriedBy", player.UserId)
@@ -182,7 +201,10 @@ local function pickUpCargo(player, model)
 			p.Massless = true
 		end
 	end
-	model:PivotTo(hrp.CFrame * CFrame.new(0, 0.2, -2.4))
+	-- against the belly, where two hands can hold it (HandWork puts them there)
+	local box, size = model:GetBoundingBox()
+	local at = hrp.CFrame * (model:GetAttribute("CarryCF") or CFrame.new(0, -0.45, -(0.72 + size.Z * 0.5)))
+	model:PivotTo(at * box:ToObjectSpace(model:GetPivot()))
 	local w = Instance.new("WeldConstraint")
 	w.Name = "ConvoyCargoWeld"
 	w.Part0 = hrp
@@ -192,7 +214,7 @@ local function pickUpCargo(player, model)
 	local pr = model.PrimaryPart:FindFirstChild("CargoPrompt")
 	if pr then pr.Enabled = false end
 
-	hint(player, ("Take the %s to the back of the truck."):format(model:GetAttribute("CargoLabel") or "Cargo"), "info")
+	if not model:GetAttribute("CarryCF") then hint(player, ("Take the %s to the back of the truck."):format(model:GetAttribute("CargoLabel") or "Cargo"), "info") end
 	player:SetAttribute("CarryingCargo", model:GetAttribute("CargoLabel") or "Cargo")
 	syncAttrs()
 end
@@ -210,7 +232,7 @@ local function weldCarriedToHMV(player)
 	local m = carrying[player]
 	if not m or not convHMV then return false end
 	local ch = convHMV:FindFirstChild("Chassis") or convHMV.PrimaryPart
-	if not ch or not m.PrimaryPart then return false end
+	if not ch or not m.PrimaryPart or m:GetAttribute("CarryCF") then return false end -- (pieces of the truck itself go where they belong)
 
 	local slot = findFreeSlot()
 	if not slot then
@@ -233,7 +255,10 @@ local function weldCarriedToHMV(player)
 			p.Massless = true
 		end
 	end
-	m:PivotTo(ch.CFrame * CARGO_SLOTS[slot])
+	-- on the deck of the rack, not through it
+	local box, size = m:GetBoundingBox()
+	local at = CARGO_SLOTS[slot]
+	m:PivotTo(ch.CFrame * CFrame.new(at.X * 0.95, 4.72 + size.Y * 0.5, 4.5 + (at.Z - 3.2) * 0.82) * box:ToObjectSpace(m:GetPivot()))
 	local w = Instance.new("WeldConstraint")
 	w.Name = "ConvoyCargoWeld"
 	w.Part0 = ch
@@ -263,10 +288,11 @@ local function consumeCarriedOnHMV(player)
 	local pos = ch and ch.Position or Vector3.zero
 
 	if spec.kind == "fuel" then
-		convState.fuel = math.min(convState.fuelMax, convState.fuel + (spec.fuelAmount or 42))
-		convState.stalled = (convState.hullHP <= 0)
+		convState.spiritFuel = math.min(Cfg.VEHICLE.MaxSpiritFuel, convState.spiritFuel + 22)
+		convState.spiritActive = true
+		convState.stalled = false
 		sfxEvent:FireAllClients("fuel_pour", pos)
-		hintAll(("%s added fuel. +%d%%"):format(player.DisplayName, spec.fuelAmount or 42), "info")
+		hintAll(("%s filled it up. The truck is faster for a while."):format(player.DisplayName), "info")
 	elseif spec.kind == "spirit_fuel" then
 		convState.spiritFuel = math.min(Cfg.VEHICLE.MaxSpiritFuel, convState.spiritFuel + (spec.fuelAmount or 45))
 		convState.spiritActive = true
@@ -274,12 +300,12 @@ local function consumeCarriedOnHMV(player)
 		sfxEvent:FireAllClients("spirit_fuel", pos)
 		hintAll(("%s added spirit oil. The truck is faster for a while."):format(player.DisplayName), "info")
 	elseif spec.kind == "repair" then
-		convState.hullHP = math.min(convState.hullMax, convState.hullHP + (spec.repairAmount or 400))
-		sfxEvent:FireAllClients("weld", pos)
-		hintAll(("%s fixed the truck. +%d"):format(player.DisplayName, spec.repairAmount or 400), "info")
+		hint(player, "Nothing on this truck is broken. Load it on the back and sell it.", "info")
+		return false
 	elseif spec.kind == "armor" then
-		convState.hullMax += (spec.armorBonus or 250)
-		convState.hullHP = math.min(convState.hullMax, convState.hullHP + (spec.armorBonus or 250))
+		if convState.armorTier >= 3 then hint(player, "There is no room for more armor. Load it on the back and sell it.", "info") return false end
+		convState.armorTier += 1
+		rebuildVisualUpgrades()
 		sfxEvent:FireAllClients("weld", pos)
 		hintAll(("%s put armor on the truck."):format(player.DisplayName), "info")
 	elseif spec.kind == "turret_ammo" then
@@ -327,11 +353,49 @@ local function rebuildVisualUpgrades()
 		w.Parent = p
 	end
 
+	-- (Dec 23 2026) our own meshes (Blender, see TruckKit): plain plates only if they are missing
+	local kits = ServerStorage:FindFirstChild("HighwayTemplates")
+	local function addKit(name, cf)
+		local t = kits and kits:FindFirstChild("TK_" .. name)
+		if not t then return false end
+		local m = t:Clone()
+		m:PivotTo(ch.CFrame * cf)
+		for _, p in ipairs(m:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, false, true
+			end
+		end
+		m.Parent = folder
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = ch, m.PrimaryPart
+		w.Parent = m.PrimaryPart
+		return true
+	end
+	local L90, R90 = CFrame.Angles(0, math.rad(90), 0), CFrame.Angles(0, math.rad(-90), 0)
+	local A, P, T, E = convState.armorTier, convState.plowTier, convState.fuelTankTier, convState.engineTier
+	if addKit("Rack", CFrame.new(0, 4.62, 6.75)) then
+		if A >= 1 then
+			local n = A == 1 and "ArmorWood" or A == 2 and "ArmorSteel" or "ArmorLacquer"
+			addKit(n, CFrame.new(-4.62, 1.4, 1.2) * L90)
+			addKit(n, CFrame.new(4.62, 1.4, 1.2) * R90)
+			addKit("Slats", CFrame.new(0, 2.95, -3.75))
+		end
+		if P >= 1 then addKit(P == 1 and "RamBar" or "RamSpiked", P == 1 and CFrame.new(0, 0.2, -10.95) or CFrame.new(0, 0.1, -12.1)) end
+		if T >= 1 then addKit("Tank", CFrame.new(-5.1, 0.95, 6.2) * L90) end
+		if T >= 2 then addKit("Tank", CFrame.new(5.1, 0.95, 6.2) * R90) end
+		if E >= 1 then addKit("Snorkel", CFrame.new(4.45, 2.8, -3.2) * R90) end
+		if E >= 2 then
+			addKit("Exhaust", CFrame.new(-4.75, 3.2, 2.4) * L90)
+			addKit("Exhaust", CFrame.new(4.75, 3.2, 2.4) * R90)
+		end
+		return
+	end
+
 	-- Roof cargo rail frame (always present so players clearly see where loot welds!)
 	addPlate("CargoRailL", Vector3.new(0.25, 0.35, 8.2), CFrame.new(-3.8, 3.9, 5.8), Enum.Material.Metal, Color3.fromRGB(48, 52, 46))
 	addPlate("CargoRailR", Vector3.new(0.25, 0.35, 8.2), CFrame.new(3.8, 3.9, 5.8), Enum.Material.Metal, Color3.fromRGB(48, 52, 46))
 
-	-- Armor Tier Plates (Tier 1 Timber -> Tier 2 JGSDF Steel -> Tier 3 Dark Lacquer + Brass Ofuda)
+	-- Armor Tier Plates (Tier 1 Timber -> Tier 2 SDF Steel -> Tier 3 Dark Lacquer + Brass Ofuda)
 	if convState.armorTier >= 1 then
 		local mat = convState.armorTier == 1 and Enum.Material.WoodPlanks or (convState.armorTier == 2 and Enum.Material.DiamondPlate or Enum.Material.Metal)
 		local col = convState.armorTier == 1 and Color3.fromRGB(118, 86, 54) or (convState.armorTier == 2 and Color3.fromRGB(66, 74, 62) or Color3.fromRGB(132, 30, 26))
@@ -389,12 +453,12 @@ local function attachToHMV(hmv)
 	-- Fuel / Apply Carried Item prompt on left rear quarter
 	local fuelAt = Instance.new("Attachment")
 	fuelAt.Name = "TDH_FuelPort"
-	fuelAt.Position = Vector3.new(-4.8, 1.5, 4.5)
+	fuelAt.Position = Vector3.new(-4.8, -0.2, 4.5) -- the filler neck, at belly height
 	fuelAt.Parent = ch
 
 	local fuelPrompt = Instance.new("ProximityPrompt")
 	fuelPrompt.Name = "FuelApplyPrompt"
-	fuelPrompt.ActionText = "Refuel or repair"
+	fuelPrompt.ActionText = "Fuel or armor"
 	fuelPrompt.ObjectText = "Truck"
 	fuelPrompt.HoldDuration = 0.45
 	fuelPrompt.MaxActivationDistance = 10
@@ -404,8 +468,7 @@ local function attachToHMV(hmv)
 		if carrying[p] then
 			consumeCarriedOnHMV(p)
 		else
-			hint(p, ("Fuel %.0f%%. Spirit oil %.0f%%. Body %d/%d. Bring a jerrycan or a repair kit."):format(
-				convState.fuel, convState.spiritFuel, convState.hullHP, convState.hullMax), "info")
+			hint(p, "Bring a jerrycan or spirit oil: the truck goes faster for a while. Armor plates fit here too.", "info")
 		end
 	end)
 
@@ -468,12 +531,20 @@ convoyApi.OnInvoke = function(action, arg1, arg2)
 		return convState
 	elseif action == "GetHMV" then
 		return convHMV
+	elseif action == "TakeCarried" then -- (player, cargo type): out of their hands and gone, for TruckBuildServer
+		local m = carrying[arg1]
+		if not m or m:GetAttribute("CargoType") ~= arg2 then return false end
+		carrying[arg1] = nil
+		arg1:SetAttribute("CarryingCargo", nil)
+		m:Destroy()
+		syncAttrs()
+		return true
 	elseif action == "DamageHull" then
 		local rawDmg = tonumber(arg1) or 25
 		local isRam = (arg2 == true)
 		local red = isRam and (Cfg.VEHICLE.PlowDamageReduction[convState.plowTier + 1] or 0) or 0
-		local dmg = rawDmg * (1 - red)
-		convState.hullHP = math.max(0, convState.hullHP - dmg)
+		local dmg = 0 * rawDmg * (1 - red) -- nothing breaks this truck
+		convState.hullHP = math.max(1, convState.hullHP - dmg)
 		if convState.hullHP <= 0 then
 			convState.stalled = true
 			hintAll("The engine is dead. Fix the truck with a repair kit.", "locked")
@@ -484,17 +555,17 @@ convoyApi.OnInvoke = function(action, arg1, arg2)
 		local upgKey = tostring(arg1)
 		if upgKey == "RefuelFull" then
 			convState.fuel = convState.fuelMax
-			convState.stalled = (convState.hullHP <= 0)
+			convState.stalled = false
+			if arg2 ~= "loop" then convState.spiritFuel = Cfg.VEHICLE.MaxSpiritFuel end
 		elseif upgKey == "RepairHull" then
 			convState.hullHP = convState.hullMax
-			convState.stalled = (convState.fuel <= 0 and convState.spiritFuel <= 0)
+			convState.stalled = false
 		elseif upgKey == "TurretAmmo" then
 			convState.turretAmmo += Cfg.VEHICLE.TurretAmmoPerRefill
 		elseif upgKey == "FuelTank1" or upgKey == "FuelTank2" then
 			local t = Cfg.UPGRADES[upgKey].tier
 			if t <= convState.fuelTankTier then return false, "Already equipped or higher." end
 			convState.fuelTankTier = t
-			convState.fuelMax = Cfg.VEHICLE.MaxFuel + t * (Cfg.VEHICLE.FuelTankBonusPerTier or 45)
 			convState.fuel = convState.fuelMax
 			convState.stalled = (convState.hullHP <= 0)
 			rebuildVisualUpgrades()
@@ -527,7 +598,7 @@ convoyApi.OnInvoke = function(action, arg1, arg2)
 			if m and m.Parent then
 				local cType = m:GetAttribute("CargoType")
 				local spec = cType and Cfg.CARGO_ITEMS[cType]
-				if spec and spec.kind == "relic" then
+				if spec and (spec.kind == "relic" or spec.kind == "repair" or spec.kind == "armor") then
 					totalYen += math.floor((spec.sellYen or 500) * mult)
 					count += 1
 					weldedSlots[slot] = nil
@@ -561,6 +632,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	local pos = ch.Position
 	local moved = lastPos and (pos - lastPos).Magnitude or 0
+	if moved > 60 then moved = 0 end -- put somewhere else, not driven
 	lastPos = pos
 	local speed = ch.AssemblyLinearVelocity.Magnitude
 	workspace:SetAttribute("HMV_Speed", math.floor(speed))
@@ -569,12 +641,14 @@ RunService.Heartbeat:Connect(function(dt)
 	if hasDriver and not convState.stalled then
 		-- Burn Spirit Fuel first if loaded (gives +28% turbo boost!), otherwise Gasoline
 		local burn = moved * Cfg.VEHICLE.FuelBurnPerStud + Cfg.VEHICLE.IdleFuelBurnPerSec * dt
+		-- the needle drops to 96 and climbs back to 100: it moves, but it never runs dry
+		convState.wave = ((convState.wave or 0) + (speed > 3 and dt or dt * 0.2) / 80 * math.pi * 2) % (math.pi * 2)
 		if convState.spiritFuel > 0 then
 			convState.spiritActive = true
-			convState.spiritFuel = math.max(0, convState.spiritFuel - burn * Cfg.VEHICLE.SpiritFuelBurnMul)
+			convState.spiritFuel = math.max(0, convState.spiritFuel - burn * Cfg.VEHICLE.SpiritFuelBurnMul / (1 + convState.fuelTankTier * 0.5))
 		else
 			convState.spiritActive = false
-			convState.fuel = math.max(0, convState.fuel - burn)
+			convState.fuel = convState.fuelMax * (0.98 + 0.02 * math.cos(convState.wave))
 		end
 
 		if convState.fuel <= 0 and convState.spiritFuel <= 0 then
@@ -603,3 +677,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 	syncAttrs()
 end)
+
+-- (loop 8) Dec 24 2026
+
+-- (drive 1) Dec 26 2026

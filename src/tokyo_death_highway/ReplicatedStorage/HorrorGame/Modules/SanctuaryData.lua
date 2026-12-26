@@ -54,33 +54,39 @@ S.STATIONS = {
 		name = "Radio", jp = "無線機",
 		blurb = "Officer Sato's koban set, wired to the bell tower for an aerial. Some nights it picks up more than it should.",
 		levels = {
-			{ yen = 2000, items = { Scrap = 2 }, text = "The emergency band: the ward's last public broadcasts." },
-			{ yen = 5000, items = { Scrap = 4, GunPowder = 1 }, text = "Army channels: 2nd Company and 3rd Platoon before 02:40." },
-			{ yen = 10000, items = { Scrap = 6, TaintedSpecimen = 1 }, text = "Something else on 121.5." },
+			{ yen = 2000, items = { Scrap = 2 }, text = "The emergency band: Yomikawa's last public broadcasts." },
+			{ yen = 5000, items = { Scrap = 4, GunPowder = 1 }, text = "Army channels: northern front traffic, 2nd Company, and 3rd Platoon." },
+			{ yen = 10000, items = { Scrap = 6, TaintedSpecimen = 1 }, text = "Classified Directive Zero — and whatever answered on 121.5." },
 		},
 	},
 }
 
--- Radio transmissions, unlocked by Radio level (story; see the story bible)
+-- Radio transmissions, unlocked by Radio level (story; see STORY_BIBLE.md)
 S.TRANSMISSIONS = {
 	{ level = 1, band = "EMERGENCY BAND 121.5", time = "NOV 2 · 21:10",
-	  text = "...this is the Shimokawa Ward Office. Residents are to stay indoors. Do not open your door to anyone with a fever. Do not attempt to restrain the sick..." },
+	  text = "...this is the Yomikawa Ward Office. Residents are to stay indoors. Do not open your door to anyone with a fever. Do not attempt to restrain the sick..." },
 	{ level = 1, band = "KAMIYAMA RELAY", time = "NOV 2 · 23:41",
 	  text = "...they're at the gate. The generator, it's the generator, they can hear it - Kenji, cut the power, cut the -" },
 	{ level = 1, band = "PREFECTURAL ORDER No. 7", time = "NOV 3 · 06:00",
-	  text = "By order of the Governor, Shimokawa Ward is sealed. Evacuation points: the helipad below the Kamiyama Broadcast Tower, and the JGSDF convoy marshalling area." },
+	  text = "By order of the Governor, Yomikawa Ward in the Northern Province is sealed. Evacuation points: the helipad below the Kamiyama Broadcast Tower, and the SDF convoy marshalling area." },
 	{ level = 1, band = "EMERGENCY BAND 121.5", time = "NOV 3 · LOOP",
 	  text = "...if you can hear this, go up the hill. The shrine on Kamiyama. Nothing crosses the torii. If you can hear this, go up the hill..." },
+	{ level = 2, band = "NORTHERN ARMY NET", time = "OCT 30 · 04:15",
+	  text = "The northern line is folding. Union armor went straight through our coast. High Command says hold Yomikawa until the Hoshizora dig reaches the well." },
 	{ level = 2, band = "2ND COMPANY NET", time = "NOV 3 · 01:12",
-	  text = "Hotel Three, this is Kestrel Two. The LZ is hot. We cannot set down. Repeat, cannot set down. Holding over the tower." },
+	  text = "Hotel Three, this is Kestrel Two. The LZ is hot. Our perimeter and the Union column went dark at the same time. Repeat, cannot set down. Holding over the tower." },
 	{ level = 2, band = "3RD PLATOON", time = "NOV 3 · 02:31",
-	  text = "Relay mast in sight. Sgt. Mori on point. The water in the drains is black. Not dirty. Black." },
+	  text = "Relay mast in sight. Sgt. Mori on point. The water in the drains is black. Not oil, not dirty. Black." },
 	{ level = 2, band = "3RD PLATOON", time = "NOV 3 · 02:40",
-	  text = "Contact - contact everywhere, they're coming up from under the - [the channel goes to static and stays there]" },
+	  text = "Contact - contact everywhere, our uniforms and Union ones both, they're coming up from under the - [the channel goes to static and stays there]" },
+	{ level = 3, band = "DIRECTIVE ZERO", time = "OCT 31 · CLASSIFIED",
+	  text = "...confirm seal breach beneath Yomikawa Castle. Two hundred years of containment lifted on High Command authority. Target: the Union landing force. God help us if it leaves the island." },
+	{ level = 3, band = "NATIONAL RELAY", time = "NOV 14 · FINAL LOOP",
+	  text = "To any surviving garrison: The Northern Province is lost. It crossed the strait and it is moving south, down the expressway toward Tokoyo. Seal every tunnel. Do not wait for orders." },
 	{ level = 3, band = "121.5", time = "TIME UNKNOWN",
-	  text = "...this is Daisuke. I'm under the castle. It's quiet down here. Ayako, if you hear this, don't come looking." },
+	  text = "...this is Daisuke. I'm under the castle. They opened the old well on purpose, Ayako. To stop the Union. It wasn't a tunnel accident. If you hear this, don't come looking." },
 	{ level = 3, band = "121.5", time = "NOW",
-	  text = "...we can hear your bell up there. We count the ones who come down. We always count them..." },
+	  text = "...we can hear your bell up there. You woke us to fight your war, and now the whole country belongs to the well. We always count the ones who come down..." },
 }
 
 S.EXTRACT_BONUS_PER_LEVEL = 0.10

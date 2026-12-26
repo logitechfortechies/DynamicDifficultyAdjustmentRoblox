@@ -4,7 +4,10 @@ local RunService           = game:GetService("RunService")
 local UserInputService     = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 local StarterGui           = game:GetService("StarterGui")
+-- (Dec 23 2026) speeds that build up and bleed off, wide turns at a run, planted feet: see MoveCore
+local MoveCore             = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("MoveCore"))
 
+local Cine = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")) -- scenes and zoom (Dec 24 2026)
 local player    = Players.LocalPlayer
 local camera    = workspace.CurrentCamera
 local character = player.Character or player.CharacterAdded:Wait()
@@ -143,9 +146,10 @@ local bodyYaw      = yaw
 local bobTime      = 0
 local swayAccum    = 0
 local swayRoll     = 0
-local shakeMag     = 0
 local isCrouching  = false
 local isSprinting  = false
+local heatLean     = 0
+local sprintHeld   = false -- the key is down: running starts again by itself after a shot
 local crouchOffset = 0
 local recoilPitch  = 0
 local recoilYaw    = 0
@@ -155,17 +159,44 @@ local recoilPitchVel = 0
 local recoilYawVel = 0
 local recoilRollVel = 0
 local recoilBackVel = 0
-local adsAlpha     = 0   
+local adsAlpha     = 0
+local adsT, eyeT   = 0, 0 -- 0..1 in the time this weapon takes (WeaponFeel)
+local NO_FEEL      = { ads = 0.24, out = 0.18, walk = 0.62, carry = 1 }
+local function easeInOut(x) return x * x * (3 - 2 * x) end
 -- ADS (WeaponController: _G.IS_ADS, _G.ADS_ZOOM) zooms the field of view; we
 -- only touch FieldOfView while zoomed so cutscenes / inspect can use it too
 local baseFov      = camera.FieldOfView
 local fovOwned     = false
 local pitchMinNow  = CFG.PitchMin -- vehicles let you look further down (vehicle camera below)
 local lastMouseLook = 0
+local move         = MoveCore.new()
+_G.AddBreath = function(x) move.breath = math.clamp(move.breath + x, 0, 1) end -- blows cost breath too (MeleeController)
+local runPull, lagPos, dipPos, dipVel = 0, Vector3.zero, 0, 0
+local bobWeight    = 0
+local shakes       = {}            -- { mag, start, length }
+local JUMP_HEIGHT  = 5.4           -- was 7.2 (one and a half times your own height)
+humanoid.JumpHeight = JUMP_HEIGHT
 
+-- (Dec 23 2026) a real shake: the camera is knocked about on all axes by smooth noise that dies away.
+-- It used to be one 0.1-stud drop. Several shakes at once add up (to a limit).
 _G.TriggerCameraShake = function(mag, dur)
 	if _G.TLN_SETTINGS and _G.TLN_SETTINGS.CameraShake == false then return end -- Settings: camera shake off
-    shakeMag = mag; task.delay(dur or 0.2, function() shakeMag = 0 end)
+	table.insert(shakes, { math.clamp(tonumber(mag) or 0.3, 0, 2), os.clock(), math.max(0.12, (tonumber(dur) or 0.2) * 1.5) })
+	if #shakes > 6 then table.remove(shakes, 1) end
+end
+local function shakeNow(now)
+	local a = 0
+	for i = #shakes, 1, -1 do
+		local s = shakes[i]
+		local t = (now - s[2]) / s[3]
+		if t >= 1 then table.remove(shakes, i) else a += s[1] * (1 - t) * (1 - t) end
+	end
+	a = math.min(a, 1.6)
+	if a < 0.004 then return CFrame.identity end
+	local t = now * 13
+	local k = math.rad(1.7) * a
+	return CFrame.new(math.noise(t, 1.3) * 0.10 * a, math.noise(t, 7.1) * 0.12 * a, 0)
+		* CFrame.Angles(math.noise(t, 13.7) * k, math.noise(t, 21.9) * k, math.noise(t, 33.3) * k * 0.8)
 end
 
 -- Recoil: only RECOIL_KEEP of each kick moves your aim for good (the muzzle
@@ -200,27 +231,50 @@ local function syncMovementSpeeds()
     CFG.CrouchWalk = speeds.Crouch or CFG.CrouchWalk
 end
 
+-- the three gears, and what holds you back right now. MoveCore does the rest.
 local function applyCurrentMoveSpeed()
-    -- Downed players can only crawl (DownedService / DownedClient).
-    if character:GetAttribute("Downed") == true then
-        isSprinting = false
-        humanoid.WalkSpeed = 2
-        return
-    end
-    syncMovementSpeeds()
-    if _G.SPRINT_BLOCKED and isSprinting then
+    if character:GetAttribute("Downed") == true or _G.MELEE_HOLDING == true or _G.SPRINT_BLOCKED or _G.HAND_LOCK == true or _G.HAND_SLOW ~= nil or _G.GUN_SLOW ~= nil then
         isSprinting = false
     end
-    humanoid.WalkSpeed = isCrouching and CFG.CrouchWalk or (isSprinting and CFG.SprintSpeed or CFG.WalkSpeed)
-    -- aiming down sights: slow, steady steps
-    if _G.IS_ADS == true and not isCrouching then humanoid.WalkSpeed = humanoid.WalkSpeed * 0.6 end
-    -- melee: carrying an anomaly is slow; a Heat Action roots you in place
-    if _G.MELEE_HOLDING == true then
-        isSprinting = false
-        humanoid.WalkSpeed = math.min(humanoid.WalkSpeed, CFG.WalkSpeed * 0.6)
-    end
-    if _G.HEAT_ACTION == true then humanoid.WalkSpeed = 0 end
 end
+local function moveGears()
+    syncMovementSpeeds()
+    -- Downed players can only crawl (DownedService / DownedClient).
+    if character:GetAttribute("Downed") == true then return 2, 2, 2, 1 end
+    local limit = 1
+    if _G.IS_ADS == true and not isCrouching then limit *= math.min(1, (_G.GUN_FEEL or NO_FEEL).walk * (tonumber(_G.WEAPON_ADSWALK) or 1)) end -- (real weapons) some sights and the PM-9 let you walk
+    if _G.GUN_FEEL and _G.EQUIPPED_WEAPON_SLOT ~= nil then limit *= _G.GUN_FEEL.carry end -- what you carry in your hands weighs something
+    if _G.MELEE_HOLDING == true then limit *= 0.6 end              -- carrying an anomaly
+    if _G.HAND_SLOW then limit *= _G.HAND_SLOW end                 -- dressing a wound on the move
+    if _G.GUN_SLOW then limit *= _G.GUN_SLOW end                   -- a very heavy gun (minigun)
+    local up = math.clamp(tonumber(_G.SPEED_BOOST) or 1, 0.5, 1.4)
+    if up < 1 then limit *= up up = 1 end             -- WAR: heavy gear, a ration
+    if _G.LEG_HURT then limit *= _G.LEG_HURT end                   -- a broken leg (BodyHud)
+    if _G.IS_INJURED == true then limit *= 0.9 end                 -- limping
+    return CFG.WalkSpeed * up, CFG.SprintSpeed * up, CFG.CrouchWalk, limit
+end
+
+-- landing: you lose some of your run, the camera dips, and you can't bounce straight up again
+local airSince, fallSpeed = nil, 0
+humanoid.StateChanged:Connect(function(_, new)
+    if new == Enum.HumanoidStateType.Freefall or new == Enum.HumanoidStateType.Jumping then
+        airSince = airSince or os.clock()
+    elseif new == Enum.HumanoidStateType.Landed or new == Enum.HumanoidStateType.Running then
+        if airSince then
+            local air = os.clock() - airSince
+            airSince = nil
+            MoveCore.land(move, os.clock(), air, fallSpeed)
+            if air > 0.2 then dipVel -= math.clamp(fallSpeed * 0.055, 0.6, 5) end
+            if air > 0.3 and not _G.IS_VAULTING then
+                humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+                task.delay(0.35, function()
+                    if humanoid.Parent and not _G.IS_VAULTING then humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true) end
+                end)
+            end
+            fallSpeed = 0
+        end
+    end
+end)
 
 UserInputService.InputChanged:Connect(function(inp)
     if inp.UserInputType == Enum.UserInputType.MouseMovement then
@@ -228,6 +282,7 @@ UserInputService.InputChanged:Connect(function(inp)
         if isCursorUnlocked and not isRightMouseCamera and _G.IS_AIMING ~= true then return end
         -- slower turning while zoomed in, so the sight doesn't fly off the target
         local adsSens = (_G.IS_ADS == true) and (1 / math.max(1, _G.ADS_ZOOM or 1)) ^ 0.7 or 1
+        if _G.GLASS_ZOOM then adsSens = (1 / _G.GLASS_ZOOM) ^ 0.85 end -- field glasses
         yaw       = yaw - inp.Delta.X * CFG.Sensitivity * adsSens * (_G.TLN_SETTINGS and _G.TLN_SETTINGS.Sensitivity or 1)
         pitch     = math.clamp(pitch - inp.Delta.Y * CFG.Sensitivity * adsSens * (_G.TLN_SETTINGS and _G.TLN_SETTINGS.Sensitivity or 1) * ((_G.TLN_SETTINGS and _G.TLN_SETTINGS.InvertY) and -1 or 1), pitchMinNow, CFG.PitchMax)
         swayAccum = swayAccum + inp.Delta.X
@@ -243,14 +298,15 @@ UserInputService.InputBegan:Connect(function(inp, gp)
     end
 
     if gp then return end
-    if Keybinds.is(inp, "Crouch") then
+    if Keybinds.is(inp, "Crouch") and _G.VEHICLE_CREW == nil then
         isCrouching = not isCrouching
         _G.IS_CROUCHING = isCrouching
         isSprinting = false
         applyCurrentMoveSpeed()
     end
     if Keybinds.is(inp, "Sprint") then
-        if not isCrouching and not _G.SPRINT_BLOCKED then isSprinting = true; applyCurrentMoveSpeed() end
+        sprintHeld = true
+        if not isCrouching and not _G.SPRINT_BLOCKED and _G.IS_ADS ~= true then isSprinting = true; applyCurrentMoveSpeed() end
     end
 end)
 UserInputService.InputEnded:Connect(function(inp)
@@ -261,6 +317,7 @@ UserInputService.InputEnded:Connect(function(inp)
     end
 
     if Keybinds.is(inp, "Sprint") then
+        sprintHeld = false
         isSprinting = false
         applyCurrentMoveSpeed()
     end
@@ -337,12 +394,18 @@ local bodyResp = 35
 -- * backed against a wall the camera ends up in your back: your character fades out the closer it
 --   gets (the gun you hold stays) so you can still see what you aim at
 local selfFade = 0
+local eyeGunOff = false -- first person while scoping
+local fadedAt = 0
+local function dim(d, a) if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" or d:IsA("Decal") then d.LocalTransparencyModifier = a end end
 local function fadeSelf(a)
-    if math.abs(a - selfFade) < 0.02 and not (a == 0 and selfFade ~= 0) then return end
-    selfFade = a
-    for _, d in ipairs(character:GetDescendants()) do
-        if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d:FindFirstAncestorOfClass("Model") == character then
-            d.LocalTransparencyModifier = a
+    -- all the way out: looked at again now and then, for whatever has been put on you meanwhile
+    if math.abs(a - selfFade) < 0.02 and not (a == 0 and selfFade ~= 0) and not (a >= 0.98 and os.clock() > fadedAt) then return end
+    if a >= 0.98 then a = 1 end
+    selfFade, fadedAt = a, os.clock() + 0.3
+    for _, k in ipairs(character:GetChildren()) do
+        if not (k:IsA("Model") and (k:GetAttribute("_TLNWeaponModel") or k.Name == "Leaving")) then
+            dim(k, a)
+            for _, d in ipairs(k:GetDescendants()) do dim(d, a) end
         end
     end
 end
@@ -392,7 +455,7 @@ local function isDriverRole(seat)
     return r == "drive" or r == "pilot"
 end
 local function vehicleRecenter(dt, seat, m)
-    if not isDriverRole(seat) or os.clock() - lastMouseLook < 1.2 then return end
+    if not isDriverRole(seat) or os.clock() - lastMouseLook < 1.2 or (_G.MOUNTED_GUN ~= nil and not _G.MOUNTED_GUN.crew) then return end
     local ch = m:FindFirstChild("Chassis") or m.PrimaryPart
     local v = ch and ch.AssemblyLinearVelocity or Vector3.zero
     if Vector3.new(v.X, 0, v.Z).Magnitude < 6 then return end
@@ -427,6 +490,21 @@ end
 RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, function(dt)
     if not rootPart or not rootPart.Parent then return end
 
+    -- (Dec 24 2026) one camera at a time: Roblox's own never runs beside this one, and a scene (Cine) has the view alone
+    if camera.CameraType ~= Enum.CameraType.Scriptable then camera.CameraType = Enum.CameraType.Scriptable end
+    if _G.CINE_CAM ~= nil then
+        _G.IS_ADS, _G.ADS_ALPHA = false, 0
+        adsAlpha, adsT, eyeT, eyeGunOff, selfFade = 0, 0, 0, false, 0
+        _G.EYE_ALPHA = 0
+        isSprinting, sprintHeld = false, false
+        recoilPitch, recoilYaw, recoilRoll, recoilBack = 0, 0, 0, 0
+        camRootY, camDistNow = nil, nil
+        table.clear(shakes)
+        bodyOrientation.Enabled = false
+        if not humanoid.SeatPart then humanoid:Move(Vector3.zero, false) end
+        return
+    end
+
     local rootPos  = rootPart.Position
     local vSeat, vModel = vehicleSeat()
     local w = UserInputService:IsKeyDown(Enum.KeyCode.W)
@@ -434,7 +512,7 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     local a = UserInputService:IsKeyDown(Enum.KeyCode.A)
     local d = UserInputService:IsKeyDown(Enum.KeyCode.D)
     -- full-screen menus (map / files / safe dial / shop / inspect) hold the character still
-    if _G.OVERLAY_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.HARVESTING == true then w, s, a, d = false, false, false, false end
+    if _G.OVERLAY_OPEN == true or _G.FIELD_MENU_OPEN == true or _G.HARVESTING == true or _G.HAND_LOCK == true then w, s, a, d = false, false, false, false end
     local ix = (d and 1 or 0) - (a and 1 or 0)
     local iz = (s and 1 or 0) - (w and 1 or 0)
     local isMoving = math.abs(ix) > 0 or math.abs(iz) > 0
@@ -450,13 +528,23 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     crouchOffset = crouchOffset + ((isCrouching and CFG.CrouchHeight or 0) - crouchOffset)
                    * math.min(dt * CFG.CrouchSpeed, 1)
 
-    if isMoving then bobTime += dt * CFG.BobSpeedY end
     local isAiming = _G.IS_AIMING == true
-    local mf = isMoving and (isAiming and 0.35 or 1) or 0
-    local fb = 1 + fear * 0.4
-    local bobY    = math.sin(bobTime)       * CFG.BobAmountY    * mf * fb
-    local bobX    = math.sin(bobTime * 0.5) * CFG.BobAmountX    * mf * fb
-    local bobRoll = math.sin(bobTime * 0.5) * CFG.BobRollAmount * mf * fb
+    local vel = rootPart.AssemblyLinearVelocity
+    local flatVel = Vector3.new(vel.X, 0, vel.Z)
+    local realSpeed = flatVel.Magnitude
+    if vel.Y < 0 and airSince then fallSpeed = math.max(fallSpeed, -vel.Y) end
+    -- the view rises and falls with your actual steps (AnimationController publishes where in the
+    -- stride the legs are), lowest as a foot takes the weight, and leans over that foot
+    local phase = _G.STRIDE_PHASE
+    local bobWant = (phase and not vSeat and humanoid.FloorMaterial ~= Enum.Material.Air) and math.clamp(realSpeed / 13, 0, 1.7) or 0
+    if isAiming then bobWant *= 0.35 end
+    if _G.TLN_SETTINGS and _G.TLN_SETTINGS.CameraShake == false then bobWant *= 0.25 end
+    bobWeight += (bobWant - bobWeight) * math.min(1, dt * 9)
+    if phase then bobTime = phase end
+    local fb = bobWeight * (1 + fear * 0.4)
+    local bobY    = -math.cos((bobTime - 0.25) * math.pi * 4) * CFG.BobAmountY * fb
+    local bobX    = -math.sin(bobTime * math.pi * 2) * CFG.BobAmountX * 1.4 * fb
+    local bobRoll = math.sin(bobTime * math.pi * 2) * CFG.BobRollAmount * 0.8 * fb
 
     local swayTarget = math.clamp(-swayAccum * CFG.SwayFactor, -CFG.SwayMaxRoll, CFG.SwayMaxRoll)
     swayRoll = swayRoll + (swayTarget - swayRoll) * math.min(dt * CFG.SwaySmoothing, 1)
@@ -466,10 +554,6 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     local b = CFG.IdleBreath + fear * 0.015
     local sx = math.sin(tick() * (0.7 + fear)) * b
     local sy = math.cos(tick() * (0.4 + fear * 0.5)) * b
-    if shakeMag > 0 then
-        sy -= shakeMag * 0.18
-        shakeMag = math.max(0, shakeMag - dt * 8)
-    end
 
     -- pitch kick: frame-rate independent spring (rad/s velocity)
     recoilPitch = (recoilPitch + recoilPitchVel * dt) * math.exp(-dt * 11)
@@ -485,51 +569,56 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     recoilBack = (recoilBack + recoilBackVel * k60) * math.exp(-dt * 16)
 
     applyCurrentMoveSpeed()
-    if _G.SPRINT_BLOCKED and isSprinting then
-        isSprinting = false
-        humanoid.WalkSpeed = CFG.WalkSpeed
-    end
     if _G.IS_AIMING == true then
         isSprinting = false
+    elseif sprintHeld and not isSprinting and isMoving and not isCrouching and not _G.SPRINT_BLOCKED and _G.HAND_LOCK ~= true and _G.HAND_SLOW == nil and _G.GUN_SLOW == nil and _G.IS_RELOADING ~= true then
+        isSprinting = true
+        applyCurrentMoveSpeed()
     end
     _G.IS_SPRINTING = isSprinting
 	_G.IS_CROUCHING = isCrouching
     local wantResp = (_G.IS_AIMING == true) and 60 or 35
     if wantResp ~= bodyResp then bodyResp = wantResp; bodyOrientation.Responsiveness = wantResp end
 
+    local lastBodyYaw = bodyYaw
     if vSeat then
         -- in a vehicle: leave the body and the humanoid alone (see the vehicle camera notes)
         bodyOrientation.Enabled = false
-    elseif isMoving then
-        local worldDir
-        if math.abs(ix) > 0 or math.abs(iz) > 0 then
-            local v = Vector3.new(ix, 0, iz)
-            if v.Magnitude > 0.01 then
-                local vn = v.Unit
-                local wd = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(vn)
-                worldDir = Vector3.new(wd.X, 0, wd.Z)
-                if worldDir.Magnitude < 0.01 then worldDir = nil end
-            end
-        end
-
-        if worldDir then
-            humanoid:Move(worldDir, false)
-            if _G.MELEE_FACE_YAW then
-                setBodyYaw(_G.MELEE_FACE_YAW, math.min(dt * 25, 1)) -- melee soft lock (MeleeController)
-            elseif isSprinting then
-                local targetMoveYaw = math.atan2(-worldDir.X, -worldDir.Z)
-                setBodyYaw(targetMoveYaw, math.min(dt * 14, 1))
-            else
-                -- aiming: the body (and the gun) follow the crosshair twice as tightly
-                setBodyYaw(yaw, math.min(dt * (_G.IS_AIMING == true and 16 or 8), 1))
-            end
-        else
-            humanoid:Move(Vector3.zero, false)
-        end
+        move = MoveCore.new()
     else
-        humanoid:Move(Vector3.zero, false)
+        local wishX, wishZ = 0, 0
+        if isMoving then
+            local wd = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(Vector3.new(ix, 0, iz))
+            wishX, wishZ = wd.X, wd.Z
+        elseif _G.HAND_LOCK == true and typeof(_G.HAND_STEP) == "Vector3" then
+            wishX, wishZ = _G.HAND_STEP.X, _G.HAND_STEP.Z -- stepping up to what the hands have to reach (HandWork)
+        end
+        local walk, sprint, crouch, limit = moveGears()
+        local dirX, dirZ, share, cap = MoveCore.step(move, dt, {
+            now = os.clock(), dirX = wishX, dirZ = wishZ,
+            faceYaw = _G.MELEE_FACE_YAW or yaw,
+            walk = walk, sprint = sprint, crouch = crouch,
+            sprinting = isSprinting, crouching = isCrouching, limit = limit,
+            real = humanoid.FloorMaterial ~= Enum.Material.Air and realSpeed or nil,
+            rooted = _G.HEAT_ACTION == true or _G.IS_KICKING == true or _G.IS_VAULTING == true,
+        })
+        _G.BREATH = move.breath
+        if move.event == "plant" and _G.BodyDip then _G.BodyDip(2.6) elseif move.event == "brake" and _G.BodyDip then _G.BodyDip(1.6) end
+        -- WalkSpeed is only ever one of the gears: CustomFoosteps tells the server about every change
+        if _G.HEAT_ACTION == true then cap = 0 end
+        if math.abs(humanoid.WalkSpeed - cap) > 0.01 then humanoid.WalkSpeed = cap end
+        humanoid:Move(Vector3.new(dirX * share, 0, dirZ * share), false)
+
         if _G.MELEE_FACE_YAW then
             setBodyYaw(_G.MELEE_FACE_YAW, math.min(dt * 25, 1)) -- melee soft lock (MeleeController)
+        elseif isMoving and isSprinting then
+            -- run where you're heading; while the planted foot is still sliding, already turn round
+            local hx, hz = dirX, dirZ
+            if share < 0.01 or dirX * wishX + dirZ * wishZ < -0.2 then hx, hz = wishX, wishZ end
+            setBodyYaw(math.atan2(-hx, -hz), math.min(dt * 12, 1))
+        elseif isMoving then
+            -- aiming: the body (and the gun) follow the crosshair twice as tightly
+            setBodyYaw(yaw, math.min(dt * (_G.IS_AIMING == true and 16 or 8), 1))
         elseif type(_G.FACE_YAW) == "number" then
             setBodyYaw(_G.FACE_YAW, math.min(dt * 12, 1)) -- facing something (harvesting a body)
         elseif _G.IS_AIMING == true then
@@ -538,22 +627,24 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
             bodyOrientation.Enabled = false
         end
     end
+    -- how fast the body is being turned: standing still, the feet have to step round with it
+    do
+        local r = ((bodyYaw - lastBodyYaw + math.pi) % (math.pi * 2) - math.pi) / math.max(dt, 1 / 240)
+        _G.BODY_TURN_RATE = (_G.BODY_TURN_RATE or 0) + (r - (_G.BODY_TURN_RATE or 0)) * math.min(1, dt * 14)
+    end
 
     applyMouseMode()
 
     -- the over-the-shoulder pull-in and zoom are ADS only; a hipfire shot
     -- (IS_AIMING without IS_ADS) just turns the body to the crosshair
     local adsTarget = (_G.IS_ADS == true) and 1 or 0
-    adsAlpha = adsAlpha + (adsTarget - adsAlpha) * math.min(dt * 12, 1)
+    local feel = _G.GUN_FEEL or NO_FEEL
+    local up, down = dt / (feel.ads * (_G.ARM_HURT and 1.3 or 1)), dt / feel.out
+    adsT = math.clamp(adsT + (adsTarget == 1 and up or -down), 0, 1)
+    adsAlpha = easeInOut(adsT)
     _G.ADS_ALPHA = adsAlpha
     local zoom = math.max(1, _G.ADS_ZOOM or 1)
-    if adsAlpha > 0.002 then
-        if not fovOwned then baseFov = camera.FieldOfView; fovOwned = true end
-        camera.FieldOfView = baseFov / (1 + (zoom - 1) * adsAlpha)
-    elseif fovOwned then
-        camera.FieldOfView = baseFov
-        fovOwned = false
-    end
+    camera.FieldOfView = Cine.fov() / (1 + (zoom - 1) * adsAlpha)
 
     local playerCFG = _G.CAM_CFG or {}
     local normalShoulderX = playerCFG.ShoulderX or CFG.ShoulderX
@@ -563,31 +654,62 @@ RunService:BindToRenderStep("RECamera", Enum.RenderPriority.Camera.Value, functi
     local aimShoulderX = 2
     local aimPullbackZ = normalPullbackZ * 0.55
 
+    heatLean += ((_G.HEAT_ACTION == true and 1 or 0) - heatLean) * math.min(1, dt * 7)
     local shoulderX = normalShoulderX + (aimShoulderX - normalShoulderX) * adsAlpha
     local pullbackZ = normalPullbackZ + (aimPullbackZ  - normalPullbackZ) * adsAlpha
+
+    runPull += ((vSeat and 0 or math.clamp((realSpeed - 13.5) / 5.5, 0, 1)) - runPull) * math.min(1, dt * 3.2)
+    pullbackZ += runPull * 0.75 * (1 - adsAlpha)
+    -- a heat action: the camera leans in, close and to the side, while it happens
+    pullbackZ *= 1 - 0.26 * heatLean
+    shoulderX += 0.9 * heatLean
+    lagPos = lagPos:Lerp((vSeat or adsAlpha > 0.5) and Vector3.zero or flatVel * -0.016, math.min(1, dt * 6))
+    dipVel += (-190 * dipPos - 17 * dipVel) * math.min(dt, 1 / 30)
+    dipPos = math.clamp(dipPos + dipVel * math.min(dt, 1 / 30), -0.6, 0.15)
 
     local pitchMin = vSeat and VEH_PITCH_MIN or CFG.PitchMin
     pitchMinNow = pitchMin
     if vSeat then vehicleRecenter(dt, vSeat, vModel) else pitch = math.max(pitch, CFG.PitchMin) end
-    local camRot  = CFrame.Angles(0, yaw + recoilYaw, 0) * CFrame.Angles(math.clamp(pitch + recoilPitch, pitchMin, CFG.PitchMax), 0, 0)
+    local aimSway = _G.AIM_SWAY or Vector2.zero -- the drift of the sights (WeaponJuice)
+    local camRot  = CFrame.Angles(0, yaw + recoilYaw + aimSway.Y, 0) * CFrame.Angles(math.clamp(pitch + recoilPitch + aimSway.X, pitchMin, CFG.PitchMax), 0, 0)
     local pivot, desired, final
     if vSeat then
         pivot, desired, final = vehicleCamPos(vSeat, vModel, rootPos, camRot, shoulderX, pullbackZ)
     else
-        pivot   = Vector3.new(rootPos.X, smoothedRootY(dt, rootPos.Y) + CFG.HeightY + crouchOffset, rootPos.Z)
+        pivot   = Vector3.new(rootPos.X, smoothedRootY(dt, rootPos.Y) + CFG.HeightY + crouchOffset + dipPos, rootPos.Z) + lagPos
         desired = pivot + camRot:VectorToWorldSpace(Vector3.new(shoulderX, 0, pullbackZ))
         final   = easeCollision(dt, pivot, desired, getCamPos(pivot, desired))
     end
-    fadeSelf(vSeat and 0 or math.clamp((2.6 - (final - pivot).Magnitude) / 1.6, 0, 0.8))
+    -- a scoped gun being aimed: the camera goes into your eye, your body and the gun step out of the way
+    local eyeWant = (_G.IS_ADS == true and (_G.WEAPON_SCOPE == true or _G.WEAPON_SIGHT ~= nil) and not vSeat) and 1 or 0
+    eyeT = math.clamp(eyeT + (eyeWant == 1 and up or -down), 0, 1)
+    local eyeA = easeInOut(eyeT)
+    _G.EYE_ALPHA = eyeA -- SightView, ScopeView
+    if eyeA > 0 then
+        local eye = Vector3.new(rootPos.X, pivot.Y - CFG.HeightY + 1.55, rootPos.Z) + camRot:VectorToWorldSpace(Vector3.new(0, 0.05, -0.55))
+        final = final:Lerp(eye, eyeA)
+    end
+    -- you and the gun on your shoulder step out of the way while the lens goes past, and come back on the way out
+    local gone = math.clamp((eyeA - 0.2) / 0.28, 0, 1)
+    if gone > 0 or eyeGunOff then
+        eyeGunOff = gone > 0
+        for _, m in ipairs(character:GetChildren()) do
+            if m:IsA("Model") and m:GetAttribute("_TLNWeaponModel") then
+                for _, p in ipairs(m:GetDescendants()) do dim(p, gone) end
+            end
+        end
+    end
+    fadeSelf(vSeat and 0 or math.max(gone, math.clamp((2.6 - (final - pivot).Magnitude) / 1.6, 0, 0.8)))
     local fwd     = camRot:VectorToWorldSpace(Vector3.new(0, 0, -1))
 
     camera.CFrame = CFrame.new(final, final + fwd)
         * CFrame.new(bobX + sx, bobY + sy, recoilBack)
         * CFrame.Angles(0, 0, swayRoll + bobRoll + recoilRoll)
+        * shakeNow(os.clock())
 end)
 
 humanoid.Died:Connect(function()
-    if fovOwned then camera.FieldOfView = baseFov; fovOwned = false end
+    camera.FieldOfView = Cine.rest()
     _G.IS_ADS = false
     _G.ADS_ALPHA = 0
     RunService:UnbindFromRenderStep("RECamera")
@@ -603,6 +725,25 @@ humanoid.Died:Connect(function()
     isRightMouseCamera = false
     UserInputService.MouseBehavior = Enum.MouseBehavior.Default
     _G.AddCameraRecoil = nil
+    _G.AddBreath = nil
     camera.CameraType = Enum.CameraType.Custom
     pcall(function() StarterGui:SetCore("TopbarEnabled", true) end)
 end)
+
+-- (real weapons 2) Dec 24 2026
+
+-- (cam 1) Dec 24 2026
+
+-- (tools 1) Dec 25 2026
+
+-- (boost 1) Dec 25 2026
+
+-- (body 1) Dec 25 2026
+
+-- (sight 1) Dec 25 2026
+
+-- (tanks 1) Dec 26 2026
+
+-- (crew 1) Dec 26 2026
+
+-- (feel 1) Dec 26 2026

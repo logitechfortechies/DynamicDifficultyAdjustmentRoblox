@@ -1,5 +1,5 @@
 --!nocheck
--- OverseerService (standalone server script, Shimokawa Ward match place only)
+-- OverseerService (standalone server script, Yomikawa Ward match place only)
 -- "SIGNAL 121.5 — THE BROADCASTER" (放送主 · 121.5)
 -- Zero-touch living narrator & antagonist inspired by Far Far West's Cryptic Overseer.
 --
@@ -337,7 +337,7 @@ end
 local LINES = {
 	-- Class & Specialisation-aware arrivals
 	arriveSoldier = {
-		"Welcome to Shimokawa, %s. Standard-issue rifle, zero common sense. Let's see how long you keep it.",
+		"Welcome to Yomikawa, %s. Standard-issue rifle, zero common sense. Let's see how long you keep it.",
 		"Another uniform from Third Platoon. Careful, %s — the last batch makes lovely hallway decorations.",
 		"Borrowed an M4 from the armoury, %s? Try returning it in fewer pieces than the last guy.",
 		"Soldier on the street. Don't waste all sixty rounds on the first alleyway shadow, %s.",
@@ -345,7 +345,7 @@ local LINES = {
 	arriveCommand = {
 		"Oh, Command is here. Let me guess, %s — one zombie sneezes and you're calling in Raijin One-One?",
 		"A field commander on my frequency! Go ahead, %s, call your helicopter. My ratings love explosions.",
-		"Big brass walking into Shimokawa. Don't scratch the Humvee, %s — insurance doesn't cover Kegare.",
+		"Big brass walking into Yomikawa. Don't scratch the Humvee, %s — insurance doesn't cover Kegare.",
 	},
 	arriveOfficer = {
 		"Officer on deck. Shout Rally all you want, %s — the dead don't respect the chain of command.",
@@ -375,14 +375,14 @@ local LINES = {
 	arriveCivilian = {
 		"No uniform, no gunship, just pockets waiting to be filled. Honestly, %s? I'm rooting for you.",
 		"A local wandering back into the quarantine zone. Bold choice, %s.",
-		"Just a knife, a green herb, and sheer stubbornness. Classic Shimokawa spirit, %s.",
+		"Just a knife, a green herb, and sheer stubbornness. Classic Yomikawa spirit, %s.",
 	},
 	arriveMartial = {
 		"A Martial Artist punching undead abominations in the jaw. Prime-time television, %s.",
 		"Who brings fists to an anomaly outbreak? Oh — you do, %s. Carry on, this should be hilarious.",
 	},
 	arriveDoctor = {
-		"Shimokawa General's last doctor. Patch them up nicely, %s — I hate a short episode.",
+		"Yomikawa General's last doctor. Patch them up nicely, %s — I hate a short episode.",
 		"The doctor is in. Unfortunately, %s, half the neighborhood has already skipped their check-up.",
 	},
 	arriveEngineer = {
@@ -408,7 +408,7 @@ local LINES = {
 		"Oh, splendid — they found you. Do try to stay in frame.",
 		"Signal spikes across the block! That's the energy I've been waiting for.",
 		"Look at that ECG monitor go. Music to my antennas.",
-		"Peak hour in Shimokawa Ward. Mind the alleys — everyone wants an autograph.",
+		"Peak hour in Yomikawa Ward. Mind the alleys — everyone wants an autograph.",
 	},
 	relax = {
 		"Take thirty seconds on the house. It's dull when you break too fast.",
@@ -437,7 +437,7 @@ local LINES = {
 
 	-- EventDirector world events
 	blackout = {
-		"Who forgot to pay Shimokawa's power bill? Keep your flashlight up — I like seeing your face.",
+		"Who forgot to pay Yomikawa's power bill? Keep your flashlight up — I like seeing your face.",
 		"Lights out across the ward. Mind the alleys; they see much better than you do.",
 		"Power grid's dead for sixty seconds. Don't worry — my red spotlight still works just fine.",
 		"Total blackout! Funny how every shadow suddenly looks like a runner, isn't it?",
@@ -479,7 +479,7 @@ local LINES = {
 	},
 	died = {
 		"And cut! Better luck next broadcast, %s. We'll keep your gear warm.",
-		"Signal lost on %s. Another pair of boots for Shimokawa.",
+		"Signal lost on %s. Another pair of boots for Yomikawa.",
 		"Down for the count, %s. Honestly, you lasted longer than the average newcomer.",
 		"That's a wrap for %s. Don't worry — the Sanctuary always sends more.",
 	},
@@ -525,7 +525,7 @@ local LINES = {
 	},
 	soloIdle = {
 		"Just you down here tonight, %s? Brave — or nobody answered your convoy invite.",
-		"All alone in Shimokawa, %s. At least you've got me on one-two-one point five.",
+		"All alone in Yomikawa, %s. At least you've got me on one-two-one point five.",
 	},
 	squadJoined = {
 		"Oh, company! More survivors means better camera angles.",
@@ -546,7 +546,7 @@ local LINES = {
 		"Really, %s? Shooting the camera? Very unprofessional.",
 		"Careful with the muzzle, %s — break my screen and I send double next block.",
 		"Ow! Do you know how hard it is to find replacement CRT tubes in a quarantine zone, %s?!",
-		"Hey! That's vintage Japanese electronics you're ventilating, %s!",
+		"Hey! That's vintage electronics you're ventilating, %s!",
 		"Shoot the hovering TV all you want, %s — I've got twelve more in the warehouse.",
 	},
 	screenShot = {
@@ -565,7 +565,7 @@ local LINES = {
 	weatherStorm = {
 		"Forecast update: heavy storm, hundred percent chance of terrible decisions.",
 		"Bringing the thunder in. Try to hear footsteps over the rain.",
-		"A proper Shimokawa downpour. Hope your sights are waterproof.",
+		"A proper Yomikawa downpour. Hope your sights are waterproof.",
 	},
 	weatherFog = {
 		"Dropping the fog deck. Good luck guessing which shadow is a lamppost.",
@@ -578,7 +578,7 @@ local LINES = {
 		"Sixty seconds without leaving that sidewalk, %s? Sending a small welcome committee.",
 	},
 	ironicAlly = {
-		"Ugh — dying early ruins my ratings, %s. Patching a stray JGSDF trooper onto your frequency.",
+		"Ugh — dying early ruins my ratings, %s. Patching a stray SDF trooper onto your frequency.",
 		"Fine, %s. If you bleed out now I'm stuck filming empty streets. Sending backup.",
 		"Don't get used to this, %s — I'm only sending a medic because the boss fight needs a witness.",
 	},
@@ -618,7 +618,7 @@ local LINES = {
 	},
 	alliesRallied = {
 		"Calling in Third Platoon? Adorable — more uniforms to light up my radar.",
-		"Look at all those JGSDF soldiers rallying up. Make sure you don't let them steal all your kills, %s.",
+		"Look at all those SDF soldiers rallying up. Make sure you don't let them steal all your kills, %s.",
 		"Backup arrived on the street! Finally, someone around here who reloads behind cover.",
 	},
 }
@@ -627,7 +627,7 @@ local LINES = {
 local ORACLE_LINES = {
 	arrive = {
 		"May the Torii's lantern guide your steps through the rain, %s. I am Kagura — tuning in on eighty-eight point eight.",
-		"Welcome back to Shimokawa, %s. Pay no heed to the static on one-two-one; the Shrine watches over your path.",
+		"Welcome back to Yomikawa, %s. Pay no heed to the static on one-two-one; the Shrine watches over your path.",
 		"The mist thickens tonight, %s. Keep your blade steady and harvest Kegare before the fallen rise again.",
 		"Steady breathing, %s. Gather what you need, watch the alleys, and return whole to the Sanctuary.",
 	},
@@ -649,11 +649,11 @@ local ORACLE_LINES = {
 	hordeCleared = {
 		"The street is quiet once more. Well endured — draw their Kegare while the embers still glow.",
 		"Every shadow laid to rest. The Sanctuary's bell chimes in honor of your resolve.",
-		"Cleanly purified. Take a breath before pressing deeper into Shimokawa.",
+		"Cleanly purified. Take a breath before pressing deeper into Yomikawa.",
 	},
 	blackout = {
 		"The city's grid has failed. Keep your lantern beam steady — darkness cannot hide them from your blade.",
-		"Power falls across Shimokawa. Stay calm; listen for scraping footsteps in the dark.",
+		"Power falls across Yomikawa. Stay calm; listen for scraping footsteps in the dark.",
 	},
 	fog = {
 		"Spirit-fog drifts through the alleys. Trust your ears over your eyes until the veil lifts.",
@@ -714,7 +714,7 @@ local ORACLE_LINES = {
 	ambientIdle = {
 		"Remember: pressing F right before an enemy strikes opens them to a devastating counter-kick.",
 		"The Sanctuary's shrine keeper can bind Onmyodo spells and Ofuda charms from every specimen you extract.",
-		"Listen carefully near Shimokawa's old shrines — ancient bells still ward off the deepest shadows.",
+		"Listen carefully near Yomikawa's old shrines — ancient bells still ward off the deepest shadows.",
 		"Press I at any time if you need bearings toward the nearest extraction point.",
 		"Kurogane guards the castle well, while the Storm Lord sleeps above Sakura Park. Prepare well before waking either.",
 	},
@@ -746,7 +746,7 @@ local DUAL_BANTER = {
 		b = { narr = "overseer", banner = "121.5 · FREQUENCY HIJACK", mood = "annoyed", text = "Oh great, the haunted shrine fox is on my frequency again. Nobody watches meditation, Kagura!" },
 	},
 	{
-		a = { narr = "overseer", banner = "121.5 · RATINGS CHECK", mood = "amused", text = "Place your bets, Shimokawa — do they extract with full bags, or donate their boots to the pavement?" },
+		a = { narr = "overseer", banner = "121.5 · RATINGS CHECK", mood = "amused", text = "Place your bets, Yomikawa — do they extract with full bags, or donate their boots to the pavement?" },
 		b = { narr = "oracle",   banner = "88.8 · ORACLE KAGURA", mood = "blessing", text = "They will return to the Sanctuary intact. Unlike your cathode-ray tubes when they shoot your drone." },
 	},
 	{
@@ -1135,7 +1135,7 @@ local function hookPlayer(p)
 						narrator = "overseer",
 						targetPlayer = p,
 						text = pickArrivalLine(p),
-						banner = "121.5 MHz · WELCOME TO SHIMOKAWA",
+						banner = "121.5 MHz · WELCOME TO YOMIKAWA",
 						mood = "smug",
 						urgent = true,
 						showDrone = true,

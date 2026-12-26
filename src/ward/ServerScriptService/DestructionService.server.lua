@@ -32,6 +32,7 @@ local Modules = HG:WaitForChild("Modules")
 local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
 if not PlaceConfig.isMatch() then return end
 local EnemyBrain = require(Modules:WaitForChild("EnemyBrain"))
+local Wreck = require(script.Parent:WaitForChild("TownWreck")) -- (town 1) houses made of pieces, cars, trees, street things
 
 local BULLET_FACTOR = 0.6 -- weapon damage is per-hit vs ~100 HP anomalies: a rifle mag chips a breach, a building needs explosives or a lot of lead
 local HP_PER_AREA = 0.45
@@ -216,6 +217,19 @@ end
 -- a hole blown into the facade at `pos` facing `normal` (outward), radius r
 local function breach(m, st, pos, normal, r)
 	if #st.breaches >= MAX_BREACHES then return end
+	local mcf, msz = m:GetBoundingBox()
+	local wide = math.max(msz.X, msz.Z)
+	if msz.Y < 12 or wide < 12 then return end
+	r = math.min(r, msz.Y * 0.16, wide * 0.16, 6)
+	local floorY = mcf.Position.Y - msz.Y / 2
+	pos = Vector3.new(pos.X, math.clamp(pos.Y, floorY + r * 1.15, floorY + msz.Y - r * 1.2), pos.Z)
+	do -- and stays off the corners
+		local lp = mcf:PointToObjectSpace(pos)
+		local ln = mcf:VectorToObjectSpace(normal)
+		if math.abs(ln.X) > math.abs(ln.Z) then lp = Vector3.new(lp.X, lp.Y, math.clamp(lp.Z, -msz.Z / 2 + math.min(r * 1.3, msz.Z / 2), msz.Z / 2 - math.min(r * 1.3, msz.Z / 2)))
+		else lp = Vector3.new(math.clamp(lp.X, -msz.X / 2 + math.min(r * 1.3, msz.X / 2), msz.X / 2 - math.min(r * 1.3, msz.X / 2)), lp.Y, lp.Z) end
+		pos = mcf:PointToWorldSpace(lp)
+	end
 	for _, b in ipairs(st.breaches) do
 		if (b.pos - pos).Magnitude < r * 0.9 then return end
 	end
@@ -228,23 +242,13 @@ local function breach(m, st, pos, normal, r)
 	local base = CFrame.lookAt(pos, pos + normal) -- -Z (LookVector) = out of the wall
 	local col = st.color
 	local rnd = Random.new()
-	-- scorch ring, black hole, broken rim, rebar
-	part(f, Vector3.new(0.12, r * 3.4, r * 3.4), base * CFrame.new(0, 0, -0.06) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(28, 22, 18), Enum.Material.Slate, Enum.PartType.Cylinder).Transparency = 0.25
-	part(f, Vector3.new(0.3, r * 2, r * 2), base * CFrame.new(0, 0, -0.12) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(10, 9, 8), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-	for i = 1, 11 do
-		local a = (i / 11) * math.pi * 2 + rnd:NextNumber(-0.2, 0.2)
-		local rr = r * rnd:NextNumber(0.85, 1.15)
-		local s = Vector3.new(rnd:NextNumber(1, 2.6), rnd:NextNumber(0.8, 2.2), rnd:NextNumber(0.6, 1.8)) * math.clamp(r / 5, 0.6, 1.6)
-		local c = base * CFrame.new(math.cos(a) * rr, math.sin(a) * rr, -rnd:NextNumber(0.2, 0.9))
-			* CFrame.Angles(rnd:NextNumber(-1, 1), rnd:NextNumber(-1, 1), rnd:NextNumber(-1, 1))
-		part(f, s, c, dark(col, rnd:NextNumber(0.55, 0.85)), Enum.Material.Concrete)
-	end
-	for i = 1, 3 do
-		local a = rnd:NextNumber(0, math.pi * 2)
-		local len = rnd:NextNumber(2.5, 4.5)
-		local c = base * CFrame.new(math.cos(a) * r * 0.6, math.sin(a) * r * 0.6, -len / 2)
-			* CFrame.Angles(rnd:NextNumber(-0.5, 0.5), rnd:NextNumber(-0.5, 0.5), 0) * CFrame.Angles(0, math.pi / 2, 0)
-		part(f, Vector3.new(len, 0.25, 0.25), c, Color3.fromRGB(92, 52, 32), Enum.Material.Metal, Enum.PartType.Cylinder)
+	-- (town 1) a real broken hole: the crater piece turned onto the wall
+	do
+		local c = SS.TownTemplates.TK_Crater:Clone()
+		c:ScaleTo(math.clamp(r / 9, 0.3, 0.9))
+		c:PivotTo(base * CFrame.new(0, 0, 0.1) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.Angles(0, Random.new():NextNumber(0, 6), 0))
+		for _, d in ipairs(c:GetDescendants()) do if d:IsA("BasePart") then d.CanCollide, d.CanQuery, d.CastShadow = false, false, false if d.Name == "Collider" then d:Destroy() end end end
+		c.Parent = f
 	end
 	-- fire for a while, then smoke for good
 	local src = part(f, Vector3.new(0.4, 0.4, 0.4), base * CFrame.new(0, 0, -1), Color3.new(), nil)
@@ -276,41 +280,11 @@ local function rubble(m, st)
 	local rnd = Random.new()
 	local r = Instance.new("Model")
 	r.Name = "Ruin_" .. m.Name
-	-- the mound: a core and four slopes you can climb
-	part(r, Vector3.new(W * 0.5, h * 0.7, D * 0.5), base * CFrame.new(0, h * 0.35, 0), dark(col, 0.6), Enum.Material.Concrete, nil, true)
-	for i, dir in ipairs({ Vector3.new(0, 0, -1), Vector3.new(0, 0, 1), Vector3.new(-1, 0, 0), Vector3.new(1, 0, 0) }) do
-		local along = (i <= 2) and W * 0.9 or D * 0.9
-		local run = (i <= 2) and D * 0.3 or W * 0.3
-		local ld = base:VectorToWorldSpace(dir)
-		local centre = base.Position + ld * (((i <= 2) and D or W) * 0.25 + run / 2) + Vector3.new(0, h * 0.35, 0)
-		local w = Instance.new("WedgePart")
-		w.Anchored = true
-		w.CastShadow = false
-		w.Size = Vector3.new(along, h * 0.7, run)
-		w.CFrame = CFrame.lookAt(centre, centre + ld) -- a wedge is low at its front: the slope runs down and out
-		w.Color = dark(col, 0.55)
-		w.Material = Enum.Material.Slate
-		w.Parent = r
-	end
-	-- chunks, slabs, rebar
-	for i = 1, 18 do
-		local x, z = rnd:NextNumber(-0.45, 0.45) * W, rnd:NextNumber(-0.45, 0.45) * D
-		local edge = math.max(math.abs(x) / (W * 0.5), math.abs(z) / (D * 0.5))
-		local y = h * (1 - edge) * 0.8
-		local s = Vector3.new(rnd:NextNumber(2, 6), rnd:NextNumber(1.2, 3.5), rnd:NextNumber(2, 6))
-		part(r, s, base * CFrame.new(x, y + s.Y * 0.3, z) * CFrame.Angles(rnd:NextNumber(-0.6, 0.6), rnd:NextNumber(0, 6.28), rnd:NextNumber(-0.6, 0.6)),
-			rnd:NextNumber() < 0.6 and dark(col, rnd:NextNumber(0.5, 0.85)) or Color3.fromRGB(118, 116, 110), Enum.Material.Concrete)
-	end
-	for i = 1, 3 do
-		local s = Vector3.new(W * rnd:NextNumber(0.25, 0.4), 1.2, D * rnd:NextNumber(0.2, 0.35))
-		part(r, s, base * CFrame.new(rnd:NextNumber(-0.25, 0.25) * W, h * 0.75, rnd:NextNumber(-0.25, 0.25) * D)
-			* CFrame.Angles(rnd:NextNumber(-0.6, 0.6), rnd:NextNumber(0, 6.28), rnd:NextNumber(-0.5, 0.5)), dark(col, 0.7), Enum.Material.Concrete, nil, true)
-	end
-	for i = 1, 5 do
-		local len = rnd:NextNumber(4, 8)
-		part(r, Vector3.new(len, 0.3, 0.3), base * CFrame.new(rnd:NextNumber(-0.3, 0.3) * W, h * 0.85, rnd:NextNumber(-0.3, 0.3) * D)
-			* CFrame.Angles(rnd:NextNumber(-1.2, 1.2), rnd:NextNumber(0, 6.28), rnd:NextNumber(-1.2, 1.2)), Color3.fromRGB(92, 52, 32), Enum.Material.Metal, Enum.PartType.Cylinder)
-	end
+	-- (town 1) the mound is the rubble piece, stretched to the house
+	local fit = base
+	local mound = Wreck.mound(CFrame.new(fit.Position) * CFrame.Angles(0, select(2, fit:ToEulerAnglesYXZ()), 0), W, D, nil, 0.9 + sz.Y * 0.012)
+	for _, d in ipairs(mound:GetDescendants()) do if d:IsA("MeshPart") and d.Name == "Skin" then d.Color = col end end
+	mound.Parent = r
 	-- it smoulders
 	for i = 1, 3 do
 		local src = part(r, Vector3.new(0.4, 0.4, 0.4), base * CFrame.new(rnd:NextNumber(-0.3, 0.3) * W, h, rnd:NextNumber(-0.3, 0.3) * D), Color3.new())
@@ -448,21 +422,23 @@ local function explode(pos, opts)
 	local kind = opts.kind or "grenade"
 	local attacker = opts.player
 	if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") then attacker = nil end
-	if not opts.silent then fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind }) end -- spells bring their own look (SpellFxKit.serverBlast)
+	if not opts.silent then fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind, n = opts.normal }) end -- spells bring their own look (SpellFxKit.serverBlast)
 	noise(pos, opts.noise or radius * 9)
+	if _G.TLN_War and _G.TLN_War.blast then task.spawn(_G.TLN_War.blast, pos, radius, opts.damage or 0, attacker)
+	elseif _G.TLN_BlastVehicles and _G.TLN_BlastSkip ~= true then task.spawn(_G.TLN_BlastVehicles, pos, radius, opts.damage or 0, attacker, _G.TLN_BlastSkip) end
 	-- anomalies
 	local f = workspace:FindFirstChild("Enemies")
 	if f and (opts.damage or 0) > 0 then
 		for _, e in ipairs(f:GetChildren()) do
 			local h = e:FindFirstChildOfClass("Humanoid")
 			local tp = e:FindFirstChild("Torso") or e:FindFirstChild("HumanoidRootPart")
-			if h and tp and h.Health > 0 then
+			if h and tp and h.Health > 0 and not (_G.TLN_War and attacker and not _G.TLN_War.canHurt(attacker, e)) then
 				local d = (tp.Position - pos).Magnitude
 				if d <= radius then
 					local k = math.clamp(1 - (d / radius) ^ 1.5 * 0.7, 0.3, 1)
 					local dir = (tp.Position - pos) * Vector3.new(1, 0, 1)
 					dir = dir.Magnitude > 0.05 and dir.Unit or Vector3.new(0, 0, 1)
-					if attacker then e:SetAttribute("LastHitBy", attacker.UserId) end
+					if attacker then e:SetAttribute("LastHitBy", attacker.UserId) if _G.TLN_War then e:SetAttribute("LastHitStamp", os.clock()) end end
 					e:SetAttribute("LastHitDirX", dir.X)
 					e:SetAttribute("LastHitDirY", 0.6)
 					e:SetAttribute("LastHitDirZ", dir.Z)
@@ -487,10 +463,14 @@ local function explode(pos, opts)
 			local h = ch and ch:FindFirstChildOfClass("Humanoid")
 			if r and h and h.Health > 0 and p:GetAttribute("InGame") == true and not ch:GetAttribute("HeatInvuln") then
 				local d = (r.Position - pos).Magnitude
-				if d <= radius * 0.8 then h:TakeDamage(hurt * (1 - d / (radius * 0.8))) end
+				if d <= radius * 0.8 and not (_G.TLN_War and attacker and p ~= attacker and not _G.TLN_War.canHurt(attacker, ch)) then
+					if _G.TLN_War and attacker and p ~= attacker then ch:SetAttribute("LastHitBy", attacker.UserId) ch:SetAttribute("LastHitStamp", os.clock()) end
+					h:TakeDamage(hurt * (_G.TLN_War and kind == "grenade" and 2.6 or 1) * (1 - d / (radius * 0.8)))
+				end
 			end
 		end
 	end
+	Wreck.blast(pos, radius, opts.building or 200, attacker) -- (town 1)
 	-- buildings: the nearest point of each building's colliders inside the blast
 	refreshCols()
 	local per = {}
@@ -544,6 +524,7 @@ worldShot.Event:Connect(function(player, hitPart, pos, normal, damage)
 		if s.hp <= 0 then detonate(b, player) end
 		return
 	end
+	if Wreck.shot(hitPart, pos, typeof(normal) == "Vector3" and normal or Vector3.yAxis, damage) then return end
 	local m = ownerOf(hitPart)
 	if m then
 		damageBuilding(m, damage * BULLET_FACTOR, pos, typeof(normal) == "Vector3" and normal or Vector3.yAxis, player, "bullet")
@@ -589,6 +570,51 @@ local function grenadePart()
 	p.CustomPhysicalProperties = PhysicalProperties.new(2.5, 0.6, 0.25, 1, 1)
 	return p
 end
+-- GP-34 (Dec 25 2026): the AK-12 in the hands with the launcher under it. Straight, fast, goes off on the first thing it hits.
+local Attach = require(Modules:WaitForChild("WeaponAttachments"))
+local RunS = game:GetService("RunService")
+local function launcherOf(player, ch)
+	local up
+	for _, m in ipairs(ch:GetChildren()) do if m:GetAttribute("_TLNServerWeapon") and m:GetAttribute("WeaponId") == "AK12" and m:GetAttribute("Hidden") ~= true then up = m break end end
+	if not up then return nil end
+	local part, lv = Attach.fitted(Attach.setFor(player, "AK12"), "grip")
+	if part ~= "GPL" then return nil end
+	return Attach.PARTS.GPL.blast[lv] or 13
+end
+local function launch(player, ch, root, dir, radius)
+	local g = grenadePart()
+	g.Anchored, g.CanCollide = true, false
+	local pos = root.Position + Vector3.new(0, 1.7, 0) + dir * 3
+	local wall = RaycastParams.new()
+	wall.FilterType = Enum.RaycastFilterType.Exclude
+	local skip = { ch, grenades }
+	wall.FilterDescendantsInstances = skip
+	local vel, t0, conn = dir * 170 + Vector3.new(0, 6, 0), os.clock(), nil
+	g.CFrame = CFrame.lookAt(pos, pos + dir)
+	g.Parent = grenades
+	local function land(at)
+		conn:Disconnect()
+		g:Destroy()
+		explode(at, { radius = radius, damage = 190, building = 340, kind = "grenade", player = player, hurtPlayers = 35 })
+	end
+	local first = workspace:Raycast(root.Position + Vector3.new(0, 1.7, 0), dir * 3, wall)
+	conn = RunS.Heartbeat:Connect(function(dt)
+		if first then land(first.Position + first.Normal * 0.5) return end
+		dt = math.min(dt, 0.1)
+		vel -= Vector3.new(0, 38 * dt, 0)
+		local step, hit = vel * dt, nil
+		for _ = 1, 6 do
+			hit = workspace:Raycast(pos, step, wall)
+			if not hit or hit.Instance.CanCollide or hit.Instance:FindFirstAncestorOfClass("Model") and hit.Instance:FindFirstAncestorOfClass("Model"):FindFirstChildOfClass("Humanoid") then break end
+			table.insert(skip, hit.Instance)
+			wall.FilterDescendantsInstances = skip
+		end
+		if hit then land(hit.Position + hit.Normal * 0.5) return end
+		pos += step
+		g.CFrame = CFrame.lookAt(pos, pos + vel)
+		if os.clock() - t0 > 4 then land(pos) end
+	end)
+end
 throwRemote.OnServerEvent:Connect(function(player, dir)
 	if typeof(dir) ~= "Vector3" or dir.Magnitude < 0.1 or dir.Magnitude ~= dir.Magnitude then return end
 	dir = dir.Unit
@@ -604,6 +630,8 @@ throwRemote.OnServerEvent:Connect(function(player, dir)
 	local ic = hooks:FindFirstChild("InventoryChanged")
 	if ic then ic:Fire(player) end
 	player:SetAttribute("Grenades", ServerInventory.GetTotalQuantity(player, "Grenade"))
+	local gl = launcherOf(player, ch)
+	if gl then launch(player, ch, root, dir, gl) return end
 	local g = grenadePart()
 	local start = root.Position + Vector3.new(0, 2.2, 0) + Vector3.new(dir.X, 0, dir.Z).Unit * 1.8
 	g.CFrame = CFrame.new(start) * CFrame.Angles(math.random() * 6, math.random() * 6, 0)
@@ -679,3 +707,32 @@ end
 local n = 0
 for _ in pairs(B) do n += 1 end
 print("[DestructionService] " .. n .. " destructible buildings")
+
+-- (rifles 1) Dec 25 2026
+
+-- (war 1) Dec 25 2026
+
+-- (war blast) Dec 25 2026
+
+-- (war breach) Dec 25 2026
+
+-- (town 1) the new town: pieces and props. It asks this script for the noise, the client effects and who stands under a falling house
+local function hurtBox(box, boxSize)
+	for _, x in ipairs(enemiesIn(box, boxSize)) do x[2]:TakeDamage(1e5) end
+	for _, p in ipairs(Players:GetPlayers()) do
+		local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if r and h and h.Health > 0 then
+			local lp = box:PointToObjectSpace(r.Position)
+			if math.abs(lp.X) <= boxSize.X / 2 and math.abs(lp.Z) <= boxSize.Z / 2 and math.abs(lp.Y) <= boxSize.Y / 2 + 4 then
+				h:TakeDamage(35)
+				r.CFrame = r.CFrame + Vector3.new(0, 8, 0) -- on top of the rubble, not in it
+			end
+		end
+	end
+end
+task.spawn(function() Wreck.start({ fx = fx, noise = noise, hurtBox = hurtBox }) end)
+
+-- (tanks 1) Dec 26 2026
+
+-- (crew 1) Dec 26 2026

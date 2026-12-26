@@ -1,7 +1,8 @@
 -- CombatFeedback (client)
 -- The "juice" layer the other zombie games have and we didn't:
 --   * hit marker at the crosshair (white = hit, amber = crit, red = kill) with a tick
---   * floating damage numbers at the hit point
+--   * floating damage numbers at the hit point, a combo count and a flash on what you hit: OFF unless the player
+--     turns on Settings > ON SCREEN > Damage numbers (Dec 23 2026: bodies and sounds say it now)
 --   * HORDE REPELLED report card when a horde breaks (ZombieRoundDirector -> HordeReport)
 -- Reads HorrorGame.Remotes.HitConfirm (WeaponServer, shooter only) and HordeReport.
 
@@ -46,7 +47,7 @@ for i, rot in ipairs({ 45, -45, 45, -45 }) do
 end
 
 local tick = Instance.new("Sound")
-tick.Name = "HitTick"; tick.SoundId = "rbxasset://sounds/electronicpingshort.wav"; tick.Volume = 0.35; tick.Parent = SoundService
+tick.Name = "HitTick"; tick.SoundId = "rbxasset://sounds/electronicpingshort.wav"; tick.Volume = 0.2; tick.Parent = SoundService
 
 local markerToken = 0
 local function flashMarker(kind)
@@ -56,11 +57,11 @@ local function flashMarker(kind)
 	local size = kind == "kill" and 40 or kind == "crit" and 34 or 28
 	marker.Size = UDim2.fromOffset(size, size)
 	for _, t in ipairs(ticks) do
-		t.BackgroundColor3 = color; t.BackgroundTransparency = 0
+		t.BackgroundColor3 = color; t.BackgroundTransparency = kind == "hit" and 0.35 or 0.1
 		t.Size = UDim2.fromOffset(kind == "kill" and 12 or 9, 2)
 	end
 	tick.PlaybackSpeed = kind == "kill" and 0.8 or kind == "crit" and 1.35 or 1.1
-	tick.Volume = kind == "kill" and 0.5 or 0.3
+	tick.Volume = kind == "kill" and 0.3 or 0.14
 	tick:Play()
 	task.delay(kind == "kill" and 0.28 or 0.12, function()
 		if markerToken ~= my then return end
@@ -152,7 +153,10 @@ if hitConfirm then
 	hitConfirm.OnClientEvent:Connect(function(info)
 		if type(info) ~= "table" then return end
 		local kind = info.kill and "kill" or info.crit and "crit" or "hit"
-		if not info.extra or info.kill then flashMarker(kind) end
+		local numbers = _G.TLN_SETTINGS ~= nil and _G.TLN_SETTINGS.HitNumbers == true
+		-- a small tick for a gun hit you may not see land; fists and blades speak for themselves
+		if (not info.extra or info.kill) and (numbers or not info.melee or info.kill) then flashMarker(kind) end
+		if not numbers then return end
 		damageNumber(info.position, info.damage, kind)
 		if info.melee then
 			flashModel(info.model, info.finisher or info.kill)

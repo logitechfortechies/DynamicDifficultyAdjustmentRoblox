@@ -1,6 +1,6 @@
 -- VehicleKit (edit-time tool; the Sanctuary copy, Nov 27 2026 - the ward's builds the drive rig too)
 --
--- Builds the JGSDF vehicle templates from the Blender exports (Tools\vehicles\veh_kit.py)
+-- Builds the SDF vehicle templates from the Blender exports (Tools\vehicles\veh_kit.py)
 -- into ReplicatedStorage.HorrorGame.Vehicles: TLN_Kestrel (the helicopter), TLN_ESSS (Raijin 1-1's
 -- stub wings + missiles, bolts onto the Kestrel with no offset), TLN_Grenade, TLN_HMV (visual).
 -- In the Sanctuary they dress the heliport and the Duty Roster portraits.

@@ -1,729 +1,241 @@
 --!nocheck
--- OverseerModel (shared ModuleScript)
--- Procedural R6-proportioned 3D model for "SIGNAL 121.5 — THE BROADCASTER"
--- Pure 3D BasePart geometry (zero SurfaceGui dependency) so the glowing CRT Hannya mask,
--- megaphone devil horns, crimson shimenawa rope, ofuda talismans, tattered cloak, cables,
--- and orbiting chochin lanterns render identically in BOTH the 3D Ward and HUD ViewportFrame!
-
+-- OverseerModel (shared ModuleScript, Ward + Highway: keep identical) - rebuilt Dec 23 2026
+-- The two directors: SIGNAL 121.5 (the Broadcaster) and 88.8 MHz ORACLE KAGURA.
+-- They used to be ~46 plain parts each, put together here. Now they are sculpted, baked models
+-- (Blender: Tools\ward_kit\director_kit.py, Assets\Directors_HQ) in ReplicatedStorage.HorrorGame
+-- .DirectorModels, and this module only builds a copy and says where every piece is at time t.
+--   M.build(opts) / M.buildOracle(opts)   opts: scale, forViewport, shootable, baseCFrame
+--   rig:pivot(cf)  rig:updateLanterns(t)  rig:setSpeaking(speaking, t)  rig:flashGlitch(dur)
+-- HUD portrait (ViewportFrame): the pieces are placed directly, every frame.
+-- In the world: the server moves only the Root and writes the attributes Speaking / Glitch; every
+-- client moves the jaw, reels, bells and lanterns itself (StarterPlayerScripts.DirectorMotion), so
+-- the drone costs one moving part on the network instead of 46, and glides instead of stepping.
 local M = {}
 
-local C_IRON    = Color3.fromRGB(36, 38, 44)
-local C_BEZEL   = Color3.fromRGB(24, 25, 30)
-local C_GLASS   = Color3.fromRGB(14, 11, 14)
-local C_RUST    = Color3.fromRGB(76, 52, 46)
-local C_ROPE    = Color3.fromRGB(168, 26, 28)
-local C_CRIMSON = Color3.fromRGB(235, 38, 34)
-local C_GLOW    = Color3.fromRGB(255, 58, 44)
-local C_IVORY   = Color3.fromRGB(236, 228, 212)
-local C_IVORY2  = Color3.fromRGB(205, 194, 178)
-local C_COPPER  = Color3.fromRGB(172, 98, 56)
-local C_CLOAK   = Color3.fromRGB(14, 12, 16)
+local HG = game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame")
+local rad, sin, cos, abs, noise = math.rad, math.sin, math.cos, math.abs, math.noise
 
-local function makePart(parent, name, props)
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanTouch = false
-	p.CanQuery = props.CanQuery == true
-	p.CastShadow = false
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Material = props.Material or Enum.Material.Metal
-	p.Color = props.Color or C_IRON
-	p.Size = props.Size or Vector3.new(1, 1, 1)
-	if props.Shape then p.Shape = props.Shape end
-	if props.Transparency then p.Transparency = props.Transparency end
-	p.CFrame = props.CFrame or CFrame.new()
-	if props.TargetTag then p:SetAttribute("OverseerTarget", props.TargetTag) end
-	p.Parent = parent
-	return p
+-- a turn about a point
+local function about(p, r) return CFrame.new(p) * r * CFrame.new(-p) end
+
+local HINGE = Vector3.new(0, 1.608, -0.794)   -- the jaw
+local NECK = Vector3.new(0, 0.50, 0.05)
+local WAIST = Vector3.new(0, -1.55, 0.05)
+local REEL_Y, REEL_Z = -0.42, -0.53
+
+-- chatter: how far the mouth is open while talking, 0..1 (syllables, with short stops)
+local function talk(t)
+	local gate = noise(t * 1.7, 4.2) > -0.28 and 1 or 0.12
+	return gate * (0.25 + 0.75 * abs(sin(t * 9.5) * cos(t * 5.3 + 1)))
 end
 
-local function makeWedge(parent, name, props)
-	local p = Instance.new("WedgePart")
-	p.Name = name
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanTouch = false
-	p.CanQuery = props.CanQuery == true
-	p.CastShadow = false
-	p.Material = props.Material or Enum.Material.SmoothPlastic
-	p.Color = props.Color or C_CLOAK
-	p.Size = props.Size or Vector3.new(1, 1, 1)
-	if props.Transparency then p.Transparency = props.Transparency end
-	p.CFrame = props.CFrame or CFrame.new()
-	if props.TargetTag then p:SetAttribute("OverseerTarget", props.TargetTag) end
-	p.Parent = parent
-	return p
+-- name of the piece -> where it is, from its place in the model (scale 1)
+local POSE = {}
+function POSE.Signal(t, speaking, glitch)
+	local out = {}
+	local jerk = glitch and CFrame.Angles(rad(9) * noise(t * 31, 2), rad(16) * noise(t * 27, 5), rad(13) * noise(t * 35, 9)) or CFrame.identity
+	local tilt = CFrame.Angles(rad(speaking and 3.2 * sin(t * 4.1) or 1.2 * sin(t * 0.8)), rad(5 * noise(t * 0.45, 1.7)), rad(4 * noise(t * 0.6, 7.7)))
+	-- now and then the whole set twitches, like a picture losing its hold
+	local tw = noise(t * 0.9, 31.4)
+	if tw > 0.42 then tilt *= CFrame.Angles(0, 0, rad(7) * sin(t * 60)) end
+	local head = about(NECK, tilt * jerk)
+	out.TV, out.Screen, out.Mask, out.Lamp = head, head, head, head
+	local open = speaking and (4 + 15 * talk(t)) or (1.5 + 1.2 * sin(t * 1.1))
+	out.Jaw = head * about(HINGE, CFrame.Angles(-rad(open), 0, 0))
+	local spin = t * (speaking and 5.5 or 0.7)
+	out.ReelL = CFrame.new(-0.36, REEL_Y, REEL_Z) * CFrame.Angles(0, 0, spin)
+	out.ReelR = CFrame.new(0.36, REEL_Y, REEL_Z) * CFrame.Angles(0, 0, spin * 0.82 + 0.7)
+	local sway = CFrame.Angles(rad(3.4 * sin(t * 1.3)), 0, rad(3 * sin(t * 0.9 + 1)))
+	out.Ropes = about(WAIST, sway)
+	out.Arms = about(Vector3.new(0, 0, 0), CFrame.Angles(rad(speaking and 3.5 * sin(t * 3.2) or 1.3 * sin(t * 1.1)), 0, 0))
+	for i = 0, 1 do
+		local a = t * 0.8 + i * math.pi
+		out["Lantern" .. (i + 1)] = CFrame.new(cos(a) * 2.75, -1.35 + 0.28 * sin(t * 1.7 + i * 2), sin(a) * 1.55 - 0.15)
+			* CFrame.Angles(rad(7) * sin(t * 1.9 + i), rad(24) * sin(t * 0.5 + i * 2.6), rad(8) * sin(t * 1.5 + i * 2)) -- the writing stays in front
+	end
+	return out
+end
+function POSE.Oracle(t, speaking, glitch)
+	local out = {}
+	local nod = CFrame.Angles(rad(speaking and 3 * sin(t * 2.2) or 1.4 * sin(t * 0.7)), rad(5 * sin(t * 0.43)), rad(3.2 * sin(t * 0.6 + 1)))
+	if glitch then nod *= CFrame.Angles(0, rad(8) * sin(t * 19), 0) end
+	local head = about(Vector3.new(0, 0.85, 0.2), nod)
+	out.Mask, out.Crown, out.Ornament = head, head, head
+	out.Hair = about(Vector3.new(0, 2.2, 0.3), CFrame.Angles(rad(1.6 * sin(t * 0.9)), 0, rad(1.8 * sin(t * 0.7)))) * about(Vector3.new(0, 0.85, 0.2), CFrame.identity:Lerp(nod, 0.6))
+	out.Mirror = CFrame.new(0, 1.66, 0.72) * CFrame.Angles(0, 0, t * 0.22)
+	-- the bells: a slow lift, then a burst of shaking
+	local burst = speaking and math.max(0, sin(t * 1.9)) or math.max(0, sin(t * 0.35)) ^ 8
+	out.Suzu = CFrame.new(1.80, -0.50 + 0.10 * burst, -0.86) * CFrame.Angles(rad(-18 + 7 * burst * sin(t * 26)), rad(9) * burst * sin(t * 31), rad(-10 + 9 * burst * sin(t * 23)))
+	out.Tails = about(Vector3.new(0, -0.35, 0.8), CFrame.Angles(rad(4 * sin(t * 0.8)), rad(5 * sin(t * 0.55 + 1)), 0))
+	for i = 1, 4 do
+		local a = t * (speaking and 0.9 or 0.45) + i * math.pi / 2
+		out["Magatama" .. i] = CFrame.new(cos(a) * 2.45, 1.15 + 0.35 * sin(t * 1.2 + i * 1.9), sin(a) * 1.7 - 0.1)
+			* CFrame.Angles(0, -a + math.pi / 2, rad(12) * sin(t * 1.6 + i))
+	end
+	return out
 end
 
-function M.build(opts)
+local function groupOf(name)
+	return name:match("^(.-)_%d+$") or name
+end
+
+-- where every part of a rig belongs, relative to the root, at time t
+function M.pose(kind, t, speaking, glitch)
+	return POSE[kind](t, speaking, glitch)
+end
+local function scaled(cf, s)
+	return CFrame.new(cf.Position * s) * cf.Rotation
+end
+
+local LAMP_ON, LAMP_OFF = Color3.fromRGB(196, 34, 22), Color3.fromRGB(58, 12, 9)
+
+local function make(kind, opts, names)
 	opts = opts or {}
 	local S = opts.scale or 1
 	local forViewport = opts.forViewport == true
-	local shootable = opts.shootable == true
-	local tag = shootable and "drone" or nil
-
-	local model = Instance.new("Model")
-	model.Name = forViewport and "BroadcasterPortrait" or "BroadcasterDrone"
-
-	local root = makePart(model, "Root", {
-		Size = Vector3.new(0.5, 0.5, 0.5) * S,
-		Transparency = 1,
-		CanQuery = false,
-		CFrame = CFrame.new(0, 0, 0),
-	})
+	local store = HG:FindFirstChild("DirectorModels") or HG:WaitForChild("DirectorModels", 10)
+	local src = store and store:FindFirstChild(kind)
+	local model
+	if src then
+		model = src:Clone()
+	else
+		warn("[OverseerModel] ReplicatedStorage.HorrorGame.DirectorModels." .. kind .. " is missing")
+		model = Instance.new("Model")
+		local r = Instance.new("Part")
+		r.Name, r.Size, r.Transparency = "Root", Vector3.one * 0.5, 1
+		r.Parent = model
+	end
+	model.Name = forViewport and names[1] or names[2]
+	local root = model:FindFirstChild("Root")
+	root.Anchored, root.CanCollide, root.CanQuery, root.CanTouch, root.Transparency = true, false, false, false, 1
 	model.PrimaryPart = root
 
-	local crt = makePart(model, "CRTChassis", {
-		Size = Vector3.new(2.55, 2.25, 2.05) * S,
-		Color = C_IRON,
-		Material = Enum.Material.Metal,
-		CanQuery = shootable,
-		TargetTag = tag,
-		CFrame = CFrame.new(0, 1.55 * S, 0),
-	})
-	makePart(model, "CRTBezel", {
-		Size = Vector3.new(2.38, 2.04, 0.16) * S,
-		Color = C_BEZEL,
-		Material = Enum.Material.Metal,
-		CanQuery = shootable,
-		TargetTag = tag,
-		CFrame = CFrame.new(0, 1.58 * S, -1.00 * S),
-	})
-	local screen = makePart(model, "CRTScreen", {
-		Size = Vector3.new(2.08, 1.72, 0.12) * S,
-		Color = C_GLASS,
-		Material = Enum.Material.Glass,
-		CanQuery = shootable,
-		TargetTag = tag,
-		CFrame = CFrame.new(0, 1.60 * S, -1.07 * S),
-	})
-	for i = 0, 2 do
-		makePart(model, "Knob" .. i, {
-			Size = Vector3.new(0.14, 0.10, 0.12) * S,
-			Color = (i == 2) and C_GLOW or C_COPPER,
-			Material = (i == 2) and Enum.Material.SmoothPlastic or Enum.Material.Metal,
-			CFrame = CFrame.new((0.52 + i * 0.22) * S, 0.64 * S, -1.09 * S),
-		})
-	end
-
-	local halo = makePart(model, "MaskHalo", {
-		Size = Vector3.new(1.38, 1.50, 0.06) * S,
-		Color = C_CRIMSON,
-		Material = Enum.Material.SmoothPlastic,
-		Transparency = 0.42,
-		CFrame = CFrame.new(0, 1.60 * S, -1.12 * S),
-	})
-	makePart(model, "MaskUpper", {
-		Size = Vector3.new(1.22, 0.96, 0.22) * S,
-		Color = C_IVORY,
-		Material = Enum.Material.SmoothPlastic,
-		CanQuery = shootable,
-		TargetTag = tag,
-		CFrame = CFrame.new(0, 1.80 * S, -1.20 * S),
-	})
-	makePart(model, "MaskJaw", {
-		Size = Vector3.new(0.96, 0.64, 0.20) * S,
-		Color = C_IVORY2,
-		Material = Enum.Material.SmoothPlastic,
-		CanQuery = shootable,
-		TargetTag = tag,
-		CFrame = CFrame.new(0, 1.24 * S, -1.18 * S),
-	})
-	for _, side in ipairs({ -1, 1 }) do
-		makeWedge(model, side < 0 and "CheekL" or "CheekR", {
-			Size = Vector3.new(0.24, 0.42, 0.24) * S,
-			Color = C_IVORY,
-			CFrame = CFrame.new(side * 0.56 * S, 1.46 * S, -1.22 * S) * CFrame.Angles(0, math.rad(side * 25), math.rad(side * -14)),
-		})
-	end
-	makeWedge(model, "MaskNose", {
-		Size = Vector3.new(0.20, 0.34, 0.22) * S,
-		Color = C_IVORY,
-		CFrame = CFrame.new(0, 1.56 * S, -1.32 * S) * CFrame.Angles(math.rad(-16), math.rad(180), 0),
-	})
-	makePart(model, "MaskCrack", {
-		Size = Vector3.new(0.05, 0.44, 0.06) * S,
-		Color = C_BEZEL,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0.32 * S, 2.04 * S, -1.31 * S) * CFrame.Angles(0, 0, math.rad(22)),
-	})
-	makePart(model, "ForeheadMark", {
-		Size = Vector3.new(0.18, 0.18, 0.06) * S,
-		Color = C_CRIMSON,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 2.08 * S, -1.31 * S) * CFrame.Angles(0, 0, math.rad(45)),
-	})
-	local eyes = {}
-	for _, side in ipairs({ -1, 1 }) do
-		makePart(model, side < 0 and "SocketL" or "SocketR", {
-			Size = Vector3.new(0.42, 0.22, 0.08) * S,
-			Color = C_GLASS,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.31 * S, 1.76 * S, -1.30 * S) * CFrame.Angles(0, 0, math.rad(side * -14)),
-		})
-		local eye = makePart(model, side < 0 and "EyeL" or "EyeR", {
-			Size = Vector3.new(0.30, 0.11, 0.09) * S,
-			Color = C_GLOW,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.31 * S, 1.76 * S, -1.33 * S) * CFrame.Angles(0, 0, math.rad(side * -14)),
-		})
-		table.insert(eyes, eye)
-	end
-	makePart(model, "MouthCavity", {
-		Size = Vector3.new(0.68, 0.24, 0.08) * S,
-		Color = C_GLASS,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 1.24 * S, -1.28 * S),
-	})
-	local mouthBar = makePart(model, "MouthGlow", {
-		Size = Vector3.new(0.56, 0.08, 0.09) * S,
-		Color = C_CRIMSON,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 1.24 * S, -1.31 * S),
-	})
-	for _, side in ipairs({ -1, 1 }) do
-		makeWedge(model, side < 0 and "OniHornL" or "OniHornR", {
-			Size = Vector3.new(0.18, 0.62, 0.24) * S,
-			Color = C_ROPE,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.42 * S, 2.48 * S, -1.16 * S) * CFrame.Angles(math.rad(-14), 0, math.rad(side * -18)),
-		})
-	end
-
-	for _, side in ipairs({ -1, 1 }) do
-		local baseCF = CFrame.new(side * 1.18 * S, 2.98 * S, -0.05 * S)
-			* CFrame.Angles(math.rad(12), math.rad(side * -18), math.rad(side * -24))
-		makePart(model, side < 0 and "MegaphoneStemL" or "MegaphoneStemR", {
-			Shape = Enum.PartType.Cylinder,
-			Size = Vector3.new(0.88 * S, 0.46 * S, 0.46 * S),
-			Color = C_RUST,
-			Material = Enum.Material.CorrodedMetal,
-			CanQuery = shootable,
-			TargetTag = tag,
-			CFrame = baseCF * CFrame.Angles(0, math.rad(90), 0),
-		})
-		makePart(model, side < 0 and "MegaphoneBellL" or "MegaphoneBellR", {
-			Shape = Enum.PartType.Cylinder,
-			Size = Vector3.new(0.62 * S, 1.12 * S, 1.12 * S),
-			Color = C_RUST,
-			Material = Enum.Material.CorrodedMetal,
-			CanQuery = shootable,
-			TargetTag = tag,
-			CFrame = baseCF * CFrame.new(0, 0, -0.60 * S) * CFrame.Angles(0, math.rad(90), 0),
-		})
-		makePart(model, side < 0 and "MegaphoneRimL" or "MegaphoneRimR", {
-			Shape = Enum.PartType.Cylinder,
-			Size = Vector3.new(0.14 * S, 0.86 * S, 0.86 * S),
-			Color = C_CRIMSON,
-			Material = Enum.Material.SmoothPlastic,
-			Transparency = 0.22,
-			CFrame = baseCF * CFrame.new(0, 0, -0.88 * S) * CFrame.Angles(0, math.rad(90), 0),
-		})
-	end
-
-	if not forViewport then
-		local pl = Instance.new("PointLight")
-		pl.Name = "CRTGlow"
-		pl.Color = C_GLOW
-		pl.Brightness = 0.5
-		pl.Range = 26 * S
-		pl.Parent = screen
-	end
-
-	makePart(model, "Torso", {
-		Size = Vector3.new(2.25, 2.2, 1.28) * S,
-		Color = C_IRON,
-		Material = Enum.Material.Metal,
-		CanQuery = shootable,
-		TargetTag = tag,
-		CFrame = CFrame.new(0, -0.65 * S, 0),
-	})
-	for _, side in ipairs({ -1, 1 }) do
-		makePart(model, side < 0 and "ArmL" or "ArmR", {
-			Size = Vector3.new(0.95, 2.15, 0.95) * S,
-			Color = C_IRON,
-			Material = Enum.Material.Metal,
-			CanQuery = shootable,
-			TargetTag = tag,
-			CFrame = CFrame.new(side * 1.75 * S, -0.78 * S, 0) * CFrame.Angles(0, 0, math.rad(side * 10)),
-		})
-	end
-
-	for _, row in ipairs({
-		{ y = 0.16,  rot = 6,  w = 4.25, t = 0.42 },
-		{ y = -0.34, rot = -7, w = 4.45, t = 0.46 },
-		{ y = -0.82, rot = 4,  w = 3.25, t = 0.36 },
-	}) do
-		makePart(model, "ShimenawaRope", {
-			Size = Vector3.new(row.w * S, row.t * S, 1.56 * S),
-			Color = C_ROPE,
-			Material = Enum.Material.Fabric,
-			CFrame = CFrame.new(0, row.y * S, 0) * CFrame.Angles(0, 0, math.rad(row.rot)),
-		})
-	end
-
-	for i, tSpec in ipairs({
-		{ x = -0.74, y = -1.12, rot = 8 },
-		{ x = 0.0,   y = -1.22, rot = 0 },
-		{ x = 0.74,  y = -1.10, rot = -9 },
-	}) do
-		local tcf = CFrame.new(tSpec.x * S, tSpec.y * S, -0.84 * S) * CFrame.Angles(math.rad(-8), 0, math.rad(tSpec.rot))
-		makePart(model, "Ofuda" .. i, {
-			Size = Vector3.new(0.46, 1.22, 0.06) * S,
-			Color = C_IVORY,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = tcf,
-		})
-		makePart(model, "OfudaInk" .. i, {
-			Size = Vector3.new(0.22, 0.78, 0.07) * S,
-			Color = C_CRIMSON,
-			Material = Enum.Material.SmoothPlastic,
-			Transparency = 0.25,
-			CFrame = tcf * CFrame.new(0, 0, -0.015 * S),
-		})
-	end
-
-	local lanterns = {}
-	if not forViewport then
-		for i = -2, 2 do
-			makeWedge(model, "CloakFin" .. i, {
-				Size = Vector3.new(0.58, 2.25 + (math.abs(i) % 2) * 0.45, 0.96) * S,
-				Color = C_CLOAK,
-				Material = Enum.Material.Fabric,
-				CFrame = CFrame.new(i * 0.48 * S, -2.55 * S, 0.08 * S) * CFrame.Angles(math.rad(180), math.rad(i * 12), 0),
-			})
-		end
-		for i, cx in ipairs({ -0.55, -0.18, 0.22, 0.58 }) do
-			local len = (1.65 + (i % 2) * 0.65) * S
-			makePart(model, "CoaxCable" .. i, {
-				Shape = Enum.PartType.Cylinder,
-				Size = Vector3.new(len, 0.14 * S, 0.14 * S),
-				Color = (i % 2 == 0) and C_COPPER or C_BEZEL,
-				Material = Enum.Material.Metal,
-				CFrame = CFrame.new(cx * S, -3.35 * S, (i % 2 == 0 and 0.15 or -0.15) * S)
-					* CFrame.Angles(0, 0, math.rad(90 + (cx * 18))),
-			})
-		end
-		for idx, side in ipairs({ -1, 1 }) do
-			local lModel = Instance.new("Model")
-			lModel.Name = "ChochinLantern" .. idx
-			lModel.Parent = model
-
-			local body = makePart(lModel, "LanternBody", {
-				Shape = Enum.PartType.Cylinder,
-				Size = Vector3.new(1.15 * S, 0.78 * S, 0.78 * S),
-				Color = C_GLOW,
-				Material = Enum.Material.SmoothPlastic,
-				Transparency = 0.08,
-				CFrame = CFrame.new(side * 2.8 * S, -1.6 * S, -0.4 * S) * CFrame.Angles(0, 0, math.rad(90)),
-			})
-			makePart(lModel, "CapTop", {
-				Shape = Enum.PartType.Cylinder,
-				Size = Vector3.new(0.16 * S, 0.55 * S, 0.55 * S),
-				Color = C_BEZEL,
-				CFrame = CFrame.new(side * 2.8 * S, -1.0 * S, -0.4 * S) * CFrame.Angles(0, 0, math.rad(90)),
-			})
-			makePart(lModel, "CapBot", {
-				Shape = Enum.PartType.Cylinder,
-				Size = Vector3.new(0.16 * S, 0.55 * S, 0.55 * S),
-				Color = C_BEZEL,
-				CFrame = CFrame.new(side * 2.8 * S, -2.2 * S, -0.4 * S) * CFrame.Angles(0, 0, math.rad(90)),
-			})
-			local lLight = Instance.new("PointLight")
-			lLight.Color = C_GLOW
-			lLight.Brightness = 0.3
-			lLight.Range = 18 * S
-			lLight.Parent = body
-
-			lModel.PrimaryPart = body
-			table.insert(lanterns, { model = lModel, side = side })
-		end
-
-		makePart(model, "ScannerCone", {
-			Shape = Enum.PartType.Cylinder,
-			Size = Vector3.new(26 * S, 9 * S, 9 * S),
-			Color = C_CRIMSON,
-			Material = Enum.Material.SmoothPlastic,
-			Transparency = 1, -- (Dec 22 2026) no light column
-			CFrame = CFrame.new(0, -15 * S, -1.2 * S) * CFrame.Angles(0, 0, math.rad(90)),
-		})
-		local sl = Instance.new("SpotLight")
-		sl.Color = C_GLOW
-		sl.Brightness = 0.7
-		sl.Range = 55 * S
-		sl.Angle = 52
-		sl.Face = Enum.NormalId.Bottom
-		sl.Parent = crt
-	end
-
-	local partOffsets = {}
-	for _, d in ipairs(model:GetDescendants()) do
-		if d:IsA("BasePart") and d ~= root then
-			if not (d.Parent and d.Parent.Name:sub(1, 14) == "ChochinLantern") then
-				partOffsets[d] = root.CFrame:ToObjectSpace(d.CFrame)
+	local pieces = {}  -- { part, group, rest (from the root, scale 1) }
+	for _, p in ipairs(model:GetChildren()) do
+		if p:IsA("BasePart") and p ~= root then
+			if forViewport and p:GetAttribute("WorldOnly") then
+				p:Destroy()
+			else
+				table.insert(pieces, { part = p, group = groupOf(p.Name), rest = root.CFrame:ToObjectSpace(p.CFrame) })
 			end
 		end
 	end
+	if S ~= 1 then model:ScaleTo(S) end
 
-	local rig = {
-		model = model,
-		root = root,
-		eyes = eyes,
-		mouthBar = mouthBar,
-		halo = halo,
-		lanterns = lanterns,
-		scale = S,
-	}
+	local rig = { model = model, root = root, kind = kind, scale = S, pieces = pieces, cf = CFrame.identity, glitchUntil = 0, talking = false }
 
-	function rig:pivot(cf)
-		root.CFrame = cf
-		for p, rel in pairs(partOffsets) do
-			if p.Parent then p.CFrame = cf * rel end
-		end
-	end
-
-	function rig:updateLanterns(t)
-		local cf = root.CFrame
-		for i, l in ipairs(lanterns) do
-			local ang = t * 1.4 + (i - 1) * math.pi
-			local lx = math.cos(ang) * 2.9 * S
-			local lz = math.sin(ang) * 1.35 * S - 0.3 * S
-			local ly = (-1.6 + math.sin(t * 2.4 + i) * 0.35) * S
-			l.model:PivotTo(cf * CFrame.new(lx, ly, lz) * CFrame.Angles(0, 0, math.rad(90)))
-		end
-	end
-
-	function rig:setSpeaking(speaking, t)
-		local pulse = speaking and (0.45 + 0.55 * math.abs(math.sin((t or os.clock()) * 14))) or 0.0
-		mouthBar.Size = Vector3.new(0.56 * S, (0.07 + pulse * 0.13) * S, 0.09 * S)
-		local ec = speaking and C_GLOW or C_CRIMSON
-		for _, e in ipairs(eyes) do e.Color = ec end
-		halo.Transparency = speaking and (0.28 + 0.18 * math.sin((t or os.clock()) * 10)) or 0.52
-	end
-
-	function rig:flashGlitch(dur)
-		halo.Color = C_IVORY
-		halo.Transparency = 0.05
-		for _, e in ipairs(eyes) do e.Color = C_IVORY end
-		task.delay(dur or 0.22, function()
-			if halo and halo.Parent then
-				halo.Color = C_CRIMSON
-				halo.Transparency = 0.42
+	if forViewport then
+		local parts, cfs = {}, {}
+		for i, e in ipairs(pieces) do e.part.Anchored = true; parts[i] = e.part end
+		local lamp = model:FindFirstChild("Lamp")
+		local function place(t)
+			local pose = POSE[kind](t, rig.talking, os.clock() < rig.glitchUntil)
+			for i, e in ipairs(pieces) do
+				local g = pose[e.group]
+				cfs[i] = rig.cf * scaled(g and g * e.rest or e.rest, S)
 			end
-			for _, e in ipairs(eyes) do
-				if e and e.Parent then e.Color = C_GLOW end
+			root.CFrame = rig.cf
+			if model.Parent then workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged) end
+			for i, p in ipairs(parts) do if p.CFrame ~= cfs[i] then p.CFrame = cfs[i] end end
+		end
+		function rig:pivot(cf) self.cf = cf end
+		function rig:updateLanterns() end
+		function rig:setSpeaking(speaking, t)
+			self.talking = speaking == true
+			if lamp then lamp.Color = self.talking and LAMP_ON or LAMP_OFF end
+			place(t or os.clock())
+		end
+		function rig:flashGlitch(dur) self.glitchUntil = os.clock() + (dur or 0.22) end
+		if opts.baseCFrame then rig.cf = opts.baseCFrame end
+		place(0)
+	else
+		local pose0 = POSE[kind](0, false, false)
+		for _, e in ipairs(pieces) do
+			local p = e.part
+			local g = pose0[e.group]
+			local c0 = scaled(g and g * e.rest or e.rest, S)
+			p.CFrame = root.CFrame * c0
+			p.Anchored, p.CanCollide, p.CanTouch, p.Massless = false, false, false, true
+			local target = opts.shootable == true and p:GetAttribute("Target") == true
+			p.CanQuery = target
+			if target then p:SetAttribute("OverseerTarget", "drone") end
+			local j = Instance.new("Motor6D")
+			j.Name = "DirectorJoint"
+			j.Part0, j.Part1, j.C0 = root, p, c0
+			j.Parent = p
+		end
+		model:SetAttribute("Director", kind)
+		model:SetAttribute("Speaking", false)
+		local glitches = 0
+		function rig:pivot(cf) self.cf = cf; root.CFrame = cf end
+		function rig:updateLanterns() end      -- the clients do this
+		function rig:setSpeaking(speaking)
+			speaking = speaking == true
+			if speaking ~= self.talking then
+				self.talking = speaking
+				model:SetAttribute("Speaking", speaking)
 			end
-		end)
+		end
+		function rig:flashGlitch(dur)
+			glitches += 1
+			model:SetAttribute("Glitch", glitches + math.clamp(dur or 0.22, 0.05, 0.9)) -- count . seconds
+		end
+		if opts.baseCFrame then rig:pivot(opts.baseCFrame) end
 	end
-
-	if opts.baseCFrame then
-		rig:pivot(opts.baseCFrame)
-		rig:updateLanterns(0)
-	end
-
 	return rig
 end
 
--- Second Narrator: "88.8 MHz — ORACLE KAGURA" (神託 · 神楽)
--- Ethereal Sanctuary Shrine Spirit: porcelain Kitsune mask with vermilion markings,
--- twin sculpted fox ears, sacred gold Yata mirror halo ring, and orbiting spirit magatama wisps.
-function M.buildOracle(opts)
-	opts = opts or {}
-	local S = opts.scale or 1
-	local forViewport = opts.forViewport == true
+function M.build(opts) return make("Signal", opts, { "BroadcasterPortrait", "BroadcasterDrone" }) end
+function M.buildOracle(opts) return make("Oracle", opts, { "OracleKaguraPortrait", "OracleKaguraLantern" }) end
 
-	local O_IVORY      = Color3.fromRGB(246, 242, 234)
-	local O_IVORY2     = Color3.fromRGB(224, 218, 208)
-	local O_GOLD       = Color3.fromRGB(238, 198, 108)
-	local O_GOLD_DARK  = Color3.fromRGB(168, 130, 58)
-	local O_CYAN       = Color3.fromRGB(84, 232, 248)
-	local O_CYAN_HI    = Color3.fromRGB(178, 254, 255)
-	local O_VERMILION  = Color3.fromRGB(218, 48, 44)
-	local O_ROBE       = Color3.fromRGB(24, 30, 38)
-	local O_SHADOW     = Color3.fromRGB(14, 18, 24)
-
-	local model = Instance.new("Model")
-	model.Name = forViewport and "OracleKaguraPortrait" or "OracleKaguraLantern"
-
-	local root = makePart(model, "Root", {
-		Size = Vector3.new(0.5, 0.5, 0.5) * S,
-		Transparency = 1,
-		CanQuery = false,
-		CFrame = CFrame.new(0, 0, 0),
-	})
-	model.PrimaryPart = root
-
-	-- Sacred Yata Mirror Halo Ring behind the mask (12 gold arcs + inner spirit sheen)
-	local haloGroup = {}
-	local ringRadius = 1.95 * S
-	for i = 1, 12 do
-		local ang = (i / 12) * math.pi * 2
-		local rx = math.cos(ang) * ringRadius
-		local ry = 1.62 * S + math.sin(ang) * ringRadius
-		local seg = makePart(model, "YataRing" .. i, {
-			Size = Vector3.new(0.24, 0.88, 0.14) * S,
-			Color = (i % 3 == 0) and O_CYAN or O_GOLD,
-			Material = (i % 3 == 0) and Enum.Material.SmoothPlastic or Enum.Material.Metal,
-			CFrame = CFrame.new(rx, ry, 0.42 * S) * CFrame.Angles(0, 0, ang),
-		})
-		table.insert(haloGroup, { part = seg, baseAng = ang })
-	end
-
-	local spiritDisc = makePart(model, "SpiritDisc", {
-		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.08 * S, 3.1 * S, 3.1 * S),
-		Color = O_CYAN,
-		Material = Enum.Material.SmoothPlastic,
-		Transparency = 0.78,
-		CFrame = CFrame.new(0, 1.62 * S, 0.52 * S) * CFrame.Angles(0, math.rad(90), 0),
-	})
-
-	-- Porcelain Kitsune Mask (refined upper dome + sleek tapered muzzle/chin)
-	makePart(model, "KitsuneHeadBack", {
-		Shape = Enum.PartType.Ball,
-		Size = Vector3.new(1.58, 1.72, 1.44) * S,
-		Color = O_ROBE,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 1.66 * S, -0.15 * S),
-	})
-	makePart(model, "MaskBrow", {
-		Size = Vector3.new(1.36, 0.92, 0.34) * S,
-		Color = O_IVORY,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 1.84 * S, -0.82 * S),
-	})
-	makePart(model, "MaskSnout", {
-		Size = Vector3.new(0.86, 0.56, 0.46) * S,
-		Color = O_IVORY,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 1.28 * S, -0.98 * S),
-	})
-	makeWedge(model, "MaskChin", {
-		Size = Vector3.new(0.54, 0.34, 0.44) * S,
-		Color = O_IVORY2,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 0.96 * S, -1.04 * S) * CFrame.Angles(math.rad(180), 0, 0),
-	})
-	for _, side in ipairs({ -1, 1 }) do
-		makeWedge(model, side < 0 and "FoxCheekL" or "FoxCheekR", {
-			Size = Vector3.new(0.28, 0.56, 0.38) * S,
-			Color = O_IVORY,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.62 * S, 1.46 * S, -0.90 * S) * CFrame.Angles(0, math.rad(side * 26), math.rad(side * -18)),
-		})
-		-- Traditional vermilion kitsune cheek-stripe markings
-		makePart(model, side < 0 and "CheekMarkL" or "CheekMarkR", {
-			Size = Vector3.new(0.32, 0.08, 0.06) * S,
-			Color = O_VERMILION,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.48 * S, 1.42 * S, -1.06 * S) * CFrame.Angles(0, math.rad(side * 20), math.rad(side * 16)),
-		})
-	end
-
-	-- Forehead Sacred Crest (vermilion + gold magatama)
-	makePart(model, "CrestVermilion", {
-		Size = Vector3.new(0.24, 0.34, 0.08) * S,
-		Color = O_VERMILION,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 2.08 * S, -1.00 * S) * CFrame.Angles(0, 0, math.rad(45)),
-	})
-	makePart(model, "CrestGem", {
-		Size = Vector3.new(0.12, 0.12, 0.10) * S,
-		Color = O_CYAN_HI,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 2.08 * S, -1.03 * S) * CFrame.Angles(0, 0, math.rad(45)),
-	})
-
-	-- Tall Sculpted Kitsune Ears (ivory exterior, vermilion inner, gold ear cuffs)
-	for _, side in ipairs({ -1, 1 }) do
-		local earCF = CFrame.new(side * 0.52 * S, 2.58 * S, -0.64 * S) * CFrame.Angles(math.rad(-10), math.rad(side * -10), math.rad(side * -14))
-		makeWedge(model, side < 0 and "FoxEarL" or "FoxEarR", {
-			Size = Vector3.new(0.34, 0.96, 0.40) * S,
-			Color = O_IVORY,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = earCF,
-		})
-		makeWedge(model, side < 0 and "FoxEarInL" or "FoxEarInR", {
-			Size = Vector3.new(0.18, 0.68, 0.14) * S,
-			Color = O_VERMILION,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = earCF * CFrame.new(0, -0.04 * S, -0.18 * S),
-		})
-		makePart(model, side < 0 and "EarCuffL" or "EarCuffR", {
-			Size = Vector3.new(0.40, 0.12, 0.44) * S,
-			Color = O_GOLD,
-			Material = Enum.Material.Metal,
-			CFrame = earCF * CFrame.new(0, -0.24 * S, 0),
-		})
-	end
-
-	-- Serene Luminous Eyes
-	local eyes = {}
-	for _, side in ipairs({ -1, 1 }) do
-		makePart(model, side < 0 and "EyeLinerL" or "EyeLinerR", {
-			Size = Vector3.new(0.44, 0.16, 0.08) * S,
-			Color = O_SHADOW,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.34 * S, 1.72 * S, -0.99 * S) * CFrame.Angles(0, 0, math.rad(side * 14)),
-		})
-		local eye = makePart(model, side < 0 and "OracleEyeL" or "OracleEyeR", {
-			Size = Vector3.new(0.32, 0.09, 0.09) * S,
-			Color = O_CYAN,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(side * 0.34 * S, 1.72 * S, -1.02 * S) * CFrame.Angles(0, 0, math.rad(side * 14)),
-		})
-		table.insert(eyes, eye)
-	end
-
-	-- Luminous Voice Ribbon beneath the Kitsune muzzle
-	local voiceBar = makePart(model, "VoiceWave", {
-		Size = Vector3.new(0.60, 0.07, 0.09) * S,
-		Color = O_CYAN,
-		Material = Enum.Material.SmoothPlastic,
-		CFrame = CFrame.new(0, 1.18 * S, -1.22 * S),
-	})
-
-	-- Miko Shrine Robe Shoulders & Gold Collar + White Shide Paper Streamers
-	makePart(model, "ShrineTorso", {
-		Size = Vector3.new(1.95, 1.95, 1.10) * S,
-		Color = O_IVORY,
-		Material = Enum.Material.Fabric,
-		CFrame = CFrame.new(0, -0.42 * S, -0.10 * S),
-	})
-	makePart(model, "ShrineCollar", {
-		Size = Vector3.new(1.48, 0.42, 1.24) * S,
-		Color = O_VERMILION,
-		Material = Enum.Material.Fabric,
-		CFrame = CFrame.new(0, 0.42 * S, -0.16 * S),
-	})
-	makePart(model, "GoldSash", {
-		Size = Vector3.new(2.05, 0.24, 1.18) * S,
-		Color = O_GOLD,
-		Material = Enum.Material.Metal,
-		CFrame = CFrame.new(0, -0.18 * S, -0.12 * S),
-	})
-	for i, sx in ipairs({ -0.62, 0, 0.62 }) do
-		makePart(model, "Shide" .. i, {
-			Size = Vector3.new(0.24, 0.78, 0.06) * S,
-			Color = O_IVORY,
-			Material = Enum.Material.SmoothPlastic,
-			CFrame = CFrame.new(sx * S, -0.68 * S, -0.74 * S) * CFrame.Angles(0, 0, math.rad((i - 2) * 14)),
-		})
-	end
-
-	-- Orbiting Spirit Wisps (rendered in BOTH viewport and 3D world!)
-	local wisps = {}
-	local wispCount = forViewport and 2 or 4
-	for i = 1, wispCount do
-		local w = makePart(model, "SpiritWisp" .. i, {
-			Shape = Enum.PartType.Ball,
-			Size = Vector3.new(0.32, 0.32, 0.32) * S,
-			Color = (i % 2 == 1) and O_CYAN_HI or O_GOLD,
-			Material = Enum.Material.SmoothPlastic,
-			Transparency = 0.08,
-			CFrame = CFrame.new(0, 1.5 * S, 0),
-		})
-		if not forViewport then
-			local pl = Instance.new("PointLight")
-			pl.Color = O_CYAN
-			pl.Brightness = 0.3
-			pl.Range = 20 * S
-			pl.Parent = w
-		end
-		table.insert(wisps, w)
-	end
-
-	if not forViewport then
-		local mainLight = Instance.new("PointLight")
-		mainLight.Name = "OracleLight"
-		mainLight.Color = O_CYAN
-		mainLight.Brightness = 0.5
-		mainLight.Range = 32 * S
-		mainLight.Parent = spiritDisc
-	end
-
-	local partOffsets = {}
-	for _, d in ipairs(model:GetDescendants()) do
-		if d:IsA("BasePart") and d ~= root and not d.Name:find("^SpiritWisp") and not d.Name:find("^YataRing") then
-			partOffsets[d] = root.CFrame:ToObjectSpace(d.CFrame)
+-- client side of the world model: call every frame ------------------------------
+-- returns an object with step(dt), or nil if it isn't a director
+function M.animator(model)
+	local kind = model:GetAttribute("Director")
+	local root = model:FindFirstChild("Root")
+	if not kind or not POSE[kind] or not root then return nil end
+	local S = model:GetScale()
+	local joints = {}
+	local function add(p)
+		local j = p:IsA("BasePart") and p:FindFirstChild("DirectorJoint")
+		if j then
+			local g0 = POSE[kind](0, false, false)[groupOf(p.Name)]
+			local un = CFrame.new(j.C0.Position / S) * j.C0.Rotation
+			table.insert(joints, { j = j, inv = j.C0:Inverse(), group = groupOf(p.Name), rest = g0 and g0:Inverse() * un or un })
 		end
 	end
-
-	local rig = {
-		model = model,
-		root = root,
-		eyes = eyes,
-		mouthBar = voiceBar,
-		halo = spiritDisc,
-		haloGroup = haloGroup,
-		wisps = wisps,
-		scale = S,
-	}
-
-	function rig:pivot(cf)
-		root.CFrame = cf
-		for p, rel in pairs(partOffsets) do
-			if p.Parent then p.CFrame = cf * rel end
+	for _, p in ipairs(model:GetChildren()) do add(p) end
+	local conn = model.ChildAdded:Connect(function(p) task.defer(add, p) end)
+	local lamp = model:FindFirstChild("Lamp")
+	local glitchUntil, blend, t = 0, 0, os.clock()
+	local gConn = model:GetAttributeChangedSignal("Glitch"):Connect(function()
+		glitchUntil = os.clock() + (tonumber(model:GetAttribute("Glitch")) or 0) % 1
+	end)
+	local goal, shown, wrote = root.CFrame, root.CFrame, nil
+	local A = {}
+	-- the server moves the root 20 times a second: glide between its positions
+	function A.glide(dt)
+		if not root.Parent then return end
+		local now = root.CFrame
+		if now ~= wrote then goal = now end
+		if (goal.Position - shown.Position).Magnitude > 25 then shown = goal end
+		shown = shown:Lerp(goal, 1 - math.exp(-dt * 9))
+		root.CFrame = shown
+		wrote = root.CFrame
+	end
+	function A.step(dt)
+		t += dt
+		local speaking = model:GetAttribute("Speaking") == true
+		blend += ((speaking and 1 or 0) - blend) * math.min(1, dt * 6)
+		local pose = POSE[kind](t, blend > 0.5, os.clock() < glitchUntil)
+		for _, e in ipairs(joints) do
+			local g = pose[e.group]
+			if g and e.j.Parent then e.j.Transform = e.inv * scaled(g * e.rest, S) end
 		end
-		self:updateLanterns(os.clock())
+		if lamp then lamp.Color = speaking and LAMP_ON or LAMP_OFF end
 	end
-
-	function rig:updateLanterns(t)
-		local cf = root.CFrame
-		local spin = (t or os.clock()) * 0.45
-		for _, h in ipairs(haloGroup) do
-			if h.part.Parent then
-				local ang = h.baseAng + spin
-				local rx = math.cos(ang) * ringRadius
-				local ry = 1.62 * S + math.sin(ang) * ringRadius
-				h.part.CFrame = cf * CFrame.new(rx, ry, 0.42 * S) * CFrame.Angles(0, 0, ang)
-			end
-		end
-		for i, w in ipairs(wisps) do
-			if w.Parent then
-				local ang = (t or os.clock()) * 1.6 + (i - 1) * (math.pi * 2 / #wisps)
-				local rad = (forViewport and 1.75 or 2.45) * S
-				local wx = math.cos(ang) * rad
-				local wz = math.sin(ang) * (forViewport and 0.65 or 1.4) * S - 0.25 * S
-				local wy = (1.55 + math.sin((t or os.clock()) * 2.2 + i) * 0.35) * S
-				w.CFrame = cf * CFrame.new(wx, wy, wz)
-			end
-		end
-	end
-
-	function rig:setSpeaking(speaking, t)
-		local now = t or os.clock()
-		local pulse = speaking and (0.4 + 0.6 * math.abs(math.sin(now * 10))) or 0.0
-		voiceBar.Size = Vector3.new((0.46 + pulse * 0.34) * S, (0.06 + pulse * 0.07) * S, 0.09 * S)
-		local ec = speaking and O_CYAN_HI or O_CYAN
-		for _, e in ipairs(eyes) do e.Color = ec end
-		spiritDisc.Transparency = speaking and (0.58 + 0.16 * math.sin(now * 6)) or 0.80
-	end
-
-	function rig:flashGlitch(dur)
-		spiritDisc.Color = O_GOLD
-		spiritDisc.Transparency = 0.22
-		for _, e in ipairs(eyes) do e.Color = O_GOLD end
-		task.delay(dur or 0.28, function()
-			if spiritDisc and spiritDisc.Parent then
-				spiritDisc.Color = O_CYAN
-				spiritDisc.Transparency = 0.76
-			end
-			for _, e in ipairs(eyes) do
-				if e and e.Parent then e.Color = O_CYAN end
-			end
-		end)
-	end
-
-	if opts.baseCFrame then
-		rig:pivot(opts.baseCFrame)
-		rig:updateLanterns(0)
-	end
-
-	return rig
+	function A.destroy() conn:Disconnect(); gConn:Disconnect() end
+	return A
 end
 
 return M

@@ -208,6 +208,7 @@ end
 
 -- Main loop --------------------------------------------------------------------------
 local function tick()
+	if workspace:GetAttribute("MatchMode") == "War" then return end
 	local now = os.clock()
 	local serverNow = workspace:GetServerTimeNow()
 	local maxI, minC, maxS, minLeft, count = 0, 1, 0, math.huge, 0
@@ -321,7 +322,7 @@ local function sample()
 end
 
 -- Outputs for ZombieRoundDirector ----------------------------------------------------------
-local function adaptive() return mode == "Adaptive" and squad.count > 0 end
+local function adaptive() return mode == "Adaptive" and squad.count > 0 and workspace:GetAttribute("MatchMode") ~= "War" end
 
 -- how many roamers to keep around the survivors
 function D.ambientTarget(base, cap)
@@ -378,7 +379,7 @@ function D.start(enemiesFolder)
 	end
 	workspace:SetAttribute("DirectorMode", mode)
 	workspace:SetAttribute("DirectorPhase", phase)
-	DDA.start(function() return mode == "Adaptive" end)
+	DDA.start(function() return mode == "Adaptive" and workspace:GetAttribute("MatchMode") ~= "War" end)
 	if RunService:IsStudio() then
 		workspace:GetAttributeChangedSignal("QA_DirectorMode"):Connect(function()
 			local m = workspace:GetAttribute("QA_DirectorMode")
@@ -461,3 +462,5 @@ function D.start(enemiesFolder)
 end
 
 return D
+
+-- (war 1) Dec 25 2026

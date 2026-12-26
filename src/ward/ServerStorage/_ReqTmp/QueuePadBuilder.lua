@@ -265,7 +265,7 @@ local function buildConvoy(folder, spec)
 		l.Parent = bg
 	end
 	boardText("JGSDF 34TH  \u{00B7}  EVAC CONVOY", 0.08, 0.16, Enum.FontWeight.Medium, Color3.fromRGB(232, 224, 200))
-	boardText("SHIMOKAWA WARD", 0.27, 0.34, Enum.FontWeight.Bold, Color3.fromRGB(240, 232, 210))
+	boardText("YOMIKAWA WARD", 0.27, 0.34, Enum.FontWeight.Bold, Color3.fromRGB(240, 232, 210))
 	boardText("SQUADS OF FOUR  \u{00B7}  BOARD AT THE REAR", 0.66, 0.15, Enum.FontWeight.Regular, Color3.fromRGB(214, 176, 54))
 	boardText("ARMED PERSONNEL ONLY", 0.82, 0.12, Enum.FontWeight.Regular, Color3.fromRGB(200, 90, 70))
 
@@ -439,7 +439,7 @@ function Builder.BuildDropConvoy()
 	p = Vector3.new(p.X, ground(p.X, p.Z, { spawn }), p.Z)
 	local m = Instance.new("Model")
 	m.Name = "DropConvoy"
-	m:SetAttribute("Drive", 64) -- (Shimokawa Ward: stops short of the supply crate at the next crossroads)
+	m:SetAttribute("Drive", 64) -- (Yomikawa Ward: stops short of the supply crate at the next crossroads)
 	local v = humvee(m, "Transport", CFrame.lookAt(p, p + look))
 	m.PrimaryPart = v.PrimaryPart
 	m.Parent = workspace

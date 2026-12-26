@@ -1,102 +1,51 @@
-
-local Players           = game:GetService("Players")
+--!nocheck
+-- ParrySparksEffect (LocalScript, StarterCharacterScripts, all places: keep identical) - rebuilt Dec 23 2026
+-- What a parry looks like where it happens. With a blade or a bar in the hand steel meets it: sparks. With bare hands
+-- there are none: cloth, dust and two bodies jarred apart. (It used to be 62 sparks and a lamp whatever you held.)
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService      = game:GetService("TweenService")
-local Debris            = game:GetService("Debris")
 
-local player    = Players.LocalPlayer
+local player = Players.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
-local humanoid  = character:WaitForChild("Humanoid", 10)
+local HG = ReplicatedStorage:WaitForChild("HorrorGame", 10)
+local parrySuccess = HG:WaitForChild("Remotes", 10):WaitForChild("ParrySuccess", 10)
+local ImpactFx = require(HG:WaitForChild("Modules"):WaitForChild("ImpactFx"))
 
-local remotes      = ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForChild("Remotes", 10)
-local parrySuccess = remotes:WaitForChild("ParrySuccess", 10)
-
-local function getSpawnPart()
-    return character:FindFirstChild("Right Arm")
-        or character:FindFirstChild("RightHand")
-        or character:WaitForChild("HumanoidRootPart", 10)
-end
-
-local function spawnSparks()
-    local anchor = getSpawnPart()
-    if not anchor then return end
-
-    local origin = Instance.new("Part")
-    origin.Name        = "ParrySparkOrigin"
-    origin.Size        = Vector3.new(0.1, 0.1, 0.1)
-    origin.Anchored    = true
-    origin.CanCollide  = false
-    origin.Transparency = 1
-    origin.CFrame = anchor.CFrame * CFrame.new(0, 0, -0.6)
-    origin.Parent  = workspace
-
-    local light = Instance.new("PointLight")
-    light.Brightness = 5
-    light.Range      = 7
-    light.Color      = Color3.fromRGB(255, 200, 80)
-    light.Parent     = origin
-
-    local sparks = Instance.new("ParticleEmitter")
-    sparks.Name            = "ParrySparks"
-    sparks.Texture         = "rbxassetid://6101261905"
-    sparks.Color           = ColorSequence.new({
-        ColorSequenceKeypoint.new(0,   Color3.fromRGB(255, 255, 200)),
-        ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 160, 30)),
-        ColorSequenceKeypoint.new(1,   Color3.fromRGB(255, 60,  0)),
-    })
-    sparks.LightEmission   = 1
-    sparks.LightInfluence  = 0
-    sparks.Size            = NumberSequence.new({
-        NumberSequenceKeypoint.new(0,   0.22),
-        NumberSequenceKeypoint.new(0.3, 0.10),
-        NumberSequenceKeypoint.new(1,   0),
-    })
-    sparks.Transparency    = NumberSequence.new({
-        NumberSequenceKeypoint.new(0,   0),
-        NumberSequenceKeypoint.new(0.8, 0.4),
-        NumberSequenceKeypoint.new(1,   1),
-    })
-    sparks.Speed           = NumberRange.new(6, 18)
-    sparks.SpreadAngle     = Vector2.new(90, 90)
-    sparks.RotSpeed        = NumberRange.new(-180, 180)
-    sparks.Rotation        = NumberRange.new(0, 360)
-    sparks.Lifetime        = NumberRange.new(0.25, 0.55)
-    sparks.Rate            = 0
-    sparks.Parent          = origin
-
-    local debris2 = Instance.new("ParticleEmitter")
-    debris2.Name            = "ParryDebris"
-    debris2.Texture         = "rbxassetid://6101261905"
-    debris2.Color           = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 120, 0)),
-    })
-    debris2.LightEmission   = 1
-    debris2.LightInfluence  = 0
-    debris2.Size            = NumberSequence.new({
-        NumberSequenceKeypoint.new(0,   0.08),
-        NumberSequenceKeypoint.new(1,   0),
-    })
-    debris2.Transparency    = NumberSequence.new({
-        NumberSequenceKeypoint.new(0,   0),
-        NumberSequenceKeypoint.new(1,   1),
-    })
-    debris2.Speed           = NumberRange.new(10, 28)
-    debris2.SpreadAngle     = Vector2.new(180, 180)
-    debris2.Lifetime        = NumberRange.new(0.15, 0.40)
-    debris2.Rate            = 0
-    debris2.Parent          = origin
-
-    sparks:Emit(40)
-    debris2:Emit(22)
-
-    local tweenInfo = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-    local tween = TweenService:Create(light, tweenInfo, {Brightness = 0, Range = 0})
-    tween:Play()
-
-    Debris:AddItem(origin, 1.2)
+local function nearest(pos)
+	local best, bd = nil, 9
+	local f = workspace:FindFirstChild("Enemies")
+	for _, m in ipairs(f and f:GetChildren() or {}) do
+		local r, h = m:FindFirstChild("HumanoidRootPart"), m:FindFirstChildOfClass("Humanoid")
+		if r and h and h.Health > 0 then
+			local d = (r.Position - pos).Magnitude
+			if d < bd then best, bd = m, d end
+		end
+	end
+	return best
 end
 
 parrySuccess.OnClientEvent:Connect(function()
-    spawnSparks()
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local foe = nearest(root.Position)
+	local fr = foe and foe:FindFirstChild("HumanoidRootPart")
+	local dir = fr and (fr.Position - root.Position) or root.CFrame.LookVector
+	dir = Vector3.new(dir.X, 0, dir.Z)
+	dir = dir.Magnitude > 0.1 and dir.Unit or root.CFrame.LookVector
+	local hand = character:FindFirstChild("LeftLowerArm") or character:FindFirstChild("Left Arm") or root
+	local at = hand.Position + dir * 0.7
+	local steel = character:FindFirstChild("MeleeWeapon") ~= nil
+	if steel then
+		ImpactFx.world(at, (-dir + Vector3.yAxis).Unit, nil, 1.6, { surface = "metal", noHole = true, silent = true })
+	else
+		ImpactFx.world(at, (-dir + Vector3.yAxis * 0.6).Unit, nil, 1.4, { surface = "cloth", noHole = true, silent = true })
+	end
+	-- it is thrown off its line; so are you, a little
+	if foe and _G.TLN_PredictHit then
+		local arm = foe:FindFirstChild("Right Arm") or foe:FindFirstChild("RightLowerArm") or fr
+		_G.TLN_PredictHit(arm, arm.Position - dir * 0.4 - Vector3.new(0, 0.6, 0), (dir + Vector3.yAxis * 0.5).Unit, 1.7)
+	end
+	if _G.BodyDip then _G.BodyDip(2.2) end
+	if _G.TriggerCameraShake then _G.TriggerCameraShake(0.38, 0.16) end
+	if _G.AddCameraRecoil then _G.AddCameraRecoil(math.rad(1.2), math.rad(1.4)) end
 end)

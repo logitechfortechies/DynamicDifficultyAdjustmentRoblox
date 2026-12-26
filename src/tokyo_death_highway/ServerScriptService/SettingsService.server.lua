@@ -22,6 +22,8 @@ local SCHEMA = {
 	Sensitivity     = { "number", 0.25, 2.0 },
 	InvertY         = { "boolean" },
 	CameraShake     = { "boolean" },
+	AimFirst        = { "boolean" },
+	HitNumbers      = { "boolean" },
 	Brightness      = { "number", -50, 50 },
 	ViewDistance    = { "number", 300, 1200 },
 	PerformanceMode = { "boolean" },
@@ -34,6 +36,7 @@ local SCHEMA = {
 	FoliageDetail   = { "boolean" },
 	LowMaterials    = { "boolean" },
 	ShowFPS         = { "boolean" },
+	ShowSpells      = { "boolean" },
 	LandmarkPins    = { "boolean" },
 	AvatarRigMode   = { "number", 0, 2 }, -- 0 = Auto (R15 + R6 fallback), 1 = R15, 2 = R6 Classic
 }
@@ -86,3 +89,7 @@ end
 
 Players.PlayerRemoving:Connect(function(p) lastSave[p] = nil end)
 print("[SettingsService] Active (RE Unified + Performance Suite).")
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (aim 1) Dec 25 2026

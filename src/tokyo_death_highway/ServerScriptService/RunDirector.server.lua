@@ -27,7 +27,7 @@ local function now() return workspace:GetServerTimeNow() end
 local function radio(p, text, kind) gameHint:FireClient(p, text, kind or "info") end
 
 local BRIEF_ROOKIE = {
-	{ 1.5, "CAPT. ARAI (radio): \"Noobian, you're in Shimokawa. Keep it quiet - every shot carries.\"" },
+	{ 1.5, "CAPT. ARAI (radio): \"Noobian, you're in Yomikawa. Keep it quiet - every shot carries.\"" },
 	{ 9, "CAPT. ARAI: \"Search the cases and crates. Ammo, herbs, grenades - take what you can carry.\"" },
 	{ 17, "CAPT. ARAI: \"No ride out without a FLARE GUN for Kestrel 2 or a FIELD RADIO for the convoy. Our posts had both.\"" },
 	{ 26, "CAPT. ARAI: \"Aim for the head. Kick the staggered ones. [G] throws a grenade - and anything near it comes down.\"" },

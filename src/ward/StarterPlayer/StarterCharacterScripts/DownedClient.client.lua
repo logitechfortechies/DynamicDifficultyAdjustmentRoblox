@@ -176,6 +176,7 @@ end)
 
 RunService.RenderStepped:Connect(function()
 	if not gui.Enabled then return end
+	if character:GetAttribute("Downed") ~= true then setDowned(false) return end
 	scale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.55, 1.35)
 	local at = character:GetAttribute("BleedOutAt")
 	if at then
@@ -184,3 +185,5 @@ RunService.RenderStepped:Connect(function()
 		timer.Text = ("BLEEDING OUT   %d:%02d"):format(math.floor(left / 60), math.floor(left % 60))
 	end
 end)
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings

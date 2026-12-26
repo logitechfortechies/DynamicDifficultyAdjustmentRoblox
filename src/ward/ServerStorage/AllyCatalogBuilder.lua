@@ -156,7 +156,7 @@ M.R6_KITS = {
 		waist = "77574063841123",-- 日本の警察官用ベルト Japanese Police Duty Belt
 	},
 	Catalog_Firefighter = {
-		label = "Shimokawa Fire Brigade (Lt. Hara)",
+		label = "Yomikawa Fire Brigade (Lt. Hara)",
 		skin = SKIN_TAN,
 		face = 8560971,          -- Determined grit
 		shirt = 11817417712,     -- BCoFD Firefighter Turnout Coat
@@ -177,7 +177,7 @@ M.R6_KITS = {
 		waist = "14555107378",   -- Construction Worker Tool Belt MK2
 	},
 	Catalog_Doctor = {
-		label = "Shimokawa Clinic Doctor (Dr. Ishida / Dr. Mori)",
+		label = "Yomikawa Clinic Doctor (Dr. Ishida / Dr. Mori)",
 		skin = SKIN_LIGHT,
 		face = 20418658,         -- Serious concerned clinician
 		shirt = 18310774732,     -- Doctor Lab Coat Shirt +

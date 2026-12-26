@@ -24,54 +24,10 @@ Players.PlayerRemoving:Connect(function(p) spawnedOnce[p] = nil end)
 
 local RESPAWN_TIME = 5
 
+-- (ragdoll 1) Dec 26 2026: how a body goes limp is in ServerStorage.Ragdoll, the same for every place
+local Ragdoll = require(game:GetService("ServerStorage"):WaitForChild("Ragdoll"))
 local function applyRagdoll(character)
-    local humanoid = character:FindFirstChildOfClass("Humanoid")
-    local root     = character:FindFirstChild("HumanoidRootPart")
-    if not humanoid or not root then return end
-
-    root.CanCollide = false
-    root.AssemblyLinearVelocity  = Vector3.zero
-    root.AssemblyAngularVelocity = Vector3.zero
-
-    -- The Humanoid only keeps the root collidable while alive; once it dies the
-    -- limbs are all non-collidable, so the corpse would sink through the map.
-    -- Give the limbs real collision so the ragdoll rests on the ground.
-    for _, p in ipairs(character:GetDescendants()) do
-        if p:IsA("BasePart") and p ~= root then
-            p.CanCollide = true
-        end
-    end
-    for _, motor in ipairs(character:GetDescendants()) do
-        if motor:IsA("Motor6D") and motor.Part0 and motor.Part1 then
-            local a0 = Instance.new("Attachment")
-            local a1 = Instance.new("Attachment")
-            a0.CFrame = motor.C0
-            a1.CFrame = motor.C1
-            a0.Parent = motor.Part0
-            a1.Parent = motor.Part1
-
-            local bsc = Instance.new("BallSocketConstraint")
-            bsc.Attachment0 = a0
-            bsc.Attachment1 = a1
-            bsc.LimitsEnabled = true
-            bsc.UpperAngle = 40
-            bsc.Parent = motor.Parent
-            motor.Enabled = false
-        elseif motor:IsA("AnimationConstraint") and motor.Attachment0 and motor.Attachment1 then
-            local bsc = Instance.new("BallSocketConstraint")
-            bsc.Attachment0 = motor.Attachment0
-            bsc.Attachment1 = motor.Attachment1
-            bsc.LimitsEnabled = true
-            bsc.UpperAngle = 40
-            bsc.Parent = motor.Parent
-            motor.Enabled = false
-        end
-    end
-
-    -- Small upward settle so the now-collidable limbs don't clip into the
-    -- floor they died on.
-    root.AssemblyLinearVelocity = Vector3.new(0, 2, 0)
-
+    if not Ragdoll.on(character) then return end
     task.delay(3, function()
         if not character or not character.Parent then return end
         for _, p in ipairs(character:GetDescendants()) do
@@ -86,6 +42,7 @@ local function onCharacterAdded(character, player)
     local humanoid = character:WaitForChild("Humanoid")
 
     humanoid.BreakJointsOnDeath = false
+    Ragdoll.living(character) -- walks through the dead
     humanoid.RequiresNeck = false
 
     local died = false

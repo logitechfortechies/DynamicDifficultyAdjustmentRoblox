@@ -642,6 +642,15 @@ function S.cardImage(id)
 	return S.CARD_IMAGES[id]
 end
 
+-- seconds from the key press to the moment the talisman leaves the hand (client pose, server effect)
+function S.castHold(id)
+	local sp = S.SPELLS[id]
+	if not sp or sp.ultimate then return 0 end
+	return S.isMythicCard(id) and 0.4 or 0.22
+end
+
+require(script.Parent:WaitForChild("SkinSet")).spells(S) -- folklore ranks on the spell cards
+
 function S.isMythicCard(id)
 	local sp = S.SPELLS[id]
 	if not sp then return false end
@@ -649,3 +658,5 @@ function S.isMythicCard(id)
 end
 
 return S
+
+-- (real weapons 3) Dec 24 2026

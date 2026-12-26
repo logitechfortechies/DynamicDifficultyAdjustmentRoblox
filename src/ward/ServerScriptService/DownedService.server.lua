@@ -177,7 +177,7 @@ local function onCharacterAdded(player, char)
 			hum.Health = 1 -- already down: stay down until revive or bleed-out
 			return
 		end
-		if player:GetAttribute("InGame") == true and (anyoneStanding(player, char) or allyCanRescue(char) or soloDebug()) then
+		if player:GetAttribute("InGame") == true and player:GetAttribute("Mode") ~= "War" and (anyoneStanding(player, char) or allyCanRescue(char) or soloDebug()) then
 			goDown(player, char, hum)
 		else
 			allowDeath(player, char)
@@ -227,4 +227,7 @@ _G.TLN_AdminRevive = function(p)
 	return true, p.Name .. (wasDown and " revived & healed to full" or " healed to full")
 end
 
+_G.TLN_LetDie = allowDeath -- (RespawnService: the Respawn button in the menu)
 print("[DownedService] Active.")
+
+-- (war 1) Dec 25 2026

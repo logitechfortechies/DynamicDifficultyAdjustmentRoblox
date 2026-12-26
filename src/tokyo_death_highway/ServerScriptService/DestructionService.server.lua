@@ -448,8 +448,10 @@ local function explode(pos, opts)
 	local kind = opts.kind or "grenade"
 	local attacker = opts.player
 	if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") then attacker = nil end
-	if not opts.silent then fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind }) end -- spells bring their own look (SpellFxKit.serverBlast)
+	if not opts.silent then fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind, n = opts.normal }) end -- spells bring their own look (SpellFxKit.serverBlast)
 	noise(pos, opts.noise or radius * 9)
+	if _G.TLN_RoadBlast then task.spawn(_G.TLN_RoadBlast, pos, radius, opts.building or opts.damage or 0) end
+	if _G.TLN_BlastVehicles and _G.TLN_BlastSkip ~= true then task.spawn(_G.TLN_BlastVehicles, pos, radius, opts.damage or 0, attacker, _G.TLN_BlastSkip) end
 	-- anomalies
 	local f = workspace:FindFirstChild("Enemies")
 	if f and (opts.damage or 0) > 0 then
@@ -589,6 +591,51 @@ local function grenadePart()
 	p.CustomPhysicalProperties = PhysicalProperties.new(2.5, 0.6, 0.25, 1, 1)
 	return p
 end
+-- GP-34 (Dec 25 2026): the AK-12 in the hands with the launcher under it. Straight, fast, goes off on the first thing it hits.
+local Attach = require(Modules:WaitForChild("WeaponAttachments"))
+local RunS = game:GetService("RunService")
+local function launcherOf(player, ch)
+	local up
+	for _, m in ipairs(ch:GetChildren()) do if m:GetAttribute("_TLNServerWeapon") and m:GetAttribute("WeaponId") == "AK12" and m:GetAttribute("Hidden") ~= true then up = m break end end
+	if not up then return nil end
+	local part, lv = Attach.fitted(Attach.setFor(player, "AK12"), "grip")
+	if part ~= "GPL" then return nil end
+	return Attach.PARTS.GPL.blast[lv] or 13
+end
+local function launch(player, ch, root, dir, radius)
+	local g = grenadePart()
+	g.Anchored, g.CanCollide = true, false
+	local pos = root.Position + Vector3.new(0, 1.7, 0) + dir * 3
+	local wall = RaycastParams.new()
+	wall.FilterType = Enum.RaycastFilterType.Exclude
+	local skip = { ch, grenades }
+	wall.FilterDescendantsInstances = skip
+	local vel, t0, conn = dir * 170 + Vector3.new(0, 6, 0), os.clock(), nil
+	g.CFrame = CFrame.lookAt(pos, pos + dir)
+	g.Parent = grenades
+	local function land(at)
+		conn:Disconnect()
+		g:Destroy()
+		explode(at, { radius = radius, damage = 190, building = 340, kind = "grenade", player = player, hurtPlayers = 35 })
+	end
+	local first = workspace:Raycast(root.Position + Vector3.new(0, 1.7, 0), dir * 3, wall)
+	conn = RunS.Heartbeat:Connect(function(dt)
+		if first then land(first.Position + first.Normal * 0.5) return end
+		dt = math.min(dt, 0.1)
+		vel -= Vector3.new(0, 38 * dt, 0)
+		local step, hit = vel * dt, nil
+		for _ = 1, 6 do
+			hit = workspace:Raycast(pos, step, wall)
+			if not hit or hit.Instance.CanCollide or hit.Instance:FindFirstAncestorOfClass("Model") and hit.Instance:FindFirstAncestorOfClass("Model"):FindFirstChildOfClass("Humanoid") then break end
+			table.insert(skip, hit.Instance)
+			wall.FilterDescendantsInstances = skip
+		end
+		if hit then land(hit.Position + hit.Normal * 0.5) return end
+		pos += step
+		g.CFrame = CFrame.lookAt(pos, pos + vel)
+		if os.clock() - t0 > 4 then land(pos) end
+	end)
+end
 throwRemote.OnServerEvent:Connect(function(player, dir)
 	if typeof(dir) ~= "Vector3" or dir.Magnitude < 0.1 or dir.Magnitude ~= dir.Magnitude then return end
 	dir = dir.Unit
@@ -604,6 +651,8 @@ throwRemote.OnServerEvent:Connect(function(player, dir)
 	local ic = hooks:FindFirstChild("InventoryChanged")
 	if ic then ic:Fire(player) end
 	player:SetAttribute("Grenades", ServerInventory.GetTotalQuantity(player, "Grenade"))
+	local gl = launcherOf(player, ch)
+	if gl then launch(player, ch, root, dir, gl) return end
 	local g = grenadePart()
 	local start = root.Position + Vector3.new(0, 2.2, 0) + Vector3.new(dir.X, 0, dir.Z).Unit * 1.8
 	g.CFrame = CFrame.new(start) * CFrame.Angles(math.random() * 6, math.random() * 6, 0)
@@ -679,3 +728,11 @@ end
 local n = 0
 for _ in pairs(B) do n += 1 end
 print("[DestructionService] " .. n .. " destructible buildings")
+
+-- (rifles 1) Dec 25 2026
+
+-- (crew 1) Dec 26 2026
+
+-- (tanks 1) Dec 26 2026
+
+-- (wreck 1) Dec 26 2026

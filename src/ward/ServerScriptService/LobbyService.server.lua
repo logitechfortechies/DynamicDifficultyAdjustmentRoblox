@@ -41,7 +41,7 @@ local lastRequest = {}
 
 local function setMode(player, mode)
 	player:SetAttribute("Mode", mode)
-	player:SetAttribute("InGame", mode == "Survival")
+	player:SetAttribute("InGame", mode == "Survival" or mode == "War")
 end
 
 local function hint(player, text, kind)
@@ -111,10 +111,13 @@ if ROLE == "Match" then
 		if modeLocked then return end
 		modeLocked = true
 		local m = data and data.mode
+		local public = game.PrivateServerId == "" and not RunService:IsStudio()
+		if public and PlaceConfig.MODES.War and PlaceConfig.MODES.War.enabled then m = "War" end -- (ops 1) whoever drops in here joins the war
 		if type(m) == "string" and PlaceConfig.MODES[m] and PlaceConfig.MODES[m].placeId == game.PlaceId
-			and PlaceConfig.MODES[m].private and game.PrivateServerId ~= "" then
+			and (public and m == "War" or PlaceConfig.MODES[m].private and game.PrivateServerId ~= "") then
 			workspace:SetAttribute(PlaceConfig.MODE_ATTRIBUTE, m)
 			MATCH_MODE = m
+			if m == "War" and type(data.battle) == "string" then workspace:SetAttribute("War_Pick", data.battle) end
 			print("[LobbyService] Server mode: " .. m)
 		end
 		if MATCH_MODE == "Campaign" then
@@ -204,7 +207,7 @@ if ROLE == "Match" then
 		if not drop then return end
 		-- In Campaign mode the squad arrives via Kestrel 2 assault helicopter (HeliDeployClient),
 		-- so remove the ground drop-off Humvee so both vehicles never overlap.
-		if MATCH_MODE == "Campaign" then
+		if MATCH_MODE == "Campaign" or MATCH_MODE == "War" then
 			drop:Destroy()
 			return
 		end
@@ -261,7 +264,7 @@ if ROLE == "Match" then
 		local how = (data and data.from == "Lobby") and "convoy" or (player.FollowUserId ~= 0 and "joined a friend" or "direct")
 		player:SetAttribute("ArrivedBy", how)
 		dropOff(player)
-		setMode(player, "Survival")
+		setMode(player, MATCH_MODE == "War" and "War" or "Survival")
 		player.CharacterAdded:Connect(function(char) onCharacterAdded(player, char) end)
 		if player.Character then onCharacterAdded(player, player.Character) end
 		print(("[LobbyService] %s arrived for %s (%s, %d in the ward)"):format(player.Name, tostring(MATCH_MODE), how, #Players:GetPlayers()))
@@ -281,6 +284,14 @@ if ROLE == "Match" then
 		local now = os.clock()
 		if now - (lastRequest[player] or 0) < REQUEST_COOLDOWN then return end
 		lastRequest[player] = now
+		if action == "leave_run" then -- the menu's way home (LeaveRun): what they carry is lost, like closing the game
+			local mode = player:GetAttribute("Mode")
+			if (mode ~= "Survival" and mode ~= "War") or player:GetAttribute("Boarded") == true or leaving[player] then return end
+			player:SetAttribute("LastExit", "leave")
+			print(("[LobbyService] %s goes back to the lobby"):format(player.Name))
+			task.spawn(sendToLobby, player, "leave")
+			return
+		end
 		if action ~= "return_lobby" or player:GetAttribute("Mode") ~= "Survival" then return end
 		-- alive players leave the ward by extracting
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -292,6 +303,7 @@ if ROLE == "Match" then
 	-- extraction (ExtractionService): save the gear, then go home
 	hooks:WaitForChild("ReturnToLobby").OnInvoke = function(player, reason)
 		if not player or not player.Parent or player:GetAttribute("Mode") ~= "Survival" then return false end
+		if _G.TLN_BeforeExtract then pcall(_G.TLN_BeforeExtract, player) end -- loans go back before the bag is saved
 		setMode(player, "Extracted") -- InventoryService saves what they carry on this change
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if hum and hum.Health > 0 then hum.Health = hum.MaxHealth end
@@ -341,3 +353,9 @@ task.spawn(function()
 end)
 
 print(("[LobbyService] Active (%s place)."):format(ROLE))
+
+-- (store 1) Dec 24 2026: new passes, emblems
+
+-- (war 1) Dec 25 2026
+
+-- (leave 1) Dec 26 2026

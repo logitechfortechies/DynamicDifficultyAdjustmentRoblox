@@ -86,7 +86,7 @@ function NavHelper.snapToGround(pos, extraExclude, upCast, downCast)
 	local down = downCast or 24
 	local origin = pos + Vector3.new(0, up, 0)
 	local hit = workspace:Raycast(origin, Vector3.new(0, -(up + down), 0), params)
-	if hit and hit.Instance and hit.Instance.Transparency < 0.95 then
+	if hit and hit.Instance and (hit.Instance.Transparency < 0.95 or hit.Instance.Name == "Collider") then
 		return hit.Position
 	end
 	return nil
@@ -170,6 +170,52 @@ end
 local MAX_ACTIVE_COMPUTES = 6
 local _activeComputes = 0
 
+local flights -- every stair: the points of its two flights, from the foot to the top
+local function linkStairs()
+	if flights then return end
+	flights = {}
+	if not game:GetService("RunService"):IsServer() then return end
+	local wd = workspace:FindFirstChild("WardDistricts")
+	local town = wd and wd:FindFirstChild("Town")
+	if not town then return end
+	local f = Instance.new("Folder")
+	f.Name, f.Parent = "NavLinks", workspace
+	for _, m in ipairs(town:GetDescendants()) do
+		if m:IsA("Model") and m.Name:sub(1, 8) == "TK_Stair" then
+			local cf, pts = m:GetPivot(), {}
+			for k, v in ipairs({ Vector3.new(3, 0.3, -7), Vector3.new(3, 0.4, -5), Vector3.new(3, 6.6, 3.6), Vector3.new(-3, 6.9, 3.6), Vector3.new(-3, 13.2, -5), Vector3.new(-3, 13.2, -7) }) do pts[k] = cf * v end
+			local p = Instance.new("Part")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size, p.CFrame, p.Parent = true, false, false, true, 1, Vector3.one, cf, f -- (with CanTouch off the link is dead)
+			local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+			a.Parent, b.Parent = p, p
+			a.WorldPosition, b.WorldPosition = cf * Vector3.new(3, 0.2, -7.5), cf * Vector3.new(-3, 13.2, -7.5)
+			local l = Instance.new("PathfindingLink")
+			l.Attachment0, l.Attachment1, l.IsBidirectional, l.Label = a, b, true, "Stairs"
+			l.Parent = f
+			flights[#flights + 1] = pts
+			m.Destroying:Once(function() p:Destroy() l:Destroy() end)
+		end
+	end
+end
+local function overStairs(list)
+	local out
+	for i, w in ipairs(list) do
+		local pts, up
+		if w.Label == "Stairs" then -- (the point where the link comes out carries its name)
+			local best = 9
+			for _, q in ipairs(flights or {}) do
+				local a, b = (w.Position - q[1]).Magnitude, (w.Position - q[6]).Magnitude
+				if a < best then best, pts, up = a, q, false end
+				if b < best then best, pts, up = b, q, true end
+			end
+		end
+		if pts then
+			out = out or table.move(list, 1, i - 1, 1, {})
+			for k = 1, 6 do out[#out + 1] = PathWaypoint.new(pts[up and k or 7 - k], Enum.PathWaypointAction.Walk) end
+		elseif out then out[#out + 1] = w end
+	end
+	return out or list
+end
 function NavHelper.isBusy()
 	return _activeComputes >= MAX_ACTIVE_COMPUTES
 end
@@ -180,6 +226,7 @@ function NavHelper.computeAsync(fromPos, toPos, opts, callback)
 	end
 	_activeComputes += 1
 	opts = opts or {}
+	linkStairs()
 
 	task.spawn(function()
 		local wps, usedDest, status = nil, toPos, Enum.PathStatus.NoPath
@@ -195,7 +242,7 @@ function NavHelper.computeAsync(fromPos, toPos, opts, callback)
 			local function tryGoal(src, dst)
 				local ok = pcall(function() path:ComputeAsync(src, dst) end)
 				if ok and (path.Status == Enum.PathStatus.Success or (opts.allowPartial and path.Status == Enum.PathStatus.ClosestNoPath)) then
-					local list = path:GetWaypoints()
+					local list = overStairs(path:GetWaypoints())
 					if list and #list >= 2 then
 						return list, dst, path.Status
 					end
@@ -242,3 +289,6 @@ function NavHelper.computeAsync(fromPos, toPos, opts, callback)
 end
 
 return NavHelper
+-- (solid 1) Dec 25 2026
+
+-- (stairs 1) Dec 25 2026

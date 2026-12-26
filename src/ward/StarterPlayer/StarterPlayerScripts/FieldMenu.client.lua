@@ -7,7 +7,7 @@ local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("Horr
 --   SETTINGS  the same settings as the title screen
 --   FILES     notes, logs and letters found in the ward (WardFiles keeps the
 --             collection; [Enter] or clicking a selected file opens the reader).
---   MAP       Shimokawa Ward from above (baked into Modules.MapData by the map
+--   MAP       Yomikawa Ward from above (baked into Modules.MapData by the map
 --             bake): you, your squad, extraction points, supply caches, dropped
 --             bags and the current objective.  [M] opens it.
 --   CRAFTING  recipe tree + crafting list with on-hand counts. The inventory's
@@ -36,12 +36,13 @@ local craftRemote  = HG:WaitForChild("Remotes"):WaitForChild("CraftItem")
 local MK           = require(Modules:WaitForChild("MenuKit"))
 local FieldItems   = require(Modules:WaitForChild("FieldItems"))
 local FieldCraft   = require(Modules:WaitForChild("FieldCraft"))
+local FieldArmory  = require(Modules:WaitForChild("FieldArmory"))
 -- the map is of the ward: there is nothing on it for you while you are in the Sanctuary
 local IS_LOBBY     = require(Modules:WaitForChild("PlaceConfig")).isLobby()
 local IS_ROAD      = not IS_LOBBY and require(Modules.PlaceConfig).matchMode() == "Endless" -- Tokyo Death Highway: the MAP page is the road
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
+local GOTHAM = "rbxasset://fonts/families/RobotoCondensed.json"
 local function oswald(w) return Font.new(OSWALD, w or Enum.FontWeight.Medium) end
 local function gotham(w) return Font.new(GOTHAM, w or Enum.FontWeight.Regular) end
 
@@ -208,8 +209,8 @@ end
 local KeyCapUI = require(Modules:WaitForChild("KeyCapUI"))
 local tabBar = frame(root, { Name = "Tabs", Position = UDim2.fromOffset(150, 50), Size = UDim2.fromOffset(1300, 60), BackgroundTransparency = 1 })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 44), SortOrder = Enum.SortOrder.LayoutOrder, Parent = tabBar })
-local TABS = IS_LOBBY and { "items", "craft", "files", "settings" } or { "items", "craft", "map", "files", "settings" }
-local TAB_LABEL = { map = "MAP", items = "ITEMS", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
+local TABS = IS_LOBBY and { "items", "armory", "craft", "files", "settings" } or { "items", "armory", "craft", "map", "files", "settings" }
+local TAB_LABEL = { map = "MAP", items = "ITEMS", armory = "ARMORY", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
 local tabButtons = {}
 local prevBtn = KeyCapUI.make(tabBar, "Q", 32, { button = true })
 prevBtn.LayoutOrder = 0
@@ -234,6 +235,7 @@ local pageMap = frame(root, { Name = "MapPage", Size = UDim2.fromScale(1, 1), Ba
 local pageCraft = frame(root, { Name = "CraftPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 local pageFiles = frame(root, { Name = "FilesPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 local pageItems = frame(root, { Name = "ItemsPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
+local pageArmory = frame(root, { Name = "ArmoryPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 local pageSettings = frame(root, { Name = "SettingsPage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 local settingsScroll = new("ScrollingFrame", { Name = "Scroll", Position = UDim2.fromOffset(150, 140), Size = UDim2.fromOffset(1620, 825), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 7, ScrollBarImageColor3 = BONE, ScrollingDirection = Enum.ScrollingDirection.Y, VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
@@ -301,14 +303,15 @@ if not IS_LOBBY and not IS_ROAD then task.delay(4, buildMap) end
 -- window furniture (on its own plate: the baked map runs under this corner)
 local titlePlate = frame(win, { Name = "TitlePlate", Position = UDim2.new(0, 12, 1, -78), Size = UDim2.fromOffset(300, 66), BackgroundColor3 = INK, ZIndex = 39 })
 stroke(titlePlate, LINE, 0.75)
-text(win, "SHIMOKAWA WARD", { font = oswald(), size = 30, transp = 0.1, sz = UDim2.fromOffset(500, 36), pos = UDim2.new(0, 22, 1, -66), z = 40 })
+text(win, "YOMIKAWA WARD", { font = oswald(), size = 30, transp = 0.1, sz = UDim2.fromOffset(500, 36), pos = UDim2.new(0, 22, 1, -66), z = 40 })
 text(win, "ONE SQUARE IS 12 METRES", { font = gotham(Enum.FontWeight.Bold), size = 12, color = DIM, sz = UDim2.fromOffset(500, 18), pos = UDim2.new(0, 24, 1, -30), z = 40 })
 
 local statusBox = frame(win, { Name = "Status", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Size = UDim2.fromOffset(250, 92),
 	BackgroundColor3 = INK, BackgroundTransparency = 0, ZIndex = 40 })
 stroke(statusBox, LINE, 0.75)
+local statusNames = {}
 local function statusRow(i, name)
-	text(statusBox, name, { size = 12, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.fromOffset(14, 10 + (i - 1) * 26), sz = UDim2.fromOffset(110, 20), z = 41 })
+	statusNames[i] = text(statusBox, name, { size = 12, color = DIM, font = gotham(Enum.FontWeight.Bold), pos = UDim2.fromOffset(14, 10 + (i - 1) * 26), sz = UDim2.fromOffset(110, 20), z = 41 })
 	return text(statusBox, "", { size = 15, font = gotham(Enum.FontWeight.Medium), pos = UDim2.fromOffset(236, 10 + (i - 1) * 26), anchor = Vector2.new(1, 0),
 		sz = UDim2.fromOffset(150, 20), x = Enum.TextXAlignment.Right, z = 41 })
 end
@@ -506,8 +509,41 @@ local function refreshMarkers()
 		stEvac.TextColor3 = BONE
 	end
 
+	local war = workspace:GetAttribute("MatchMode") == "War" -- (ops 1)
+	if war then
+		local me = player:GetAttribute("WarSide") or 1
+		local assault = workspace:GetAttribute("War_Battle") == "AssaultSakura"
+		local left = math.max(0, (workspace:GetAttribute("War_EndsAt") or 0) - now())
+		statusNames[1].Text, statusNames[2].Text, statusNames[3].Text = assault and "ATTACKERS LEFT" or "YOUR ARMY", assault and "PLACE" or "THE ENEMY", "TIME LEFT"
+		stRound.Text = tostring(workspace:GetAttribute(assault and "War_Tickets" or "War_Score" .. me) or 0)
+		stThreat.Text = assault and ("%d OF 4"):format(workspace:GetAttribute("War_Line") or 1) or tostring(workspace:GetAttribute("War_Score" .. (3 - me)) or 0)
+		stEvac.Text = mmss(left)
+		stRound.TextColor3, stThreat.TextColor3, stEvac.TextColor3 = BONE, BONE, BONE
+		legend.Visible = false
+		for _, e in pairs(evacPins) do e.pin.Visible = false end
+		local wm = workspace:FindFirstChild("WarMap")
+		for i, k in ipairs(assault and { "Line1", "Line2", "Line3", "Line4" } or { "A", "B", "C" }) do
+			local w = wm and wm:FindFirstChild(k)
+			if w then
+				local key = "war" .. k
+				local e = evacPins[key]
+				if not e then
+					local p = pin(27)
+					placePin(p, toMap(w.Position))
+					local g = frame(p, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = INK, ZIndex = 27 })
+					e = { pin = p, stroke = stroke(g, BONE, 0, 2), letter = text(g, assault and tostring(i) or k, { font = oswald(), size = 20, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 28 }) }
+					e.stroke = g:FindFirstChildOfClass("UIStroke")
+					evacPins[key] = e
+				end
+				e.pin.Visible = true
+				local own = w:GetAttribute("Owner") or 0
+				local col = own == 0 and BONE or own == me and CYAN or RED
+				e.stroke.Color, e.letter.TextColor3 = col, col
+			end
+		end
+	end
 	-- supply caches
-	local caches = workspace:FindFirstChild("LootContainers")
+	local caches = not war and workspace:FindFirstChild("LootContainers") or nil
 	for _, m in ipairs(caches and caches:GetChildren() or {}) do
 		local l = lootPins[m]
 		if not l then
@@ -597,7 +633,7 @@ local rBody = text(rScroll, "", { size = 20, color = SOFT, wrap = true, y = Enum
 rBody.AutomaticSize = Enum.AutomaticSize.Y
 rBody.LineHeight = 1.18
 local viewBtn = MK.primary(readPanel, "Read", { key = "Enter", sz = UDim2.fromOffset(420, 66), pos = UDim2.fromOffset(40, 706) })
-local rEmpty = text(readPanel, "No files yet.\n\nNotes, logs and letters are scattered around the ward. Read one and it's kept here.",
+local rEmpty = text(readPanel, "No files yet.\n\nNotes, logs and letters are lying around out there. Read one and you keep it.",
 	{ size = 20, color = DIM, wrap = true, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(600, 200),
 	pos = UDim2.fromScale(0.5, 0.45), anchor = Vector2.new(0.5, 0.5) })
 
@@ -608,7 +644,7 @@ local function showFile(id)
 	fileSel = f and id or nil
 	local has = f ~= nil
 	rEmpty.Visible = not has
-	rCategory.Visible, rTitle.Visible, rRule.Visible, rScroll.Visible, viewBtn.Visible = has, has, has, has, has
+	rCategory.Visible, rTitle.Visible, rRule.Visible, rScroll.Visible, viewBtn.Visible = has, has, has, has, has and not f.locked
 	if f then
 		rCategory.Text = string.upper(f.category or "")
 		rTitle.Text = f.title
@@ -618,12 +654,18 @@ local function showFile(id)
 	for rid, b in pairs(fileRows) do
 		local on = rid == fileSel
 		b.BackgroundTransparency = on and 0 or 1
-		b.TextColor3 = on and BONE or SOFT
+		b.TextColor3 = on and BONE or rid:sub(1, 1) == "?" and DIM or SOFT
+	end
+	local row = fileSel and fileRows[fileSel] -- keep the chosen one in sight
+	if row and row.AbsoluteSize.Y > 0 then
+		local y, win = row.AbsolutePosition.Y - fileScroll.AbsolutePosition.Y, fileScroll.AbsoluteWindowSize.Y
+		local by = y < 34 and y - 34 or y + row.AbsoluteSize.Y > win - 8 and y + row.AbsoluteSize.Y - win + 8 or 0
+		if by ~= 0 then fileScroll.CanvasPosition += Vector2.new(0, by) end
 	end
 end
 
 local function openSelectedFile()
-	if fileSel and _G.OpenFileReader then sound(SND_CLICK, 0.3); _G.OpenFileReader(fileSel) end
+	if fileSel and fileSel:sub(1, 1) ~= "?" and _G.OpenFileReader then sound(SND_CLICK, 0.3); _G.OpenFileReader(fileSel) end
 end
 
 local function refreshFiles()
@@ -633,7 +675,7 @@ local function refreshFiles()
 	end
 	fileRows, fileOrder = {}, {}
 	local list = store.list or {}
-	filesCount.Text = ("FILES   %d / %d"):format(#list, math.max(store.total or 0, #list))
+	filesCount.Text = ("FILES   %d / %d"):format(store.count or #list, math.max(store.total or 0, store.count or #list))
 	-- grouped by category, in the order the server gives
 	local cats = {}
 	for _, c in ipairs(store.categories or {}) do table.insert(cats, c) end
@@ -687,6 +729,7 @@ end
 local isOpen, page = false, "map"
 local dragging, dragLast = false, nil
 local craft = FieldCraft.build(pageCraft)
+local armory = FieldArmory.build(pageArmory, { isLobby = IS_LOBBY, close = function() if _G.CloseFieldMenu then _G.CloseFieldMenu() end end })
 local setPage   -- forward
 local items = FieldItems.build(pageItems, gui, {
 	close = function() if _G.CloseFieldMenu then _G.CloseFieldMenu() end end,
@@ -716,6 +759,7 @@ setPage = function(p)
 	pageSettings.Visible = p == "settings"
 	items.setVisible(p == "items")
 	craft.setVisible(p == "craft")
+	armory.setVisible(p == "armory")
 	pageFiles.Visible = p == "files"
 	for id, b in pairs(tabButtons) do
 		local on = id == p
@@ -725,6 +769,7 @@ setPage = function(p)
 	setHints(p == "items" and items.hints()
 		or p == "map" and not IS_ROAD and { { "H", "Find me", function() centerOnPlayer(math.max(view.zoom, 2.4)) end }, { "Drag", "Move" }, { "Wheel", "Zoom" } }
 		or p == "craft" and craft.hints()
+		or p == "armory" and armory.hints()
 		or p == "files" and { { "W/S", "Choose" } }
 		or {})
 	if p == "files" then refreshFiles() elseif p == "map" then if road then road.step() else buildMap(); refreshMarkers() end
@@ -743,6 +788,7 @@ local function open(p)
 		pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false) end)
 		isOpen = true
 		_G.FIELD_MENU_OPEN = true
+		game:GetService("ProximityPromptService").Enabled = false
 		_G.INVENTORY_OPEN = true -- blocks weapons, melee and the camera like the inventory does
 		gui.Enabled = true
 		blur.Enabled = true
@@ -767,7 +813,9 @@ local function close()
 	dragging = false
 	items.setVisible(false)
 	craft.setVisible(false)
+	armory.setVisible(false)
 	_G.FIELD_MENU_OPEN = false
+	task.delay(0.1, function() if not isOpen and not _G.HUB_OPEN then game:GetService("ProximityPromptService").Enabled = true end end)
 	local invOpen = false
 	_G.INVENTORY_OPEN = _G.OVERLAY_OPEN == true
 	ContextActionService:UnbindAction("FieldMenuSink")
@@ -853,7 +901,7 @@ UIS.InputBegan:Connect(function(input, gp)
 		if isOpen and page == "map" then close() else open("map") end
 		return
 	end
-	if Keybinds.is(input, "Inventory") then
+	if Keybinds.is(input, "Inventory") and not (player.PlayerGui:FindFirstChild("SettingsGui") and player.PlayerGui.SettingsGui.Enabled) then
 		-- the lobby hub and the settings window have their own way out
 		if isOpen then close()
 		elseif not _G.IS_RELOADING and not _G.HUB_OPEN and not UIS:GetFocusedTextBox() then open("items") end
@@ -924,3 +972,11 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 applyView()
+
+-- (real weapons 4) Dec 24 2026
+
+-- (real weapons 6) Dec 24 2026
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (menu 2) Dec 25 2026

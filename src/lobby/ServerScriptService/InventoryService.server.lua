@@ -73,6 +73,17 @@ local function itemList(player)
 	return list
 end
 
+-- admin weapons (registry admin = true) never leave you: not with the bag when you die, and they stay in the save while you
+-- are deployed. Returns them, and the rest of the list.
+local function keepers(list)
+	local keep, rest = {}, {}
+	for _, e in ipairs(list) do
+		local reg = ItemRegistry.get(e.id)
+		table.insert((reg and reg.admin == true) and keep or rest, e)
+	end
+	return keep, rest
+end
+
 local function freeSlots(player)
 	local n, inv = 0, ServerInventory.GetInventory(player)
 	for i = 1, ServerInventory.GetMaxSlots(player) do if not inv[i] then n += 1 end end
@@ -142,7 +153,7 @@ local function save(player, why, release)
 	if not prof or not prof.loaded or not store or player.UserId <= 0 then return end
 	if prof.leaving and not release then return end
 	-- gear out in the ward is at risk: only saved once you're back
-	local carried = (player:GetAttribute("Mode") == "Survival") and {} or itemList(player)
+	local carried = (player:GetAttribute("Mode") == "Survival") and keepers(itemList(player)) or itemList(player)
 	local stash = prof.stash
 	-- Studio QA (Workspace attribute QA_NoSave): a test session writes back the
 	-- inventory and stash it loaded with, so playtesting the ward doesn't wipe
@@ -268,7 +279,9 @@ local function onCharacterAdded(player, char)
 			local sp = workspace:FindFirstChild("SurvivalSpawn")
 			pos = sp and sp.Position + Vector3.new(0, 1, 0) or pos
 		end
-		ServerInventory.ClearPlayer(player)
+		local kept
+		kept, list = keepers(list)
+		setInventory(player, kept)
 		pushSync(player)
 		if #list > 0 then hooks.DropBag:Fire(pos, list, player.DisplayName) end
 		print(("[InventoryService] %s died in the ward and dropped %d item stacks"):format(player.Name, #list))

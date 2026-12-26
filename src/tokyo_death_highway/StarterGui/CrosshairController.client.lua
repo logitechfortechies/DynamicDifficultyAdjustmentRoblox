@@ -202,8 +202,8 @@ RunService.Heartbeat:Connect(function(dt)
 	if _G.EQUIPPED_WEAPON_SLOT == nil then setMode(MODE_NONE); scope.Visible = false; blockMark.Visible = false; return end
 	setMode(MODE_WEAPON)
 
-	local scoped = _G.WEAPON_SCOPE == true and _G.IS_ADS == true and (tonumber(_G.ADS_ALPHA) or 0) > 0.8
-	scope.Visible = scoped
+	local scoped = _G.SCOPE_VIEW == true or _G.SIGHT_VIEW == true -- ScopeView draws the glass (real weapons)
+	scope.Visible = false
 	container.Visible = not scoped
 
 	local spread = tonumber(_G.WEAPON_SPREAD_DEG) or 2
@@ -245,3 +245,5 @@ RunService.Heartbeat:Connect(function(dt)
 	dotInWeapon.Visible = _G.IS_ADS == true or spread < 1
 	dotInWeaponOut.Visible = dotInWeapon.Visible
 end)
+
+-- (sight 1) Dec 25 2026

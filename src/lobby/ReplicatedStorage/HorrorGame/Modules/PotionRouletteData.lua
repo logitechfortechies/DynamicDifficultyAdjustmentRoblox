@@ -9,7 +9,7 @@ Data.MAX_HAND_SIZE = 5
 Data.GLASS_COUNT   = 3
 Data.START_CARDS   = 2
 Data.ROUND_DRAW    = 1
-Data.FREE_GACHA_COOLDOWN = 180 -- seconds between free Shimokawa Reliquary gacha rolls
+Data.FREE_GACHA_COOLDOWN = 180 -- seconds between free Yomikawa Reliquary gacha rolls
 
 -- Swappable Shrine Keeper model config (defaults to ServerStorage.AllyTemplates.Keeper_R15;
 -- set Workspace.Lobby.PotionRouletteTable attributes KeeperTemplateName, KeeperUserId, or KeeperRig="R6"|"R15" to swap!)
@@ -83,11 +83,11 @@ Data.TIER_ORDER = { "shimokawa", "grimoire", "spiritum" }
 Data.TIERS = {
 	shimokawa = {
 		id = "shimokawa",
-		name = "SHIMOKAWA TRIAL",
-		jp = "下川霊盃",
+		name = "YOMIKAWA TRIAL",
+		jp = "夜見川霊盃",
 		ante = 0,
 		caseId = "ShimokawaCase",
-		caseLabel = "SHIMOKAWA RELIQUARY CASE",
+		caseLabel = "YOMIKAWA RELIQUARY",
 		winYen = 1200,
 		cooldownYen = 1000,
 		winXP = 120,
@@ -96,13 +96,13 @@ Data.TIERS = {
 		aiSkill = 0.48,
 		ruleStartRound = 2,
 		spiritumStart = false,
-		accent = Color3.fromRGB(218, 165, 76),
+		accent = Color3.fromRGB(216, 183, 122),
 		tag = "FREE ENTRY  ·  WEAPON SKIN GACHA",
-		desc = "No entry fee. Outlast The Keeper's spirit elixirs to unseal a free Shimokawa Reliquary Case (3m gacha cooldown; ¥1,000 bonus anytime).",
+		desc = "Costs nothing. She goes easy on you.",
 	},
 	grimoire = {
 		id = "grimoire",
-		name = "ONMYO GRIMOIRE TRIAL",
+		name = "GRIMOIRE TRIAL",
 		jp = "陰陽霊盃",
 		ante = 4000,
 		caseId = "GrimoireCase",
@@ -115,13 +115,13 @@ Data.TIERS = {
 		aiSkill = 0.68,
 		ruleStartRound = 2,
 		spiritumStart = false,
-		accent = Color3.fromRGB(92, 224, 255),
+		accent = Color3.fromRGB(145, 185, 204),
 		tag = "¥4,000 OFFERING  ·  FORBIDDEN SPELL GACHA",
-		desc = "Offer ¥4,000 against a sharper Keeper (18 spirit limit). Victory awards a free Onmyo Grimoire Case spin (worth ¥50,000!).",
+		desc = "She is sharper now, and she can take more than you.",
 	},
 	spiritum = {
 		id = "spiritum",
-		name = "SPIRITUM ALCHEMY TRIAL",
+		name = "SPIRITUM TRIAL",
 		jp = "禁霊・精霊盃",
 		ante = 9000,
 		caseId = "OnmyoCase",
@@ -134,9 +134,9 @@ Data.TIERS = {
 		aiSkill = 0.84,
 		ruleStartRound = 1,
 		spiritumStart = true,
-		accent = Color3.fromRGB(235, 62, 168),
+		accent = Color3.fromRGB(172, 109, 128),
 		tag = "¥9,000 OFFERING  ·  ELITE GACHA (3× MYTHIC)",
-		desc = "Spiritum Elixir (Level 9) is brewed from Round 1. Outlast The Keeper at full shrine power to win a Cursed Onmyo Case spin (worth ¥65,000!).",
+		desc = "The worst drink is on the table from the first round.",
 	},
 }
 
@@ -188,7 +188,7 @@ Data.CARDS = {
 		tag = "CRYSTAL PURIFICATION",
 		desc = "Clears 3 Spirit Overload immediately with soothing shrine frost.",
 		target = "self",
-		color = Color3.fromRGB(72, 238, 196),
+		color = Color3.fromRGB(139, 191, 145),
 		image = "rbxassetid://119636514246607",
 		weight = 20,
 	},
@@ -200,7 +200,7 @@ Data.CARDS = {
 		tag = "SHRINE DIVINATION",
 		desc = "Peeks beneath the seal — reveals 1 elixir cup's potency to you only.",
 		target = "glass",
-		color = Color3.fromRGB(255, 204, 82),
+		color = Color3.fromRGB(216, 183, 122),
 		image = "rbxassetid://91800670462157",
 		weight = 22,
 	},
@@ -212,7 +212,7 @@ Data.CARDS = {
 		tag = "SHRINE ILLUSION",
 		desc = "Silently swaps the chosen cup with another, scrambling The Keeper's memory.",
 		target = "glass",
-		color = Color3.fromRGB(186, 110, 255),
+		color = Color3.fromRGB(172, 109, 128),
 		image = "rbxassetid://133562067221904",
 		weight = 16,
 	},
@@ -224,7 +224,7 @@ Data.CARDS = {
 		tag = "ALCHEMY AMPLIFY",
 		desc = "Doubles (2×) the spirit potency of the chosen cup. Pair with Keeper's Offering!",
 		target = "glass",
-		color = Color3.fromRGB(255, 102, 72),
+		color = Color3.fromRGB(202, 63, 55),
 		image = "rbxassetid://99919073240447",
 		weight = 15,
 	},
@@ -236,7 +236,7 @@ Data.CARDS = {
 		tag = "SHRINE REVERSAL",
 		desc = "Offers your chosen cup to The Keeper so she must sip it immediately instead of you!",
 		target = "glass",
-		color = Color3.fromRGB(246, 108, 212),
+		color = Color3.fromRGB(172, 109, 128),
 		image = "rbxassetid://129287836177397",
 		weight = 14,
 	},
@@ -248,7 +248,7 @@ Data.CARDS = {
 		tag = "PURIFICATION",
 		desc = "Halves (rounded down) the Spirit Overload of the next elixir cup you sip.",
 		target = "self",
-		color = Color3.fromRGB(106, 240, 168),
+		color = Color3.fromRGB(139, 191, 145),
 		image = "rbxassetid://122125942703289",
 		weight = 18,
 	},
@@ -269,7 +269,7 @@ Data.RULE_CHANGES = {
 		desc = "Adds Spiritum Elixir (Potency Level 9) to the shrine menu!",
 		refuseYen = 500,
 		winBonusYen = 1500,
-		accent = Color3.fromRGB(255, 58, 128),
+		accent = Color3.fromRGB(172, 109, 128),
 	},
 	HeavyCup = {
 		id = "HeavyCup",
@@ -278,7 +278,7 @@ Data.RULE_CHANGES = {
 		desc = "Every newly poured elixir gains +1 spirit potency for the rest of the match.",
 		refuseYen = 600,
 		winBonusYen = 1500,
-		accent = Color3.fromRGB(255, 138, 62),
+		accent = Color3.fromRGB(216, 183, 122),
 	},
 	ThinBlood = {
 		id = "ThinBlood",
@@ -287,7 +287,7 @@ Data.RULE_CHANGES = {
 		desc = "Both your and The Keeper's Spirit Overload limits shrink by 2!",
 		refuseYen = 750,
 		winBonusYen = 2000,
-		accent = Color3.fromRGB(218, 74, 246),
+		accent = Color3.fromRGB(172, 109, 128),
 	},
 	BlindPour = {
 		id = "BlindPour",
@@ -296,7 +296,7 @@ Data.RULE_CHANGES = {
 		desc = "All cups pour sealed (?), but both players draw +1 extra Talisman card per round.",
 		refuseYen = 400,
 		winBonusYen = 1000,
-		accent = Color3.fromRGB(98, 216, 255),
+		accent = Color3.fromRGB(145, 185, 204),
 	},
 }
 
@@ -332,10 +332,10 @@ Data.ENDINGS = {
 	victor = {
 		id = "victor",
 		numeral = "ENDING I",
-		title = "SHIMOKAWA VICTOR",
+		title = "YOMIKAWA VICTOR",
 		jp = "銀盃の勝者",
 		tag = "STANDARD ENDING",
-		color = Color3.fromRGB(255, 212, 72),
+		color = Color3.fromRGB(216, 183, 122),
 		bonusYen = 1000,
 		bonusXP = 100,
 		hint = "Outlast The Keeper in any Kegare Cup trial.",
@@ -350,14 +350,14 @@ Data.ENDINGS = {
 		title = "IRON SPIRIT · FLAWLESS",
 		jp = "鉄心無傷",
 		tag = "MASTERY ENDING",
-		color = Color3.fromRGB(98, 244, 178),
+		color = Color3.fromRGB(139, 191, 145),
 		bonusYen = 3500,
 		bonusXP = 250,
 		hint = "Win a trial while finishing at 5 Spirit Overload or less.",
 		keeperAnim = "shock",
 		camPreset = "flawless",
 		epilogue = "Not a single tremor in your hand, barely a ripple in your spirit gauge. Even the shrine chimes fall hushed in respect.",
-		quote = "Wait — your spirit gauge barely even moved?! What ARE you made of, cold Hokkaido cedar?!",
+		quote = "Wait — your spirit gauge barely even moved?! What ARE you made of, cold the Northern Province cedar?!",
 	},
 	trickster = {
 		id = "trickster",
@@ -365,7 +365,7 @@ Data.ENDINGS = {
 		title = "TRICKSTER'S GAMBIT",
 		jp = "狐の罠",
 		tag = "SCHEMER ENDING",
-		color = Color3.fromRGB(196, 114, 255),
+		color = Color3.fromRGB(172, 109, 128),
 		bonusYen = 4000,
 		bonusXP = 280,
 		hint = "Defeat The Keeper with Keeper's Offering, or after setting a Double Pour / Sleight Swap trap.",
@@ -380,13 +380,13 @@ Data.ENDINGS = {
 		title = "TRUE ENDING · MASTER OF SPIRITUM",
 		jp = "真終幕 · 禁霊制覇",
 		tag = "TRUE ENDING",
-		color = Color3.fromRGB(255, 68, 148),
+		color = Color3.fromRGB(172, 109, 128),
 		bonusYen = 7500,
 		bonusXP = 500,
 		hint = "Drink Lv.9 Spiritum Elixir yourself and still win, OR conquer the Spiritum Tier with 2+ accepted rules.",
 		keeperAnim = "bust",
 		camPreset = "true_spiritum",
-		epilogue = "Crimson Black Well lightning arcs through your veins — and bends to your will. The Keeper leans closer and whispers the truth of Shimokawa's sealed well before handing over the shrine's highest relic.",
+		epilogue = "Crimson Black Well lightning arcs through your veins — and bends to your will. The Keeper leans closer and whispers the truth of Yomikawa's sealed well before handing over the shrine's highest relic.",
 		quote = "You swallowed Black Well Spiritum and DIDN'T fall... Listen closely, survivor: the seal beneath the ward answers only to a will like yours.",
 	},
 	secret_pact = {
@@ -395,7 +395,7 @@ Data.ENDINGS = {
 		title = "SECRET ENDING · MIDNIGHT PACT",
 		jp = "秘終幕 · 深夜の契り",
 		tag = "SECRET ENDING",
-		color = Color3.fromRGB(108, 224, 255),
+		color = Color3.fromRGB(145, 185, 204),
 		bonusYen = 5000,
 		bonusXP = 350,
 		hint = "When BOTH you and The Keeper reach 70%+ overload (Round 2+), choose 'TOAST TOGETHER · 乾杯' instead of fighting.",
@@ -410,7 +410,7 @@ Data.ENDINGS = {
 		title = "BAD ENDING · SPIRIT OVERLOAD",
 		jp = "凶終幕 · 霊酔の夢",
 		tag = "BAD ENDING",
-		color = Color3.fromRGB(235, 74, 74),
+		color = Color3.fromRGB(202, 63, 55),
 		bonusYen = 500,
 		bonusXP = 60,
 		hint = "Exceed your Spirit Overload limit during any Kegare Cup trial.",
@@ -463,7 +463,7 @@ Data.DIALOG = {
 	},
 	matchIntro = {
 		shimokawa = {
-			"A gentle elixir trial to warm the night. Stay below your spirit limit, and I'll unseal a Shimokawa Reliquary for you.",
+			"A gentle elixir trial to warm the night. Stay below your spirit limit, and I'll unseal a Yomikawa Reliquary for you.",
 			"Three glowing cups on the ritual mat. Simple enough, isn't it? Let's see whose aura overloads first.",
 		},
 		grimoire = {
@@ -568,7 +568,7 @@ Data.DIALOG = {
 			"ACK!! LEVEL NINE?! Everything just turned starry violet—!!",
 		},
 		unhinged = {
-			"WHOAHAHAHA!! SPIRITUM STRAIGHT TO MY CHAKRA!! I CAN HEAR EVERY WIND CHIME IN SHIMOKAWA!!",
+			"WHOAHAHAHA!! SPIRITUM STRAIGHT TO MY CHAKRA!! I CAN HEAR EVERY WIND CHIME IN YOMIKAWA!!",
 		},
 	},
 	cardIcePick = {
@@ -663,3 +663,5 @@ function Data.pickMood(group, mood)
 end
 
 return Data
+
+-- (ui 2) Dec 24 2026: plain words, one look

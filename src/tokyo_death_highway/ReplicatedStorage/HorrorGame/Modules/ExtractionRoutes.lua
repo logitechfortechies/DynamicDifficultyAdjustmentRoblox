@@ -133,12 +133,12 @@ end
 R.CONVOY_GAP = 27        -- studs between the two HMVs
 R.CONVOY_ARRIVE = 19     -- seconds from the base camp's motor pool to the stop
 R.CONVOY_Y = 3
--- one route (Nov 21: it starts and ends in the JGSDF base camp east of the perimeter, so the
+-- one route (Nov 21: it starts and ends in the SDF base camp east of the perimeter, so the
 -- convoy is seen rolling out of the camp gate): out of the motor pool, in through the gate, stop,
 -- loop round the yard, back out of the same gate into the camp
 local WAY = {
 	Vector3.new(566, 0, 234), Vector3.new(530, 0, 228), Vector3.new(500, 0, 220),
-	-- in through the JGSDF gate in the east perimeter (x 440), north lane
+	-- in through the SDF gate in the east perimeter (x 440), north lane
 	Vector3.new(478, 0, 218), Vector3.new(440, 0, 218), Vector3.new(390, 0, 218), Vector3.new(336, 0, 216),
 	Vector3.new(300, 0, 214), -- (stop for the lead vehicle: index 8)
 	-- round the yard and back out of the same gate, south lane

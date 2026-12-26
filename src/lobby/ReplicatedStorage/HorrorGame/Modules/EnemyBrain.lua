@@ -31,6 +31,7 @@ local AnomalyAbilities do
 end
 local remotes          = ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForChild("Remotes", 10)
 local kickFeedback     = remotes:WaitForChild("KickFeedback", 10)
+local MeleeFx = require(script.Parent:WaitForChild("MeleeFx"))
 local grabStartedRE    = remotes:WaitForChild("GrabStarted", 10)
 local grabEndedRE      = remotes:WaitForChild("GrabEnded", 10)
 local grabBreakRE      = remotes:WaitForChild("GrabBreakRequest", 10)
@@ -63,7 +64,12 @@ local _thralls = {} -- brains under a command ofuda (HYAKKI, see thrallUpdate)
 local function isThrall(model) return (model:GetAttribute("ThrallUntil") or 0) > workspace:GetServerTimeNow() end
 EnemyBrain.isThrall = isThrall
 -- who the anomalies may hunt: survivors in a match, the sparring ring, and the lobby's combat simulation (LobbyPvPService)
+-- the silenced rifle's GHOST (WeaponAbilityServer): nothing can find you while it runs -- (arms patch)
+local function ghosted(player)
+	return player ~= nil and (tonumber(player:GetAttribute("GhostUntil")) or 0) > workspace:GetServerTimeNow()
+end
 local function huntable(player)
+	if ghosted(player) then return false end
 	return player:GetAttribute("InGame") == true or player:GetAttribute("InRing") == true
 		or (player:GetAttribute("InPvP") == true and player:GetAttribute("PvPInvuln") ~= true and player:GetAttribute("PvPDuelId") == nil)
 end
@@ -212,7 +218,7 @@ local function alertPack(self, root)
 			if (st == "Idle" or st == "Patrol" or st == "Investigate") and (b.root.Position - myPos).Magnitude <= radius then
 				task.delay(0.15 + math.random() * 0.7, function()
 					if b.isDead or b.targetRoot or not b.model.Parent then return end
-					b.lastKnownPosition = root.Position
+					b.lastKnownPosition, b._calledAt = root.Position, os.clock()
 					b._searchLeft, b._searchPauseUntil = nil, nil
 					b.patrolDestination = nil
 					b:_cancelPathTask()
@@ -247,6 +253,7 @@ if IS_SERVER then
 	end)
 end
 
+local Hunt = require(script.Parent:WaitForChild("EnemyHunt")) -- how they search, surround, climb and wait (Dec 25 2026)
 function EnemyBrain.new(model)
 	local typeValue = model:FindFirstChild("Type")
 	local enemyType = (typeValue and typeValue:IsA("StringValue") and typeValue.Value ~= "")
@@ -339,10 +346,15 @@ function EnemyBrain.new(model)
 		end
 		root.CanCollide = true
 	end
+	humanoid.UseJumpPower, humanoid.JumpHeight = false, 5
+	if IS_SERVER then Hunt.born(self) end
 	return self
 end
 function EnemyBrain:setState(state)
 	if self.state == state then return end
+	if state ~= "Chase" and state ~= "Attack" and self._face then
+		self:leaveFootwork(state == "Stagger" or state == "Ragdoll" or state == "GettingUp" or state == "Grab" or state == "Held" or state == "Dead")
+	end
 	self.state = state
 	self.model:SetAttribute("AIState", state)
 end
@@ -649,13 +661,14 @@ local function disableRagdoll(model)
 end
 function EnemyBrain:tryGrab()
 	local cfg = self.config
-	if not cfg.GrabChance or cfg.GrabChance <= 0 then return false end
+	if self._noGrab or not cfg.GrabChance or cfg.GrabChance <= 0 then return false end
 	if self.isGrabbing or self.isAttacking then return false end
 	if self.targetPlayer and self.targetPlayer:GetAttribute("IsDead") == true then return false end
 	if self.state == "Stagger" or self.state == "Ragdoll" or self.state == "GettingUp" or self.state == "Dead" then return false end
 	if os.clock() < self.nextGrabAt then return false end
 	if not self.targetPlayer or not self.targetRoot then return false end
 	if self.targetRoot.Parent and self.targetRoot.Parent:GetAttribute("HeatInvuln") == true then return false end
+	if (tonumber(self.targetPlayer:GetAttribute("StormUntil")) or 0) > workspace:GetServerTimeNow() then return false end -- the minigun's BULLET STORM
 	if self.targetRoot.Parent and self.targetRoot.Parent:GetAttribute("InVehicle") == true then return false end -- riders in an HMV (VehicleService)
 	if (self.targetRoot.Position - self.root.Position).Magnitude > cfg.AttackRange then return false end
 	if not EnemyDirector.requestAttack(self.model) then return false end
@@ -666,6 +679,7 @@ function EnemyBrain:tryGrab()
 	end
 	self.isAttacking = true
 	self:setState("Attack")
+	self:stepIn(cfg.GrabWindup or cfg.AttackWindup or 0.5)
 	self.animator:playAction("grabStart")
 	local capturedSelfGrab = self
 	local myToken = self._attackToken
@@ -995,10 +1009,12 @@ function EnemyBrain:onPlayerKick(player)
 	local sounds = cfg.KickSounds or {}
 	playSound(self.root, sounds.kickSwing, 0.9)
 	playSound(self.root, sounds.kickVoice, 0.85)
-	if kickFeedback and player then kickFeedback:FireClient(player) end
+	if kickFeedback and player then kickFeedback:FireClient(player, self.model) end
 	local windupDelay = cfg.KickWindup or 0.28
+	self._staggerEndsAt = os.clock() + windupDelay + 0.5 -- it stays reeling until the foot gets there
 	task.delay(windupDelay, function()
 		if not self.model.Parent then return end
+		if not self.isDead then self:_kickLands(player) end
 		playSound(self.root, sounds.zombieGrunt, 1.0)
 		playSound(self.root, sounds.kickImpact, 1.0)
 		local kickerChar2 = player and player.Character
@@ -1024,6 +1040,18 @@ function EnemyBrain:onPlayerKick(player)
 			end
 		end
 	end)
+end
+-- (Dec 23 2026) damage, ragdoll and flight on the contact frame; they used to come the moment [E] was pressed,
+-- so it was already flying before the kick reached it
+function EnemyBrain:_kickLands(player)
+	local cfg = self.config
+	local kc = player and player.Character
+	local kr = kc and kc:FindFirstChild("HumanoidRootPart")
+	local hitEffect = remotes:FindFirstChild("HitEffect")
+	if kr and hitEffect then
+		local c = MeleeFx.contact(kr, self.model, "kick")
+		if c then hitEffect:FireAllClients(c) end
+	end
 	local damage = cfg.KickDamage or 35
 	self.humanoid:TakeDamage(damage)
 	local killedByKick = (self.humanoid.Health <= 0)
@@ -1123,6 +1151,14 @@ function EnemyBrain:hearNoise()
 	return nil
 end
 function EnemyBrain:updatePerception()
+	if self.targetPlayer and ghosted(self.targetPlayer) then
+		-- gone: it goes to where you were and looks around
+		if self.targetRoot then self.lastKnownPosition = self.targetRoot.Position end
+		self.targetRoot, self.targetPlayer = nil, nil
+		self:_cancelPathTask()
+		self.waypoints = nil
+		if self.state == "Chase" or self.state == "Surround" or self.state == "Attack" then self:setState("Investigate") end
+	end
 	local root = getBestTarget(self, self.root.Position)
 	-- Horde zombies (WWZ-style swarm) always know where the nearest survivor
 	-- is and run them down; no sight check, no losing track.
@@ -1160,6 +1196,7 @@ end
 -- a spot to sweep after reaching the last sighting: ahead along the way the target was
 -- moving (if it was), otherwise anywhere around, 8-16 studs out, on the ground
 function EnemyBrain:pickSearchSpot(center)
+	do return Hunt.searchSpot(self, center) end
 	local v = self.lastKnownVelocity
 	local base = (v and Vector3.new(v.X, 0, v.Z).Magnitude > 2) and Vector3.new(v.X, 0, v.Z).Unit
 		or CFrame.Angles(0, math.random() * math.pi * 2, 0).LookVector
@@ -1193,7 +1230,10 @@ function EnemyBrain:chaseGoal(dist)
 			end
 		end
 	end
+	self._slow = nil
 	if dist < 7 or cfg.Crawler then return tp end
+	local round = Hunt.flank(self, dist, tr)
+	if round then return round end
 	local goal = tp
 	local v = tr.AssemblyLinearVelocity
 	local flatV = Vector3.new(v.X, 0, v.Z)
@@ -1208,7 +1248,7 @@ function EnemyBrain:chaseGoal(dist)
 				if (b.root.Position - tp).Magnitude < dist then closer += 1 end
 			end
 		end
-		if n >= 3 and closer >= 1 then
+		if n >= 3 and closer >= 1 and self._role ~= "front" then
 			local away = Vector3.new(self.root.Position.X - tp.X, 0, self.root.Position.Z - tp.Z)
 			if away.Magnitude > 0.1 then
 				self._flankSide = self._flankSide or (math.random() < 0.5 and -1 or 1)
@@ -1256,7 +1296,8 @@ function EnemyBrain:moveToward(dest, running)
 	local pos  = self.root.Position
 	local flatDiff = Vector3.new(dest.X - pos.X, 0, dest.Z - pos.Z)
 	local dist = flatDiff.Magnitude
-	self.humanoid.WalkSpeed = (running and cfg.CanRun ~= false) and cfg.RunSpeed or cfg.WalkSpeed
+	self:leaveFootwork()
+	self.humanoid.WalkSpeed = ((running and cfg.CanRun ~= false) and cfg.RunSpeed or cfg.WalkSpeed) * (self._limp or 1)
 
 	if now < (self._sidestepUntil or 0) and self._sidestepPos then
 		local sd = Vector3.new(self._sidestepPos.X - pos.X, 0, self._sidestepPos.Z - pos.Z).Magnitude
@@ -1455,6 +1496,156 @@ function EnemyBrain:updatePatrol(now)
 	self:moveToward(self.patrolDestination, false)
 	tickVoice(self, "Idle")
 end
+-- (Dec 23 2026) footwork: it stops at arm's length instead of walking into you, keeps its face on you, circles and
+-- gives a little ground between two blows, then steps in with the next one
+function EnemyBrain:keepDistance()
+	if not self._keep then
+		local wide = self.root.Size.X / 2 -- 1 for an ordinary body
+		self._keep = math.clamp(self.config.KeepDistance or (1.35 + 1.75 * wide), 2.6, math.max(2.7, (self.config.AttackRange or 5) - 1.3))
+	end
+	return self._keep
+end
+local function flatOf(v) return Vector3.new(v.X, 0, v.Z) end
+-- (an AlignOrientation, not root.CFrame: writing the CFrame every tick stops the Humanoid from walking)
+function EnemyBrain:faceTarget()
+	local tr = self.targetRoot
+	if not tr then return end
+	local to = flatOf(tr.Position - self.root.Position)
+	if to.Magnitude < 0.2 then return end
+	local a = self._face
+	if not a or not a.Parent then
+		local att = Instance.new("Attachment")
+		att.Name = "FaceAtt"
+		att.Parent = self.root
+		a = Instance.new("AlignOrientation")
+		a.Name = "FaceTarget"
+		a.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		a.Attachment0 = att
+		a.MaxTorque = 200000
+		a.Responsiveness = 22
+		a.Parent = self.root
+		self._face = a
+	end
+	a.CFrame = CFrame.lookAt(Vector3.zero, to)
+	a.Enabled = true
+	self._fw = true
+	self.humanoid.AutoRotate = false
+end
+function EnemyBrain:leaveFootwork(keepStill)
+	if self._face then self._face.Enabled = false end
+	if self._fw then
+		self._fw = nil
+		if not keepStill then self.humanoid.AutoRotate = true end
+	end
+end
+function EnemyBrain:footwork(now)
+	local tr = self.targetRoot
+	local away = flatOf(self.root.Position - tr.Position)
+	if away.Magnitude < 0.05 then away = -flatOf(tr.CFrame.LookVector) end
+	if away.Magnitude < 0.05 then return end
+	away = away.Unit
+	if now >= (self._footAt or 0) then
+		self._footAt = now + 0.55 + math.random() * 0.9
+		self._footTurn = (math.random() - 0.5) * math.rad(70)
+		self._footOut = (math.random() < 0.4 and self.nextAttackAt - now > 0.7) and 1.2 or 0
+	end
+	local want = tr.Position + CFrame.Angles(0, self._footTurn, 0):VectorToWorldSpace(away) * (self:keepDistance() + self._footOut)
+	local step = flatOf(want - self.root.Position)
+	if step.Magnitude > 0.35 then
+		self.humanoid.WalkSpeed = math.clamp(step.Magnitude * 3.4, 3, (self.config.WalkSpeed or 6) * 1.25) * (self._limp or 1)
+		self.humanoid:MoveTo(self.root.Position + step.Unit * 5) -- (a MoveTo closer than a stud counts as "already there")
+	else
+		self.humanoid:MoveTo(self.root.Position)
+	end
+	self:faceTarget()
+end
+-- the step that carries the blow: as long as the wind-up, no longer than it needs
+function EnemyBrain:stepIn(seconds)
+	local tr = self.targetRoot
+	local to = flatOf(tr.Position - self.root.Position)
+	local gap = to.Magnitude - self:keepDistance() * 0.95
+	self:faceTarget()
+	if math.abs(gap) > 0.3 and to.Magnitude > 0.1 then -- a step in, or half a step back when it is already on top of you
+		local dir = gap > 0 and 1 or -1
+		self.humanoid.WalkSpeed = math.clamp(math.abs(gap) / math.max(seconds * 0.8, 0.15), 4, 20)
+		self.humanoid:MoveTo(self.root.Position + to.Unit * (gap + 4 * dir))
+		local id = os.clock()
+		self._stepping = id
+		local stop = id + math.min(seconds, math.abs(gap) / self.humanoid.WalkSpeed + 0.15)
+		task.spawn(function() -- watched every frame: the brain's own tick is too slow and it walked into you
+			while self._stepping == id and not self.isDead and self.state == "Attack" and os.clock() < stop
+				and tr.Parent and (flatOf(tr.Position - self.root.Position).Magnitude - self:keepDistance() * 0.95) * dir > 0.05 do
+				RunService.Heartbeat:Wait()
+			end
+			if self._stepping == id then
+				self._stepping = nil
+				if self.state == "Attack" and not self.isDead then self.humanoid:MoveTo(self.root.Position) end
+			end
+		end)
+	else
+		self.humanoid:MoveTo(self.root.Position)
+	end
+	self._trackUntil = os.clock() + seconds * 0.6 -- it follows you until then; a late sidestep beats it
+end
+function EnemyBrain:reaches(root)
+	local to = flatOf(root.Position - self.root.Position)
+	local d = (root.Position - self.root.Position).Magnitude
+	if d > math.min((self.config.AttackRange or 5) + 1, self:keepDistance() + 2.1) then return false end
+	return to.Magnitude < 1.6 or to.Unit:Dot(flatOf(self.root.CFrame.LookVector).Unit) > 0.35
+end
+
+-- shot in the leg it limps, then goes down on a knee (kick it); shot in the arm the blow is lost and hits weaker
+function EnemyBrain:limbHit(dmg, now)
+	local at = self.model:GetAttribute("LastHitStamp")
+	if type(at) ~= "number" or now - at > 0.2 then return false end
+	local zone = self.model:GetAttribute("LastHitZone")
+	local part = tonumber(self.model:GetAttribute("LastHitShare")) or dmg / math.max(self.humanoid.MaxHealth, 1) -- (BodyHealth: 0.3 = the limb is done)
+	self.model:SetAttribute("LastHitShare", nil)
+	if zone == "leg" then
+		local was = self._legHurt or 0
+		self._legHurt = was + part
+		if self._legHurt >= 0.3 then self._limp = 0.5 elseif self._legHurt >= 0.12 then self._limp = 0.74 end
+		if was < 0.3 and self._legHurt >= 0.3 and self.config.CanBeKicked ~= false and not self.config.Crawler and self.state ~= "Ragdoll" and self.state ~= "GettingUp" and self.state ~= "Held" then
+			self:enterStagger()
+			return true
+		end
+	elseif zone == "arm" then
+		self._armHurt = (self._armHurt or 0) + part
+		if self._armHurt >= 0.25 then self._weakArm = 0.7 end
+		if self.isAttacking and part >= 0.06 and self.config.CanBeKicked ~= false and math.random() < 0.5 then
+			self:_cancelAttackAction(false)
+			EnemyDirector.releaseAttack(self.model)
+			self.nextAttackAt = now + 0.9
+			self:setState(self.targetRoot and "Chase" or "Idle")
+		end
+	end
+	return false
+end
+
+-- a limb is done (BodyHealth): a leg and it drags itself, an arm and the arm is gone
+if game:GetService("RunService"):IsServer() then
+	_G.TLN_LimbBroke = function(model, key)
+		local b = EnemyBrain.getByModel(model)
+		if not b or b.isDead then return end
+		if key:sub(1, 3) == "Leg" then
+			b._limp = b._legGone and 0.36 or 0.5
+			b._legGone = true
+			if (b._legHurt or 0) < 0.3 and b.config.CanBeKicked ~= false and not b.config.Crawler and b.state ~= "Ragdoll" and b.state ~= "GettingUp" and b.state ~= "Held" then b:enterStagger() end
+			b._legHurt = 1
+		else
+			b._armHurt, b._noGrab = 1, true
+			b._weakArm = b._armGone and 0.4 or 0.65
+			b._armGone = true
+			if b.isAttacking then
+				pcall(function() b:_cancelAttackAction(false) EnemyDirector.releaseAttack(b.model) end)
+				b.nextAttackAt = os.clock() + 1
+				b:setState(b.targetRoot and "Chase" or "Idle")
+			end
+			require(script.Parent:WaitForChild("BodyHealth")).dropArm(model, key)
+		end
+	end
+end
+
 function EnemyBrain:tryAttack()
 	if self.isAttacking or self.isGrabbing then return end
 	if self.state == "Stagger" or self.state == "Ragdoll" or self.state == "GettingUp" or self.state == "Dead" then return end
@@ -1471,7 +1662,7 @@ function EnemyBrain:tryAttack()
 	end
 	self.isAttacking = true
 	self:setState("Attack")
-	self.humanoid:MoveTo(self.root.Position)
+	self:stepIn(cfg.AttackWindup or 0.5)
 	self.animator:playAction("attack")
 	local myToken = self._attackToken
 	if self.targetPlayer and _G.OpenParryWindow then
@@ -1512,8 +1703,8 @@ function EnemyBrain:tryAttack()
 		local targetHum = self.targetRoot and self.targetRoot.Parent
 			and self.targetRoot.Parent:FindFirstChildOfClass("Humanoid")
 		if targetHum and targetHum.Health > 0 and targetHum.Parent:GetAttribute("HeatInvuln") ~= true
-			and (self.targetRoot.Position - self.root.Position).Magnitude <= cfg.AttackRange + 1 then
-			local _ad = cfg.AttackDamage * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1)
+			and self:reaches(self.targetRoot) then
+			local _ad = cfg.AttackDamage * (self._weakArm or 1) * (tonumber(targetHum.Parent:GetAttribute("DDA_DamageScale")) or 1)
 			targetHum:TakeDamage(_ad) -- AdaptiveDifficulty
 			if cfg.AttackSounds then
 				playSound(self.root, cfg.AttackSounds.hit or cfg.AttackSounds.bite, 0.9, 0.90, 1.10)
@@ -1569,12 +1760,20 @@ function EnemyBrain:onHealthChanged(health)
 	local cfg = self.config
 	local now = os.clock()
 	self._lastHitAt = now
+	if self:limbHit(dmg, now) then return end
 	-- (Dec 21 2026) shot by a survivor it can't see: turn on them
 	local uid = self.model:GetAttribute("LastHitBy")
 	if type(uid) == "number" and (not self.targetRoot or now - (self.lastSeenAt or 0) > 1.5) then
 		local p = Players:GetPlayerByUserId(uid)
 		local r = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-		if r and (r.Position - self.root.Position).Magnitude < 120 then
+		if r and (ghosted(p) or self.model:GetAttribute("LastHitSilent") == true) then
+			-- hit by something it never heard: it knows the direction, not who or where
+			local d = Vector3.new(tonumber(self.model:GetAttribute("LastHitDirX")) or 0, 0, tonumber(self.model:GetAttribute("LastHitDirZ")) or 0)
+			if d.Magnitude > 0.1 and not self.targetRoot then
+				self.lastKnownPosition = self.root.Position - d.Unit * math.min(26, (r.Position - self.root.Position).Magnitude)
+				if self.state == "Idle" or self.state == "Patrol" then self:setState("Investigate") end
+			end
+		elseif r and (r.Position - self.root.Position).Magnitude < 120 then
 			self.targetRoot, self.targetPlayer = r, p
 			self.lastSeenAt = now
 			self.lastKnownPosition = r.Position
@@ -1592,7 +1791,7 @@ function EnemyBrain:onHealthChanged(health)
 	self.humanoid.WalkSpeed = cfg.HitStunSpeed or 3.0
 	task.delay(cfg.HitStunTime or 0.18, function()
 		if not self.isDead and self.state ~= "Stagger" and self.state ~= "Ragdoll" then
-			self.humanoid.WalkSpeed = (self.state == "Chase") and cfg.RunSpeed or cfg.WalkSpeed
+			self.humanoid.WalkSpeed = ((self.state == "Chase") and cfg.RunSpeed or cfg.WalkSpeed) * (self._limp or 1)
 		end
 	end)
 	self.animator:playHit()
@@ -1851,6 +2050,7 @@ end
 function EnemyBrain:update(dt)
 	if self.isDead or self.humanoid.Health <= 0 then return end
 	if not self._thrall and isThrall(self.model) then self:beginThrall() end
+	if not self._thrall and Hunt.update(self, os.clock()) then return end
 	self._updateCounter = (self._updateCounter or 0) + 1
 	local isCriticalState = self.state == "Grab" or self.state == "Attack" or self.state == "Stagger" or self.state == "Ragdoll" or self.state == "GettingUp" or self.state == "Held"
 	if not isCriticalState and self._updateCounter % 2 == 0 then
@@ -1877,6 +2077,7 @@ function EnemyBrain:update(dt)
 		return
 	end
 	if self.state == "Attack" or self.state == "Stagger" or self.state == "Ragdoll" or self.state == "GettingUp" then
+		if self.state == "Attack" and self.isAttacking and os.clock() < (self._trackUntil or 0) then self:faceTarget() end
 		if self.state == "Stagger" then
 			self.humanoid.WalkSpeed = 0
 			self.humanoid:MoveTo(self.root.Position)
@@ -1967,9 +2168,11 @@ function EnemyBrain:update(dt)
 		if dist <= self.config.AttackRange then
 			tickVoice(self, "Combat")
 			self:tryAttack()
+			if self.state == "Chase" and not self.isAttacking and not self.isGrabbing and self.targetRoot then self:footwork(now) end
 		else
 			tickVoice(self, "Combat")
-			self:moveToward(self:chaseGoal(dist), true)
+			local goal = self:chaseGoal(dist)
+			self:moveToward(goal, self._slow ~= true)
 		end
 	elseif self.state == "Surround" and self.targetRoot then
 		local distToPlayer = (self.targetRoot.Position - self.root.Position).Magnitude
@@ -1987,7 +2190,7 @@ function EnemyBrain:update(dt)
 		if (self.lastKnownPosition - self.root.Position).Magnitude < 4 then
 			-- (Dec 21 2026) at the last sighting: stop, look around, then sweep a few spots nearby
 			local n2 = os.clock()
-			if self._searchLeft == nil then self._searchLeft = self.config.SearchSpots or 3 end
+			if self._searchLeft == nil then self._searchLeft = self.config.SearchSpots or 6 end
 			if not self._searchPauseUntil then self._searchPauseUntil = n2 + 0.7 + math.random() * 1.0 end
 			if n2 < self._searchPauseUntil then
 				self.humanoid:MoveTo(self.root.Position)
@@ -2000,10 +2203,11 @@ function EnemyBrain:update(dt)
 				self.lastKnownPosition, self.lastKnownVelocity = nil, nil
 				self._searchLeft, self._searchPauseUntil = nil, nil
 				self:scheduleNextPatrol(self.config.PatrolPauseMin or 1, self.config.PatrolPauseMax or 2)
+				self.patrolOrigin = self.root.Position -- it stays around here
 				self:setState("Idle")
 			end
 		else
-			self:moveToward(self.lastKnownPosition, false)
+			self:moveToward(self.lastKnownPosition, self._searchLeft == nil and now - math.max(self.lastSeenAt or 0, self._calledAt or 0) < 14)
 		end
 	else
 		self:updatePatrol(now)
@@ -2096,6 +2300,7 @@ end
 -- with the AI paused. MeleeServer throws it (throwFrom); update() drops it if
 -- the holder dies, leaves or gets grabbed, or after 8 s. Brutes (CanBeKicked = false) can't
 -- be lifted.
+Hunt.bind({ registry = _registry, ragdoll = ragdollOn, unragdoll = disableRagdoll, stand = ragdollStandUp, best = getBestTarget, alert = alertPack, voice = tickVoice, lobby = IN_LOBBY })
 function EnemyBrain:beginHeld(player)
 	if self.isDead or self.config.CanBeKicked == false then return false end
 	if self.state == "Held" or self.state == "Dead" or self.state == "Ragdoll" or self.state == "Grab" then return false end
@@ -2194,3 +2399,6 @@ if game:GetService("RunService"):IsStudio() then
 end
 
 return EnemyBrain
+-- (hunt 1) Dec 25 2026
+
+-- (body 1) Dec 25 2026

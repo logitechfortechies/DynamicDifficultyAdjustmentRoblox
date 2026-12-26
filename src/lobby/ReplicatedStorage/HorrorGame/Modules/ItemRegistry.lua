@@ -1,5 +1,11 @@
 
 local data = require(script.Parent.ItemRegistryData)
+do -- (real weapons) names, numbers, perks and the new weapons: WeaponRealism
+	local realism = script.Parent:WaitForChild("WeaponRealism", 10)
+	if realism then data = require(realism).apply(data) end
+	local feel = script.Parent:WaitForChild("WeaponFeel", 10) -- how long a reload takes, by the kind of weapon
+	if feel then data = require(feel).apply(data) end
+end
 
 local ItemRegistry = {}
 for k, v in pairs(data) do
@@ -31,3 +37,5 @@ function ItemRegistry.findCraftable(inventory)
 end
 
 return ItemRegistry
+
+-- (feel 1) Dec 26 2026

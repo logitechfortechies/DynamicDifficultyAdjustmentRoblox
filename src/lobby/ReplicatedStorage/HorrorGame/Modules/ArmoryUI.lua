@@ -40,6 +40,8 @@ function M.mount(parentFrame, callbacks)
 	local openCases = callbacks.openCases or function() end
 	local openTrade = callbacks.openTrade or function() end
 	local onRefreshPlay = callbacks.onRefreshPlay or function() end
+	local field = callbacks.field == true -- (Dec 24 2026) shown in the Tab menu: no cases or trades from here unless we are in the lobby
+	local canCases = callbacks.canCases ~= false
 
 	local cosmeticRemote = Remotes:WaitForChild("CosmeticRemote", 15)
 	local cosState = { owned = {}, counts = { WeaponSkins = {}, SpellSkins = {}, SpellScrolls = {} }, equipped = {}, weaponEquipped = {}, spellEquipped = {} }
@@ -90,8 +92,9 @@ function M.mount(parentFrame, callbacks)
 	local btnSubSpells = makeBtn(head, "SPELL SKINS", UDim2.fromOffset(1008, 22), UDim2.fromOffset(144, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4)
 	local btnSubScrolls = makeBtn(head, "SPELL SCROLLS", UDim2.fromOffset(1162, 22), UDim2.fromOffset(176, 48), Color3.fromRGB(36, 37, 41), GOLD, 4)
 	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1348, 22), UDim2.fromOffset(180, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4)
-	local btnGotoCases, stGotoCases = makeBtn(head, "\u{2605} OPEN CASES", UDim2.fromOffset(1544, 22), UDim2.fromOffset(272, 48), Color3.fromRGB(44, 46, 50), GOLD, 4)
+	local btnGotoCases, stGotoCases = makeBtn(head, "OPEN CASES", UDim2.fromOffset(1544, 22), UDim2.fromOffset(272, 48), Color3.fromRGB(44, 46, 50), GOLD, 4)
 	stGotoCases.Color = GOLD
+	btnGotoCases.Visible = canCases
 
 	-- VIEW 0: SPELL LOADOUT (which three spells sit on the keys)
 	local loadoutView = frame(parentFrame, { Position = UDim2.fromOffset(40, 108), Size = UDim2.fromOffset(1840, 694), BackgroundTransparency = 1, ZIndex = 2, Visible = false })
@@ -368,7 +371,7 @@ function M.mount(parentFrame, callbacks)
 			spActionBtn.TextColor3 = C.BONE
 			spActionStroke.Color = C.GREEN
 		else
-			spActionBtn.Text = "\u{2605}  UNBOX IN ONMYO GRIMOIRE CASE"
+			spActionBtn.Text = canCases and "OPEN CASES TO GET IT" or "FOUND IN CASES, BACK AT THE SANCTUARY"
 			spActionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			spActionBtn.TextColor3 = GOLD
 			spActionStroke.Color = GOLD
@@ -487,7 +490,7 @@ function M.mount(parentFrame, callbacks)
 			actionBtn.TextColor3 = C.BONE
 			actionStroke.Color = C.GREEN
 		else
-			actionBtn.Text = "\u{2605}  UNBOX IN RELIQUARY CASES"
+			actionBtn.Text = canCases and "OPEN CASES TO GET IT" or "FOUND IN CASES, BACK AT THE SANCTUARY"
 			actionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			actionBtn.TextColor3 = GOLD
 			actionStroke.Color = GOLD
@@ -507,7 +510,7 @@ function M.mount(parentFrame, callbacks)
 				local eqId = (cosState.equipped and cosState.equipped[cat]) or CosmeticCatalog.DEFAULTS[cat]
 				for idx, item in ipairs(CosmeticCatalog.ITEMS[cat]) do
 					local isFree = item.freeAttr and player:GetAttribute(item.freeAttr) == true
-					local owned = (ownedCat[item.id] == true) or (item.price == 0) or isFree
+					local owned = (ownedCat[item.id] == true) or (item.price == 0 and not item.locked) or isFree
 					local eq = eqId == item.id
 					local row = frame(sc, { Size = UDim2.new(1, -8, 0, 88), BackgroundColor3 = eq and Color3.fromRGB(24, 26, 22) or C.PANEL, BackgroundTransparency = eq and 0.1 or 0.32, LayoutOrder = idx, ZIndex = 4 })
 					MenuKit.stroke(row, eq and GOLD or C.LINE, eq and 0.25 or 0.8)
@@ -518,12 +521,13 @@ function M.mount(parentFrame, callbacks)
 					end
 					text(row, item.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 20, color = eq and GOLD or C.BONE, sz = UDim2.fromOffset(560, 24), pos = UDim2.fromOffset(74, 12), z = 5 })
 					text(row, item.desc or "", { size = 13, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(560, 40), pos = UDim2.fromOffset(74, 38), z = 5 })
-					local lbl = eq and "\u{2713} EQUIPPED" or (owned and "EQUIP" or (SYM .. fmtYen(item.price)))
-					local bg = eq and Color3.fromRGB(30, 38, 33) or (owned and Color3.fromRGB(48, 52, 60) or (yenNow >= item.price and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 38, 42)))
+					local lbl = eq and "\u{2713} EQUIPPED" or (owned and "EQUIP" or (item.locked and "LOCKED" or (SYM .. fmtYen(item.price))))
+					local bg = eq and Color3.fromRGB(30, 38, 33) or (owned and Color3.fromRGB(48, 52, 60) or (yenNow >= item.price and not item.locked and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(36, 38, 42)))
 					local b = makeBtn(row, lbl, UDim2.new(1, -158, 0.5, -21), UDim2.fromOffset(144, 42), bg, eq and C.GREEN or C.BONE, 6)
 					b.TextSize = 15
 					b.Activated:Connect(function()
 						if busy or eq or not cosmeticRemote then return end
+						if item.locked and not owned then say(item.locked, C.SOFT) return end
 						if not owned and yenNow < item.price then
 							say(("Need %s%s to unlock %s."):format(SYM, fmtYen(item.price), item.name), C.RED)
 							return
@@ -553,6 +557,7 @@ function M.mount(parentFrame, callbacks)
 		local isEq = selSkinId == equippedSkinFor(selWeaponId)
 		if isEq then return end
 		if not isOwned then
+			if not canCases then say("Cases open at the Sanctuary.", C.SOFT) return end
 			MenuKit.sound(MenuKit.SND.click, 0.25)
 			openCases()
 			return
@@ -582,6 +587,7 @@ function M.mount(parentFrame, callbacks)
 		local isEq = selSpellSkinId == equippedSpellSkinFor(selSpellId)
 		if isEq then return end
 		if not isOwned then
+			if not canCases then say("Cases open at the Sanctuary.", C.SOFT) return end
 			MenuKit.sound(MenuKit.SND.click, 0.25)
 			openCases()
 			return
@@ -714,6 +720,7 @@ function M.mount(parentFrame, callbacks)
 		onRefreshPlay()
 	end)
 
+	scTradeBtn.Visible = canCases
 	scTradeBtn.Activated:Connect(function()
 		MenuKit.sound(MenuKit.SND.click, 0.25)
 		openTrade()
@@ -793,3 +800,5 @@ function M.mount(parentFrame, callbacks)
 end
 
 return M
+
+-- (titles 1) Dec 24 2026: titles in the chat

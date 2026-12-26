@@ -5,6 +5,8 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
+-- RE-style key cap from Alex's UI kit (same look as the parry [F] and the interaction prompts)
+local KeyCapUI = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("KeyCapUI"))
 
 local remotes = ReplicatedStorage:WaitForChild("HorrorGame", 10):WaitForChild("Remotes", 10)
 local playerKickRequest = remotes:WaitForChild("PlayerKickRequest", 10)
@@ -37,37 +39,34 @@ local function createEnemyBillboard(model)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "KickBillboard"
 	bb.Adornee = root
-	bb.Size = UDim2.new(0, 50, 0, 75)
+	bb.Size = UDim2.new(0, 160, 0, 70)
 	bb.StudsOffset = Vector3.new(0, 4, 0)
-	bb.AlwaysOnTop = false
+	bb.AlwaysOnTop = false -- (AlwaysOnTop billboards don't render in this game)
+	bb.LightInfluence = 0
 	bb.ResetOnSpawn = false
-	bb.Enabled = true  
+	bb.Enabled = true
 	bb.Parent = model
 
+	-- staggered marker: a small blinking diamond, as in the RE kit
 	local arrow = Instance.new("TextLabel")
 	arrow.Name = "Arrow"
-	arrow.Size = UDim2.new(1, 0, 0.55, 0)
+	arrow.Size = UDim2.new(1, 0, 0, 20)
 	arrow.Position = UDim2.new(0, 0, 0, 0)
 	arrow.BackgroundTransparency = 1
-	arrow.Text = "▼"
-	arrow.TextColor3 = Color3.new(1, 1, 1)
-	arrow.TextScaled = true
-	arrow.Font = Enum.Font.GothamBold
+	arrow.Text = "◆"
+	arrow.TextColor3 = KeyCapUI.RING
+	arrow.TextSize = 16
+	arrow.FontFace = KeyCapUI.FONT_BOLD
+	arrow.TextStrokeTransparency = 0.5
 	arrow.TextTransparency = 0
 	arrow.Parent = bb
 
-	local promptLabel = Instance.new("TextLabel")
+	-- in range: [E] KICK as a key cap
+	local promptLabel = KeyCapUI.hint(bb, Keybinds.keyName("Interact"), "Kick", 26)
 	promptLabel.Name = "Prompt"
-	promptLabel.Size = UDim2.new(1, 0, 0.38, 0)
-	promptLabel.Position = UDim2.new(0, 0, 0.6, 0)
-	promptLabel.BackgroundTransparency = 1
-	promptLabel.BorderSizePixel = 0
-	promptLabel.Text = "[" .. Keybinds.label("Interact") .. "] KICK"
-	promptLabel.TextColor3 = Color3.new(1, 1, 1)
-	promptLabel.TextScaled = true
-	promptLabel.Font = Enum.Font.GothamBold
-	promptLabel.Visible = false  
-	promptLabel.Parent = bb
+	promptLabel.AnchorPoint = Vector2.new(0.5, 0)
+	promptLabel.Position = UDim2.new(0.5, 0, 0, 28)
+	promptLabel.Visible = false
 
 	activeEnemyGuis[model] = bb
 end
@@ -123,6 +122,21 @@ RunService.Heartbeat:Connect(function(dt)
 		elseif _G.KICK_TARGET_MODEL == model then
 			_G.KICK_TARGET_MODEL = nil
 		end
+	end
+end)
+
+-- (Dec 23 2026) next to a staggered body [E] is KICK and nothing else: a bag or a door beside it used to take the key
+local PPS = game:GetService("ProximityPromptService")
+local heldPrompts = false
+RunService.Heartbeat:Connect(function()
+	local want = _G.KICK_TARGET_MODEL ~= nil
+	if want and not heldPrompts and PPS.Enabled then
+		PPS.Enabled, heldPrompts = false, true
+	elseif not want and heldPrompts then
+		heldPrompts = false
+		local c = player.Character
+		if player:GetAttribute("IsGrabbed") ~= true and not (c and c:GetAttribute("Downed") == true) then PPS.Enabled = true
+		else player:SetAttribute("PromptGate", true) end -- grabbed meanwhile: GrabClient turns them back on
 	end
 end)
 

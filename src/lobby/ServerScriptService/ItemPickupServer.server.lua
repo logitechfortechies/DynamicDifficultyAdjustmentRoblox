@@ -51,7 +51,7 @@ local function setupItem(model)
     prompt.ActionText            = "Pick up"
     prompt.ObjectText            = name
     prompt.HoldDuration          = 0
-    prompt.MaxActivationDistance = 10
+    prompt.MaxActivationDistance = 7 -- an arm and a step, not a magnet
     prompt.RequiresLineOfSight   = false
 	prompt.Parent                = rootPart
 	prompt.Style = Enum.ProximityPromptStyle.Custom

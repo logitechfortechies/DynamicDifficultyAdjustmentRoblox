@@ -1,4 +1,4 @@
--- HighwaySpellProfile (server, Tokyo Death Highway only - Dec 22 2026)
+-- HighwaySpellProfile (server, Tokoyo Death Highway only - Dec 22 2026)
 -- WardSecretsService (the owner of the TLN_Progress_v1 save) is off in Endless, so nobody published what a player had
 -- learned: every spell sat at its starting level and the three slots chosen in the Armory never came along.
 -- This one only READS that save and publishes the spell part: SpellLv_<id>, SpellLoadout, CombosSeen. It never writes,

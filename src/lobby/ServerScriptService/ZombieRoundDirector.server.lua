@@ -167,7 +167,7 @@ end
 -- Wave spawning -----------------------------------------------------------
 --------------------------------------------------------------------------
 
--- Shimokawa's anomalies (bodies from ServerStorage.AnomalyKit; the template's
+-- Yomikawa's anomalies (bodies from ServerStorage.AnomalyKit; the template's
 -- Type value picks the EnemyConfig). perRound adds weight as rounds go on,
 -- minRound keeps a type out of the early rounds, heavy keeps it out of hordes.
 -- The old kit zombies (NormalZombie1-4, RunnerZombie1, TankZombie1) are kept

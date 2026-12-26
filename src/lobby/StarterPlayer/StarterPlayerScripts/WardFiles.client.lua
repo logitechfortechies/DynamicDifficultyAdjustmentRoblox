@@ -156,6 +156,7 @@ local function open(id)
 end
 
 _G.OpenFileReader = open
+_G.CloseFileReader = function() if isOpen then close() end end
 _G.IsFileReaderOpen = function() return isOpen end
 
 closeBtn.Activated:Connect(close)
@@ -253,6 +254,7 @@ fileSync.OnClientEvent:Connect(function(data)
 		end
 	end
 	store.total = tonumber(data.total) or #store.list
+	store.count = tonumber(data.count)
 	store.categories = type(data.categories) == "table" and data.categories or store.categories
 	if _G.OnWardFilesChanged then pcall(_G.OnWardFilesChanged) end
 	pcall(hideReadPrompts)
@@ -278,3 +280,5 @@ task.spawn(function()
 	task.wait(2)
 	fileSync:FireServer()
 end)
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings

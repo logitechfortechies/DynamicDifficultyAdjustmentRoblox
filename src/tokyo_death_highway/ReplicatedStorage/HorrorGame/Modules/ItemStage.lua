@@ -35,7 +35,7 @@ function Stage.new(parent, w, h, z)
 	-- a soft pool of light behind the item; nothing on it glows
 	local pool = K.frame(box, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(74, 70, 64), ZIndex = z })
 	K.new("UIGradient", { Parent = pool, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.72), NumberSequenceKeypoint.new(1, 1) }) })
-	local vf = K.new("ViewportFrame", { Name = "View", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 148, 144),
+	local vf = K.new("ViewportFrame", { Name = "View", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(196, 194, 188),
 		LightColor = Color3.fromRGB(255, 246, 230), LightDirection = Vector3.new(-0.6, -0.8, -0.5), ZIndex = z + 1, Parent = box })
 	local cam = K.new("Camera", { FieldOfView = 28, Parent = vf })
 	vf.CurrentCamera = cam
@@ -102,3 +102,5 @@ function Stage.new(parent, w, h, z)
 end
 
 return Stage
+
+-- (real weapons 5) Dec 24 2026

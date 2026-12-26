@@ -70,28 +70,10 @@ local function playHealAnimation()
 end
 
 local function playHealEffect(amount)
-    vignette.ImageTransparency  = 1
-    flash.BackgroundTransparency = 1
-
-    TweenService:Create(flash, TweenInfo.new(0.08), {
-        BackgroundTransparency = 0.75
-    }):Play()
-    task.delay(0.08, function()
-        TweenService:Create(flash, TweenInfo.new(0.4), {
-            BackgroundTransparency = 1
-        }):Play()
-    end)
-
-    TweenService:Create(vignette, TweenInfo.new(0.15), {
-        ImageTransparency = 0.25
-    }):Play()
-    task.delay(0.15, function()
-        task.delay(0.3, function()
-            TweenService:Create(vignette, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {
-                ImageTransparency = 1
-            }):Play()
-        end)
-    end)
+    -- no green flash: the edge of the view clears a little, that is all (Dec 23 2026)
+    vignette.ImageColor3 = Color3.fromRGB(232, 224, 210)
+    vignette.ImageTransparency = 0.82
+    TweenService:Create(vignette, TweenInfo.new(1.1, Enum.EasingStyle.Sine), { ImageTransparency = 1 }):Play()
 
     playOneShotSound(HEAL_SOUND_ID, HEAL_SOUND_VOLUME)
 

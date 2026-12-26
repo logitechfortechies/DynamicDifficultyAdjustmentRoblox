@@ -1,6 +1,6 @@
 -- VehicleKit (edit-time tool, Nov 20 2026)
 --
--- Builds the JGSDF vehicle templates from the Blender exports (Tools\vehicles\veh_kit.py)
+-- Builds the SDF vehicle templates from the Blender exports (Tools\vehicles\veh_kit.py)
 -- into ReplicatedStorage.HorrorGame.Vehicles:
 --   TLN_Kestrel  Kestrel 2, the UH-60-style rescue helicopter (extraction, cinematic only)
 --   TLN_HMV      the Humvee-style high-mobility vehicle (driveable + extraction convoy)
@@ -139,7 +139,7 @@ VK.SPECS = {
 		lightsFrom = "TLN_Kestrel",
 		collide = false,
 	},
-	-- JGSDF hand grenade (gunship_kit.py grenade). Decals 135230505584749 / 128575342130940 / 93171666716836 / 91425337551759.
+	-- SDF hand grenade (gunship_kit.py grenade). Decals 135230505584749 / 128575342130940 / 93171666716836 / 91425337551759.
 	TLN_Grenade = {
 		asset = 90939080553821,
 		tex = { Arms = { 76702917072573, 84989166003260, 110715821873460, 123257707945577 } },

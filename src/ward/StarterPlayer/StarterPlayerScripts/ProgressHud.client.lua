@@ -451,7 +451,7 @@ local function report(json)
 	local back = MK.frame(rgui, { Name = "RaidReportBackdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 1, ZIndex = 1 })
 	local road = r.map == "Endless"
 	local mins = r.minutes or 0
-	MK.title(rr, out and "You made it out" or (dead and "You died" or "You left"), ("%s  \u{00B7}  %s"):format(road and "Tokyo Death Highway" or "Shimokawa Ward", mins < 1 and "under a minute" or (mins .. (mins == 1 and " minute" or " minutes"))), { size = 64, y = 120, capW = 900 })
+	MK.title(rr, out and "You made it out" or (dead and "You died" or "You left"), ("%s  \u{00B7}  %s"):format(road and "Tokyo Death Highway" or "Yomikawa Ward", mins < 1 and "under a minute" or (mins .. (mins == 1 and " minute" or " minutes"))), { size = 64, y = 120, capW = 900 })
 	MK.text(rr, out and "Everything you carried is yours. Put it in the stash." or (dead and "What you carried is gone. What is in the stash is safe." or "What you carried is gone."),
 		{ size = 22, color = C.SOFT, sz = UDim2.fromOffset(900, 30), pos = UDim2.fromOffset(152, 232), z = 5 })
 	local rowsT = {}

@@ -119,6 +119,11 @@ GunKit.MELEE = {
 		tex = { color = 95655988151316, normal = 91816205341507, rough = 136194971688901, metal = 139636832115516 },
 		looks = {},
 	},
+	Katana = { -- admin weapon (Dec 23 2026)
+		asset = 112656392257234, length = 5.0,
+		tex = { color = 110605888547708, normal = 101997121430628, rough = 104818348855539, metal = 134348039656126 },
+		looks = {},
+	},
 }
 
 -- MELEE_V3 (Dec 19 2026): the v3 melee remodels built on Dec 18 (Assets\Weapons_v3\src\knife3.py / axe3.py /
@@ -168,6 +173,12 @@ GunKit.V3 = {
 			Lens = { rgb(110, 140, 150), M.Glass, transparency = 0.6, reflectance = 0.15 },
 			LightLens = { rgb(236, 236, 226), M.Glass, transparency = 0.15 },
 		} },
+	ASVAL = { asset = 114828929021760, length = 4.400,
+		tex = { color = 130347682737408, normal = 114003775158308, rough = 72764205520903, metal = 88633289281558 },
+		notex = { Lens = true }, looks = { Lens = { rgb(58, 74, 84), M.Glass, transparency = 0.2, reflectance = 0.25 } } },
+	Minigun = { asset = 135088690800620, length = 4.800,
+		tex = { color = 107719027177205, normal = 126264424607611, rough = 93683899668520, metal = 103496726478887 },
+		looks = {} },
 	-- V3_END
 }
 for key, spec in pairs(GunKit.V3) do GunKit.GUNS[key] = spec end

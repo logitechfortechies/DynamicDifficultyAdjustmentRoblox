@@ -49,7 +49,7 @@ shotFade.Parent = gui
 -- Camera shots (fictional location captions)
 ---------------------------------------------------------------------------
 local SHOTS = {
-	{ place = "SHIMOKAWA WARD  \u{2014}  THE SANCTUARY", time = "23:47   \u{00B7}   THE FIRST NIGHT",
+	{ place = "YOMIKAWA WARD  \u{2014}  THE SANCTUARY", time = "23:47   \u{00B7}   THE FIRST NIGHT",
 	  from = Vector3.new(-100, 38, 292), to = Vector3.new(-92, 31, 280),
 	  lookFrom = Vector3.new(-42, 4, 216), lookTo = Vector3.new(-44, 5, 218), dur = 10 },
 	{ place = "THE TORII GATE", time = "00:12   \u{00B7}   NOTHING CROSSES IT",
@@ -110,7 +110,7 @@ do
 		local title, subtitle
 		if role == "Match" then
 			local def = PlaceConfig.MODES[mode] or {}
-			title, subtitle = def.map or "SHIMOKAWA WARD", "Stay quiet   \u{00B7}   Extract at the LZ or the convoy"
+			title, subtitle = def.map or "YOMIKAWA WARD", "Stay quiet   \u{00B7}   Extract at the LZ or the convoy"
 		elseif arrived.exit == "extract" then
 			title, subtitle = "EXTRACTED", "Loot secured   \u{00B7}   Store it at the stash chest"
 		elseif arrived.exit == "death" then

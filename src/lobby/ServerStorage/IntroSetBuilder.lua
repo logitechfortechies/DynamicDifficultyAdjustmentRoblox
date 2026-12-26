@@ -2,7 +2,7 @@
 --
 -- Builds everything the lobby's cinematic intro (ReplicatedStorage.HorrorGame.Modules.IntroCinematic)
 -- clones on the client, into ReplicatedStorage.HorrorGame.Intro:
---   Set     : a ward street sealed by a JGSDF T-wall line, from our own Blender kits only
+--   Set     : a ward street sealed by a SDF T-wall line, from our own Blender kits only
 --             (WardKit buildings / poles / army props, OwnKit T-walls, HMV, hesco, barrels) plus the
 --             road surface. Anchored, no collision, no queries. Pivot = the stage origin (ORIGIN):
 --             the wall runs along X at local z = 0, the horde side is +Z, the army side -Z.
@@ -159,7 +159,7 @@ function B.buildSet()
 	side(LEFT, -1, -140)
 	side(RIGHT, 1, 270)
 
-	-- the wall: JGSDF T-walls across the whole street, stencil side (-Z) facing the army
+	-- the wall: SDF T-walls across the whole street, stencil side (-Z) facing the army
 	local tw = OKT:FindFirstChild("LK_TWall")
 	for i = -6, 6 do
 		local m = strip(tw:Clone())
@@ -366,7 +366,7 @@ function B.buildCast()
 end
 
 ------------------------------------------------------------------------------- the survivor
--- The Noobian in the cold open is one of our JGSDF soldiers: the same R6 catalog kit the Sanctuary's
+-- The Noobian in the cold open is one of our SDF soldiers: the same R6 catalog kit the Sanctuary's
 -- allies wear (ServerStorage.AllyTemplates.Catalog_Soldier), so our own R6 clips drive it.
 function B.buildSurvivor()
 	local t = ServerStorage:WaitForChild("AllyTemplates"):FindFirstChild("Catalog_Soldier")

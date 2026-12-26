@@ -176,6 +176,7 @@ end)
 
 RunService.RenderStepped:Connect(function()
 	if not gui.Enabled then return end
+	if character:GetAttribute("Downed") ~= true then setDowned(false) return end -- (road 1) the cutscene camera can switch this back on
 	scale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.55, 1.35)
 	local at = character:GetAttribute("BleedOutAt")
 	if at then

@@ -850,8 +850,14 @@ function F.attach(api)
 		end
 		for _, id in ipairs(slots) do warm(id) end
 	end
-	task.delay(4, warmLoadout)
-	me:GetAttributeChangedSignal("SpellLoadout"):Connect(warmLoadout)
+	if require(script.Parent:WaitForChild("PlaceConfig")).isLobby() then -- (Dec 24 2026) no spells in the Sanctuary: nothing to fetch until you step into the ring
+		local function ring() if me:GetAttribute("InPvP") == true or me:GetAttribute("InRing") == true then warmLoadout() end end
+		me:GetAttributeChangedSignal("InPvP"):Connect(ring)
+		me:GetAttributeChangedSignal("InRing"):Connect(ring)
+	else
+		task.delay(4, warmLoadout)
+		me:GetAttributeChangedSignal("SpellLoadout"):Connect(warmLoadout)
+	end
 	for kind, list in pairs({ hyakki = HY, kata = KA, gasha = GA, cart = CA, typhoon = TY }) do
 		api.FX[kind] = function(d)
 			local f = list[d.phase or ""]

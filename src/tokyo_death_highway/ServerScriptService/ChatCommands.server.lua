@@ -273,7 +273,7 @@ define("Deploy", {"toward"}, ";deploy <player> - sends a player into the ward", 
 	if not ok then reply(tostring(message)) end
 end)
 
-define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable JGSDF HMV in front of you", function(player)
+define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable army HMV in front of you", function(player)
 	local spawnVehicle = _G.TLN_AdminSpawnVehicle
 	if type(spawnVehicle) ~= "function" then reply("No vehicle service is running on this server") return end
 	local root = characterRoot(player)
@@ -284,6 +284,34 @@ define("Humvee", {"hmv", "vehicle"}, ";humvee - summons a driveable JGSDF HMV in
 	if not spawnVehicle(root.Position + flat * 16, "TLN_HMV", root.Position) then
 		reply("The HMV template is missing from the game")
 	end
+end)
+
+define("Tank", {"armour", "armor"}, ";tank <bradley|abrams|t80|t14> <nation> - a tank or fighting vehicle in front of you", function(player, args)
+	local spawnVehicle = _G.TLN_AdminSpawnVehicle
+	if type(spawnVehicle) ~= "function" then reply("No vehicle service is running on this server") return end
+	local root = characterRoot(player)
+	if not root then reply("You have no character to summon beside") return end
+	local name = ({ bradley = "TLN_Bradley", ifv = "TLN_Bradley", abrams = "TLN_Abrams", t80 = "TLN_T80", t14 = "TLN_T14", armata = "TLN_T14", tigr = "TLN_Tigr", humvee = "TLN_HMV", hmv = "TLN_HMV" })[string.lower(tostring(args[1] or "bradley"))]
+	local nation
+	for _, n in ipairs({ "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }) do if args[2] and string.lower(tostring(args[2])) == string.lower(n) then nation = n end end
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
+	if not name or not spawnVehicle(root.Position + flat * 30, name, root.Position + flat * 90, nation, true) then reply("Say one of: bradley, abrams, t80, t14") end
+end)
+
+define("Heli", {"helicopter", "chopper"}, ";heli <apache|hind|blackhawk|hip> <nation> - a helicopter in front of you", function(player, args)
+	local spawnAircraft = _G.TLN_AdminSpawnAircraft
+	if type(spawnAircraft) ~= "function" then reply("No aircraft service is running on this server") return end
+	local root = characterRoot(player)
+	if not root then reply("You have no character to summon beside") return end
+	local name = ({ apache = "TLN_Apache", hind = "TLN_Hind", blackhawk = "TLN_Blackhawk", hawk = "TLN_Blackhawk", hip = "TLN_Hip" })[string.lower(tostring(args[1] or "apache"))]
+	local nation
+	for _, n in ipairs({ "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }) do if args[2] and string.lower(tostring(args[2])) == string.lower(n) then nation = n end end
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	flat = flat.Magnitude > 0.1 and flat.Unit or Vector3.new(0, 0, -1)
+	if not name or not spawnAircraft(root.Position + flat * 44, name, root.Position + flat * 120, nation, true) then reply("Say one of: apache, hind, blackhawk, hip") end
 end)
 
 define("Squad", {"soldiers", "backup", "allies"}, ";squad <count> <kit> - allied NPCs rally around you and hunt the nearest anomalies (kits: soldier, medic, officer, police, firefighter)", function(player, args)
@@ -641,7 +669,7 @@ define("TpER", {"er", "hospitaler"}, ";tper - teleport to Hospital ER Wing inter
 	reply("Teleported to Hospital ER Wing.")
 end)
 
-define("TpShelter", {"shelter", "b1"}, ";tpshelter - teleport inside Flooded B1 Emergency Shelter under Shimokawa Underground", function(player)
+define("TpShelter", {"shelter", "b1"}, ";tpshelter - teleport inside Flooded B1 Emergency Shelter under Yomikawa Underground", function(player)
 	local char = player.Character
 	if not char then return end
 	local dest = Vector3.new(317, -18.5, 16)
@@ -760,3 +788,6 @@ end
 task.spawn(bindDeliveryFilter)
 
 print("[ChatCommands] Active - say ;help in chat for the admin command list")
+-- (tanks 1) Dec 26 2026
+
+-- (air 1) Dec 26 2026

@@ -64,6 +64,8 @@ local function sound(id, pos, vol, maxDist, life, pitch)
 end
 
 local function burst(pos, kind, n, scale)
+	local fxm = require(HG.Modules.BlastFx)
+	if fxm.burst and kind ~= "spark" then return fxm.burst(pos, kind, n, scale) end
 	local a = anchorPart(pos)
 	local e = Instance.new("ParticleEmitter")
 	e.Rate = 0
@@ -150,7 +152,9 @@ end
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local function explosion(d)
+local BlastFx = require(HG:WaitForChild("Modules"):WaitForChild("BlastFx"))
+local function explosion(d) BlastFx.play(d, sound, addShake) end
+local function oldExplosion(d) -- not used any more
 	local pos, r = d.pos, d.radius or 12
 	local style = d.style or "grenade"
 	local s = math.clamp(r / 12, 0.6, 1.8)
@@ -226,7 +230,7 @@ local function collapse(d)
 			burst(p.Position, "dust", n, scale)
 		end
 	end
-	ring(0.8, 6)
+	require(HG.Modules.BlastFx).foot(base, size, sound, addShake)
 	local crashed, rained = false, 0
 	local conn
 	conn = RunService.RenderStepped:Connect(function()
@@ -253,8 +257,8 @@ local function collapse(d)
 		if not crashed and f > 0.55 then
 			crashed = true
 			sound(SND.collapse, base.Position, 2.4, 1000, 9)
-			ring(1.6, 14)
-			burst(base.Position + Vector3.new(0, 8, 0), "smoke", 30, 2.2)
+			ring(1.2, 7)
+			require(HG.Modules.BlastFx).crash(base, size)
 			addShake(base.Position, 2.2, 420)
 		end
 	end)
@@ -269,3 +273,7 @@ fxRemote.OnClientEvent:Connect(function(d)
 		collapse(d)
 	end
 end)
+
+-- (real weapons 7) Dec 24 2026
+
+-- (crew 1) Dec 26 2026

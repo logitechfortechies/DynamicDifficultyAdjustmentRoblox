@@ -52,7 +52,7 @@ MenuKit.SND = {
 local function family(name) return "rbxasset://fonts/families/" .. name .. ".json" end
 function MenuKit.font(name, weight) return Font.new(family(name), weight or Enum.FontWeight.Regular) end
 function MenuKit.oswald(w) return Font.new(family("Oswald"), w or Enum.FontWeight.Medium) end
-function MenuKit.gotham(w) return Font.new(family("GothamSSm"), w or Enum.FontWeight.Regular) end
+function MenuKit.gotham(w) return Font.new(family("RobotoCondensed"), w or Enum.FontWeight.Regular) end
 function MenuKit.typewriter() return Font.new(family("SpecialElite"), Enum.FontWeight.Regular) end
 
 -- thin spaces between letters: the tracked caps of the title screen (Roblox has no letter spacing)

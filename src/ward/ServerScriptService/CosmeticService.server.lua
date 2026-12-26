@@ -145,6 +145,7 @@ local function publish(player)
 	player:SetAttribute("Cosmetic_Flashlight", flId)
 	player:SetAttribute("Cosmetic_Title", titleId)
 	player:SetAttribute("Cosmetic_TitleLabel", titleDef and (titleDef.label or "") or "")
+	player:SetAttribute("Cosmetic_TitleColor", titleDef and titleDef.swatch or nil)
 	for _, w in ipairs(Catalog.WEAPONS or {}) do
 		player:SetAttribute("WeaponSkin_" .. w.id, (prof.weaponEquipped and prof.weaponEquipped[w.id]) or "Standard")
 	end
@@ -164,6 +165,12 @@ local function grantFreeAttrUnlocks(player)
 				prof.owned[cat][item.id] = true
 				prof.dirty = true
 				changed = true
+				if cat == "SurvivorTitles" then -- a new title goes on by itself if you wear none
+					local on = (prof.equipped.SurvivorTitles or "Default") == "Default"
+					if on then prof.equipped.SurvivorTitles = item.id end
+					local hint = Remotes:FindFirstChild("GameHint")
+					if hint then hint:FireClient(player, ("New title: %s. %s"):format(item.name, on and "It stands before your name in the chat." or "Put it on in the armory."), "info") end
+				end
 			end
 		end
 	end
@@ -212,14 +219,14 @@ local function onPlayerAdded(player)
 			if player.Parent then applyFlashlightTint(player) end
 		end)
 	end)
-	player:GetAttributeChangedSignal("UnlockedTitle_ShogunSlayer"):Connect(function()
-		grantFreeAttrUnlocks(player)
-		saveProfile(player)
-	end)
-	player:GetAttributeChangedSignal("UnlockedTitle_TenguSlayer"):Connect(function()
-		grantFreeAttrUnlocks(player)
-		saveProfile(player)
-	end)
+	for _, item in ipairs(Catalog.ITEMS.SurvivorTitles) do
+		if item.freeAttr then
+			player:GetAttributeChangedSignal(item.freeAttr):Connect(function()
+				grantFreeAttrUnlocks(player)
+				saveProfile(player)
+			end)
+		end
+	end
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -432,6 +439,10 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 			buying[player] = nil
 			return { ok = true, msg = "Equipped " .. item.name, data = serialize(prof) }
 		end
+		if item.locked and not (item.freeAttr and player:GetAttribute(item.freeAttr) == true) then
+			buying[player] = nil
+			return { ok = false, msg = item.locked, data = serialize(prof) }
+		end
 		if item.caseOnly then
 			buying[player] = nil
 			return { ok = false, msg = "Unbox " .. item.name .. " in Reliquary Cases!", data = serialize(prof) }
@@ -638,3 +649,5 @@ _G.TLN_AdminCosmetic = function(player, action, category, itemId)
 end
 
 print("[CosmeticService] Active.")
+
+-- (titles 1) Dec 24 2026: titles in the chat

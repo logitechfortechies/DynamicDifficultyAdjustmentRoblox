@@ -415,7 +415,7 @@ end
 -- Player Stats & Session State
 ---------------------------------------------------------------------------
 local sessions = {}      -- player -> match table
-local freeGachaCd = {}   -- userId -> os.clock() when free Shimokawa gacha is ready again
+local freeGachaCd = {}   -- userId -> os.clock() when free Yomikawa gacha is ready again
 local winStreaks = {}    -- userId -> { wins, losses, streak }
 local actionRate = {}    -- player -> last action os.clock()
 local playerEndings = {} -- userId -> { [endingId] = true }

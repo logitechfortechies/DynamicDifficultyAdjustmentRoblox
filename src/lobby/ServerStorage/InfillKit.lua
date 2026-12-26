@@ -1,5 +1,5 @@
 --!nocheck
--- InfillKit: part-built building kit for the Shimokawa ward infill (Nov 2026).
+-- InfillKit: part-built building kit for the Yomikawa ward infill (Nov 2026).
 -- The ward is scaled x1.5; an R6 character is 5.5 studs tall.
 -- Conventions: each building has a local frame with origin on the ground at the footprint centre,
 -- local -Z = the front (the side that faces the street), +Y up. Positions passed to the builder
@@ -115,7 +115,7 @@ function K.text(part, face, lines, o)
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromOffset(iw * pps, info[i].lh * pps)
 		t.Position = UDim2.fromOffset(W * pad * pps, y)
-		t.Font = l.font or o.font or Enum.Font.GothamBlack
+		t.Font = l.font or o.font or Enum.Font.Oswald
 		t.TextColor3 = l.color or o.color or C.black
 		t.TextXAlignment = l.align or Enum.TextXAlignment.Center
 		t.TextYAlignment = Enum.TextYAlignment.Center

@@ -1,6 +1,6 @@
 if workspace:GetAttribute("MatchMode") == "Endless" or workspace:GetAttribute("PlaceMode") == "Endless" or game.PlaceId == 85800212472359 then return end
 -- ShelterDoorService
--- Connects the Shimokawa Underground B1 shutter bulkhead directly to the Flooded B1 Emergency Shelter beneath it.
+-- Connects the Yomikawa Underground B1 shutter bulkhead directly to the Flooded B1 Emergency Shelter beneath it.
 
 local wi = workspace:WaitForChild("WardInteriors", 15)
 local sh = wi and wi:WaitForChild("FloodedUnderpassShelter", 15)
@@ -34,10 +34,10 @@ end
 
 if exitPrompt then
 	exitPrompt.Triggered:Connect(function(player)
-		-- Return onto Shimokawa Underground B1 stair landing facing back up the stairs (-Z)
+		-- Return onto Yomikawa Underground B1 stair landing facing back up the stairs (-Z)
 		local dest = CFrame.lookAt(Vector3.new(317, -3.5, 1.4), Vector3.new(317, -3.5, -14.0))
 		stepThrough(player, dest)
 	end)
 end
 
-print("[ShelterDoorService] Shimokawa Underground -> B1 Emergency Shelter active.")
+print("[ShelterDoorService] Yomikawa Underground -> B1 Emergency Shelter active.")

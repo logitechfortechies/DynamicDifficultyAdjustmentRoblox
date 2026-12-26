@@ -74,7 +74,7 @@ RunService.Heartbeat:Connect(function(dt)
     local noSprintHp = maxHp * NO_SPRINT_HP_PCT
     local injured = hp > 0 and hp <= lowHp
 
-    _G.IS_INJURED = injured
+    _G.IS_INJURED = injured or _G.LEG_HURT ~= nil
 
     _G.SPRINT_BLOCKED = hp > 0 and hp <= noSprintHp
 
@@ -100,3 +100,5 @@ RunService.Heartbeat:Connect(function(dt)
         heartbeat.Volume = math.max(0, heartbeat.Volume - dt*4)
     end
 end)
+
+-- (body 1) Dec 25 2026

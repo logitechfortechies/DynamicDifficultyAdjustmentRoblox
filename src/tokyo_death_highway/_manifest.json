@@ -1,20 +1,25 @@
 {
  "place": "Tokyo Death Highway.rbxl",
  "counts": {
-  "Script": 91,
-  "LocalScript": 115,
-  "ModuleScript": 136
+  "Script": 152,
+  "LocalScript": 220,
+  "ModuleScript": 247
  },
  "scripts": [
   {
    "path": "ReplicatedFirst/ArrivalScreen.client.lua",
    "class": "LocalScript",
-   "bytes": 4322
+   "bytes": 1835
   },
   {
    "path": "ReplicatedFirst/LoadingScreen.client.lua",
    "class": "LocalScript",
-   "bytes": 8536
+   "bytes": 1640
+  },
+  {
+   "path": "ReplicatedFirst/ScreenKit.lua",
+   "class": "ModuleScript",
+   "bytes": 21477
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/AimLine.lua",
@@ -29,7 +34,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/AnimIdsR15.lua",
    "class": "ModuleScript",
-   "bytes": 6575
+   "bytes": 6833
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/AnomalyAbilities.lua",
@@ -37,9 +42,49 @@
    "bytes": 17758
   },
   {
+   "path": "ReplicatedStorage/HorrorGame/Modules/ArmoryUI.lua",
+   "class": "ModuleScript",
+   "bytes": 47740
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/ArmyData.lua",
+   "class": "ModuleScript",
+   "bytes": 3642
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/BlastExtra.lua",
+   "class": "ModuleScript",
+   "bytes": 5157
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/BlastFx.lua",
+   "class": "ModuleScript",
+   "bytes": 5672
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/BodyHealth.lua",
+   "class": "ModuleScript",
+   "bytes": 11746
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/Cine.lua",
+   "class": "ModuleScript",
+   "bytes": 5338
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/ClassKit.lua",
+   "class": "ModuleScript",
+   "bytes": 19095
+  },
+  {
    "path": "ReplicatedStorage/HorrorGame/Modules/CosmeticCatalog.lua",
    "class": "ModuleScript",
-   "bytes": 39596
+   "bytes": 40593
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/Emblems.lua",
+   "class": "ModuleScript",
+   "bytes": 1758
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/EnemyAnimator.lua",
@@ -49,12 +94,12 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/EnemyBrain.lua",
    "class": "ModuleScript",
-   "bytes": 87247
+   "bytes": 99486
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/EnemyConfig.lua",
    "class": "ModuleScript",
-   "bytes": 23087
+   "bytes": 23084
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/EnemyDirector.lua",
@@ -62,9 +107,29 @@
    "bytes": 2750
   },
   {
+   "path": "ReplicatedStorage/HorrorGame/Modules/EnemyHunt.lua",
+   "class": "ModuleScript",
+   "bytes": 20302
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/EnemyMoves.lua",
+   "class": "ModuleScript",
+   "bytes": 31980
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/EnemyTraits.lua",
+   "class": "ModuleScript",
+   "bytes": 7419
+  },
+  {
    "path": "ReplicatedStorage/HorrorGame/Modules/ExtractionRoutes.lua",
    "class": "ModuleScript",
-   "bytes": 10858
+   "bytes": 10854
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/FieldArmory.lua",
+   "class": "ModuleScript",
+   "bytes": 2500
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/FieldCraft.lua",
@@ -74,7 +139,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/FieldItems.lua",
    "class": "ModuleScript",
-   "bytes": 22719
+   "bytes": 22805
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/FootstepSounds.lua",
@@ -84,7 +149,12 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/GamepassConfig.lua",
    "class": "ModuleScript",
-   "bytes": 3202
+   "bytes": 3260
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/GunFx.lua",
+   "class": "ModuleScript",
+   "bytes": 16612
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/GunshipPath.lua",
@@ -99,12 +169,32 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/HighwayConfig.lua",
    "class": "ModuleScript",
-   "bytes": 18121
+   "bytes": 18924
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/HighwayLoop.lua",
+   "class": "ModuleScript",
+   "bytes": 6255
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/HolsterClient.lua",
+   "class": "ModuleScript",
+   "bytes": 6113
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/HolsterKit.lua",
+   "class": "ModuleScript",
+   "bytes": 8381
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/HudLayout.lua",
    "class": "ModuleScript",
    "bytes": 9223
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/ImpactFx.lua",
+   "class": "ModuleScript",
+   "bytes": 26224
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/InventoryModule.lua",
@@ -119,27 +209,27 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/ItemRegistry.lua",
    "class": "ModuleScript",
-   "bytes": 859
+   "bytes": 1248
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/ItemRegistryData.lua",
    "class": "ModuleScript",
-   "bytes": 30045
+   "bytes": 36649
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/ItemStage.lua",
    "class": "ModuleScript",
-   "bytes": 5062
+   "bytes": 5095
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/KeyCapUI.lua",
    "class": "ModuleScript",
-   "bytes": 5205
+   "bytes": 5217
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/Keybinds.lua",
    "class": "ModuleScript",
-   "bytes": 8883
+   "bytes": 9136
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/LimbReach.lua",
@@ -149,7 +239,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/LocalAnimations.lua",
    "class": "ModuleScript",
-   "bytes": 6137
+   "bytes": 6288
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/LocoBlend.lua",
@@ -159,57 +249,82 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/LootboxCatalog.lua",
    "class": "ModuleScript",
-   "bytes": 6653
+   "bytes": 7126
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/MapData.lua",
    "class": "ModuleScript",
-   "bytes": 31154
+   "bytes": 31151
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/MeleeFx.lua",
+   "class": "ModuleScript",
+   "bytes": 4587
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/MenuKit.lua",
    "class": "ModuleScript",
-   "bytes": 19539
+   "bytes": 19545
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/MountedGunData.lua",
    "class": "ModuleScript",
-   "bytes": 1826
+   "bytes": 10648
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/MoveCore.lua",
+   "class": "ModuleScript",
+   "bytes": 9598
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/NationPerk.lua",
+   "class": "ModuleScript",
+   "bytes": 2209
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/NavHelper.lua",
    "class": "ModuleScript",
-   "bytes": 8097
+   "bytes": 10334
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/OverseerModel.lua",
    "class": "ModuleScript",
-   "bytes": 24112
+   "bytes": 10972
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/PlaceConfig.lua",
    "class": "ModuleScript",
-   "bytes": 8759
+   "bytes": 7196
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/Progression.lua",
    "class": "ModuleScript",
-   "bytes": 5201
+   "bytes": 5226
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/RoadEndings.lua",
+   "class": "ModuleScript",
+   "bytes": 2386
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/RoadKind.lua",
+   "class": "ModuleScript",
+   "bytes": 2417
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/RoadMap.lua",
    "class": "ModuleScript",
-   "bytes": 7711
+   "bytes": 7715
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/RoleData.lua",
    "class": "ModuleScript",
-   "bytes": 11930
+   "bytes": 13510
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/SanctuaryData.lua",
    "class": "ModuleScript",
-   "bytes": 5991
+   "bytes": 7041
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/SanctuaryLighting.lua",
@@ -227,9 +342,14 @@
    "bytes": 5246
   },
   {
+   "path": "ReplicatedStorage/HorrorGame/Modules/SkinSet.lua",
+   "class": "ModuleScript",
+   "bytes": 11351
+  },
+  {
    "path": "ReplicatedStorage/HorrorGame/Modules/SpellData.lua",
    "class": "ModuleScript",
-   "bytes": 44516
+   "bytes": 44887
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/SpellDemoViewport.lua",
@@ -239,7 +359,7 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/SpellFxKit.lua",
    "class": "ModuleScript",
-   "bytes": 26268
+   "bytes": 26331
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/SpellLoadoutUI.lua",
@@ -254,12 +374,17 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/SpellYokaiFx.lua",
    "class": "ModuleScript",
-   "bytes": 33722
+   "bytes": 33929
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/VehicleData.lua",
+   "class": "ModuleScript",
+   "bytes": 24187
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/VehicleDrive.lua",
    "class": "ModuleScript",
-   "bytes": 9949
+   "bytes": 20687
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/VehicleTune.lua",
@@ -267,9 +392,34 @@
    "bytes": 2361
   },
   {
+   "path": "ReplicatedStorage/HorrorGame/Modules/WarConfig.lua",
+   "class": "ModuleScript",
+   "bytes": 9811
+  },
+  {
    "path": "ReplicatedStorage/HorrorGame/Modules/WardInfo.lua",
    "class": "ModuleScript",
-   "bytes": 4134
+   "bytes": 5247
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/WeaponAbilities.lua",
+   "class": "ModuleScript",
+   "bytes": 947
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/WeaponAttachments.lua",
+   "class": "ModuleScript",
+   "bytes": 11919
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/WeaponFeel.lua",
+   "class": "ModuleScript",
+   "bytes": 5312
+  },
+  {
+   "path": "ReplicatedStorage/HorrorGame/Modules/WeaponRealism.lua",
+   "class": "ModuleScript",
+   "bytes": 15413
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/WeaponSkinViewport.lua",
@@ -279,17 +429,17 @@
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/WeaponThumb.lua",
    "class": "ModuleScript",
-   "bytes": 9554
+   "bytes": 9587
   },
   {
    "path": "ReplicatedStorage/HorrorGame/Modules/WeaponUpgrades.lua",
    "class": "ModuleScript",
-   "bytes": 6468
+   "bytes": 8108
   },
   {
-   "path": "ReplicatedStorage/ZombieWaveSystemV1/AnimSaves/Tutorial.client.lua",
-   "class": "LocalScript",
-   "bytes": 50
+   "path": "ReplicatedStorage/HorrorGame/Modules/WheelKit.lua",
+   "class": "ModuleScript",
+   "bytes": 9679
   },
   {
    "path": "ReplicatedStorage/ZombieWaveSystemV1/Modules/Customization.lua",
@@ -299,7 +449,7 @@
   {
    "path": "ServerScriptService/AIDirector.lua",
    "class": "ModuleScript",
-   "bytes": 20394
+   "bytes": 20480
   },
   {
    "path": "ServerScriptService/AdaptiveDifficulty.lua",
@@ -307,14 +457,29 @@
    "bytes": 10832
   },
   {
+   "path": "ServerScriptService/AdminArmsServer.server.lua",
+   "class": "Script",
+   "bytes": 1825
+  },
+  {
+   "path": "ServerScriptService/AircraftService.server.lua",
+   "class": "Script",
+   "bytes": 27065
+  },
+  {
    "path": "ServerScriptService/AllyService.server.lua",
    "class": "Script",
-   "bytes": 122110
+   "bytes": 139039
   },
   {
    "path": "ServerScriptService/AnomalyVoices.server.lua",
    "class": "Script",
-   "bytes": 11827
+   "bytes": 11883
+  },
+  {
+   "path": "ServerScriptService/ArmourService.server.lua",
+   "class": "Script",
+   "bytes": 15379
   },
   {
    "path": "ServerScriptService/AvatarService.server.lua",
@@ -324,57 +489,57 @@
   {
    "path": "ServerScriptService/BossService.server.lua",
    "class": "Script",
-   "bytes": 35723
+   "bytes": 36961
   },
   {
    "path": "ServerScriptService/CampaignService.server.lua",
    "class": "Script",
-   "bytes": 41843
+   "bytes": 41818
   },
   {
    "path": "ServerScriptService/ChatCommands.server.lua",
    "class": "Script",
-   "bytes": 34615
+   "bytes": 36935
   },
   {
    "path": "ServerScriptService/ConvoyVehicleService.server.lua",
    "class": "Script",
-   "bytes": 22927
+   "bytes": 26648
   },
   {
    "path": "ServerScriptService/CosmeticService.server.lua",
    "class": "Script",
-   "bytes": 23595
+   "bytes": 24311
   },
   {
    "path": "ServerScriptService/DeathSystemServer.server.lua",
    "class": "Script",
-   "bytes": 3988
+   "bytes": 2378
   },
   {
    "path": "ServerScriptService/DestructionService.server.lua",
    "class": "Script",
-   "bytes": 28204
+   "bytes": 30792
   },
   {
    "path": "ServerScriptService/DownedService.server.lua",
    "class": "Script",
-   "bytes": 9288
+   "bytes": 9367
   },
   {
    "path": "ServerScriptService/EventDirector.server.lua",
    "class": "Script",
-   "bytes": 13535
+   "bytes": 13641
   },
   {
    "path": "ServerScriptService/ExtractionKitService.server.lua",
    "class": "Script",
-   "bytes": 2042
+   "bytes": 2040
   },
   {
    "path": "ServerScriptService/ExtractionService.server.lua",
    "class": "Script",
-   "bytes": 17903
+   "bytes": 17901
   },
   {
    "path": "ServerScriptService/FlashlightService.server.lua",
@@ -384,57 +549,62 @@
   {
    "path": "ServerScriptService/GamepassService.server.lua",
    "class": "Script",
-   "bytes": 6042
-  },
-  {
-   "path": "ServerScriptService/GunshipFlightService.server.lua",
-   "class": "Script",
-   "bytes": 21145
+   "bytes": 7121
   },
   {
    "path": "ServerScriptService/GunshipService.server.lua",
    "class": "Script",
-   "bytes": 14051
+   "bytes": 14050
+  },
+  {
+   "path": "ServerScriptService/HandWorkServer.server.lua",
+   "class": "Script",
+   "bytes": 2937
   },
   {
    "path": "ServerScriptService/HarvestService.server.lua",
    "class": "Script",
-   "bytes": 15201
+   "bytes": 15411
   },
   {
    "path": "ServerScriptService/HighwayChunkStreamer.server.lua",
    "class": "Script",
-   "bytes": 35173
+   "bytes": 38770
   },
   {
    "path": "ServerScriptService/HighwayDirector.server.lua",
    "class": "Script",
-   "bytes": 14203
+   "bytes": 16304
   },
   {
    "path": "ServerScriptService/HighwayHeliEvac.server.lua",
    "class": "Script",
-   "bytes": 15824
+   "bytes": 17076
+  },
+  {
+   "path": "ServerScriptService/HighwayLoopServer.server.lua",
+   "class": "Script",
+   "bytes": 24525
   },
   {
    "path": "ServerScriptService/HighwaySpellProfile.server.lua",
    "class": "Script",
-   "bytes": 3377
+   "bytes": 3378
   },
   {
    "path": "ServerScriptService/InteriorBreakerService.server.lua",
    "class": "Script",
-   "bytes": 5428
+   "bytes": 5427
   },
   {
    "path": "ServerScriptService/InventoryService.server.lua",
    "class": "Script",
-   "bytes": 18053
+   "bytes": 18570
   },
   {
    "path": "ServerScriptService/ItemPickupServer.server.lua",
    "class": "Script",
-   "bytes": 4383
+   "bytes": 4417
   },
   {
    "path": "ServerScriptService/ItemUseServer.server.lua",
@@ -442,24 +612,29 @@
    "bytes": 3595
   },
   {
+   "path": "ServerScriptService/LauncherServer.lua",
+   "class": "ModuleScript",
+   "bytes": 4221
+  },
+  {
    "path": "ServerScriptService/LobbyService.server.lua",
    "class": "Script",
-   "bytes": 15317
+   "bytes": 15961
   },
   {
    "path": "ServerScriptService/LootService.server.lua",
    "class": "Script",
-   "bytes": 17674
+   "bytes": 18506
   },
   {
    "path": "ServerScriptService/MeleeServer.server.lua",
    "class": "Script",
-   "bytes": 41094
+   "bytes": 41243
   },
   {
    "path": "ServerScriptService/MountedGunService.server.lua",
    "class": "Script",
-   "bytes": 15070
+   "bytes": 29236
   },
   {
    "path": "ServerScriptService/OnboardingFunnel.server.lua",
@@ -469,7 +644,7 @@
   {
    "path": "ServerScriptService/OverseerService.server.lua",
    "class": "Script",
-   "bytes": 68778
+   "bytes": 68749
   },
   {
    "path": "ServerScriptService/ParryServer.server.lua",
@@ -494,32 +669,42 @@
   {
    "path": "ServerScriptService/RecordsService.server.lua",
    "class": "Script",
-   "bytes": 16321
+   "bytes": 16332
+  },
+  {
+   "path": "ServerScriptService/RespawnService.server.lua",
+   "class": "Script",
+   "bytes": 2299
+  },
+  {
+   "path": "ServerScriptService/RoadWreck.server.lua",
+   "class": "Script",
+   "bytes": 5619
   },
   {
    "path": "ServerScriptService/RosterService.server.lua",
    "class": "Script",
-   "bytes": 27636
+   "bytes": 30565
   },
   {
    "path": "ServerScriptService/RunDirector.server.lua",
    "class": "Script",
-   "bytes": 5549
+   "bytes": 5548
   },
   {
    "path": "ServerScriptService/SettingsService.server.lua",
    "class": "Script",
-   "bytes": 3094
+   "bytes": 3278
   },
   {
    "path": "ServerScriptService/ShelterDoorService.server.lua",
    "class": "Script",
-   "bytes": 1861
+   "bytes": 1858
   },
   {
    "path": "ServerScriptService/SpellService.server.lua",
    "class": "Script",
-   "bytes": 73387
+   "bytes": 74073
   },
   {
    "path": "ServerScriptService/SpellUnknown.lua",
@@ -542,6 +727,11 @@
    "bytes": 1000
   },
   {
+   "path": "ServerScriptService/TruckBuildServer.server.lua",
+   "class": "Script",
+   "bytes": 11579
+  },
+  {
    "path": "ServerScriptService/UnstuckService.server.lua",
    "class": "Script",
    "bytes": 1739
@@ -549,12 +739,17 @@
   {
    "path": "ServerScriptService/VehicleService.server.lua",
    "class": "Script",
-   "bytes": 24636
+   "bytes": 38324
+  },
+  {
+   "path": "ServerScriptService/VoidGuard.server.lua",
+   "class": "Script",
+   "bytes": 3081
   },
   {
    "path": "ServerScriptService/WardSecretsService.server.lua",
    "class": "Script",
-   "bytes": 58365
+   "bytes": 64704
   },
   {
    "path": "ServerScriptService/WaystationService.server.lua",
@@ -562,39 +757,44 @@
    "bytes": 24040
   },
   {
+   "path": "ServerScriptService/WeaponAbilityServer.server.lua",
+   "class": "Script",
+   "bytes": 3570
+  },
+  {
    "path": "ServerScriptService/WeaponDisplayService.server.lua",
    "class": "Script",
-   "bytes": 12374
+   "bytes": 17486
   },
   {
    "path": "ServerScriptService/WeaponServer.server.lua",
    "class": "Script",
-   "bytes": 20120
+   "bytes": 24786
   },
   {
    "path": "ServerScriptService/WeatherService.server.lua",
    "class": "Script",
-   "bytes": 7835
+   "bytes": 7752
   },
   {
    "path": "ServerScriptService/ZombieRoundDirector.server.lua",
    "class": "Script",
-   "bytes": 40375
+   "bytes": 40492
   },
   {
    "path": "ServerStorage/AllyCatalogBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 14134
+   "bytes": 14132
   },
   {
    "path": "ServerStorage/AllyKit.lua",
    "class": "ModuleScript",
-   "bytes": 7746
+   "bytes": 7739
   },
   {
    "path": "ServerStorage/AllyR15Kits.lua",
    "class": "ModuleScript",
-   "bytes": 7822
+   "bytes": 7819
   },
   {
    "path": "ServerStorage/AnimAuthoring.lua",
@@ -609,12 +809,32 @@
   {
    "path": "ServerStorage/AnomalyClips.lua",
    "class": "ModuleScript",
-   "bytes": 10546
+   "bytes": 10618
   },
   {
    "path": "ServerStorage/AnomalyKit.lua",
    "class": "ModuleScript",
    "bytes": 10274
+  },
+  {
+   "path": "ServerStorage/ArmsKit.lua",
+   "class": "ModuleScript",
+   "bytes": 14643
+  },
+  {
+   "path": "ServerStorage/ArmyKit.lua",
+   "class": "ModuleScript",
+   "bytes": 23802
+  },
+  {
+   "path": "ServerStorage/ArmyUniform.lua",
+   "class": "ModuleScript",
+   "bytes": 9686
+  },
+  {
+   "path": "ServerStorage/ClassActions.lua",
+   "class": "ModuleScript",
+   "bytes": 14272
   },
   {
    "path": "ServerStorage/CombatClips.lua",
@@ -625,6 +845,11 @@
    "path": "ServerStorage/DevSync.lua",
    "class": "ModuleScript",
    "bytes": 3176
+  },
+  {
+   "path": "ServerStorage/DirectorKit.lua",
+   "class": "ModuleScript",
+   "bytes": 6351
   },
   {
    "path": "ServerStorage/EnemyCatalogBuilder.lua",
@@ -644,22 +869,32 @@
   {
    "path": "ServerStorage/GunKit.lua",
    "class": "ModuleScript",
-   "bytes": 20482
+   "bytes": 21159
   },
   {
    "path": "ServerStorage/HighwayKit.lua",
    "class": "ModuleScript",
-   "bytes": 54083
+   "bytes": 54084
   },
   {
    "path": "ServerStorage/HighwayLand.lua",
    "class": "ModuleScript",
-   "bytes": 9020
+   "bytes": 10175
   },
   {
    "path": "ServerStorage/HighwayPOIBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 23106
+   "bytes": 23397
+  },
+  {
+   "path": "ServerStorage/HighwayStage.lua",
+   "class": "ModuleScript",
+   "bytes": 65660
+  },
+  {
+   "path": "ServerStorage/HighwayWrong.lua",
+   "class": "ModuleScript",
+   "bytes": 33959
   },
   {
    "path": "ServerStorage/LootKit.lua",
@@ -674,7 +909,7 @@
   {
    "path": "ServerStorage/MapBake.lua",
    "class": "ModuleScript",
-   "bytes": 6954
+   "bytes": 6951
   },
   {
    "path": "ServerStorage/MapKit/Military/Drivable/APC_Drivable/A-Chassis Tune/A-Chassis Interface/Drive.client.lua",
@@ -917,6 +1152,11 @@
    "bytes": 7446
   },
   {
+   "path": "ServerStorage/NpcGun.lua",
+   "class": "ModuleScript",
+   "bytes": 2414
+  },
+  {
    "path": "ServerStorage/OwnKit.lua",
    "class": "ModuleScript",
    "bytes": 19273
@@ -949,7 +1189,17 @@
   {
    "path": "ServerStorage/QueuePadBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 19407
+   "bytes": 19403
+  },
+  {
+   "path": "ServerStorage/Ragdoll.lua",
+   "class": "ModuleScript",
+   "bytes": 9120
+  },
+  {
+   "path": "ServerStorage/RoadFiles.lua",
+   "class": "ModuleScript",
+   "bytes": 7663
   },
   {
    "path": "ServerStorage/SanctuaryKit.lua",
@@ -962,9 +1212,19 @@
    "bytes": 10222
   },
   {
+   "path": "ServerStorage/ScriptBackups/AIDirector_before_loop.lua",
+   "class": "ModuleScript",
+   "bytes": 20394
+  },
+  {
    "path": "ServerStorage/ScriptBackups/AllyCatalogBuilder_preDec21r15.lua",
    "class": "ModuleScript",
    "bytes": 13964
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/AllyClient_before_npc.client.lua",
+   "class": "LocalScript",
+   "bytes": 3141
   },
   {
    "path": "ServerStorage/ScriptBackups/AllyKit_Nov20.lua",
@@ -975,6 +1235,21 @@
    "path": "ServerStorage/ScriptBackups/AllyService_Nov20.server.lua",
    "class": "Script",
    "bytes": 26910
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/AllyService_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 122110
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/AllyService_before_npc.server.lua",
+   "class": "Script",
+   "bytes": 122731
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/AllyService_before_rifles.server.lua",
+   "class": "Script",
+   "bytes": 123200
   },
   {
    "path": "ServerStorage/ScriptBackups/AllyService_preDec21allyai.server.lua",
@@ -997,9 +1272,129 @@
    "bytes": 111752
   },
   {
+   "path": "ServerStorage/ScriptBackups/AnimationController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 22016
+  },
+  {
    "path": "ServerStorage/ScriptBackups/AnomalyAbilities_preDec21npc.lua",
    "class": "ModuleScript",
    "bytes": 13901
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/AnomalyVoices_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 11827
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ArmsKit_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 12608
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ArmyData_before_npc.lua",
+   "class": "ModuleScript",
+   "bytes": 3386
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ArmyData_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 3460
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ArrivalScreen_before_loop.client.lua",
+   "class": "LocalScript",
+   "bytes": 4322
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/BodyIKController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 6585
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/BodyMotion_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 14231
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/BodyMotion_before_npc.client.lua",
+   "class": "LocalScript",
+   "bytes": 22657
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CombatFeedback_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 11499
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ConvoyVehicleService_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 22927
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ConvoyVehicleService_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 26395
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CosmeticCatalog_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 39596
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CosmeticCatalog_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 39871
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CrosshairController_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 10644
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CustomFoosteps_before_nations/IDList.lua",
+   "class": "ModuleScript",
+   "bytes": 2890
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CustomFoosteps_before_nations/WalkingSoundsClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 1022
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/CustomFoosteps_before_nations/init.server.lua",
+   "class": "Script",
+   "bytes": 1251
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/DeathScreenController_before_loop.client.lua",
+   "class": "LocalScript",
+   "bytes": 4910
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/DestructionClient_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 11109
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/DestructionService_before_rifles.server.lua",
+   "class": "Script",
+   "bytes": 28204
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/EnemyBrain_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 87247
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/EnemyBrain_before_loop.lua",
+   "class": "ModuleScript",
+   "bytes": 95515
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/EnemyBrain_before_nations.lua",
+   "class": "ModuleScript",
+   "bytes": 96052
   },
   {
    "path": "ServerStorage/ScriptBackups/EnemyBrain_preDec21ai.lua",
@@ -1027,9 +1422,179 @@
    "bytes": 16162
   },
   {
+   "path": "ServerStorage/ScriptBackups/ExtractionVehicles_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 14057
+  },
+  {
    "path": "ServerStorage/ScriptBackups/ExtractionVehicles_v1.client.lua",
    "class": "LocalScript",
    "bytes": 5493
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/FieldItems_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 22719
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/FieldMenu_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 43607
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/FieldMenu_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 44912
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GrenadeClient_before_rifles.client.lua",
+   "class": "LocalScript",
+   "bytes": 1932
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunFx_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 15458
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunFx_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 16120
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunFx_before_guns2.lua",
+   "class": "ModuleScript",
+   "bytes": 16527
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunFx_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 16448
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunKit_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 20482
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunshipFlightClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 18199
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunsmithMenu_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 16597
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/GunsmithMenu_before_rifles.client.lua",
+   "class": "LocalScript",
+   "bytes": 25699
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HandWorkServer_before_nations.server.lua",
+   "class": "Script",
+   "bytes": 2757
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HandWork_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 26748
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HandWork_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 37064
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HealEffects_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 3853
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HeliDeployClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 29844
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayChunkStreamer_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 35173
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayChunkStreamer_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 35588
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayConfig_before_loop.lua",
+   "class": "ModuleScript",
+   "bytes": 18121
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayDirector_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 14203
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayDirector_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 14304
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayHeliClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 11793
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayHeliEvac_before_cam.server.lua",
+   "class": "Script",
+   "bytes": 15822
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayHud_before_loop.client.lua",
+   "class": "LocalScript",
+   "bytes": 26976
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayLand_before_loop.lua",
+   "class": "ModuleScript",
+   "bytes": 9020
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayLoopClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 15884
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayLoopServer_before_cam.server.lua",
+   "class": "Script",
+   "bytes": 16742
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayLoop_before_cam.lua",
+   "class": "ModuleScript",
+   "bytes": 4232
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HighwayPOIBuilder_before_loop.lua",
+   "class": "ModuleScript",
+   "bytes": 23106
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HitEffectClient_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 11577
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/HitReactions_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 6722
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ImpactFx_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 25875
   },
   {
    "path": "ServerStorage/ScriptBackups/InventoryGui_ux1/ScaleController.client.lua",
@@ -1037,9 +1602,129 @@
    "bytes": 1026
   },
   {
+   "path": "ServerStorage/ScriptBackups/InventoryService_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 18053
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/InventoryService_before_nations.server.lua",
+   "class": "Script",
+   "bytes": 18506
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ItemPickupServer_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 4383
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ItemRegistryData_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 30045
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ItemRegistry_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 859
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ItemStage_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 5062
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/KeyCapUI_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 5205
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/Keybinds_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 8883
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/Keybinds_before_nations.lua",
+   "class": "ModuleScript",
+   "bytes": 9139
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/KickController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 3513
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/KickPromptGui_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 5262
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LoadingScreen_before_loop.client.lua",
+   "class": "LocalScript",
+   "bytes": 8536
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LootService_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 17674
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LootService_before_Dec24.server.lua",
+   "class": "Script",
+   "bytes": 17732
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LootService_before_guns2.server.lua",
+   "class": "Script",
+   "bytes": 18252
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LootService_before_rifles.server.lua",
+   "class": "Script",
+   "bytes": 18003
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LootboxCatalog_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 6653
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/LootboxCatalog_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 6930
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/MeleeController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 42031
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/MeleeController_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 50639
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/MeleeController_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 50905
+  },
+  {
    "path": "ServerStorage/ScriptBackups/MeleeController_pre_punch.client.lua",
    "class": "LocalScript",
    "bytes": 6905
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/MeleeFx_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 4572
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/MeleeServer_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 41094
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/MeleeServer_before_Dec24.server.lua",
+   "class": "Script",
+   "bytes": 45069
   },
   {
    "path": "ServerStorage/ScriptBackups/MeleeServer_pre_punch.server.lua",
@@ -1047,14 +1732,164 @@
    "bytes": 7945
   },
   {
+   "path": "ServerStorage/ScriptBackups/MountedGunClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 18665
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/NpcGun_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 2395
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ObjectiveTracker_before_loop.client.lua",
+   "class": "LocalScript",
+   "bytes": 5493
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/OverseerClient_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 40255
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/OverseerModel_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 24112
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ParrySparksEffect_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 3813
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/PickupClient_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 16127
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/Progression_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 5201
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RECameraController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 26561
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RECameraController_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 32255
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RECameraController_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 33468
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RECameraController_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 34174
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RemoteWeaponPose_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 15662
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RemoteWeaponPose_before_npc.client.lua",
+   "class": "LocalScript",
+   "bytes": 10259
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RespawnButton_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 672
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RespawnService_before_cam.server.lua",
+   "class": "Script",
+   "bytes": 1477
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RoleData_before_nations.lua",
+   "class": "ModuleScript",
+   "bytes": 11926
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/RosterService_before_nations.server.lua",
+   "class": "Script",
+   "bytes": 28045
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SettingsController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 46755
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SettingsController_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 48012
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SettingsService_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 3094
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SkinSet_before_guns2.lua",
+   "class": "ModuleScript",
+   "bytes": 11091
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SkinSet_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 10815
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SoldierBrain_before_npc.lua",
+   "class": "ModuleScript",
+   "bytes": 34580
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SpellClient_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 119778
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SpellClient_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 122543
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SpellClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 122453
+  },
+  {
    "path": "ServerStorage/ScriptBackups/SpellClient_preDec19fx.client.lua",
    "class": "LocalScript",
    "bytes": 111433
   },
   {
+   "path": "ServerStorage/ScriptBackups/SpellData_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 44516
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SpellData_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 44759
+  },
+  {
    "path": "ServerStorage/ScriptBackups/SpellData_preDec19fx.lua",
    "class": "ModuleScript",
    "bytes": 28928
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SpellService_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 73387
   },
   {
    "path": "ServerStorage/ScriptBackups/SpellService_preDec19fx.server.lua",
@@ -1072,14 +1907,449 @@
    "bytes": 21777
   },
   {
+   "path": "ServerStorage/ScriptBackups/SpellYokaiFx_before_Dec23.lua",
+   "class": "ModuleScript",
+   "bytes": 33722
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/SquadClient_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 17171
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/TravelClient_before_cam.client.lua",
+   "class": "LocalScript",
+   "bytes": 31212
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/TruckBuildGui_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 5464
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/TwoHandGrip_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 17489
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/TwoHandGrip_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 18061
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/TwoHandGrip_before_npc.client.lua",
+   "class": "LocalScript",
+   "bytes": 18098
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/VehicleService_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 24636
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WardInfo_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 4134
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WardInfo_before_guns2.lua",
+   "class": "ModuleScript",
+   "bytes": 4938
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WardInfo_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 4698
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WardSecretsService_before_Dec24.server.lua",
+   "class": "Script",
+   "bytes": 58365
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponAttachments_before_guns2.lua",
+   "class": "ModuleScript",
+   "bytes": 11551
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponAttachments_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 10919
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponController_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 54989
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponController_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 57799
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponController_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 58997
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponDisplayService_before_Dec24.server.lua",
+   "class": "Script",
+   "bytes": 12374
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponJuice_before_Dec23.client.lua",
+   "class": "LocalScript",
+   "bytes": 19719
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponJuice_before_Dec24.client.lua",
+   "class": "LocalScript",
+   "bytes": 23858
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponRealism_before_guns2.lua",
+   "class": "ModuleScript",
+   "bytes": 11850
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponRealism_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 9767
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponServer_before_Dec23.server.lua",
+   "class": "Script",
+   "bytes": 20120
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponServer_before_Dec24.server.lua",
+   "class": "Script",
+   "bytes": 21935
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponServer_before_nations.server.lua",
+   "class": "Script",
+   "bytes": 24312
+  },
+  {
    "path": "ServerStorage/ScriptBackups/WeaponServer_preDec21npc.server.lua",
    "class": "Script",
    "bytes": 18688
   },
   {
+   "path": "ServerStorage/ScriptBackups/WeaponThumb_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 9554
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponUpgrades_before_Dec24.lua",
+   "class": "ModuleScript",
+   "bytes": 6468
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponUpgrades_before_guns2.lua",
+   "class": "ModuleScript",
+   "bytes": 7416
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponUpgrades_before_rifles.lua",
+   "class": "ModuleScript",
+   "bytes": 6882
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeaponWheel_before_nations.client.lua",
+   "class": "LocalScript",
+   "bytes": 14310
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/WeatherService_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 7835
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ZombieRoundDirector_before_loop.server.lua",
+   "class": "Script",
+   "bytes": 40375
+  },
+  {
    "path": "ServerStorage/ScriptBackups/ZombieRoundDirector_preDec21npc.server.lua",
    "class": "Script",
    "bytes": 39138
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/AllyService.server.lua",
+   "class": "Script",
+   "bytes": 123062
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/AnomalyFX.client.lua",
+   "class": "LocalScript",
+   "bytes": 2813
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/BossService.server.lua",
+   "class": "Script",
+   "bytes": 35720
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/ControlsHud.client.lua",
+   "class": "LocalScript",
+   "bytes": 7284
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/FieldMenu.client.lua",
+   "class": "LocalScript",
+   "bytes": 44348
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/HighwayConfig.lua",
+   "class": "ModuleScript",
+   "bytes": 18820
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/HighwayHeliEvac.server.lua",
+   "class": "Script",
+   "bytes": 16546
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/HighwayHud.client.lua",
+   "class": "LocalScript",
+   "bytes": 27762
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/Keybinds.lua",
+   "class": "ModuleScript",
+   "bytes": 8986
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/OverseerClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 38891
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/SettingsController.client.lua",
+   "class": "LocalScript",
+   "bytes": 47842
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/SettingsService.server.lua",
+   "class": "Script",
+   "bytes": 3128
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/SpellClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 122343
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/WardFiles.client.lua",
+   "class": "LocalScript",
+   "bytes": 12563
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/WardSecretsData.lua",
+   "class": "ModuleScript",
+   "bytes": 8345
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/road_dec24/WardSecretsService.server.lua",
+   "class": "Script",
+   "bytes": 62041
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/store_dec24/GamepassConfig.lua",
+   "class": "ModuleScript",
+   "bytes": 3162
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/store_dec24/GamepassService.server.lua",
+   "class": "Script",
+   "bytes": 6042
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/store_dec24/LobbyService.server.lua",
+   "class": "Script",
+   "bytes": 15317
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/store_dec24/LootService.server.lua",
+   "class": "Script",
+   "bytes": 18080
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/store_dec24/RosterService.server.lua",
+   "class": "Script",
+   "bytes": 27648
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/titles_dec24/ArmoryUI.lua",
+   "class": "ModuleScript",
+   "bytes": 47547
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/titles_dec24/CosmeticCatalog.lua",
+   "class": "ModuleScript",
+   "bytes": 39998
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/titles_dec24/CosmeticService.server.lua",
+   "class": "Script",
+   "bytes": 23595
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/titles_dec24/GamepassService.server.lua",
+   "class": "Script",
+   "bytes": 7565
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/titles_dec24/SquadHud.client.lua",
+   "class": "LocalScript",
+   "bytes": 9823
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/titles_dec24/WardSecretsService.server.lua",
+   "class": "Script",
+   "bytes": 64578
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/AllyService.server.lua",
+   "class": "Script",
+   "bytes": 122972
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/ArrivalScreen.client.lua",
+   "class": "LocalScript",
+   "bytes": 4580
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/BossHud.client.lua",
+   "class": "LocalScript",
+   "bytes": 7093
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/EventDirector.server.lua",
+   "class": "Script",
+   "bytes": 13533
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/FieldMenu.client.lua",
+   "class": "LocalScript",
+   "bytes": 44344
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/GripTweaker.client.lua",
+   "class": "LocalScript",
+   "bytes": 8708
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/HighwayStage.lua",
+   "class": "ModuleScript",
+   "bytes": 55850
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/InteractMarkers.client.lua",
+   "class": "LocalScript",
+   "bytes": 8492
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/KeyCapUI.lua",
+   "class": "ModuleScript",
+   "bytes": 5205
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/LoadingScreen.client.lua",
+   "class": "LocalScript",
+   "bytes": 8590
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/LootboxCatalog.lua",
+   "class": "ModuleScript",
+   "bytes": 7068
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/MenuKit.lua",
+   "class": "ModuleScript",
+   "bytes": 19539
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/ObjectiveTracker.client.lua",
+   "class": "LocalScript",
+   "bytes": 5616
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/OverseerClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 38773
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/ParryHUDController.client.lua",
+   "class": "LocalScript",
+   "bytes": 12367
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/PickupFeed.client.lua",
+   "class": "LocalScript",
+   "bytes": 9791
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/RecordsService.server.lua",
+   "class": "Script",
+   "bytes": 16317
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/RosterService.server.lua",
+   "class": "Script",
+   "bytes": 27636
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/SettingsController.client.lua",
+   "class": "LocalScript",
+   "bytes": 46874
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/SoldierBrain.lua",
+   "class": "ModuleScript",
+   "bytes": 36487
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/TravelClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 31473
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/WardBuilder.lua",
+   "class": "ModuleScript",
+   "bytes": 15673
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/WardDowntown.lua",
+   "class": "ModuleScript",
+   "bytes": 49455
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/WardKit/Data.lua",
+   "class": "ModuleScript",
+   "bytes": 13364
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/WardKit/init.lua",
+   "class": "ModuleScript",
+   "bytes": 16291
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/WardLayouts.lua",
+   "class": "ModuleScript",
+   "bytes": 16808
+  },
+  {
+   "path": "ServerStorage/ScriptBackups/ui_dec24/WardSecretsBuilder.lua",
+   "class": "ModuleScript",
+   "bytes": 22703
+  },
+  {
+   "path": "ServerStorage/SoldierBrain.lua",
+   "class": "ModuleScript",
+   "bytes": 82587
   },
   {
    "path": "ServerStorage/SpellModelIds.lua",
@@ -1104,7 +2374,7 @@
   {
    "path": "ServerStorage/VehicleKit.lua",
    "class": "ModuleScript",
-   "bytes": 30275
+   "bytes": 30271
   },
   {
    "path": "ServerStorage/VehicleSafety.lua",
@@ -1114,17 +2384,17 @@
   {
    "path": "ServerStorage/WardBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 15675
+   "bytes": 15698
   },
   {
    "path": "ServerStorage/WardDecayKit.lua",
    "class": "ModuleScript",
-   "bytes": 7693
+   "bytes": 7692
   },
   {
    "path": "ServerStorage/WardDowntown.lua",
    "class": "ModuleScript",
-   "bytes": 49460
+   "bytes": 49462
   },
   {
    "path": "ServerStorage/WardDressing.lua",
@@ -1139,12 +2409,12 @@
   {
    "path": "ServerStorage/WardKit/init.lua",
    "class": "ModuleScript",
-   "bytes": 16292
+   "bytes": 16349
   },
   {
    "path": "ServerStorage/WardLayouts.lua",
    "class": "ModuleScript",
-   "bytes": 16811
+   "bytes": 16802
   },
   {
    "path": "ServerStorage/WardRescale.lua",
@@ -1154,12 +2424,12 @@
   {
    "path": "ServerStorage/WardSecretsBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 22705
+   "bytes": 22714
   },
   {
    "path": "ServerStorage/WardSecretsData.lua",
    "class": "ModuleScript",
-   "bytes": 8365
+   "bytes": 8728
   },
   {
    "path": "ServerStorage/ZeusAssets/LightningStrike.lua",
@@ -1175,6 +2445,11 @@
    "path": "ServerStorage/ZeusAssets/Thunderbolt/StrikeServer.server.lua",
    "class": "Script",
    "bytes": 1139
+  },
+  {
+   "path": "ServerStorage/ZombieAnimSaves/Tutorial.client.lua",
+   "class": "LocalScript",
+   "bytes": 50
   },
   {
    "path": "ServerStorage/ZombieTemplate/Animate.client.lua",
@@ -1244,17 +2519,17 @@
   {
    "path": "ServerStorage/_ReqTmp/QueuePadBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 19407
+   "bytes": 19405
   },
   {
    "path": "ServerStorage/_ReqTmp/WardBuilder.lua",
    "class": "ModuleScript",
-   "bytes": 15675
+   "bytes": 15700
   },
   {
    "path": "ServerStorage/_ReqTmp/WardDowntown.lua",
    "class": "ModuleScript",
-   "bytes": 49460
+   "bytes": 49468
   },
   {
    "path": "ServerStorage/_ReqTmp/WardKit/Data.lua",
@@ -1264,17 +2539,17 @@
   {
    "path": "ServerStorage/_ReqTmp/WardKit/init.lua",
    "class": "ModuleScript",
-   "bytes": 16292
+   "bytes": 16351
   },
   {
    "path": "StarterGui/CrosshairController.client.lua",
    "class": "LocalScript",
-   "bytes": 10644
+   "bytes": 10674
   },
   {
    "path": "StarterGui/DeathScreen/DeathScreenController.client.lua",
    "class": "LocalScript",
-   "bytes": 4910
+   "bytes": 4939
   },
   {
    "path": "StarterGui/GrabClient.client.lua",
@@ -1284,17 +2559,17 @@
   {
    "path": "StarterGui/GripTweaker.client.lua",
    "class": "LocalScript",
-   "bytes": 8708
+   "bytes": 8970
   },
   {
    "path": "StarterGui/HealEffects.client.lua",
    "class": "LocalScript",
-   "bytes": 3853
+   "bytes": 3470
   },
   {
    "path": "StarterGui/HitEffectClient.client.lua",
    "class": "LocalScript",
-   "bytes": 11577
+   "bytes": 1826
   },
   {
    "path": "StarterGui/InventoryLogic.client.lua",
@@ -1304,7 +2579,7 @@
   {
    "path": "StarterGui/KickPromptGui.client.lua",
    "class": "LocalScript",
-   "bytes": 5262
+   "bytes": 6128
   },
   {
    "path": "StarterGui/LobbyGui/LobbyController.client.lua",
@@ -1319,22 +2594,22 @@
   {
    "path": "StarterGui/LowHealthEffects.client.lua",
    "class": "LocalScript",
-   "bytes": 3944
+   "bytes": 3991
   },
   {
    "path": "StarterGui/MainMenuGui/MainMenuController.client.lua",
    "class": "LocalScript",
-   "bytes": 23688
+   "bytes": 23686
   },
   {
    "path": "StarterGui/ParryHUDController.client.lua",
    "class": "LocalScript",
-   "bytes": 12367
+   "bytes": 12376
   },
   {
    "path": "StarterGui/PickupClient.client.lua",
    "class": "LocalScript",
-   "bytes": 16127
+   "bytes": 17026
   },
   {
    "path": "StarterGui/WeaponHUDController.client.lua",
@@ -1344,12 +2619,12 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/AnimationController.client.lua",
    "class": "LocalScript",
-   "bytes": 22016
+   "bytes": 23527
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/BodyIKController.client.lua",
    "class": "LocalScript",
-   "bytes": 6585
+   "bytes": 3095
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/CustomFoosteps/IDList.lua",
@@ -1364,12 +2639,12 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/CustomFoosteps/init.server.lua",
    "class": "Script",
-   "bytes": 1251
+   "bytes": 1611
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/DownedClient.client.lua",
    "class": "LocalScript",
-   "bytes": 6811
+   "bytes": 6945
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/HPWarning.client.lua",
@@ -1384,27 +2659,27 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/KickController.client.lua",
    "class": "LocalScript",
-   "bytes": 3513
+   "bytes": 3879
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/MeleeController.client.lua",
    "class": "LocalScript",
-   "bytes": 42031
+   "bytes": 45117
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/ParryController.client.lua",
    "class": "LocalScript",
-   "bytes": 5057
+   "bytes": 5109
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/ParrySparksEffect.client.lua",
    "class": "LocalScript",
-   "bytes": 3813
+   "bytes": 2535
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/RECameraController.client.lua",
    "class": "LocalScript",
-   "bytes": 26561
+   "bytes": 35657
   },
   {
    "path": "StarterPlayer/StarterCharacterScripts/VaultController.client.lua",
@@ -1414,17 +2689,22 @@
   {
    "path": "StarterPlayer/StarterCharacterScripts/WeaponController.client.lua",
    "class": "LocalScript",
-   "bytes": 54989
+   "bytes": 61315
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/AirSupportClient.client.lua",
    "class": "LocalScript",
-   "bytes": 2852
+   "bytes": 2851
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/AircraftClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 18950
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/AllyClient.client.lua",
    "class": "LocalScript",
-   "bytes": 3143
+   "bytes": 3203
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/AllyDialog.client.lua",
@@ -1434,12 +2714,27 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/AnomalyFX.client.lua",
    "class": "LocalScript",
-   "bytes": 2813
+   "bytes": 3327
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/AnomalyMotion.client.lua",
+   "class": "LocalScript",
+   "bytes": 12054
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/BodyHud.client.lua",
+   "class": "LocalScript",
+   "bytes": 4888
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/BodyMotion.client.lua",
+   "class": "LocalScript",
+   "bytes": 22865
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/BossHud.client.lua",
    "class": "LocalScript",
-   "bytes": 7093
+   "bytes": 4963
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/CampaignHud.client.lua",
@@ -1447,14 +2742,24 @@
    "bytes": 12630
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/ChatTitles.client.lua",
+   "class": "LocalScript",
+   "bytes": 2461
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/ClassClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 2194
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/CombatFeedback.client.lua",
    "class": "LocalScript",
-   "bytes": 11499
+   "bytes": 11943
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ControlsHud.client.lua",
    "class": "LocalScript",
-   "bytes": 7284
+   "bytes": 7404
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/CosmeticClient.client.lua",
@@ -1464,7 +2769,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/DestructionClient.client.lua",
    "class": "LocalScript",
-   "bytes": 11109
+   "bytes": 11486
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/DirectionalHitIndicator.client.lua",
@@ -1472,9 +2777,14 @@
    "bytes": 7629
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/DirectorMotion.client.lua",
+   "class": "LocalScript",
+   "bytes": 1392
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/DistancePerfCuller.client.lua",
    "class": "LocalScript",
-   "bytes": 4251
+   "bytes": 4250
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/EnemyVoiceClient.client.lua",
@@ -1489,17 +2799,22 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/ExtractionSignals.client.lua",
    "class": "LocalScript",
-   "bytes": 6562
+   "bytes": 6560
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ExtractionVehicles.client.lua",
    "class": "LocalScript",
-   "bytes": 14059
+   "bytes": 14263
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/FieldMenu.client.lua",
    "class": "LocalScript",
-   "bytes": 43607
+   "bytes": 46940
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/FlashlightIris.client.lua",
+   "class": "LocalScript",
+   "bytes": 1813
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/FootstepClient.client.lua",
@@ -1509,22 +2824,22 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/GrenadeClient.client.lua",
    "class": "LocalScript",
-   "bytes": 1932
+   "bytes": 2959
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/GunshipClient.client.lua",
    "class": "LocalScript",
-   "bytes": 10573
-  },
-  {
-   "path": "StarterPlayer/StarterPlayerScripts/GunshipFlightClient.client.lua",
-   "class": "LocalScript",
-   "bytes": 18199
+   "bytes": 10666
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/GunsmithMenu.client.lua",
    "class": "LocalScript",
-   "bytes": 16597
+   "bytes": 25800
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/HandWork.client.lua",
+   "class": "LocalScript",
+   "bytes": 42039
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HarvestClient.client.lua",
@@ -1534,7 +2849,7 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/HeliDeployClient.client.lua",
    "class": "LocalScript",
-   "bytes": 29844
+   "bytes": 30147
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HideLeaderboard.client.lua",
@@ -1544,32 +2859,47 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/HighwayAudioController.client.lua",
    "class": "LocalScript",
-   "bytes": 9262
+   "bytes": 9264
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HighwayHeliClient.client.lua",
    "class": "LocalScript",
-   "bytes": 11793
+   "bytes": 12569
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HighwayHud.client.lua",
    "class": "LocalScript",
-   "bytes": 26976
+   "bytes": 27633
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/HighwayLoopClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 17689
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/HighwayWrongClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 21931
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HitReactions.client.lua",
    "class": "LocalScript",
-   "bytes": 6722
+   "bytes": 9556
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/HorrorAudioDirector.client.lua",
    "class": "LocalScript",
-   "bytes": 18705
+   "bytes": 18703
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/InteractMarkers.client.lua",
    "class": "LocalScript",
-   "bytes": 8492
+   "bytes": 8498
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/ItemHands.client.lua",
+   "class": "LocalScript",
+   "bytes": 13569
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ItemInspect.client.lua",
@@ -1577,14 +2907,24 @@
    "bytes": 16052
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/LauncherFx.client.lua",
+   "class": "LocalScript",
+   "bytes": 6864
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/LeaveRun.client.lua",
+   "class": "LocalScript",
+   "bytes": 5012
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/LootBeaconClient.client.lua",
    "class": "LocalScript",
-   "bytes": 2986
+   "bytes": 2606
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/MountedGunClient.client.lua",
    "class": "LocalScript",
-   "bytes": 18665
+   "bytes": 41600
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/NameplateDirector.client.lua",
@@ -1594,17 +2934,17 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/ObjectiveTracker.client.lua",
    "class": "LocalScript",
-   "bytes": 5493
+   "bytes": 5622
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/OverseerClient.client.lua",
    "class": "LocalScript",
-   "bytes": 38775
+   "bytes": 40308
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/PickupFeed.client.lua",
    "class": "LocalScript",
-   "bytes": 9791
+   "bytes": 9797
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ProgressHud.client.lua",
@@ -1629,7 +2969,17 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/RemoteWeaponPose.client.lua",
    "class": "LocalScript",
-   "bytes": 15662
+   "bytes": 11601
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/RespawnButton.client.lua",
+   "class": "LocalScript",
+   "bytes": 1179
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/RoadWreckClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 6386
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/SafeDial.client.lua",
@@ -1637,9 +2987,14 @@
    "bytes": 19176
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/ScopeView.client.lua",
+   "class": "LocalScript",
+   "bytes": 7971
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/SettingsController.client.lua",
    "class": "LocalScript",
-   "bytes": 46755
+   "bytes": 48842
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ShrineMenu.client.lua",
@@ -1647,19 +3002,24 @@
    "bytes": 43166
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/SightView.client.lua",
+   "class": "LocalScript",
+   "bytes": 14333
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/SpellClient.client.lua",
    "class": "LocalScript",
-   "bytes": 119778
+   "bytes": 123287
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/SquadClient.client.lua",
    "class": "LocalScript",
-   "bytes": 17171
+   "bytes": 12688
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/SquadHud.client.lua",
    "class": "LocalScript",
-   "bytes": 9823
+   "bytes": 9911
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/ThreatHud.client.lua",
@@ -1669,22 +3029,32 @@
   {
    "path": "StarterPlayer/StarterPlayerScripts/TravelClient.client.lua",
    "class": "LocalScript",
-   "bytes": 31212
+   "bytes": 24341
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/TruckBuildGui.client.lua",
+   "class": "LocalScript",
+   "bytes": 5854
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/TwoHandGrip.client.lua",
    "class": "LocalScript",
-   "bytes": 17489
+   "bytes": 19075
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/VehicleBoarding.client.lua",
    "class": "LocalScript",
-   "bytes": 9718
+   "bytes": 15135
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/VehicleClient.client.lua",
    "class": "LocalScript",
-   "bytes": 16825
+   "bytes": 28273
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/VehicleCrew.client.lua",
+   "class": "LocalScript",
+   "bytes": 23407
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/WalletShop.client.lua",
@@ -1692,24 +3062,39 @@
    "bytes": 25747
   },
   {
+   "path": "StarterPlayer/StarterPlayerScripts/WarTools.client.lua",
+   "class": "LocalScript",
+   "bytes": 20614
+  },
+  {
    "path": "StarterPlayer/StarterPlayerScripts/WardFiles.client.lua",
    "class": "LocalScript",
-   "bytes": 12563
+   "bytes": 12720
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/WardScreens.client.lua",
    "class": "LocalScript",
-   "bytes": 3489
+   "bytes": 3488
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/WeaponAbilityClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 6944
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/WeaponJuice.client.lua",
    "class": "LocalScript",
-   "bytes": 19719
+   "bytes": 26229
+  },
+  {
+   "path": "StarterPlayer/StarterPlayerScripts/WeaponPerkClient.client.lua",
+   "class": "LocalScript",
+   "bytes": 2031
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/WeaponWheel.client.lua",
    "class": "LocalScript",
-   "bytes": 14310
+   "bytes": 16144
   },
   {
    "path": "StarterPlayer/StarterPlayerScripts/Weather.client.lua",

@@ -6,7 +6,7 @@
 -- you can't play without); everyone else gets a one-line "CONTROLS [K]" header. [K] opens the full list.
 -- Keys come from Keybinds (Settings > CONTROLS); mouse, 1-8 and F1 are fixed. Owners:
 --   WeaponController LMB shoot, RMB aim, R reload, 1-8 weapons
---   MeleeController  LMB / X attack, hold heavy, RMB shove (hold: charge), G grab, T Heat Action
+--   MeleeController  LMB / X attack, hold heavy, RMB shove (hold: charge), G grab
 --   ParryController F   KickPromptGui E   PickupClient H heal, E use   InventoryLogic Tab
 --   WeaponWheel Q (tap: next weapon, hold: the weapon wheel - guns, melee weapons, bare hands)
 --   SquadClient V shouts   RECameraController Alt camera lock / cursor, Shift sprint, C crouch
@@ -28,13 +28,13 @@ local C = H.C
 -- "#Action" = that action's current key (Keybinds); anything else is a fixed key
 local SETS = {
 	gun = { title = "GUN", rows = {
-		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#WeaponCycle", "Next weapon  \u{00B7}  hold: wheel" },
+		{ "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#WeaponCycle", "Next weapon  \u{00B7}  hold: all your gear" },
 		{ "#Melee", "Quick melee" }, { "#Parry", "Parry" },
 	} },
 	melee = { title = "MELEE", rows = {
 		{ "LMB", "Hit  \u{00B7}  hold: hit hard" }, { "RMB", "Shove  \u{00B7}  hold: charge" }, { "#Parry", "Parry, then counter" },
-		{ "#Grab", "Grab / throw" }, { "#HeatAction", "Finisher" }, { "#Interact", "Kick one that stumbles" },
-		{ "#WeaponCycle", "Next weapon  \u{00B7}  hold: wheel" },
+		{ "#Grab", "Grab / throw" }, { "#Interact", "Kick one that stumbles" },
+		{ "#WeaponCycle", "Next weapon  \u{00B7}  hold: all your gear" },
 	} },
 	ride = { title = "RIDING", rows = {
 		{ "1-8", "Take out a gun" }, { "LMB", "Shoot from the window" }, { "#Interact", "Get out" },
@@ -44,7 +44,7 @@ local SETS = {
 	} },
 }
 local GENERAL_WARD = { { "#Sprint", "Sprint" }, { "#Crouch", "Crouch (quiet)" }, { "#Vault", "Vault / climb" }, { "#Heal", "Heal" },
-	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  the way out" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
+	{ "#Inventory", "Inventory" }, { "#Map", "Map  \u{00B7}  the way out" }, { "#SpellBar", "Show / hide spells" }, { "#Shouts", "Shouts (hold)" }, { "F1", "Settings" } }
 local GENERAL_LOBBY = { { "#Sprint", "Sprint" }, { "#Inventory", "Inventory" }, { "F1", "Settings" } }
 local SHORT = {
 	gun = { { "LMB", "Shoot" }, { "RMB", "Aim" }, { "#Reload", "Reload" }, { "#Interact", "Use, pick up, get in" }, { "#Heal", "Heal" }, { "#Inventory", "Bag" } },
@@ -162,3 +162,9 @@ RunService.Heartbeat:Connect(function(dt)
 	local c = context()
 	if c ~= current then current = c; build(c) end
 end)
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (no heat 1) Dec 26 2026
+
+-- (gear 1) Dec 26 2026

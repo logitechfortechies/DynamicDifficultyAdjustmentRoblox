@@ -200,7 +200,7 @@ M.Clips = {
 }
 
 function M.BuildAll()
-	local folder = ReplicatedStorage.ZombieWaveSystemV1:FindFirstChild("AnimSaves")
+	local folder = (ReplicatedStorage.ZombieWaveSystemV1:FindFirstChild("AnimSaves") or game:GetService("ServerStorage"):FindFirstChild("ZombieAnimSaves"))
 	local built = {}
 	for _, def in ipairs(M.Clips) do
 		local kfs = AA.build(def)

@@ -1,4 +1,4 @@
--- LootBeaconClient (Shimokawa Ward)
+-- LootBeaconClient (Yomikawa Ward)
 -- Adds clean, atmospheric vertical rarity beacons & subtle pulsing light glints onto high-value dropped items
 -- in Workspace.Items (TaintedSpecimen, Kegare, rare weapons, Medkits) so boss & interior drops stand out in fog/rain.
 
@@ -44,27 +44,10 @@ local function attachBeacon(item)
 	a1.Position = Vector3.new(0, cfg.height, 0)
 	a1.Parent = host
 
-	local beam = Instance.new("Beam")
-	beam.Name = "BeaconBeam"
-	beam.Attachment0 = a0
-	beam.Attachment1 = a1
-	beam.FaceCamera = true
-	beam.Width0 = cfg.width
-	beam.Width1 = 0.04
-	beam.LightEmission = 0.9
-	beam.LightInfluence = 0
-	beam.Color = ColorSequence.new(cfg.col)
-	beam.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0.0, 0.25),
-		NumberSequenceKeypoint.new(0.55, 0.65),
-		NumberSequenceKeypoint.new(1.0, 1.0),
-	})
-	beam.Parent = a0
-
 	local glow = Instance.new("PointLight")
-	glow.Color = cfg.col
-	glow.Brightness = 0.9
-	glow.Range = 9
+	glow.Color = Color3.fromRGB(255, 214, 160) -- (Dec 24) no light pillars: a faint glint is enough
+	glow.Brightness = 0.35
+	glow.Range = 5
 	glow.Shadows = false
 	glow.Parent = a0
 end

@@ -194,4 +194,4 @@ _G.TLN_AdminWeather = function(arg)
 	return false, ("Weather: %s | Available: %s, bolt"):format(current.name, table.concat(names, ", "))
 end
 
-print("[WeatherService] Active (" .. (IS_LOBBY and "Sanctuary" or "Shimokawa Ward") .. ") - initial: " .. current.name)
+print("[WeatherService] Active (" .. (IS_LOBBY and "Sanctuary" or "Yomikawa Ward") .. ") - initial: " .. current.name)

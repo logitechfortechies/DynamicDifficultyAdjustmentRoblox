@@ -59,7 +59,7 @@ for _, p in ipairs(PINS) do
 	lbl.Size = UDim2.new(1, -10, 0, 16)
 	lbl.Position = UDim2.fromOffset(8, 2)
 	lbl.BackgroundTransparency = 1
-	lbl.Font = Enum.Font.GothamBold
+	lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	lbl.TextSize = 11
 	lbl.TextColor3 = p.col
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -69,7 +69,7 @@ for _, p in ipairs(PINS) do
 	distL.Size = UDim2.new(1, -10, 0, 14)
 	distL.Position = UDim2.fromOffset(8, 17)
 	distL.BackgroundTransparency = 1
-	distL.Font = Enum.Font.Gotham
+	distL.Font = Enum.Font.RobotoCondensed
 	distL.TextSize = 10
 	distL.TextColor3 = Color3.fromRGB(190, 186, 178)
 	distL.TextXAlignment = Enum.TextXAlignment.Left

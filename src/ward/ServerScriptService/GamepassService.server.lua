@@ -28,6 +28,7 @@ end
 
 local ALL_SPELLS = { "Kitsunebi", "Onibi", "Ibara", "Kodama", "Kekkai", "Ishigaki", "Iwanami", "Kagutsuchi" }
 local kitGrantedThisRaid = {}
+local marineIssued = {}
 local airSupportUsed = {}
 
 local function applyPerks(player)
@@ -48,8 +49,26 @@ local function applyPerks(player)
 		player:SetAttribute("AirSupportReady", true)
 	end
 
+	-- Federation Marine: the rifle is lent (RosterService takes it back on the way home), the rest is yours
+	if player:GetAttribute("Pass_Marine") == true then
+		if IS_MATCH and not marineIssued[player] then
+			marineIssued[player] = true
+			task.delay(4.2, function()
+				if not player.Parent then return end
+				local got = {}
+				if _G.TLN_Lend and _G.TLN_Lend(player, "M4", 1) then got[#got + 1] = "M4A1 (on loan)" end
+				if ServerInventory.GetTotalQuantity(player, "AmmoRifle") < 60 and ServerInventory.AddItem(player, "AmmoRifle", 60) then got[#got + 1] = "60 rifle rounds" end
+				if ServerInventory.GetTotalQuantity(player, "HealthInjector") < 1 and ServerInventory.AddItem(player, "HealthInjector", 1) then got[#got + 1] = "health injector" end
+				if #got == 0 then return end
+				local ic = hooks:FindFirstChild("InventoryChanged")
+				if ic then ic:Fire(player) end
+				if gameHint then gameHint:FireClient(player, "Federation Marines: " .. table.concat(got, ", "), "info") end
+			end)
+		end
+	end
+
 	-- Tactical Starter Kit: top up once per raid in the ward after inventory loads
-	if IS_MATCH and player:GetAttribute("Pass_TacticalKit") == true and not kitGrantedThisRaid[player] then
+	if IS_MATCH and workspace:GetAttribute("MatchMode") ~= "War" and player:GetAttribute("Pass_TacticalKit") == true and not kitGrantedThisRaid[player] then
 		kitGrantedThisRaid[player] = true
 		task.delay(3.5, function()
 			if not player.Parent then return end
@@ -70,7 +89,7 @@ local function applyPerks(player)
 				local invChanged = hooks:FindFirstChild("InventoryChanged")
 				if invChanged then invChanged:Fire(player) end
 				if gameHint then
-					gameHint:FireClient(player, "TACTICAL STARTER KIT ISSUED — USP / 9mm / Injector / Grenade", "info")
+					gameHint:FireClient(player, "Starter kit: SFP9 pistol, 9mm rounds, injector, grenade", "info")
 				end
 			end
 		end)
@@ -80,7 +99,7 @@ end
 local function checkPasses(player)
 	for _, pass in ipairs(Config.PASSES) do
 		local owned = false
-		if player.UserId > 0 then
+		if player.UserId > 0 and pass.id ~= 0 then
 			local ok, res = pcall(function()
 				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
 			end)
@@ -98,19 +117,19 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	player:SetAttribute(pass.attr, true)
 	applyPerks(player)
 	if gameHint then
-		gameHint:FireClient(player, ("UNLOCKED: %s"):format(pass.name), "info")
+		gameHint:FireClient(player, ("%s is yours. Thank you."):format(pass.name), "info")
 	end
 end)
 
 airSupportRemote.OnServerEvent:Connect(function(player)
-	if not IS_MATCH then return end
+	if not IS_MATCH or workspace:GetAttribute("MatchMode") == "War" then return end
 	if player:GetAttribute("Pass_Gunship") ~= true then return end
 	if airSupportUsed[player] then
-		if gameHint then gameHint:FireClient(player, "Raijin 1-1 priority strike already expended this raid.", "locked") end
+		if gameHint then gameHint:FireClient(player, "Raijin 1-1 has already flown for you on this trip.", "locked") end
 		return
 	end
 	if workspace:GetAttribute("GunshipBusy") == true then
-		if gameHint then gameHint:FireClient(player, "Raijin 1-1 is already on station — wait for airspace to clear.", "locked") end
+		if gameHint then gameHint:FireClient(player, "Raijin 1-1 is already here. Wait until it leaves.", "locked") end
 		return
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -121,7 +140,7 @@ airSupportRemote.OnServerEvent:Connect(function(player)
 	player:SetAttribute("AirSupportReady", false)
 	callHook:Fire(root.Position, "gamepass")
 	if gameHint then
-		gameHint:FireClient(player, "RAIJIN 1-1: \"Priority smoke spotted. Inbound hot on your mark!\"", "info")
+		gameHint:FireClient(player, "Raijin 1-1: \"I see your smoke. Coming in.\"", "info")
 	end
 end)
 
@@ -133,6 +152,7 @@ for _, p in ipairs(Players:GetPlayers()) do
 end
 Players.PlayerRemoving:Connect(function(player)
 	kitGrantedThisRaid[player] = nil
+	marineIssued[player] = nil
 	airSupportUsed[player] = nil
 end)
 
@@ -145,13 +165,20 @@ _G.TLN_AdminSetPasses = function(p, enabled)
 	if on then
 		airSupportUsed[p] = nil
 		kitGrantedThisRaid[p] = nil
+		marineIssued[p] = nil
 	else
 		p:SetAttribute("AirSupportReady", false)
 	end
 	applyPerks(p)
 	local invChanged = hooks:FindFirstChild("InventoryChanged")
 	if invChanged then invChanged:Fire(p) end
-	return true, (on and ("All 5 Game Passes enabled for testing on " .. p.Name .. " (23 slots, VIP, Onmyodo, TacticalKit, Raijin)") or ("Game Pass test overrides cleared for " .. p.Name))
+	return true, (on and ("All " .. #Config.PASSES .. " passes are on for " .. p.Name .. "") or ("Game Pass test overrides cleared for " .. p.Name))
 end
 
-print("[GamepassService] Active - 5 passes wired (VIP, ExtraSlots, TacticalKit, Onmyodo, Gunship)")
+print("[GamepassService] " .. #Config.PASSES .. " passes")
+
+-- (store 1) Dec 24 2026: new passes, emblems
+
+-- (titles 1) Dec 24 2026: titles in the chat
+
+-- (war 1) Dec 25 2026

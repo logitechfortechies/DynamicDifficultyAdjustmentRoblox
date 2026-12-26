@@ -35,9 +35,9 @@ local SPOTS = {
 	},
 	lockers = {
 		{ name = "ArmoryCabinet", x = 186, z = 292, faceTo = Vector3.new(192, 0, 300), lootTable = "Armory", key = "ArmoryKey",
-			color = Color3.fromRGB(70, 82, 58), label = "ARMORY", sub = "JGSDF 34th  -  AUTHORISED PERSONNEL ONLY" },
+			color = Color3.fromRGB(70, 82, 58), label = "ARMORY", sub = "SDF 34th  -  AUTHORISED PERSONNEL ONLY" },
 		{ name = "EvidenceLocker", x = -1, z = -14.23, face = Vector3.new(0, 0, 1), lootTable = "Evidence", key = "PoliceKey",
-			color = Color3.fromRGB(66, 76, 92), label = "EVIDENCE", sub = "SHIMOKAWA POLICE  -  KOBAN 3" },
+			color = Color3.fromRGB(66, 76, 92), label = "EVIDENCE", sub = "YOMIKAWA POLICE  -  KOBAN 3" },
 	},
 	vending = { x = -70, z = 194.6, face = Vector3.new(0, 0, 1) },
 }
@@ -273,7 +273,7 @@ local function buildLocker(spot, cf)
 	L(sg, spot.label, { Size = UDim2.new(0.8, 0, 0.07, 0), Position = UDim2.new(0.1, 0, 0.08, 0), TextColor3 = Color3.fromRGB(230, 222, 200),
 		TextTransparency = 0.15, FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold) })
 	L(sg, spot.sub, { Size = UDim2.new(0.8, 0, 0.025, 0), Position = UDim2.new(0.1, 0, 0.16, 0), TextColor3 = Color3.fromRGB(230, 222, 200), TextTransparency = 0.35,
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold) })
+		FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold) })
 	for i = 1, 6 do
 		F(sg, { Size = UDim2.new(0.5, 0, 0, 5), Position = UDim2.new(0.25, 0, 0.26 + i * 0.03, 0), BackgroundColor3 = Color3.fromRGB(18, 20, 22), BackgroundTransparency = 0.2 })
 		F(sg, { Size = UDim2.new(0.5, 0, 0, 5), Position = UDim2.new(0.25, 0, 0.7 + i * 0.03, 0), BackgroundColor3 = Color3.fromRGB(18, 20, 22), BackgroundTransparency = 0.2 })
@@ -324,7 +324,7 @@ local function buildVending(cf)
 	F(pg, { Size = UDim2.new(0.12, 0, 0.3, 0), Position = UDim2.new(0.78, 0, 0.15, 0), BackgroundColor3 = Color3.fromRGB(180, 182, 184) })
 	F(pg, { Size = UDim2.new(0.03, 0, 0.18, 0), Position = UDim2.new(0.825, 0, 0.21, 0), BackgroundColor3 = Color3.fromRGB(20, 20, 20) })
 	L(pg, "\u{00A5}", { Size = UDim2.new(0.1, 0, 0.25, 0), Position = UDim2.new(0.79, 0, 0.5, 0), TextColor3 = Color3.fromRGB(255, 196, 70),
-		FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold) })
+		FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold) })
 	P(m, "Tray", Vector3.new(W - 1.0, 0.7, 0.3), cf * CFrame.new(-0.2, 0.75, -D / 2 - 0.1), Color3.fromRGB(16, 16, 18), Enum.Material.SmoothPlastic, { shadow = false })
 	local glow = Instance.new("PointLight")
 	glow.Color = Color3.fromRGB(220, 236, 255)

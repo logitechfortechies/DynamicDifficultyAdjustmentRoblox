@@ -47,14 +47,6 @@ local function now() return workspace:GetServerTimeNow() end
 ---------------------------------------------------------------------------
 local loading = nil
 
--- Night shots of the current ward, dynamic lights on (29 Nov 2026; sources in Assets/Loading/ward_*.jpg)
-local WARD_SHOTS = {
-	{ img = "rbxassetid://115262813170876", spot = "SHIMOKAWA CASTLE  \u{00B7}  OLD TOWN" },
-	{ img = "rbxassetid://105749131091444", spot = "GINZA SHOTENGAI  \u{00B7}  KAMIYAMA STREET" },
-	{ img = "rbxassetid://138061105390326", spot = "SHIMOKAWA GENERAL  \u{00B7}  NORTH WARD" },
-	{ img = "rbxassetid://120461829482020", spot = "THE OLD BRIDGE  \u{00B7}  WEST CROSSING" },
-	{ img = "rbxassetid://97556657607384",  spot = "SAKURA PARK  \u{00B7}  EVACUATION ROUTE" },
-}
 -- Dec 22 2026: one short line each; nobody reads a paragraph on a loading screen
 local HINTS_WARD = {
 	"Every shot is heard.",
@@ -82,162 +74,47 @@ local HINTS_HOME = {
 	"Press [P] when you want to go back out.",
 }
 local HINTS_CAMPAIGN = {
-	"Chapter 1 starts at the army post. Read what they left behind.",
+	"Light the screen at the arcade. Someone may answer.",
 	"The arcade generator makes noise. Be ready before you start it.",
-	"Look for the name \u{68EE} in Sakuragaoka. The doctor's key is there.",
-	"They wait on both sides of the Old Bridge.",
-	"Something lives in the castle well.",
+	"The doctor kept the key. Third floor of the hospital.",
+	"Nothing under the ground breaks. Everything above it does.",
+	"Three jars came out of the well. They want to go back.",
 }
 
-local function trackText(s)
-	local out = {}
-	for _, cp in utf8.codes(s) do table.insert(out, utf8.char(cp)) end
-	return table.concat(out, "\u{2009}")
-end
-
-local function buildLoading(title, kicker, note)
-	local g = new("ScreenGui", { Name = "TravelScreen", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 900,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
-	local black = frame(g, { Name = "Black", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(7, 8, 10), BackgroundTransparency = 1, ClipsDescendants = true })
-	new("UIGradient", { Parent = black, Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(22, 24, 28), Color3.fromRGB(6, 7, 9)) })
-
-	local isCampaign = type(title) == "string" and (title:upper():find("LIGHT") or (type(note) == "string" and note:upper():find("LIGHT")))
-	local isSanctuary = type(title) == "string" and (title:upper():find("SANCTUARY") ~= nil or title:upper():find("HOME") ~= nil)
-	local isRoad = type(title) == "string" and title:upper():find("HIGHWAY") ~= nil
-	local shot = isCampaign and WARD_SHOTS[1] or WARD_SHOTS[math.random(1, #WARD_SHOTS)]
-	if not isSanctuary then
-		local bgImg = new("ImageLabel", { Name = "WardPhoto", Size = UDim2.fromScale(1.06, 1.06), Position = UDim2.fromScale(0.5, 0.5),
-			AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Image = shot.img, ImageTransparency = 1,
-			ScaleType = Enum.ScaleType.Crop, ZIndex = 1, Parent = black })
-		bgImg:SetAttribute("To", 0.5)
-		tween(bgImg, 14, { Size = UDim2.fromScale(1.13, 1.13) }, Enum.EasingStyle.Sine)
-		-- dark veil: a band behind the title and a heavier floor under the tip and progress bar
-		local veil = frame(black, { Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(6, 7, 9), BackgroundTransparency = 1, ZIndex = 2 })
-		veil:SetAttribute("To", 0)
-		new("UIGradient", { Parent = veil, Rotation = 90, Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(0.33, 0.55), NumberSequenceKeypoint.new(0.62, 0.55),
-			NumberSequenceKeypoint.new(0.82, 0.7), NumberSequenceKeypoint.new(1, 0.2) }) })
-	end
-
-	local rainFolder = frame(black, { Name = "Rain", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 })
-	local rain = {}
-	for i = 1, 46 do
-		local targetT = 0.88 + math.random() * 0.08
-		local s = frame(rainFolder, { Name = "Drop" .. i, BackgroundColor3 = Color3.fromRGB(150, 160, 175), BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(1, math.random(60, 160)), Rotation = 14, ZIndex = 2,
-			Position = UDim2.fromScale(math.random(), math.random()) })
-		s:SetAttribute("To", targetT)
-		s:SetAttribute("Speed", 0.25 + math.random() * 0.35)
-		rain[i] = { f = s, speed = s:GetAttribute("Speed") }
-	end
-
-	local rt = frame(black, { Name = "Root", Size = UDim2.fromOffset(1920, 1080), AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 3 })
-	local sc = new("UIScale", { Name = "Scale", Parent = rt })
-	local vp = camera and camera.ViewportSize or Vector2.new(1920, 1080)
-	sc.Scale = math.min(vp.X / 1920, vp.Y / 1080)
-
-	local dispTitle = trackText((title or "THE SANCTUARY"):upper())
-	text(rt, dispTitle, { name = "Title", font = MenuKit.oswald(Enum.FontWeight.Bold), size = 104, color = C.BONE,
-		sz = UDim2.fromOffset(1800, 120), pos = UDim2.fromOffset(960, 425), anchor = Vector2.new(0.5, 0.5),
-		x = Enum.TextXAlignment.Center, z = 4 })
-	local rule = frame(rt, { Name = "Rule", BackgroundColor3 = C.ACCENT, AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromOffset(960, 520), Size = UDim2.fromOffset(220, 3), ZIndex = 4 })
-	rule:SetAttribute("To", 0)
-	text(rt, trackText((kicker and kicker ~= "" and kicker or "ZOMBIE SURVIVAL HORROR"):upper()), { name = "Sub",
-		font = MenuKit.oswald(Enum.FontWeight.Medium), size = 24, color = C.DIM,
-		sz = UDim2.fromOffset(1200, 32), pos = UDim2.fromOffset(960, 558), anchor = Vector2.new(0.5, 0),
-		x = Enum.TextXAlignment.Center, z = 4 })
-	text(rt, isSanctuary and "聖域  ·  THE SANCTUARY" or isRoad and "東京死道  ·  360 KM TO TOKYO" or ("下川区  ·  " .. (note and note ~= "" and note:upper() or shot.spot)), { name = "Place",
-		font = MenuKit.gotham(Enum.FontWeight.Bold), size = 14, color = Color3.fromRGB(165, 68, 58),
-		sz = UDim2.fromOffset(1200, 22), pos = UDim2.fromOffset(960, 604), anchor = Vector2.new(0.5, 0),
-		x = Enum.TextXAlignment.Center, z = 4 })
-
-	local hintPool = isSanctuary and HINTS_HOME or isRoad and HINTS_ROAD or isCampaign and HINTS_CAMPAIGN or HINTS_WARD
-	local hintPick = Keybinds.fmt(hintPool[math.random(1, #hintPool)])
-	text(rt, "TIP", { name = "TipTag", font = MenuKit.oswald(Enum.FontWeight.Medium), size = 18, color = C.ACCENT,
-		sz = UDim2.fromOffset(60, 24), pos = UDim2.fromOffset(80, 948), x = Enum.TextXAlignment.Left, z = 4 })
-	text(rt, hintPick, { name = "Tip", font = MenuKit.gotham(), size = 19, color = Color3.fromRGB(180, 176, 168),
-		sz = UDim2.fromOffset(1620, 26), pos = UDim2.fromOffset(140, 948), x = Enum.TextXAlignment.Left, z = 4 })
-
-	text(rt, trackText(isSanctuary and "GOING HOME" or "ON THE WAY"), { name = "Status",
-		font = MenuKit.oswald(), size = 14, color = C.DIM, sz = UDim2.fromOffset(700, 18),
-		pos = UDim2.fromOffset(80, 1004), x = Enum.TextXAlignment.Left, z = 4 })
-	text(rt, "32%", { name = "Pct", font = MenuKit.gotham(), size = 14, color = C.DIM, sz = UDim2.fromOffset(200, 18),
-		pos = UDim2.fromOffset(1840, 1004), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
-	local trackBar = frame(rt, { Name = "Track", BackgroundColor3 = Color3.fromRGB(40, 42, 46),
-		Position = UDim2.fromOffset(80, 1030), Size = UDim2.fromOffset(1760, 2), BackgroundTransparency = 1, ZIndex = 4 })
-	trackBar:SetAttribute("To", 0)
-	local fill = frame(trackBar, { Name = "Fill", BackgroundColor3 = C.ACCENT, Size = UDim2.fromScale(0.08, 1), ZIndex = 5 })
-	fill:SetAttribute("To", 0)
-	tween(fill, 4.5, { Size = UDim2.fromScale(0.38, 1) }, Enum.EasingStyle.Quad)
-
-	local rainConn
-	rainConn = RunService.RenderStepped:Connect(function(dt)
-		if not g.Parent then rainConn:Disconnect() return end
-		for _, r in ipairs(rain) do
-			local p = r.f.Position
-			local y = p.Y.Scale + r.speed * dt
-			local x = p.X.Scale - r.speed * dt * 0.25
-			if y > 1.1 then y = -0.15; x = math.random() * 1.2 end
-			r.f.Position = UDim2.fromScale(x, y)
-		end
-	end)
-
-	task.spawn(function()
-		local idx = math.random(1, #hintPool)
-		local ht = rt:FindFirstChild("Tip")
-		while g.Parent and ht do
-			task.wait(5)
-			if not g.Parent then break end
-			idx = idx % #hintPool + 1
-			ht.Text = Keybinds.fmt(hintPool[idx])
-		end
-	end)
-
-	for _, d in ipairs(black:GetDescendants()) do
-		if d:IsA("TextLabel") then d:SetAttribute("To", d.TextTransparency); d.TextTransparency = 1
-		elseif d:IsA("Frame") and d:GetAttribute("To") ~= nil then d.BackgroundTransparency = 1 end
-	end
-	return g
-end
-
+local HINTS_WAR = {
+	"Every place you hold gives points. So does every kill.",
+	"Press [P] to change your class.",
+	"The dead attack both sides.",
+	"Spells are sealed here.",
+	"You cannot lose your own gear here.",
+	"Houses come down. Do not stay in one that is burning.",
+}
+local goingTo = nil -- the mode we are leaving for; nil on the way home
+local ScreenKit = require(game:GetService("ReplicatedFirst"):WaitForChild("ScreenKit"))
 local function showLoading(title, kicker, note)
-	if loading then loading:Destroy() end
-	local g = buildLoading(title, kicker, note)
-	loading = g
-	g.Parent = player:WaitForChild("PlayerGui")
-	tween(g.Black, 0.6, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine).Completed:Wait()
-	if loading ~= g then return end
-	for _, d in ipairs(g.Black:GetDescendants()) do
-		local to = d:GetAttribute("To")
-		if to then
-			if d:IsA("TextLabel") then tween(d, 0.8, { TextTransparency = to }) elseif d:IsA("ImageLabel") then tween(d, 0.9, { ImageTransparency = to }) else tween(d, 0.8, { BackgroundTransparency = to }) end
-		end
-	end
-	task.wait(0.8)
-	-- the screen as it looks now is what shows during the teleport
-	if loading == g then pcall(function() TeleportService:SetTeleportGui(g) end) end
+	if loading then loading.gui:Destroy() end
+	local up = tostring(title or ""):upper()
+	local home, road = up:find("SANCTUARY") or up:find("HOME"), up:find("HIGHWAY")
+	local war, story = not home and goingTo == "War", not home and goingTo == "Campaign"
+	local tips = {}
+	for i, h in ipairs(home and HINTS_HOME or road and HINTS_ROAD or war and HINTS_WAR or story and HINTS_CAMPAIGN or HINTS_WARD) do tips[i] = Keybinds.fmt(h) end
+	local h = ScreenKit.open({ to = home and "home" or road and "road" or war and "war" or "ward", army = player:GetAttribute("Nation"), where = home and "GOING HOME" or up .. (note and note ~= "" and not road and "   \u{00B7}   " .. tostring(note):upper() or ""),
+		status = home and "GOING HOME" or "ON THE WAY", tips = tips, p = 0.06, again = player:GetAttribute("BeenThroughLoop") == true })
+	loading = h
+	task.wait(0.7)
+	if loading ~= h then return end
+	h:set(0.38)
+	task.wait(1) -- the screen as it looks now is what shows during the teleport
+	if loading == h then pcall(function() TeleportService:SetTeleportGui(h.gui) end) end
 end
-
+task.delay(25, function() ScreenKit.warm(IS_LOBBY and "road" or "home", player:GetAttribute("BeenThroughLoop") == true) end)
 local function hideLoading()
-	local g = loading
+	local h = loading
 	loading = nil
-	if not g then return end
+	if not h then return end
 	pcall(function() TeleportService:SetTeleportGui(nil) end)
-	for _, d in ipairs(g.Black:GetDescendants()) do
-		if d:IsA("TextLabel") then tween(d, 0.3, { TextTransparency = 1 }) elseif d:IsA("ImageLabel") then tween(d, 0.4, { ImageTransparency = 1 }) elseif d:IsA("Frame") then tween(d, 0.3, { BackgroundTransparency = 1 }) end
-	end
-	tween(g.Black, 0.6, { BackgroundTransparency = 1 }, Enum.EasingStyle.Sine).Completed:Wait()
-	g:Destroy()
+	h:close()
 end
-
-RunService.Heartbeat:Connect(function()
-	local l = loading and loading.Black:FindFirstChild("Loading")
-	if l and l:GetAttribute("To") ~= nil and l.TextTransparency < 0.99 then
-		l.TextTransparency = 0.25 + 0.35 * (0.5 + 0.5 * math.sin(os.clock() * 3))
-	end
-end)
 
 local function oneShot(id, vol, parent)
 	local s = Instance.new("Sound")
@@ -455,7 +332,7 @@ local function endCinematic()
 	if not cinematic then return end
 	cinematic.stop = true
 	RunService:UnbindFromRenderStep("ConvoyCam")
-	camera.CameraType = Enum.CameraType.Custom
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).release("convoy")
 	if cinematic.gui then cinematic.gui:Destroy() end
 	cinematic = nil
 	if _G.ApplyMouseMode then pcall(_G.ApplyMouseMode) end
@@ -465,7 +342,7 @@ local function convoyDeparture(pad, rollAt, def)
 	local transport = pad:FindFirstChild("Vehicles") and pad.Vehicles:FindFirstChild("Transport")
 	local parked = transport and transport:GetAttribute("Parked")
 	if typeof(parked) ~= "CFrame" then
-		showLoading(def.map or "SHIMOKAWA WARD", "ARMY CONVOY   \u{00B7}   EN ROUTE", def.title)
+		showLoading(def.map or "YOMIKAWA WARD", "ARMY CONVOY   \u{00B7}   EN ROUTE", def.title)
 		return
 	end
 	endCinematic()
@@ -487,7 +364,7 @@ local function convoyDeparture(pad, rollAt, def)
 	-- up the road, the convoy coming at the lens with its lights on
 	local look, right = parked.LookVector, parked.RightVector
 	local camPos = parked.Position + look * 40 - right * 6.5 + Vector3.new(0, 5.4, 0)
-	camera.CameraType = Enum.CameraType.Scriptable
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).take("convoy", { keep = { cinematic and cinematic.gui }, body = true })
 	RunService:BindToRenderStep("ConvoyCam", Enum.RenderPriority.Camera.Value + 2, function()
 		local target = transport:GetPivot().Position + Vector3.new(0, 3.2, 0)
 		camera.CFrame = CFrame.lookAt(camPos, target)
@@ -502,7 +379,7 @@ local function convoyDeparture(pad, rollAt, def)
 	local fadeAt = (rollAt or now()) + 2.6
 	while now() < fadeAt and not cin.stop do task.wait() end
 	if cin.stop then return end
-	showLoading(def.map or "SHIMOKAWA WARD", "ARMY CONVOY   \u{00B7}   EN ROUTE TO THE WARD", def.title)
+	showLoading(def.map or "YOMIKAWA WARD", "ARMY CONVOY   \u{00B7}   EN ROUTE TO THE WARD", def.title)
 end
 
 ---------------------------------------------------------------------------
@@ -632,6 +509,7 @@ end
 queueEvent.OnClientEvent:Connect(function(ev)
 	if type(ev) ~= "table" then return end
 	if ev.kind == "depart" then
+		goingTo = ev.mode
 		local def = PlaceConfig.MODES[ev.mode] or {}
 		message = nil
 		local pads = workspace:FindFirstChild("Lobby") and workspace.Lobby:FindFirstChild("QueuePads")
@@ -640,12 +518,13 @@ queueEvent.OnClientEvent:Connect(function(ev)
 			convoyDeparture(pad, tonumber(ev.rollAt), def)
 		else
 			MenuKit.sound(MenuKit.SND.click, 0.35)
-			showLoading(def.map or "SHIMOKAWA WARD", def.kicker, def.title)
+			showLoading(def.map or "YOMIKAWA WARD", def.kicker, def.title)
 		end
 	elseif ev.kind == "leaving" then
+		goingTo = nil
 		local extracted = ev.exit == "extract"
 		showLoading("GOING HOME",
-			extracted and "YOU MADE IT OUT" or "YOU DIED",
+			extracted and "YOU MADE IT OUT" or ev.exit == "leave" and "SEE YOU OUT THERE" or "YOU DIED",
 			extracted and "Loot secured. Store what you brought back at the stash chest." or "You made it back. Your gear didn't.")
 	elseif ev.kind == "failed" then
 		setMessage(type(ev.message) == "string" and ev.message:sub(1, 200) or "The teleport failed.")
@@ -654,3 +533,7 @@ queueEvent.OnClientEvent:Connect(function(ev)
 		if not IS_LOBBY and _G.ShowHint and type(ev.message) == "string" then _G.ShowHint(ev.message:sub(1, 160), "locked") end
 	end
 end)
+
+-- (cam 1) Dec 24 2026
+
+-- (leave 1) Dec 26 2026

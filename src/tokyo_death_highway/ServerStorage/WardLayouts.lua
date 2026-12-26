@@ -1,4 +1,4 @@
--- WardLayouts (edit-time): the rebuilt districts of the Shimokawa Ward (Nov 17 2026).
+-- WardLayouts (edit-time): the rebuilt districts of the Yomikawa Ward (Nov 17 2026).
 --   local L = require(game.ServerStorage.WardLayouts:Clone())
 --   L.Hoshizora()   -- 星空通り: neon shopping district east of the old city (x 205..422, z -164..130)
 --   L.Sakuragaoka() -- 桜ヶ丘: residential quarter south of the convoy yard (x 160..422, z 270..522)
@@ -192,7 +192,7 @@ function L.Sakuragaoka()
 end
 
 -- ------------------------------------------------------------------ GAME STATION interior
-L.GAMES = { "STAR BLASTER", "KEGARE FIGHTER II", "NEON DRIFT", "SHRINE RUNNER", "MAHJONG 2000", "PUZZLE PAGODA", "DRUM FEVER", "GALAXY PATROL", "NINJA ALLEY", "TOKYO RALLY", "SPACE KOI", "BLOCK DROP", "ROBO DUEL", "MIDNIGHT TAXI" }
+L.GAMES = { "STAR BLASTER", "KEGARE FIGHTER II", "NEON DRIFT", "SHRINE RUNNER", "MAHJONG 2000", "PUZZLE PAGODA", "DRUM FEVER", "GALAXY PATROL", "NINJA ALLEY", "TOKOYO RALLY", "SPACE KOI", "BLOCK DROP", "ROBO DUEL", "MIDNIGHT TAXI" }
 function L.arcade()
 	local arc = workspace.WardDistricts.Hoshizora.Buildings:FindFirstChild("WK_Arcade")
 	assert(arc, "no arcade")
@@ -223,7 +223,7 @@ function L.arcade()
 		elseif k == "crane" then
 			local c = WK.place("WK_Crane", a.CFrame, mf, { tint = { Marquee = rgb(255, 120, 200), Side = rgb(250, 190, 220) } })
 			for _, ca in ipairs(c.Anchors:GetChildren()) do
-				WK.sign(ca, "CLAW CATCHER", { bg = rgb(255, 90, 180), fg = rgb(255, 255, 255), font = Enum.Font.GothamBlack, bright = 2, maxDist = 90 })
+				WK.sign(ca, "CLAW CATCHER", { bg = rgb(255, 90, 180), fg = rgb(255, 255, 255), font = Enum.Font.Oswald, bright = 2, maxDist = 90 })
 			end
 		elseif k == "vending" then
 			local src = workspace:FindFirstChild("StreetAcc") and workspace.StreetAcc:FindFirstChild("Vending Machine")
@@ -298,7 +298,7 @@ function L.clutter()
 	for _, z in ipairs({ -50, -30 }) do
 		local b = put("AK_Barrier", at(214, z, 90))
 		for _, a in ipairs(b.Anchors:GetChildren()) do
-			WK.sign(a, "\u{7ACB}\u{5165}\u{7981}\u{6B62}", { bg = Color3.fromRGB(238, 238, 234), fg = Color3.fromRGB(190, 20, 20), sub = "KEEP OUT \u{00B7} JGSDF", font = Enum.Font.GothamBlack, bright = 0.8, maxDist = 90 })
+			WK.sign(a, "\u{7ACB}\u{5165}\u{7981}\u{6B62}", { bg = Color3.fromRGB(238, 238, 234), fg = Color3.fromRGB(190, 20, 20), sub = "KEEP OUT \u{00B7} SDF", font = Enum.Font.Oswald, bright = 0.8, maxDist = 90 })
 		end
 	end
 	for i, c in ipairs({ { 216, -43 }, { 216, -37 }, { 352, -60 }, { 338, -60 }, { 345, 128 }, { 350, -160 }, { 340, -160 } }) do
@@ -331,7 +331,7 @@ function L.clutter()
 	return #f:GetChildren()
 end
 
--- JGSDF field post on the underpass plaza (Campaign step 1: the SITREP on the ops map)
+-- SDF field post on the underpass plaza (Campaign step 1: the SITREP on the ops map)
 function L.fieldPost()
 	local G = WB.G + 0.45
 	local d = WB.root("Hoshizora")
@@ -347,7 +347,7 @@ function L.fieldPost()
 		if k == "map" then
 			a.Name = "OpsMap"
 			a.Parent = f
-			WK.sign(a, "\u{4E0B}\u{5DDD}\u{533A} \u{4F5C}\u{6226}\u{56F3}", { bg = Color3.fromRGB(214, 206, 178), fg = Color3.fromRGB(120, 20, 20), sub = "OPS MAP \u{00B7} HOSHIZORA / SAKURAGAOKA / OLD TOWN", font = Enum.Font.GothamBold, bright = 0.9, maxDist = 60 })
+			WK.sign(a, "\u{4E0B}\u{5DDD}\u{533A} \u{4F5C}\u{6226}\u{56F3}", { bg = Color3.fromRGB(214, 206, 178), fg = Color3.fromRGB(120, 20, 20), sub = "OPS MAP \u{00B7} HOSHIZORA / SAKURAGAOKA / OLD TOWN", font = Enum.Font.RobotoCondensed, bright = 0.9, maxDist = 60 })
 		elseif k == "lamp" then
 			local pl = Instance.new("PointLight")
 			pl.Range = 16

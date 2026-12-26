@@ -49,6 +49,8 @@ local DEFAULTS = {
 	Sensitivity     = 1.0,
 	InvertY         = false,
 	CameraShake     = true,
+	AimFirst        = true, -- right mouse looks through the sights (SightView)
+	HitNumbers      = false,
 	Brightness      = 0,
 	ViewDistance    = 1000,
 	PerformanceMode = false,
@@ -60,6 +62,7 @@ local DEFAULTS = {
 	DynamicLights   = true,
 	FoliageDetail   = true,
 	LowMaterials    = false,
+	ShowSpells      = true, -- the spell bar: its key turns it on and off (SpellClient)
 	ShowFPS         = false, -- a dev readout; players can switch it on in Settings
 	LandmarkPins    = false, -- Sanctuary landmark pins (SHOP, SHRINE, ARMOURER... with distance); off by default
 	AvatarRigMode   = 0,     -- 0 = Auto (R15 + R6 fallback), 1 = R15 Modern, 2 = R6 Classic
@@ -498,6 +501,7 @@ local function refreshAllViews()
 	end
 end
 _G.__settingsRefresh = refreshAllViews
+_G.TLN_SaveSettings = save
 _G.SetNarratorMuted = function(muted)
 	S.MuteNarrator = muted == true
 	apply("MuteNarrator")
@@ -596,7 +600,7 @@ local function populateRESettings(scrollContainer, compact)
 		lbl.Size = UDim2.new(1, 0, 0, 26)
 		lbl.Position = UDim2.new(0, 2, 1, -32)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 		lbl.TextSize = 20
 		lbl.TextColor3 = RE.SectionText
@@ -627,7 +631,7 @@ local function populateRESettings(scrollContainer, compact)
 		lbl.Size = UDim2.new(0.4, 0, 1, 0)
 		lbl.Position = UDim2.fromOffset(20, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamMedium
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		lbl.TextSize = 19
 		lbl.TextColor3 = RE.LabelText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -639,7 +643,7 @@ local function populateRESettings(scrollContainer, compact)
 		val.Size = UDim2.new(0.1, -20, 1, 0)
 		val.Position = UDim2.new(0.9, 0, 0, 0)
 		val.BackgroundTransparency = 1
-		val.Font = Enum.Font.GothamMedium
+		val.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		val.TextSize = 19
 		val.TextColor3 = RE.ValueText
 		val.TextXAlignment = Enum.TextXAlignment.Right
@@ -731,7 +735,7 @@ local function populateRESettings(scrollContainer, compact)
 		lbl.Size = UDim2.new(1, -160, 0, hasHint and 28 or h)
 		lbl.Position = UDim2.fromOffset(20, hasHint and 9 or 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = isMasterPerf and Enum.Font.GothamBold or Enum.Font.GothamMedium
+		lbl.Font = isMasterPerf and Enum.Font.RobotoCondensed or Enum.Font.RobotoCondensed
 		lbl.TextSize = 19
 		lbl.TextColor3 = isMasterPerf and RE.ValueText or RE.LabelText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -743,7 +747,7 @@ local function populateRESettings(scrollContainer, compact)
 			hl.Size = UDim2.new(1, -160, 0, 22)
 			hl.Position = UDim2.fromOffset(20, 39)
 			hl.BackgroundTransparency = 1
-			hl.Font = Enum.Font.GothamMedium
+			hl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 			hl.TextSize = 16
 			hl.TextColor3 = RE.HintText
 			hl.TextXAlignment = Enum.TextXAlignment.Left
@@ -758,7 +762,7 @@ local function populateRESettings(scrollContainer, compact)
 		btn.Size = UDim2.fromOffset(112, 38)
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.GothamBold
+		btn.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		btn.TextSize = 17
 		btn.Parent = card
 
@@ -797,7 +801,7 @@ local function populateRESettings(scrollContainer, compact)
 		btn.BorderColor3 = RE.BtnBorder
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.GothamMedium
+		btn.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		btn.TextSize = 18
 		btn.TextColor3 = RE.BtnText
 		btn.Text = text
@@ -838,7 +842,7 @@ local function populateRESettings(scrollContainer, compact)
 		lbl.Size = UDim2.new(1, -400, 0, hasHint and 28 or h)
 		lbl.Position = UDim2.fromOffset(20, hasHint and 9 or 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamMedium
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		lbl.TextSize = 19
 		lbl.TextColor3 = RE.LabelText
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -850,7 +854,7 @@ local function populateRESettings(scrollContainer, compact)
 			hl.Size = UDim2.new(1, -400, 0, 22)
 			hl.Position = UDim2.fromOffset(20, 39)
 			hl.BackgroundTransparency = 1
-			hl.Font = Enum.Font.GothamMedium
+			hl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 			hl.TextSize = 16
 			hl.TextColor3 = RE.HintText
 			hl.TextXAlignment = Enum.TextXAlignment.Left
@@ -865,7 +869,7 @@ local function populateRESettings(scrollContainer, compact)
 		btn.Size = UDim2.fromOffset(340, 38)
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.GothamBold
+		btn.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		btn.TextSize = 17
 		btn.BackgroundColor3 = RE.BtnBg
 		btn.BorderColor3 = RE.BtnBorder
@@ -918,6 +922,7 @@ local function populateRESettings(scrollContainer, compact)
 	addSlider("HeightY",     "Camera height",     0.5, 3.0,  0.1, "%.1f")
 	addSlider("Sensitivity", "Mouse speed",       0.25, 2.0, 0.05, "%.2fx")
 	addToggle("InvertY",     "Flip up and down",  "Mouse up looks down.")
+	addToggle("AimFirst",    "Aim in first person", "Right mouse looks through your sights. In War it is always on.")
 	addToggle("CameraShake", "Camera shake",      "When you shoot or get hit.")
 
 	addSection("PICTURE")
@@ -933,6 +938,7 @@ local function populateRESettings(scrollContainer, compact)
 	addToggle("LowMaterials",   "Simple surfaces", "Plain walls and floors. Faster.")
 
 	addSection("ON SCREEN")
+	addToggle("HitNumbers", "Damage numbers", "Numbers, combo count and flashes when you hit.")
 	addToggle("ShowFPS", "Show frames per second", "In the corner, with your ping.")
 	if IS_LOBBY then
 		addToggle("LandmarkPins", "Signs over places", "Shows where the shop, the shrine and the workbench are.")
@@ -997,7 +1003,7 @@ _G.PopulateRESettings = populateRESettings
 -- Settings > CONTROLS > CHANGE THE KEYS (Nov 28 2026): the key list, as its own page in the same
 -- panel (F1 window or the inventory's Settings tab). Click a key, then press the new one; ESC
 -- cancels. A key another action already uses swaps over.
-showKeybinds = function(scrollContainer, compact)
+showKeybinds = function(scrollContainer, compact, own)
 	if captureId and stopCapture then stopCapture() end
 	for _, c in ipairs(scrollContainer:GetChildren()) do
 		if not c:IsA("UIListLayout") and not c:IsA("UIPadding") then c:Destroy() end
@@ -1033,7 +1039,7 @@ showKeybinds = function(scrollContainer, compact)
 		lbl.Size = UDim2.new(1, 0, 0, 26)
 		lbl.Position = UDim2.new(0, 2, 1, -32)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 		lbl.TextSize = 20
 		lbl.TextColor3 = RE.SectionText
@@ -1055,7 +1061,7 @@ showKeybinds = function(scrollContainer, compact)
 		btn.BorderColor3 = RE.BtnBorder
 		btn.BorderSizePixel = 1
 		btn.AutoButtonColor = false
-		btn.Font = Enum.Font.GothamMedium
+		btn.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		btn.TextSize = 18
 		btn.TextColor3 = RE.BtnText
 		btn.Text = text
@@ -1097,7 +1103,7 @@ showKeybinds = function(scrollContainer, compact)
 		l.Size = UDim2.new(1, 0, 0, 0)
 		l.AutomaticSize = Enum.AutomaticSize.Y
 		l.BackgroundTransparency = 1
-		l.Font = Enum.Font.GothamMedium
+		l.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		l.TextSize = 16
 		l.TextColor3 = RE.HintText
 		l.TextXAlignment = Enum.TextXAlignment.Left
@@ -1120,7 +1126,7 @@ showKeybinds = function(scrollContainer, compact)
 		lbl.Size = UDim2.new(1, -420, 1, 0)
 		lbl.Position = UDim2.fromOffset(20, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamMedium
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		lbl.TextSize = 19
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -1137,7 +1143,7 @@ showKeybinds = function(scrollContainer, compact)
 		note.AnchorPoint = Vector2.new(1, 0.5)
 		note.Size = UDim2.fromOffset(280, 24)
 		note.BackgroundTransparency = 1
-		note.Font = Enum.Font.GothamMedium
+		note.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 		note.TextSize = 16
 		note.TextColor3 = RE.HintText
 		note.TextXAlignment = Enum.TextXAlignment.Right
@@ -1164,15 +1170,15 @@ showKeybinds = function(scrollContainer, compact)
 		refresh()
 	end
 
-	addButton("\u{2039}  BACK TO SETTINGS", function()
+	if not own then addButton("\u{2039}  BACK TO SETTINGS", function()
 		if captureId and stopCapture then stopCapture() end
 		if sub then sub.Text = sub:GetAttribute("TLN_SubWas") or sub.Text end
 		populateRESettings(scrollContainer, compact)
-	end)
+	end) end
 	for i, g in ipairs(Keybinds.GROUPS) do
 		addSection(g)
 		if i == 1 then
-			addNote("Click a key, then press the new one. ESC cancels.   Always the same: " .. Keybinds.FIXED)
+			addNote("Click a key, then press the new one. BACKSPACE cancels.   Always the same: " .. Keybinds.FIXED)
 		end
 		for _, a in ipairs(Keybinds.ACTIONS) do
 			if a.group == g then addKeybind(a) end
@@ -1331,14 +1337,14 @@ fLine.BackgroundColor3 = RE.SectionText
 fLine.BackgroundTransparency = 0.75
 fLine.BorderSizePixel = 0
 fLine.Parent = panel
-local backCap = KeyCapUI.make(panel, "Esc", 34, { button = true })
+local backCap = KeyCapUI.make(panel, "Tab", 34, { button = true })
 backCap.Position = UDim2.fromOffset(150, 1000)
 backCap.Activated:Connect(function() playUi(UI_CLICK_SOUND, 0.25); close() end)
 local backText = Instance.new("TextLabel")
 backText.Size = UDim2.fromOffset(200, 34)
 backText.Position = UDim2.fromOffset(150 + backCap.Size.X.Offset + 12, 1000)
 backText.BackgroundTransparency = 1
-backText.Font = Enum.Font.GothamMedium
+backText.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 backText.TextSize = 18
 backText.TextColor3 = RE.LabelText
 backText.TextXAlignment = Enum.TextXAlignment.Left
@@ -1347,6 +1353,7 @@ backText.Parent = panel
 
 _G.OpenSettings = function(cb)
 	onClose = cb
+	dim.BackgroundTransparency = _G.MENU_OPEN and 0 or 0.08 -- the title screen does not shine through
 	refreshAllViews()
 	gui.Enabled = true
 	UIS.MouseBehavior = Enum.MouseBehavior.Default
@@ -1357,6 +1364,15 @@ _G.OpenSettings = function(cb)
 	}):Play()
 end
 _G.CloseSettings = close
+_G.OpenKeybinds = function(cb) -- CONTROLS in the main menu: only the keys
+	_G.OpenSettings(function()
+		hTitle.Text = MK.track("SETTINGS")
+		populateRESettings(scroll, false)
+		if cb then cb() end
+	end)
+	hTitle.Text = MK.track("CONTROLS")
+	showKeybinds(scroll, false, true)
+end
 
 RunService:BindToRenderStep("TLN_SettingsCursor", Enum.RenderPriority.Last.Value, function()
 	if gui.Enabled then
@@ -1366,9 +1382,19 @@ RunService:BindToRenderStep("TLN_SettingsCursor", Enum.RenderPriority.Last.Value
 end)
 
 UIS.InputBegan:Connect(function(i, processed)
-	if gui.Enabled and not Keybinds.capturing and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.Backspace or i.KeyCode == Enum.KeyCode.ButtonB) then
+	if gui.Enabled and not Keybinds.capturing and i.KeyCode == Enum.KeyCode.Tab then
+		task.defer(close) -- after the screen underneath has seen the key
+	elseif gui.Enabled and not Keybinds.capturing and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.Backspace or i.KeyCode == Enum.KeyCode.ButtonB) then
 		close()
 	elseif not processed and i.KeyCode == Enum.KeyCode.F1 and not _G.MENU_OPEN then
 		if gui.Enabled then close() else _G.OpenSettings() end
 	end
 end)
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (menu 2) Dec 25 2026
+
+-- (menu 3) Dec 25 2026
+
+-- (aim 1) Dec 25 2026

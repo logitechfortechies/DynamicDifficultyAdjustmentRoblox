@@ -1,21 +1,20 @@
--- AllyClient: draws JGSDF ally gunfire (Remotes.AllyShot from AllyService), Nov 17 2026.
--- from = muzzle position (nil for a reload sound), to = where the round went.
-
+--!nocheck
+-- AllyClient (LocalScript, all places: keep identical) - rebuilt Dec 24 2026
+-- Gunfire of soldiers and allies (Remotes.AllyShot). The gun itself is drawn like a player's (RemoteWeaponPose: sound, smoke,
+-- tracer, brass, kick), the hit like a player's hit (ImpactFx).
+--   from = muzzle (nil: a reload), to = where the round went, hit = it hit something, who = the model (or a name: the helicopter)
+--   info = { flesh = bool, n = normal, part = what it hit, reload = seconds }
 local RS = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
-local TweenService = game:GetService("TweenService")
-
-local remote = RS:WaitForChild("HorrorGame"):WaitForChild("Remotes"):WaitForChild("AllyShot", 30)
+local HG = RS:WaitForChild("HorrorGame")
+local remote = HG:WaitForChild("Remotes"):WaitForChild("AllyShot", 30)
 if not remote then return end
-
-local fx = Instance.new("Folder")
-fx.Name = "AllyFX"
-fx.Parent = workspace
+local GunFx = require(HG:WaitForChild("Modules"):WaitForChild("GunFx"))
+local ImpactFx = require(HG.Modules:WaitForChild("ImpactFx"))
 
 local lastSound = {}
-
 local function sound(id, pos, volume, speed)
-	if not id then return end
+	if type(id) ~= "string" or id == "" then return end
 	local a = Instance.new("Attachment")
 	a.WorldPosition = pos
 	a.Parent = workspace.Terrain
@@ -31,66 +30,42 @@ local function sound(id, pos, volume, speed)
 	Debris:AddItem(a, 3)
 end
 
-remote.OnClientEvent:Connect(function(from, to, soundId, hit, who)
+-- the empty magazine drops, the hands put a new one in
+local function reload(who, seconds)
+	local gun = who:FindFirstChild("Gun")
+	local mag = gun and gun:FindFirstChild("Mag")
+	local cam = workspace.CurrentCamera
+	if not mag or not mag:IsA("BasePart") or mag:GetAttribute("Out") or (mag.Position - cam.CFrame.Position).Magnitude > 90 then return end
+	mag:SetAttribute("Out", true) -- (only here)
+	task.wait(seconds * 0.24)
+	if not mag.Parent then return end
+	local root = who:FindFirstChild("HumanoidRootPart")
+	pcall(GunFx.drop, mag, (root and root.AssemblyLinearVelocity or Vector3.zero) * 0.8 - mag.CFrame.UpVector * 4)
+	mag.LocalTransparencyModifier = 1
+	task.wait(seconds * 0.34)
+	if mag.Parent then mag.LocalTransparencyModifier = 0 mag:SetAttribute("Out", nil) end
+end
+
+remote.OnClientEvent:Connect(function(from, to, soundId, hit, who, info)
+	info = type(info) == "table" and info or nil
+	local model = typeof(who) == "Instance" and who:IsA("Model") and who or nil
 	if not from then
 		sound(soundId, to, 0.4, 1)
+		if model and info and info.reload then reload(model, info.reload) end
 		return
-	end
-	-- shots from one soldier closer than 70 ms share one sound (bursts stay readable)
-	local t = os.clock()
-	if not who or not lastSound[who] or t - lastSound[who] > 0.07 then
-		if who then lastSound[who] = t end
-		sound(soundId, from, 0.5)
 	end
 	local dir = to - from
 	local len = dir.Magnitude
 	if len < 0.5 then return end
-	local tr = Instance.new("Part")
-	tr.Name = "Tracer"
-	tr.Anchored = true
-	tr.CanCollide = false
-	tr.CanQuery = false
-	tr.CanTouch = false
-	tr.CastShadow = false
-	tr.Material = Enum.Material.Neon
-	tr.Color = Color3.fromRGB(255, 214, 140)
-	tr.Size = Vector3.new(0.07, 0.07, math.min(len, 14))
-	tr.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -math.min(len, 14) / 2)
-	tr.Parent = fx
-	TweenService:Create(tr, TweenInfo.new(math.min(len / 900, 0.12), Enum.EasingStyle.Linear), { CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -len + math.min(len, 14) / 2), Transparency = 0.6 }):Play()
-	Debris:AddItem(tr, 0.14)
-	local flash = Instance.new("Part")
-	flash.Anchored = true
-	flash.CanCollide = false
-	flash.CanQuery = false
-	flash.CanTouch = false
-	flash.CastShadow = false
-	flash.Material = Enum.Material.Neon
-	flash.Color = Color3.fromRGB(255, 190, 90)
-	flash.Shape = Enum.PartType.Ball
-	flash.Size = Vector3.new(0.6, 0.6, 0.6)
-	flash.CFrame = CFrame.new(from)
-	local pl = Instance.new("PointLight")
-	pl.Color = Color3.fromRGB(255, 180, 90)
-	pl.Range = 12
-	pl.Brightness = 3
-	pl.Parent = flash
-	flash.Parent = fx
-	Debris:AddItem(flash, 0.05)
+	if not (model and _G.TLN_NPC_SHOT and _G.TLN_NPC_SHOT(model, to)) then
+		-- a gun without a body: the helicopter, or a soldier too far to draw
+		local t, key = os.clock(), who or "?"
+		if not lastSound[key] or t - lastSound[key] > 0.07 then lastSound[key] = t sound(soundId, from, 0.5) end
+		GunFx.tracer(from, to, nil, false)
+	end
 	if hit then
-		local puff = Instance.new("Part")
-		puff.Anchored = true
-		puff.CanCollide = false
-		puff.CanQuery = false
-		puff.CanTouch = false
-		puff.CastShadow = false
-		puff.Material = Enum.Material.SmoothPlastic
-		puff.Color = Color3.fromRGB(14, 10, 16) -- Kegare ichor
-		puff.Shape = Enum.PartType.Ball
-		puff.Size = Vector3.new(0.5, 0.5, 0.5)
-		puff.CFrame = CFrame.new(to)
-		puff.Parent = fx
-		TweenService:Create(puff, TweenInfo.new(0.25), { Size = Vector3.new(1.4, 1.4, 1.4), Transparency = 1 }):Play()
-		Debris:AddItem(puff, 0.3)
+		if info == nil or info.flesh then ImpactFx.flesh(to, -dir.Unit, dir.Unit, 1)
+		elseif info.n then ImpactFx.world(to, info.n, info.part, 1) end
 	end
 end)
+task.spawn(function() while true do task.wait(30) local t = os.clock() for k, at in pairs(lastSound) do if t - at > 5 then lastSound[k] = nil end end end end)

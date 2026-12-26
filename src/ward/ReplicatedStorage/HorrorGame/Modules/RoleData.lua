@@ -1,136 +1,106 @@
 --!nocheck
--- RoleData (shared, both places) - Nov 27 2026
--- The Sanctuary's squad layer (Guts & Blackpowder's classes, cheers and officer morale):
---   * CLASSES: three - SOLDIER, DEVIL CLEANSER, CIVILIAN. Each is a role of its own (the base class,
---     open from rank 1) with three specialisations that unlock with Survivor Rank (3 / 6 / 10).
---     Picked at the Barracks duty roster before deploying. A role's perks = its class's perks + its
---     own; real effects in the ward through _G.TLN_RoleMult(player, kind) (RosterService), plus
---     role actions on the shout wheel. Saved in the WardSecrets profile as prof.ext.role.
+-- RoleData (shared, all three places) - Nov 27 2026, nations Dec 25 2026
+-- The squad layer of the Sanctuary:
+--   * NATIONS (R.CLASSES, in the order of R.CLASS_ORDER): Sakura, Federation, Union, Dragon, Great, Jade and the Noobians (key "Yomikawa": the people of the town, no soldiers).
+--     An army has the seven classes of the WAR mode, with its own guns, uniform and perk (NationPerk). The townspeople have the spells.
+--     Picked in the lobby (NationRoster), used in the Highway and the Ward. Guns are lent: they go back when you get home.
+--     A class opens with Survivor Rank, the same rank in every nation. Saved in the WardSecrets profile as prof.ext.role ("Union_Recon").
+--     mult: damage by kind (gun, melee, spell, explosive), heal, revive, heat, xp. use = the tools on the two keys, acts = what the
+--     binoculars can call (WarConfig.CLASSES, own waiting times here). bonus = the lines on the card.
 --   * RATION: the Daily Ration Drop ladder (prof.ext.ration = { day, streak }).
 --   * SHOUTS: the shout / emote wheel (hold V).
+local War = require(script.Parent:WaitForChild("WarConfig"))
 local R = {}
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
----------------------------------------------------------------------------------------- classes
--- mult: damage dealt by kind (gun, melee, spell, explosive), heal = healing items, revive = the
--- health a revived squadmate gets back (x), heat = Heat gained from melee, xp = raid XP.
--- issue: extra field issue at deployment. loan: issued at deployment, taken back at extraction.
+---------------------------------------------------------------------------------------- the seven classes of an army
+local WORDS = { treat = "Heal the one in front of you" } -- where the war says something that is only true in the war
+local function tool(cls, id, cd)
+	local u = War.ability(cls, id)
+	local t = {}
+	for k, v in pairs(u or {}) do t[k] = v end
+	t.cd = cd or t.cd
+	t.line = WORDS[id] or t.line
+	return t
+end
+local RALLY = { id = "rally", name = "RALLY", cd = 60, line = "+20% damage near you, 15 s" }
+local KIT = {
+	Assault  = { rank = 1, gun = "rifle", ammo = 90, mult = { gun = 1.12 }, bonus = { "Gun damage +12%" }, issue = { { "Grenade", 1 } },
+		use = { tool("Assault", "smoke", 40), tool("Assault", "ration", 60) } },
+	Medic    = { rank = 2, gun = "rifle", ammo = 60, mult = { heal = 1.5, revive = 2 }, aura = { radius = 16, hps = 1 }, bonus = { "Healing +50%. People near you heal slowly" },
+		issue = { { "HealthInjector", 1 } }, use = { tool("Medic", "treat", 8), tool("Medic", "medbag", 90) } },
+	Recon    = { rank = 3, gun = "sniper", ammo = 20, mult = {}, seen = 0.8, bonus = { "Enemies notice you later" }, use = { tool("Recon", "glass") }, acts = { tool("Recon", "mark") } },
+	Heavy    = { rank = 5, gun = "mg", ammo = 200, mult = { explosive = 1.25 }, guard = 0.15, slow = 0.93, bonus = { "Takes 15% less damage" }, use = { tool("Heavy", "ammobox", 90) } },
+	Engineer = { rank = 6, gun = "smg", ammo = 90, mult = { explosive = 1.5 }, issue = { { "Grenade", 2 } }, bonus = { "Explosions +50%" },
+		use = { tool("Engineer", "build", 8), tool("Engineer", "repair") } },
+	Crewman  = { rank = 8, gun = "smg", ammo = 90, mult = { gun = 1.06 }, bonus = { "Gun damage +6%" }, use = { tool("Crewman", "humvee", 360), tool("Engineer", "repair") } },
+	Command  = { rank = 10, gun = "smg", ammo = 90, mult = {}, bonus = {}, use = { tool("Command", "glass"), RALLY }, acts = { tool("Command", "artillery", 180), tool("Command", "strike", 300) } },
+}
+-- guns that never leave their owner are not lent: the Union's scouts get the Vityaz here (in WAR they keep the AS VAL)
+local LEND = { ASVAL = "PP19" }
+
+---------------------------------------------------------------------------------------- nations
 R.CLASSES = {
-	Soldier = {
-		name = "SOLDIER", jp = "兵士", color = rgb(176, 168, 120),
-		blurb = "JGSDF, 3rd Platoon. Everyone in uniform draws a service rifle from the armoury and shoots straighter.",
-		perks = { "Issued an M4 + 60 rounds every raid (returned at extraction)", "Firearm damage +10%" },
-		mult = { gun = 1.1 }, loan = { { "M4", 1 } }, issue = { { "AmmoRifle", 60 } },
-		base = "Soldier", roles = { "Officer", "Medic", "Command" },
-	},
-	DevilCleanser = {
-		name = "DEVIL CLEANSER", jp = "祓い師", color = rgb(150, 120, 230),
-		blurb = "Trained at the Sanctuary's shrine. Onmyodo hits harder in these hands; guns feel wrong in them.",
-		perks = { "Spell damage +25%", "Firearm damage -15%" },
-		mult = { spell = 1.25, gun = 0.85 },
-		base = "DevilCleanser", roles = { "ShrineMaiden", "TalismanUser", "Exorcist" },
-	},
-	Civilian = {
-		name = "CIVILIAN", jp = "民間人", color = rgb(226, 150, 80),
-		blurb = "No uniform, no rites - just people of Shimokawa who learned to survive it. They learn fast.",
-		perks = { "Raid XP +10%" },
-		mult = { xp = 1.1 },
-		base = "Civilian", roles = { "MartialArtist", "Doctor", "Engineer" },
-	},
+	Sakura     = { name = "SAKURA COUNTRY",   short = "SAKURA",     jp = "桜国",     color = rgb(226, 150, 160), line = "This is their home. They hold it street by street.", army = true },
+	Federation = { name = "THE FEDERATION",   short = "FEDERATION", jp = "連邦",     color = rgb(110, 160, 214), line = "Marines from across the sea. They came to help.", army = true },
+	Union      = { name = "THE UNION",        short = "UNION",      jp = "同盟",     color = rgb(206, 72, 60),   line = "They landed as the enemy. These ones threw their orders away.", army = true },
+	Dragon     = { name = "DRAGON NATION",    short = "DRAGON",     jp = "竜国",     color = rgb(222, 160, 60),  line = "Sent to win a war. They saw the dead and changed sides.", army = true },
+	Great      = { name = "THE GREAT NATION", short = "GREAT",      jp = "大国",     color = rgb(126, 160, 96),  line = "They did not come to invade. They came to keep a promise.", army = true },
+	Jade       = { name = "JADE ISLAND",      short = "JADE",       jp = "翡翠島",   color = rgb(92, 178, 160),  line = "A small island with good machines and long nights.", army = true },
+	Yomikawa   = { name = "THE NOOBIANS",     short = "NOOBIAN",   jp = "夜見川",   color = rgb(170, 142, 220), line = "The people of Yomikawa. Not one of them is a soldier." },
 }
-R.CLASS_ORDER = { "Soldier", "DevilCleanser", "Civilian" }
+R.CLASS_ORDER = { "Sakura", "Federation", "Union", "Dragon", "Great", "Jade", "Yomikawa" }
 
----------------------------------------------------------------------------------------- roles
--- the base classes and their specialisations; base = true for a class's own role (rank 1, the class
--- perks only); actions: ids in R.ACTIONS (the wheel's inner ring); aura: squad regen
-R.ROLES = {
-	Soldier = {
-		class = "Soldier", base = true, name = "SOLDIER", jp = "兵士", rank = 1, color = rgb(176, 168, 120),
-		blurb = "A rifleman of the 3rd Platoon. Earn your stripes in the ward and the platoon will train you up.",
-		perks = {}, mult = {}, actions = {},
-	},
-	DevilCleanser = {
-		class = "DevilCleanser", base = true, name = "DEVIL CLEANSER", jp = "祓い師", rank = 1, color = rgb(150, 120, 230),
-		blurb = "A novice of the shrine: one ofuda, one stone, and the will to use them. The rites come with rank.",
-		perks = {}, mult = {}, actions = {},
-	},
-	Civilian = {
-		class = "Civilian", base = true, name = "CIVILIAN", jp = "民間人", rank = 1, color = rgb(226, 150, 80),
-		blurb = "A knife and a green herb. Every survivor starts here - the ward teaches the rest.",
-		perks = {}, mult = {}, actions = {},
-	},
-	Officer = {
-		class = "Soldier", name = "OFFICER", jp = "将校", rank = 3, color = rgb(214, 190, 110),
-		blurb = "Leads the line from the front. Keeps the squad fed with ammunition and its nerve steady.",
-		perks = { "Rally: squad within 30 studs +20% damage for 15 s", "Resupply: ammo from the webbing", "Firearm damage +5% more" },
-		mult = { gun = 1.05 }, actions = { "Rally", "Resupply" },
-	},
-	Medic = {
-		class = "Soldier", name = "MEDIC", jp = "衛生兵", rank = 6, color = rgb(120, 200, 140),
-		blurb = "Combat medic. Every heal goes further, and the squad around you keeps patching itself up.",
-		perks = { "Healing items +50%", "Revived squadmates get 70% health (not 35%)", "Squad near you regenerates" },
-		mult = { heal = 1.5, revive = 2 }, aura = { radius = 16, hps = 1 }, actions = { "Triage" },
-		issue = { { "GreenHerb", 1 } },
-	},
-	Command = {
-		class = "Soldier", name = "COMMAND", jp = "指揮官", rank = 10, color = rgb(110, 190, 220),
-		blurb = "Leads from the radio: calls the Raijin gunship onto the horde and a Humvee to the road.",
-		perks = { "Radio the Raijin gunship onto your position", "Radio a Humvee to the nearest road" },
-		mult = {}, actions = { "Gunship", "Humvee" },
-	},
-	ShrineMaiden = {
-		class = "DevilCleanser", name = "SHRINE MAIDEN", jp = "巫女", rank = 3, color = rgb(232, 96, 110),
-		blurb = "A miko of the Sanctuary. Her blessing keeps the squad alive while the dead are cleansed.",
-		perks = { "Blessing: heal the squad near you", "Healing items +25%", "Squad near you regenerates (slowly)" },
-		mult = { heal = 1.25, revive = 1.6 }, aura = { radius = 14, hps = 0.6 }, actions = { "Blessing" },
-	},
-	TalismanUser = {
-		class = "DevilCleanser", name = "TALISMAN USER", jp = "札使い", rank = 6, color = rgb(176, 130, 255),
-		blurb = "Writes ofuda faster than the dead can rise. The strongest spells in the ward.",
-		perks = { "Spell damage +20% more (+50% in all)", "Purify: draw 20 Kegare out of the ward" },
-		mult = { spell = 1.2 }, actions = { "Purify" },
-	},
-	Exorcist = {
-		class = "DevilCleanser", name = "EXORCIST", jp = "退魔師", rank = 10, color = rgb(120, 110, 220),
-		blurb = "Prayer beads and bare hands. Drives the Kegare out of the dead up close.",
-		perks = { "Melee damage +30%", "Heat builds 25% faster", "Focus: Heat to full" },
-		mult = { melee = 1.3, heat = 1.25 }, actions = { "Focus" },
-	},
-	MartialArtist = {
-		class = "Civilian", name = "MARTIAL ARTIST", jp = "武道家", rank = 3, color = rgb(226, 96, 64),
-		blurb = "Fists, kicks and a tactical axe. Closes the distance and breaks the dead by hand.",
-		perks = { "Melee damage +60%", "Heat builds 50% faster", "Firearm damage -15%" },
-		mult = { melee = 1.6, heat = 1.5, gun = 0.85 }, actions = { "Focus" },
-	},
-	Engineer = {
-		class = "Civilian", name = "ENGINEER", jp = "技師", rank = 10, color = rgb(230, 170, 60),
-		blurb = "Site engineer. Blows things up properly and walls the dead out with sandbags.",
-		perks = { "Explosive damage +50%", "2 extra grenades each raid", "Barricade: sandbag walls (3 at a time)" },
-		mult = { explosive = 1.5 }, issue = { { "Grenade", 2 } }, actions = { "Barricade" },
-	},
-	Doctor = {
-		class = "Civilian", name = "DOCTOR", jp = "医師", rank = 6, color = rgb(140, 210, 220),
-		blurb = "Shimokawa General's last doctor. The strongest medicine in the ward, and steady hands.",
-		perks = { "Healing items +75%", "Revived squadmates get 70% health", "Triage: heal you and the squad near you" },
-		mult = { heal = 1.75, revive = 2 }, actions = { "Triage" },
-	},
-}
-R.DEFAULT = "Soldier"
--- saves from the first roster (Nov 27 morning)
-R.ALIASES = { Signaller = "Command" }
+R.ROLES = {}
+for _, key in ipairs(R.CLASS_ORDER) do
+	local n = R.CLASSES[key]
+	n.mult, n.perks, n.roles = {}, {}, {}
+	if n.army then
+		for i, cls in ipairs(War.CLASS_ORDER) do
+			local k, w = KIT[cls], War.CLASSES[cls]
+			local id = key .. "_" .. cls
+			R.ROLES[id] = { id = id, class = key, nation = key, army = key, cls = cls, look = cls == "Medic" and "Support" or cls, base = i == 1, rank = k.rank, name = w.name, full = n.short .. " " .. w.name, color = n.color, line = w.line,
+				mult = k.mult, bonus = k.bonus, use = k.use, acts = k.acts, aura = k.aura, guard = k.guard, slow = k.slow, seen = k.seen, gun = k.gun, ammo = k.ammo, issue = k.issue or {}, actions = {}, perks = {} }
+			table.insert(n.roles, id)
+		end
+		n.base = key .. "_Assault"
+	end
+end
 
--- role actions: cd = seconds; ward = only works in the ward
-R.ACTIONS = {
-	Focus = { label = "FOCUS", cd = 75, ward = false, text = "Heat to full" },
-	Triage = { label = "TRIAGE", cd = 50, ward = true, text = "Heal you and the squad near you" },
-	Blessing = { label = "BLESSING", cd = 45, ward = true, text = "Heal the squad near you" },
-	Resupply = { label = "RESUPPLY", cd = 150, ward = true, text = "Ammo from your webbing" },
-	Purify = { label = "PURIFY", cd = 90, ward = true, text = "+20 Kegare" },
-	Barricade = { label = "BARRICADE", cd = 20, ward = true, text = "Sandbag wall ahead of you" },
-	Rally = { label = "RALLY", cd = 60, ward = false, text = "+20% damage to the squad near you" },
-	Gunship = { label = "GUNSHIP", cd = 480, ward = true, text = "Raijin 1-1 on your position" },
-	Humvee = { label = "HUMVEE", cd = 360, ward = true, text = "A Humvee to the nearest road" },
+-- the people of the town: your own clothes, and what you do with your hands
+local OFUDA = CFrame.new(0, -0.2, -0.75) * CFrame.Angles(math.rad(-90), 0, 0)
+local TOWN = {
+	{ id = "Civilian", name = "CIVILIAN", rank = 1, line = "A pistol and a will to live.", mult = { xp = 1.1 }, loan = { { "USP", 1 } }, gunId = "USP", issue = { { "Ammo9mm", 30 } }, bonus = { "Raid XP +10% more" },
+		use = { tool("Assault", "ration", 60) } },
+	{ id = "DevilCleanser", name = "DEVIL CLEANSER", rank = 1, line = "One paper charm to begin with.", mult = { spell = 1.25, gun = 0.85 }, prop = { "SpellAssets", "SK_Ofuda", OFUDA, 1 }, bonus = { "Spells +25%, guns -15%" },
+		use = { { id = "purify", name = "PURIFY", cd = 120, line = "+20 Kegare" } } },
+	{ id = "ShrineMaiden", name = "SHRINE MAIDEN", rank = 3, line = "Her bells keep people alive.", mult = { spell = 1.25, gun = 0.85, heal = 1.25, revive = 1.6 }, aura = { radius = 14, hps = 0.6 }, prop = { "SpellAssets", "SK_Ofuda", OFUDA, 1 },
+		bonus = { "Spells and healing +25%, guns -15%" }, use = { { id = "blessing", name = "BLESSING", cd = 45, line = "Heals everyone near you" } } },
+	{ id = "MartialArtist", name = "MARTIAL ARTIST", rank = 3, line = "Breaks the dead by hand.", mult = { melee = 1.6, gun = 0.85 }, bonus = { "Melee +60%, guns -15%." },
+		use = { { id = "focus", name = "FOCUS", cd = 75, line = "Blows hit 35% harder for 12 s" }, tool("Assault", "ration", 60) } },
+	{ id = "TalismanUser", name = "TALISMAN USER", rank = 6, line = "Writes faster than they rise.", mult = { spell = 1.5, gun = 0.85 }, prop = { "SpellAssets", "SK_Ofuda", OFUDA, 1.25 }, bonus = { "Spells +50%, guns -15%" },
+		use = { { id = "purify", name = "PURIFY", cd = 75, line = "+20 Kegare" } } },
+	{ id = "Doctor", name = "DOCTOR", rank = 6, line = "The last one at the hospital.", mult = { heal = 1.75, revive = 2, xp = 1.1 }, loan = { { "USP", 1 } }, gunId = "USP", issue = { { "Ammo9mm", 30 }, { "HealthInjector", 1 } }, bonus = { "Healing +75%" },
+		use = { tool("Medic", "treat", 6), tool("Medic", "medbag", 80) } },
+	{ id = "Exorcist", name = "EXORCIST", rank = 10, line = "Prayer beads and bare hands.", mult = { spell = 1.25, melee = 1.3, gun = 0.85 }, bonus = { "Spells +25%, melee +30%, guns -15%" },
+		use = { { id = "focus", name = "FOCUS", cd = 75, line = "Blows hit 35% harder for 12 s" }, { id = "purify", name = "PURIFY", cd = 120, line = "+20 Kegare" } } },
 }
+do
+	local n = R.CLASSES.Yomikawa
+	for i, r in ipairs(TOWN) do
+		r.class, r.nation, r.base, r.full, r.color, r.actions, r.perks, r.issue = "Yomikawa", "Yomikawa", i == 1, "NOOBIAN " .. r.name, n.color, {}, {}, r.issue or {}
+		r.look = r.id
+		R.ROLES[r.id] = r
+		table.insert(n.roles, r.id)
+	end
+	n.base = "Civilian"
+end
+R.DEFAULT = "Sakura_Assault"
+-- what people had picked before Dec 25
+R.ALIASES = { Signaller = "Sakura_Command", Soldier = "Sakura_Assault", Officer = "Sakura_Assault", Medic = "Sakura_Medic", Command = "Sakura_Command", Engineer = "Sakura_Engineer" }
+
+-- the inner ring of the shout wheel is empty now: tools sit on their own keys
+R.ACTIONS = {}
 R.RALLY = { radius = 30, time = 15, mult = 1.2, heal = 10 }
 
 function R.resolve(id)
@@ -141,7 +111,7 @@ end
 function R.valid(id) return type(id) == "string" and R.ROLES[id] ~= nil end
 function R.get(id) return R.ROLES[R.resolve(id) or R.DEFAULT] end
 function R.classOf(id) local r = R.ROLES[id or ""] return r and R.CLASSES[r.class] end
--- the base role of a role's class (where a player lands if a specialisation is still locked)
+-- the first class of a nation (where a player lands if a class is still locked)
 function R.baseOf(id) local c = R.classOf(id) return (c and c.base) or R.DEFAULT end
 function R.unlocked(id, rank, forceUnlocked)
 	local r = R.ROLES[id or ""]
@@ -149,24 +119,45 @@ function R.unlocked(id, rank, forceUnlocked)
 	if forceUnlocked == true then return true end
 	return (tonumber(rank) or 1) >= (r.rank or 1)
 end
--- class x role multiplier
 function R.mult(id, kind)
 	local r = R.ROLES[id or ""]
-	if not r then return 1 end
-	local c = R.CLASSES[r.class]
-	return ((c and c.mult[kind]) or 1) * (r.mult[kind] or 1)
+	local m = r and r.mult[kind] or 1
+	if kind == "xp" and r and r.nation == "Yomikawa" then m *= 1.1 end
+	return m
 end
-local function both(id, key)
+-- a tool by its id: what the two keys do and what the binoculars can call
+function R.ability(id, what)
+	local r = R.ROLES[id or ""]
+	for _, list in ipairs(r and { r.use or {}, r.acts or {} } or {}) do for _, u in ipairs(list) do if u.id == what then return u end end end
+	return nil
+end
+-- the gun of a class, lent for the trip (get = ItemRegistry.get)
+function R.gunOf(id, get)
+	local r = R.ROLES[id or ""]
+	if not r then return nil end
+	if not r.army then return r.gunId end
+	local g = War.item(r.army, r.gun, get)
+	return LEND[g] and get(LEND[g]) and LEND[g] or g
+end
+function R.loanList(id, get)
+	local r = R.ROLES[id or ""]
+	if not r then return {} end
+	if not r.army then return r.loan or {} end
+	local g = R.gunOf(id, get)
+	return g and { { g, 1 } } or {}
+end
+function R.issueList(id, get)
 	local r = R.ROLES[id or ""]
 	local out = {}
 	if not r then return out end
-	local c = R.CLASSES[r.class]
-	for _, e in ipairs(c and c[key] or {}) do table.insert(out, e) end
-	for _, e in ipairs(r[key] or {}) do table.insert(out, e) end
+	if r.army then
+		local g = R.gunOf(id, get)
+		local d = g and get(g)
+		if d and d.ammoId then table.insert(out, { d.ammoId, r.ammo or 60 }) end
+	end
+	for _, e in ipairs(r.issue or {}) do table.insert(out, e) end
 	return out
 end
-function R.issueList(id) return both(id, "issue") end
-function R.loanList(id) return both(id, "loan") end
 
 ---------------------------------------------------------------------------------------- ration
 -- one claim a day (UTC day, Progression.today); miss a day and the ladder starts again at 1;
@@ -198,6 +189,9 @@ R.SHOUTS = {
 	{ id = "Wave", label = "WAVE", say = "Oi!", anim = "rbxassetid://128777973" },
 	{ id = "Thanks", label = "THANKS", say = "Thanks!", anim = "Player/Salute" },
 	{ id = "Hold", label = "HOLD UP", say = "Hold here!", mark = "self", color = rgb(110, 190, 220) },
+	{ id = "HoldFire", label = "STAY QUIET", say = "Quiet!" },
+	{ id = "FallBack", label = "FALL BACK", say = "Fall back!", mark = "self", color = rgb(226, 140, 52) },
+	{ id = "Ride", label = "GET IN", say = "Get in!", mark = "self", color = rgb(232, 224, 210) },
 }
 R.SHOUT_BY_ID = {}
 for _, s in ipairs(R.SHOUTS) do R.SHOUT_BY_ID[s.id] = s end
@@ -213,3 +207,7 @@ R.RECORDS = {
 }
 
 return R
+
+-- (calls 1) Dec 25 2026
+
+-- (no heat 1) Dec 26 2026

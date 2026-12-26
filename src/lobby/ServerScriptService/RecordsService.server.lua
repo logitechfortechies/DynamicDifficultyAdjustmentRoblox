@@ -156,8 +156,8 @@ local KIND = {
 }
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local OSWALD_M = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
-local GOTHAM = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium)
-local GOTHAM_B = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+local GOTHAM = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
+local GOTHAM_B = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 
 local function text(parent, t, font, size, color, props)
 	local l = Instance.new("TextLabel")
@@ -237,7 +237,7 @@ local function buildFeedScreen()
 	local W = part.Size.X * 42
 	local H = part.Size.Y * 42
 	text(bg, "LIVE WARD FEED", OSWALD, 64, C.BONE, { Position = UDim2.fromOffset(40, 22), Size = UDim2.fromOffset(W - 300, 70) })
-	text(bg, "下川区  ·  JGSDF 通信網  ·  ALL SERVERS", GOTHAM, 24, C.DIM, { Position = UDim2.fromOffset(42, 92), Size = UDim2.fromOffset(W - 300, 30) })
+	text(bg, "夜見川区  ·  SDF 通信網  ·  ALL SERVERS", GOTHAM, 24, C.DIM, { Position = UDim2.fromOffset(42, 92), Size = UDim2.fromOffset(W - 300, 30) })
 	local live = text(bg, "● LIVE", OSWALD, 40, C.RED, { Name = "Live", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -40, 0, 34), Size = UDim2.fromOffset(200, 50), TextXAlignment = Enum.TextXAlignment.Right })
 	frame(bg, { Size = UDim2.new(1, -80, 0, 3), Position = UDim2.fromOffset(40, 134), BackgroundColor3 = C.AMBER })
 	feedRows = {}
@@ -299,7 +299,7 @@ local okSub, subErr = pcall(function()
 end)
 if not okSub then warn("[RecordsService] feed subscribe failed: " .. tostring(subErr)) end
 if #FEED == 0 then
-	receive({ { k = "radio", x = "JGSDF net open. Listening on the ward frequency...", t = os.time() } })
+	receive({ { k = "radio", x = "SDF net open. Listening on the ward frequency...", t = os.time() } })
 end
 
 -- rank-ups in the Sanctuary go out too (contracts and rations can level you here)

@@ -7,6 +7,8 @@
 --   hold -> the weapon wheel: every gun, melee weapon and bare hands around a ring. Move the mouse
 --           onto one and let go of [Q] (let go in the centre to cancel). You keep moving while it's
 --           open (no slow motion online); the cursor is freed, the view holds, shooting waits.
+-- (Dec 26 2026) Everything of your class is on it too: its tools (binoculars, medkit, ammo box, build kit, radio...), grenades and what heals you.
+-- The list comes from the class itself (RoleData / WarConfig "use"), so a new class item shows up by itself. ItemHands takes it into your hands.
 -- Guns go through WeaponController (_G.EquipWeaponSlot); melee weapons and fists through
 -- MeleeController (_G.DrawMelee -> MeleeServer "draw"), which holsters the gun first.
 -- Same look as the shout wheel (SquadClient) and the RE kit (MenuKit).
@@ -41,7 +43,40 @@ local function invSlots(inv)
 	return keys
 end
 
-local function entries()
+local War = require(Modules:WaitForChild("WarConfig"))
+local Roles = require(Modules:WaitForChild("RoleData"))
+local PlaceConfig = require(Modules:WaitForChild("PlaceConfig"))
+local MAX = 12 -- places on the ring
+local function myClass()
+	if workspace:GetAttribute("MatchMode") == "War" then return War.CLASSES[player:GetAttribute("WarClass") or ""] end
+	return Roles.ROLES[player:GetAttribute("Role") or ""]
+end
+local function wait_(u) return math.max(0, (player:GetAttribute("WarReady_" .. u.id) or 0) - workspace:GetServerTimeNow()) end
+-- what is not a weapon: class tools, grenades, things that heal
+local function gear()
+	local list = {}
+	if not PlaceConfig.isMatch() or player:GetAttribute("InGame") ~= true then return list end
+	local cls = myClass()
+	for _, u in ipairs(cls and cls.use or {}) do list[#list + 1] = { kind = "tool", key = "tool:" .. u.id, name = u.name, item = u.item, u = u } end
+	local n = tonumber(player:GetAttribute("Grenades")) or 0
+	if n > 0 then list[#list + 1] = { kind = "grenade", key = "grenade", name = "GRENADE", item = "Grenade", grenade = true, count = n } end
+	local seen = {}
+	for _, slot in ipairs(invSlots(_G.INVENTORY or {})) do
+		local it = _G.INVENTORY[slot]
+		if type(it) == "table" and it.canHeal and it.id then
+			local e = seen[it.id]
+			if not e then
+				e = { kind = "heal", key = "heal:" .. it.id, name = string.upper(it.name or it.id), item = it.id, heal = it.id, count = 0, icon = it.icon }
+				seen[it.id] = e
+				list[#list + 1] = e
+			end
+			e.count += tonumber(it.quantity) or 1
+		end
+	end
+	return list
+end
+
+local function entries(all)
 	local inv = _G.INVENTORY or {}
 	local hot = _G.WEAPON_HOTKEYS or {}
 	local list, seenSlot, seenMelee = {}, {}, {}
@@ -70,6 +105,20 @@ local function entries()
 		end
 	end
 	table.insert(list, { kind = "fists" })
+	if not all then return list end
+	-- the wheel: gear always has its place; too many guns: the second one of a kind goes first, then the last ones without a number
+	local more = gear()
+	local room = MAX - #more
+	local function drop(test)
+		for i = #list, 1, -1 do
+			if #list <= room then return end
+			if list[i].kind ~= "fists" and test(list[i], i) then table.remove(list, i) end
+		end
+	end
+	drop(function(e, i) for j = 1, i - 1 do if list[j].id == e.id and e.kind == "gun" and _G.EQUIPPED_WEAPON_SLOT ~= e.slot then return true end end end)
+	drop(function(e) return e.kind == "gun" and not e.hk and _G.EQUIPPED_WEAPON_SLOT ~= e.slot end)
+	drop(function(e) return _G.EQUIPPED_WEAPON_SLOT ~= e.slot end)
+	for _, e in ipairs(more) do list[#list + 1] = e end
 	return list
 end
 
@@ -97,10 +146,18 @@ local function describe(e)
 		end
 		return string.upper(name), sub, e.data.icon or e.item.icon
 	end
+	if e.kind == "tool" then
+		local w = wait_(e.u)
+		return e.name, w > 0 and e.u.cd > 3 and math.ceil(w) .. " S" or "READY", nil
+	elseif e.count then return e.name, "\u{00D7} " .. e.count, e.icon end
 	return "BARE HANDS", "PUNCH · SHOVE · GRAB", nil
 end
 
 local function currentIndex(list)
+	if _G.ITEM_HELD then
+		for i, e in ipairs(list) do if e.key == _G.ITEM_HELD then return i end end
+		return 0
+	end
 	local eq = _G.EQUIPPED_WEAPON_SLOT
 	if eq then
 		for i, e in ipairs(list) do
@@ -112,7 +169,8 @@ local function currentIndex(list)
 	for i, e in ipairs(list) do
 		if e.kind == "melee" and e.id == d then return i end
 	end
-	return #list -- bare hands
+	for i, e in ipairs(list) do if e.kind == "fists" then return i end end
+	return 0
 end
 
 -- caption: what you just picked, above the health ring ------------------------------
@@ -130,7 +188,7 @@ local function caption(e, note)
 	local name = describe(e)
 	capName.Text = note or name
 	capName.TextColor3 = note and C.RED or C.BONE
-	capKicker.Text = e.kind == "gun" and "WEAPON" or (e.kind == "melee" and "MELEE" or "UNARMED")
+	capKicker.Text = ({ gun = "WEAPON", melee = "MELEE", tool = "CLASS", grenade = "GEAR", heal = "GEAR" })[e.kind] or e.kicker or "UNARMED"
 	capToken += 1
 	local my = capToken
 	capKicker.TextTransparency, capName.TextTransparency = 0, 0
@@ -141,6 +199,8 @@ local function caption(e, note)
 	end)
 end
 
+_G.WheelCaption = function(kicker, words) caption({ kind = "note", kicker = kicker }, words) end
+
 local function canUse()
 	if _G.MENU_OPEN or _G.INVENTORY_OPEN or _G.OVERLAY_OPEN or MenuKit.hasFocus() then return false end
 	local char = player.Character
@@ -150,8 +210,16 @@ local function canUse()
 	return true
 end
 
-local function choose(e)
+local function choose(e, free)
 	if not e then return end
+	if e.key then -- something for the hands that is no weapon
+		local ok, why = false, nil
+		if _G.HoldItem then ok, why = _G.HoldItem({ key = e.key, name = e.name, item = e.item, u = e.u, grenade = e.grenade, heal = e.heal }) end
+		caption(e, not ok and (why or "CAN'T DO THAT NOW") or nil)
+		MenuKit.sound(MenuKit.SND and MenuKit.SND.click, 0.15, 1.1)
+		return
+	end
+	if _G.ITEM_HELD and not free then _G.StowItem(function() choose(e, true) end) return end -- the hand has to be free first
 	local ok = true
 	if e.kind == "gun" then
 		if _G.EQUIPPED_WEAPON_SLOT ~= e.slot and _G.EquipWeaponSlot then _G.EquipWeaponSlot(e.slot) end
@@ -167,6 +235,7 @@ local function choose(e)
 end
 
 local function cycle()
+	if _G.ITEM_HELD then _G.StowItem() return end -- back to the weapon you had
 	local list = entries()
 	if #list == 0 then return end
 	local i = currentIndex(list)
@@ -174,109 +243,56 @@ local function cycle()
 end
 
 -- the wheel -----------------------------------------------------------------------------
-local gui, root, scale = MenuKit.screen("WeaponWheel", 46)
-local veil = frame(gui, { Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.55, ZIndex = 1 })
-local hub = frame(root, { Name = "Hub", Size = UDim2.fromOffset(210, 210), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, CY),
-	BackgroundColor3 = C.INK, BackgroundTransparency = 0.25, ZIndex = 2 })
-MenuKit.corner(hub)
-MenuKit.stroke(hub, C.LINE, 0.6)
-local hubKicker = text(hub, "WEAPONS", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 14, color = C.AMBER, sz = UDim2.new(1, -30, 0, 18),
-	pos = UDim2.new(0.5, 0, 0.5, -46), anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, z = 3 })
-local hubTitle = text(hub, "", { font = MenuKit.oswald(), size = 26, sz = UDim2.new(1, -30, 0, 34), pos = UDim2.new(0.5, 0, 0.5, -18),
-	anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, z = 3 })
-hubTitle.TextScaled = true
-local hubDesc = text(hub, "", { size = 14, color = C.DIM, wrap = true, sz = UDim2.new(1, -44, 0, 44), pos = UDim2.new(0.5, 0, 0.5, 26),
-	anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, y = Enum.TextYAlignment.Top, z = 3 })
-local footer = text(root, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 14, color = C.DIM, sz = UDim2.fromOffset(900, 20),
-	pos = UDim2.fromOffset(CX, CY + RADIUS + 96), anchor = Vector2.new(0.5, 0.5), x = Enum.TextXAlignment.Center, z = 3 })
-
-local slots = {}
-local open_, hovered = false, nil
+-- (Dec 25 2026) drawn by WheelKit: one ring, the chosen weapon red, the one in your hands brass
+local WheelKit = require(Modules:WaitForChild("WheelKit"))
+local wheel = WheelKit.new("WeaponWheel", 46, { kicker = "WEAPONS", idle = "Move onto one." })
+local open_ = false
 local prevForce = nil
-
-local function clearSlots()
-	for _, s in ipairs(slots) do s.frame:Destroy() end
-	table.clear(slots)
+local KIND = { gun = "WEAPON", melee = "MELEE", fists = "UNARMED", tool = "CLASS", grenade = "GEAR", heal = "GEAR" }
+-- a small standing picture of a thing (InspectModels), for what has no drawn icon
+local GESTURE = { focus = 9, rally = 1 }
+local function thing(holder, id)
+	local m
+	if id == "SK_Ofuda" then m = RS:FindFirstChild("SpellAssets") or HG:FindFirstChild("SpellAssets") else m = HG:FindFirstChild("InspectModels") end
+	m = m and m:FindFirstChild(id or "")
+	if not m then return false end
+	local vf = MenuKit.new("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(190, 188, 182), LightColor = Color3.fromRGB(255, 247, 232), LightDirection = Vector3.new(-0.6, -0.7, -0.5), ZIndex = holder.ZIndex + 1, Parent = holder })
+	local c = m:Clone()
+	if c:IsA("BasePart") then local w = Instance.new("Model") c.Parent = w c = w end
+	for _, d in ipairs(c:GetDescendants()) do if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Light") or d:IsA("ParticleEmitter") or d:IsA("ProximityPrompt") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored = true end end
+	c.Parent = vf
+	local cf, size = c:GetBoundingBox()
+	local cam = MenuKit.new("Camera", { FieldOfView = 20, Parent = vf })
+	-- its broad side, a little from above
+	local side = size.X >= size.Z and Vector3.new(0.35, 0.45, 1) or Vector3.new(1, 0.45, 0.35)
+	local s = holder.Size
+	local aspect = s.Y.Offset > 0 and s.X.Offset / s.Y.Offset or 2
+	local wide = math.max(size.X, size.Z) * 1.05
+	local half = math.max(size.Y * 1.25, wide / math.max(aspect, 0.5)) * 0.5
+	cam.CFrame = CFrame.lookAt(cf.Position + side.Unit * (half / math.tan(math.rad(10)) + size.Magnitude * 0.3), cf.Position)
+	vf.CurrentCamera = cam
+	return true
 end
+local THING = { smoke = "Grenade", humvee = "FieldRadio", purify = "SK_Ofuda", blessing = "SK_Ofuda" }
 
 local function buildSlots()
-	clearSlots()
-	local list = entries()
+	local list = entries(true)
 	local cur = currentIndex(list)
-	local n = #list
-	local r = math.clamp(n * (SLOT_W + 18) / (math.pi * 2), RADIUS, 440) -- room for every slot
-	footer.Position = UDim2.fromOffset(CX, math.min(CY + r * 0.82 + SLOT_H / 2 + 34, 1060))
+	local out = {}
 	for i, e in ipairs(list) do
-		local a = (i - 1) / n * math.pi * 2
-		local f = frame(root, { Size = UDim2.fromOffset(SLOT_W, SLOT_H), AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(CX + math.sin(a) * r, CY - math.cos(a) * r * 0.82),
-			BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.2, ZIndex = 3 })
-		local st = MenuKit.stroke(f, C.LINE, 0.6)
 		local name, sub, icon = describe(e)
-		local img = MenuKit.new("ImageLabel", { Size = UDim2.fromOffset(132, 56), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8),
-			BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 4, Parent = f })
-		if e.kind == "fists" then
-			text(img, "拳", { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 40, color = C.BONE, sz = UDim2.fromScale(1, 1),
-				x = Enum.TextXAlignment.Center, z = 5 })
-		else
-			local shown = WeaponThumb and WeaponThumb.apply(img, e.item, { aspect = 132 / 56, flat = true })
-			if not shown then MenuKit.setIcon(img, icon) end
-		end
-		text(f, name, { font = MenuKit.oswald(), size = 21, sz = UDim2.new(1, -16, 0, 24), pos = UDim2.new(0, 8, 1, -48),
-			x = Enum.TextXAlignment.Center, z = 4 })
-		text(f, sub, { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 14, color = C.DIM, sz = UDim2.new(1, -16, 0, 18),
-			pos = UDim2.new(0, 8, 1, -23), x = Enum.TextXAlignment.Center, z = 4 })
-		if e.hk then
-			text(f, tostring(e.hk), { font = MenuKit.oswald(Enum.FontWeight.Bold), size = 16, color = C.SOFT, sz = UDim2.fromOffset(22, 20),
-				pos = UDim2.fromOffset(7, 4), z = 4 })
-		end
-		if i == cur then
-			frame(f, { Size = UDim2.new(0, 3, 1, -14), Position = UDim2.fromOffset(4, 7), BackgroundColor3 = C.AMBER, ZIndex = 5 })
-		end
-		table.insert(slots, { frame = f, stroke = st, angle = a, entry = e, name = name, sub = sub })
+		out[i] = { name = name, sub = sub, kind = KIND[e.kind], key = e.hk, now = i == cur, entry = e, note = i == cur and "In your hands." or e.u and e.u.line or e.heal and "Dress your wounds." or e.grenade and "Hold to aim, let go to throw." or nil,
+			dim = e.u ~= nil and e.u.cd > 3 and wait_(e.u) > 0,
+			draw = function(holder, big)
+				if e.kind == "fists" then WheelKit.gesture(holder, 9) return end
+				if e.u and GESTURE[e.u.id] then WheelKit.gesture(holder, GESTURE[e.u.id]) return end
+				if e.key and thing(holder, e.u and THING[e.u.id] or e.item) then return end
+				local img = MenuKit.new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = holder.ZIndex + 1, Parent = holder })
+				local s = holder.Size
+				if not (WeaponThumb and WeaponThumb.apply(img, e.item, { aspect = s.X.Offset / s.Y.Offset, flat = true })) then MenuKit.setIcon(img, icon) end
+			end }
 	end
-end
-
-local function setHover(s)
-	if hovered == s then return end
-	if hovered then
-		hovered.stroke.Color = C.LINE
-		hovered.stroke.Transparency = 0.6
-		hovered.frame.BackgroundTransparency = 0.2
-	end
-	hovered = s
-	if s then
-		s.stroke.Color = C.AMBER
-		s.stroke.Transparency = 0
-		s.frame.BackgroundTransparency = 0.05
-		MenuKit.sound(MenuKit.SND and MenuKit.SND.hover, 0.12)
-		hubTitle.Text = s.name
-		hubDesc.Text = s.sub
-	else
-		hubTitle.Text = ""
-		hubDesc.Text = "Move onto a weapon"
-	end
-end
-
-local function angleDiff(a, b)
-	local d = (a - b) % (math.pi * 2)
-	if d > math.pi then d -= math.pi * 2 end
-	return math.abs(d)
-end
-
-local function pick()
-	local m = UIS:GetMouseLocation()
-	local v = workspace.CurrentCamera.ViewportSize
-	local s = scale.Scale > 0 and scale.Scale or 1
-	local dx, dy = (m.X - v.X / 2) / s, (m.Y - v.Y / 2) / s
-	if dx * dx + dy * dy < 70 * 70 then return nil end
-	local a = math.atan2(dx, -dy)
-	local best, bd
-	for _, sl in ipairs(slots) do
-		local d = angleDiff(a, sl.angle)
-		if not bd or d < bd then best, bd = sl, d end
-	end
-	return best
+	wheel.set(out)
 end
 
 local function sinkMouse()
@@ -294,31 +310,22 @@ local function openWheel()
 	CAS:BindActionAtPriority("WeaponWheelSink", sinkMouse, false, Enum.ContextActionPriority.High.Value + 100,
 		Enum.UserInputType.MouseButton1, Enum.UserInputType.MouseButton2)
 	buildSlots()
-	setHover(nil)
-	footer.Text = ("MOVE ONTO A WEAPON  ·  RELEASE [%s] TO TAKE IT  ·  RELEASE IN THE CENTRE TO CANCEL"):format(Keybinds.label("WeaponCycle"))
-	gui.Enabled = true
-	veil.BackgroundTransparency = 1
-	tween(veil, 0.15, { BackgroundTransparency = 0.55 })
-	for _, sl in ipairs(slots) do
-		local target = sl.frame.Position
-		sl.frame.Position = UDim2.fromOffset(CX + (target.X.Offset - CX) * 0.8, CY + (target.Y.Offset - CY) * 0.8)
-		tween(sl.frame, 0.16, { Position = target }, Enum.EasingStyle.Quint)
-	end
-	MenuKit.sound(MenuKit.SND and MenuKit.SND.click, 0.2, 1.2)
+	local foot = { { Keybinds.label("WeaponCycle"), "Let go to take it" }, { "Middle", "Cancel" } }
+	if workspace:GetAttribute("MatchMode") == "War" then foot[3] = { "P", "Change class" } end
+	wheel.show(foot)
 end
 
 local function closeWheel(take)
 	if not open_ then return end
-	local sl = take and pick() or nil
+	local e = take and wheel.pick() or nil
 	open_ = false
-	gui.Enabled = false
+	wheel.hide()
+	wheel.set({})
 	CAS:UnbindAction("WeaponWheelSink")
 	_G.WEAPON_WHEEL_OPEN = nil
 	_G.FORCE_MOUSE_DEFAULT = prevForce
 	if _G.ApplyMouseMode then pcall(_G.ApplyMouseMode) end
-	setHover(nil)
-	clearSlots()
-	if sl then choose(sl.entry) end
+	if e then choose(e.entry) end
 end
 
 -- input -----------------------------------------------------------------------------------
@@ -344,5 +351,9 @@ RunService.RenderStepped:Connect(function()
 	end
 	if not open_ then return end
 	if not canUse() then closeWheel(false) return end -- died, downed, grabbed into a menu, got in a seat...
-	setHover(pick())
+	wheel.hover(wheel.pick())
 end)
+
+-- (wheel 1) Dec 25 2026
+
+-- (gear 1) Dec 26 2026

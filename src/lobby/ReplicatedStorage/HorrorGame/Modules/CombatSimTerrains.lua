@@ -8,11 +8,11 @@ local M = {}
 M.ORDER = { "SHRINE", "STREETS", "OUTPOST", "FOREST", "COMPOUND" }
 
 M.META = {
-	SHRINE   = { id = "SHRINE",   name = "SHIMOKAWA TEMPLE",   tag = "SHRINE GROUNDS",   desc = "Tiered sanctuary pavilion, Blender torii lanes & archery towers", floorMat = Enum.Material.Cobblestone, floorCol = Color3.fromRGB(64, 61, 56) },
-	STREETS  = { id = "STREETS",  name = "SHIMOKAWA STREETS",  tag = "URBAN NIGHT",      desc = "Crossroads intersection, alley blocks & climbable rooftops",      floorMat = Enum.Material.Asphalt,     floorCol = Color3.fromRGB(44, 45, 48) },
-	OUTPOST  = { id = "OUTPOST",  name = "JGSDF CRATER BASE",  tag = "TACTICAL OUTPOST", desc = "Central command bunker, shipping containers & watchtowers",      floorMat = Enum.Material.Ground,      floorCol = Color3.fromRGB(88, 78, 64) },
-	FOREST   = { id = "FOREST",   name = "KEGARE MIST WOODS",  tag = "FOREST CLEARING",  desc = "Pine forest hills, boulders, twin bridges & lookout tower",      floorMat = Enum.Material.LeafyGrass,  floorCol = Color3.fromRGB(54, 70, 44) },
-	COMPOUND = { id = "COMPOUND", name = "007 COMPLEX ARENA",  tag = "PROVING COMPLEX",  desc = "Classic multi-level catwalks, ramps & sunken pillar pit",        floorMat = Enum.Material.Concrete,    floorCol = Color3.fromRGB(68, 70, 74) },
+	SHRINE   = { id = "SHRINE",   name = "YOMIKAWA TEMPLE",   tag = "SHRINE GROUNDS",   desc = "Torii lanes, a pavilion, two towers.", floorMat = Enum.Material.Cobblestone, floorCol = Color3.fromRGB(64, 61, 56) },
+	STREETS  = { id = "STREETS",  name = "YOMIKAWA STREETS",  tag = "URBAN NIGHT",      desc = "A crossroads, alleys, roofs you can climb.",      floorMat = Enum.Material.Asphalt,     floorCol = Color3.fromRGB(44, 45, 48) },
+	OUTPOST  = { id = "OUTPOST",  name = "THE CRATER BASE",  tag = "TACTICAL OUTPOST", desc = "A bunker, containers, watchtowers.",      floorMat = Enum.Material.Ground,      floorCol = Color3.fromRGB(88, 78, 64) },
+	FOREST   = { id = "FOREST",   name = "THE MIST WOODS",  tag = "FOREST CLEARING",  desc = "Pines, rocks, two bridges. Bad light.",      floorMat = Enum.Material.LeafyGrass,  floorCol = Color3.fromRGB(54, 70, 44) },
+	COMPOUND = { id = "COMPOUND", name = "THE CONCRETE YARD",  tag = "PROVING COMPLEX",  desc = "Catwalks, ramps, a pit in the middle.",        floorMat = Enum.Material.Concrete,    floorCol = Color3.fromRGB(68, 70, 74) },
 }
 
 local function mk(parent, props)
@@ -85,7 +85,7 @@ local function placeBlenderTorii(parent, pos, yawDeg)
 end
 
 ---------------------------------------------------------------------------
--- 1. SHRINE — SHIMOKAWA TEMPLE GROUNDS
+-- 1. SHRINE — YOMIKAWA TEMPLE GROUNDS
 ---------------------------------------------------------------------------
 local function buildShrine(root, cx, y0, cz)
 	-- Cross stone avenues
@@ -135,7 +135,7 @@ local function buildShrine(root, cx, y0, cz)
 end
 
 ---------------------------------------------------------------------------
--- 2. STREETS — SHIMOKAWA NIGHT WARD (Urban Blocks + Rooftops)
+-- 2. STREETS — YOMIKAWA NIGHT WARD (Urban Blocks + Rooftops)
 ---------------------------------------------------------------------------
 local function buildStreets(root, cx, y0, cz)
 	-- Crossroad white lane markings & sidewalks
@@ -185,7 +185,7 @@ local function buildStreets(root, cx, y0, cz)
 end
 
 ---------------------------------------------------------------------------
--- 3. OUTPOST — JGSDF CRATER BUNKER (Military Containers + Command Bunker)
+-- 3. OUTPOST — SDF CRATER BUNKER (Military Containers + Command Bunker)
 ---------------------------------------------------------------------------
 local function buildOutpost(root, cx, y0, cz)
 	-- Central Command Bunker (walkable roof + 4 open doorway approaches + interior cover!)
@@ -221,7 +221,7 @@ local function buildOutpost(root, cx, y0, cz)
 		})
 	end
 
-	-- 4 Perimeter JGSDF Watchtowers + Hesco Cover
+	-- 4 Perimeter SDF Watchtowers + Hesco Cover
 	addTower(root, cx - 90, y0, cz - 86, 13, Enum.Material.Metal, Color3.fromRGB(64, 68, 62), Color3.fromRGB(54, 58, 54), "E")
 	addTower(root, cx + 90, y0, cz - 86, 13, Enum.Material.Metal, Color3.fromRGB(64, 68, 62), Color3.fromRGB(54, 58, 54), "W")
 	addTower(root, cx - 90, y0, cz + 86, 13, Enum.Material.Metal, Color3.fromRGB(64, 68, 62), Color3.fromRGB(54, 58, 54), "E")
@@ -395,3 +395,5 @@ function M.apply(arena, presetId)
 end
 
 return M
+
+-- (ui 2) Dec 24 2026: plain words, one look

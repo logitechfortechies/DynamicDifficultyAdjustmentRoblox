@@ -124,11 +124,7 @@ local function applyPreset(p, transitionSec)
 	local info = TweenInfo.new(transitionSec, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 	if workspace:GetAttribute("WardEvent") ~= "Blackout" and workspace:GetAttribute("WardEvent") ~= "FogSurge" then
 		TweenService:Create(Lighting, info, {
-			ClockTime = p.clock,
-			Brightness = p.bright,
-			ExposureCompensation = p.exposure,
-			FogEnd = p.fogEnd,
-			FogColor = p.atmDecay,
+			ExposureCompensation = 0,
 		}):Play()
 		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 		if not atm then atm = Instance.new("Atmosphere", Lighting) end
@@ -204,4 +200,6 @@ _G.TLN_AdminWeather = function(arg)
 	return false, ("Weather: %s | Available: %s, bolt"):format(current.name, table.concat(names, ", "))
 end
 
-print("[WeatherService] Active (" .. (IS_LOBBY and "Sanctuary" or "Shimokawa Ward") .. ") - initial: " .. current.name)
+print("[WeatherService] Active (" .. (IS_LOBBY and "Sanctuary" or "Yomikawa Ward") .. ") - initial: " .. current.name)
+
+-- (loop 8) Dec 24 2026

@@ -45,15 +45,26 @@ function PlaceConfig.resolveMode(name)
 end
 
 PlaceConfig.MODES = {
+	War = {
+		placeId  = 99270090228231, -- the Ward. Its public servers are all War servers (LobbyService); the story runs in private ones
+		enabled  = true,
+		order    = 9,
+		map      = "YOMIKAWA WARD",
+		kicker   = "TWO ARMIES   \u{00B7}   THE DEAD IN BETWEEN",
+		title    = "WAR",
+		blurb    = "Pick a class and fight for the streets of Yomikawa. Soldiers fill the empty places. Spells are sealed. You cannot lose your own gear here.",
+		squadMax = 4, -- a truck
+		countdown = 20,
+	},
 	Endless = {
-		placeId  = 85800212472359, -- the "Tokyo Death Highway" place
+		placeId  = 85800212472359, -- the "Tokoyo Death Highway" place
 		enabled  = true,
 		private  = true,
 		order    = 1,
-		map      = "TOKYO DEATH HIGHWAY",
-		kicker   = "ENDLESS CONVOY   \u{00B7}   0 – 80 KM+",
-		title    = "TOKYO DEATH HIGHWAY",
-		blurb    = "Crew an armored HMV & roof M2 turret down a cursed 80 km Japanese expressway. Scavenge fuel & relics, survive Nightfall Hyakki Yagyo chases, upgrade at 10 km Shrine Waystations, and breach Barrier Zero.",
+		map      = "TOKOYO DEATH HIGHWAY",
+		kicker   = "ENDLESS CONVOY   \u{00B7}   0 – 360 KM+",
+		title    = "TOKOYO DEATH HIGHWAY",
+		blurb    = "You wake up in a destroyed convoy. Build the truck, drive south and find a way out. Save whoever is still alive on the road, talk to the Union soldiers or fight them, and keep the engine running at night.",
 		squadMax = 4,
 		countdown = 10,
 	},
@@ -61,86 +72,45 @@ PlaceConfig.MODES = {
 	-- for the squad only: CampaignService drives the objectives, extraction is
 	-- locked until the chapter's end, and nobody drops in halfway.
 	Campaign = {
-		placeId  = 99270090228231, -- the "Shimokawa Ward" place
+		placeId  = 99270090228231, -- the "Yomikawa Ward" place
 		enabled  = true,
 		private  = true,
 		order    = 2,
-		map      = "SHIMOKAWA WARD",
-		kicker   = "3-CHAPTER STORY   \u{00B7}   CAMPAIGN",
-		title    = "SHIMOKAWA CAMPAIGN",
-		blurb    = "Insert via Kestrel 2 assault helicopter into a private squad server. Play through all three story chapters culminating in Raid Boss showdowns with Kurogane no Oni and Yomi no Daitengu.",
+		map      = "YOMIKAWA WARD",
+		kicker   = "STORY   \u{00B7}   1 TO 4 PLAYERS",
+		title    = "YOMIKAWA CAMPAIGN",
+		blurb    = "Drop into Yomikawa Ward, where it started. Sakura High Command broke a 200-year-old seal to stop the Union landing. It stopped everyone. Three chapters, two bosses, and one thing under the castle that wants to go home.",
 		squadMax = 4,
 		countdown = 10, -- Nov 23: a faster first deploy
 	},
 }
 
 PlaceConfig.CAMPAIGN_CHAPTERS = {
+	-- one mission since Dec 25 2026 (new Ward map, TownStory)
 	[1] = {
 		id = 1,
-		tag = "CHAPTER 01",
+		tag = "STORY",
 		title = "LAST LIGHT",
 		jp = "終灯",
-		subtitle = "THE WARD WENT DARK AT 02:40 — FOLLOW THE SIGNAL TO THE CURSED WELL",
+		subtitle = "ONE TOWN. THE ONLY WAY IS DOWN.",
 		boss = "KUROGANE NO ONI",
 		weather = "rain",
-		rewardYen = 12000,
-		firstClearBonus = 8000,
-		doneAttr = "Campaign1Done",
-		image = "rbxassetid://115262813170876",
-		blurb = "Insert into Hoshizora by Kestrel 2 helicopter, re-light HOSHIZORA VISION, recover Dr. Mori's quarantine notes, and vanquish Kurogane no Oni at Shimokawa Castle.",
-		steps = {
-			"Fast-rope from Kestrel 2 and read the JGSDF SITREP at Hoshizora Field Post",
-			"Start the Arcade Generator to broadcast on HOSHIZORA VISION",
-			"Hold the arcade for 90 seconds until Dr. Mori answers",
-			"Search Dr. Mori's house in Sakuragaoka for the quarantine key",
-			"Unseal Shimokawa General's quarantine wing and read her notes",
-			"Fight across the Old Bridge ambush into Old Town",
-			"Defeat KUROGANE NO ONI at Shimokawa Castle courtyard",
-			"Extract aboard Kestrel 2 at the EVAC LZ",
-		},
-	},
-	[2] = {
-		id = 2,
-		tag = "CHAPTER 02",
-		title = "STORM OVER SAKURA PARK",
-		jp = "桜公園の嵐",
-		subtitle = "A TEMPEST GATHERS ABOVE THE SHRINE — PURIFY THE STORM ALTAR",
-		boss = "YOMI NO DAITENGU",
-		weather = "heavystorm",
-		rewardYen = 18000,
-		firstClearBonus = 12000,
-		doneAttr = "Campaign2Done",
-		image = "rbxassetid://97556657607384",
-		blurb = "Drop through heavy lightning into Sakura Park, recover two shattered Storm Resonators across the ward, channel Oracle Kagura's seal, and ground Yomi no Daitengu.",
-		steps = {
-			"Insert through the thunderstorm and inspect Sakura Park's Storm Altar",
-			"Recover the North Storm Resonator along Kitamachi Road",
-			"Recover the South Storm Resonator in Minamimachi Plaza",
-			"Anchor the resonators and hold Sakura Park for 60 seconds while Kagura channels",
-			"Defeat YOMI NO DAITENGU beneath the tempest",
-			"Extract aboard Kestrel 2 as the storm breaks over the EVAC LZ",
-		},
-	},
-	[3] = {
-		id = 3,
-		tag = "CHAPTER 03",
-		title = "ECLIPSE OF SHIMOKAWA",
-		jp = "下川蝕",
-		subtitle = "SIGNAL 121.5 LOCKS THE WARD UNDER A BLOOD MOON — BREAK THE BROADCAST",
-		boss = "DAITENGU & KUROGANE",
-		weather = "kegaremist",
 		rewardYen = 30000,
 		firstClearBonus = 20000,
-		doneAttr = "Campaign3Done",
-		image = "rbxassetid://120461829482020",
-		blurb = "Hot-drop under a crimson Blood Moon, shatter Signal 121.5's three Hijack Relays, survive the Shrine Core hold, and conquer the Dual Raid Boss Gauntlet at Shimokawa Castle.",
+		doneAttr = "Campaign1Done",
+		image = "rbxassetid://136516168899277",
+		blurb = "Yomikawa went dark at 02:40. Light the arcade, find the doctor's key, open the underpass and follow the army's dig down to the well under the castle.",
 		steps = {
-			"Hot-drop under the Blood Moon and shatter Relay Alpha at Hospital Plaza",
-			"Destroy Relay Beta (Kitamachi) and Relay Gamma (South Shrine Walk)",
-			"Defend Sakura Park's Shrine Core for 75 seconds to break the Eclipse Lock",
-			"March across the Old Bridge into Shimokawa Castle courtyard",
-			"Conquer the Eclipse Gauntlet: Yomi no Daitengu & Kurogane no Oni",
-			"Sprint to the EVAC LZ for emergency Kestrel 2 extraction",
+			"Start the generator in the arcade",
+			"Hold the arcade for one minute",
+			"Read the chart at bed 3 in the hospital",
+			"Take Dr. Mori's key",
+			"Open the shutter in the underpass",
+			"Start both pumps",
+			"Find the three jars in the dig",
+			"Beat KUROGANE NO ONI at the well",
+			"Give back what was taken",
+			"Take the lift and call the helicopter",
 		},
 	},
 }

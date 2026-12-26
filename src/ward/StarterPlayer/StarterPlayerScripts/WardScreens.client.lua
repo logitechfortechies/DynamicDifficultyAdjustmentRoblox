@@ -11,12 +11,12 @@ local RunService = game:GetService("RunService")
 local camera = workspace.CurrentCamera
 
 local PAGES = {
-	{ "緊急速報", "EMERGENCY BROADCAST · SHIMOKAWA WARD", Color3.fromRGB(10, 10, 16), Color3.fromRGB(255, 60, 60) },
+	{ "緊急速報", "EMERGENCY BROADCAST · YOMIKAWA WARD", Color3.fromRGB(10, 10, 16), Color3.fromRGB(255, 60, 60) },
 	{ "屋内に留まってください", "STAY INDOORS · LOCK YOUR DOORS", Color3.fromRGB(12, 12, 40), Color3.fromRGB(255, 255, 255) },
-	{ "下川区 隔離中", "SHIMOKAWA WARD IS UNDER QUARANTINE", Color3.fromRGB(150, 16, 16), Color3.fromRGB(255, 240, 200) },
+	{ "夜見川区 隔離中", "YOMIKAWA WARD IS UNDER QUARANTINE", Color3.fromRGB(92, 24, 22), Color3.fromRGB(214, 204, 182) },
 	{ "感染者に近づかないで", "DO NOT APPROACH THE INFECTED", Color3.fromRGB(10, 10, 16), Color3.fromRGB(255, 200, 40) },
-	{ "救助ヘリ 救助地点へ", "RESCUE FLIGHTS: GO TO THE EVAC LZ (NORTH)", Color3.fromRGB(10, 40, 30), Color3.fromRGB(120, 255, 170) },
-	{ "ネオン・ソーダ", "NEON SODA · SPARKLE TONIGHT", Color3.fromRGB(20, 10, 40), Color3.fromRGB(90, 255, 220) },
+	{ "救助ヘリ 救助地点へ", "HELICOPTER: HOSPITAL ROOF", Color3.fromRGB(18, 42, 34), Color3.fromRGB(190, 206, 190) },
+	{ "ネオン・ソーダ", "HOSHIZORA SODA · COLD TONIGHT", Color3.fromRGB(24, 34, 44), Color3.fromRGB(198, 208, 206) },
 }
 
 local function setPage(sg, page)
@@ -54,7 +54,7 @@ RunService.Heartbeat:Connect(function(dt)
 				setPage(sg, { "", "", Color3.fromRGB(4, 4, 6), Color3.new(0, 0, 0) })
 			elseif mode == "alert" then
 				local blink = math.floor(now * 2) % 2 == 0
-				setPage(sg, { "緊急事態", "ALERT · JGSDF RELAY ONLINE · HOLD POSITION", blink and Color3.fromRGB(170, 10, 10) or Color3.fromRGB(20, 4, 4), Color3.fromRGB(255, 255, 255) })
+				setPage(sg, { "緊急事態", "RELAY ONLINE · STAY WHERE YOU ARE", blink and Color3.fromRGB(170, 10, 10) or Color3.fromRGB(20, 4, 4), Color3.fromRGB(255, 255, 255) })
 			else
 				local i = math.floor(now / 5) % #PAGES + 1
 				local glitch = (now % 5) < 0.3

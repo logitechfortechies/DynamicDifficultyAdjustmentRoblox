@@ -10,10 +10,10 @@ local function _fireBossHitDir(victimChar, bossPos, dmg)
 	if _bossDmgDir then _bossDmgDir:FireClient(plr, bossPos, dmg or 30, "boss") end
 end
 
--- BossService (server, Shimokawa Ward)
+-- BossService (server, Yomikawa Ward)
 -- Dual Signature R6 Raid Bosses:
 --   1. KUROGANE NO ONI (Corrupted Samurai Shogun)  — CastleCourtyard Cursed Well
---   2. YOMI NO DAITENGU (Storm Lord of Shimokawa) — Kamikawa SakuraPark Storm Altar
+--   2. YOMI NO DAITENGU (Storm Lord of Yomikawa) — Kamikawa SakuraPark Storm Altar
 -- Awakening triggers:
 --   1. Hold E at the Cursed Well in CastleCourtyard ("Awaken Kurogane no Oni")
 --   2. Hold E at the Tengu Storm Altar in SakuraPark ("Ring Storm Bell")
@@ -48,7 +48,7 @@ local BOSS_DEFS = {
 		id = "Shogun",
 		templateName = "Boss_KuroganeNoOni",
 		name = "KUROGANE NO ONI",
-		title = "CURSED SHOGUN OF SHIMOKAWA",
+		title = "THE CURSED SHOGUN",
 		baseHP = 2600,
 		hpPerPlayer = 750,
 		walkP1 = 14.5,
@@ -69,7 +69,7 @@ local BOSS_DEFS = {
 		id = "Tengu",
 		templateName = "Boss_YomiTengu",
 		name = "YOMI NO DAITENGU",
-		title = "STORM LORD OF SHIMOKAWA",
+		title = "LORD OF THE STORM",
 		baseHP = 2400,
 		hpPerPlayer = 750,
 		walkP1 = 17.5,
@@ -157,68 +157,65 @@ local function spawnRewardDrops(pos, bossId)
 	end
 end
 
+-- (road 1) Dec 24 2026: a mark on the ground that burns in until the hit lands, then cracks. Nothing glows
+local TEX = { scorch = "rbxassetid://137724701733361", crater = "rbxassetid://85663248606888", ring = "rbxassetid://88383187096127", boltA = "rbxassetid://139540503347846", boltB = "rbxassetid://80841806993615" }
+local function groundDecal(parent, pos, radius, tex, color, tr)
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = "BossMark", true, false, false, false, false
+	p.Transparency, p.Size = 1, Vector3.new(radius * 2, 0.1, radius * 2)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances, params.FilterType = { ws:FindFirstChild("Enemies"), ws:FindFirstChild("Allies") }, Enum.RaycastFilterType.Exclude
+	local hit = ws:Raycast(pos + Vector3.new(0, 2, 0), Vector3.new(0, -14, 0), params)
+	p.CFrame = CFrame.new(pos.X, (hit and hit.Position.Y or pos.Y) + 0.06, pos.Z) * CFrame.Angles(0, math.random() * 6.28, 0)
+	local d = Instance.new("Decal")
+	d.Face, d.Texture, d.Color3, d.Transparency = Enum.NormalId.Top, tex, color, tr
+	d.Parent = p
+	p.Parent = parent
+	return p, d
+end
 local function spawnGroundRingVfx(pos, radius, duration, color, yOffset)
-	local ring = Instance.new("Part")
-	ring.Name = "BossTelegraphRing"
-	ring.Shape = Enum.PartType.Cylinder
-	ring.Size = Vector3.new(0.25, radius * 2, radius * 2)
-	ring.CFrame = CFrame.new(pos.X, pos.Y - (yOffset or 3.6), pos.Z) * CFrame.Angles(0, 0, math.rad(90))
-	ring.Color = color or Color3.fromRGB(220, 28, 22)
-	ring.Material = Enum.Material.Neon
-	ring.Transparency = 0.52
-	ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false
-	ring.Parent = ws
+	local at = pos - Vector3.new(0, yOffset or 3.6, 0)
+	local ring, d = groundDecal(ws, at, radius, TEX.ring, Color3.fromRGB(150, 22, 16), 0.75)
+	local inner, d2 = groundDecal(ring, at, radius * 0.15, TEX.scorch, Color3.fromRGB(70, 10, 8), 0.35)
+	inner.CFrame += Vector3.new(0, 0.03, 0)
+	TweenService:Create(d, TweenInfo.new(duration, Enum.EasingStyle.Quad), { Transparency = 0.05 }):Play()
+	TweenService:Create(inner, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.new(radius * 2, 0.1, radius * 2) }):Play()
 	task.delay(duration, function()
 		if ring.Parent then ring:Destroy() end
+		local crack, c = groundDecal(ws, at, radius * 0.8, TEX.crater, Color3.fromRGB(255, 255, 255), 0.1)
+		TweenService:Create(c, TweenInfo.new(6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+		game:GetService("Debris"):AddItem(crack, 6.2)
 	end)
 	return ring
 end
 
 local function spawnLightningBoltVfx(strikePos)
-	-- Dramatic jagged sky-to-ground electric-cyan bolt + ground flash!
 	local folder = Instance.new("Folder")
 	folder.Name = "TenguLightningBolt"
 	folder.Parent = ws
-
-	local cur = strikePos + Vector3.new(0, 88, 0)
-	local segments = 7
-	for i = 1, segments do
-		local frac = i / segments
-		local nextPt = (i == segments) and strikePos
-			or (strikePos + Vector3.new((math.random() - 0.5) * 7.5, (1 - frac) * 88, (math.random() - 0.5) * 7.5))
-		local diff = nextPt - cur
-		local len = math.max(0.5, diff.Magnitude)
-		local seg = Instance.new("Part")
-		seg.Size = Vector3.new(1.15 - frac * 0.35, 1.15 - frac * 0.35, len)
-		seg.CFrame = CFrame.lookAt(cur + diff * 0.5, nextPt)
-		seg.Color = (i % 2 == 0) and Color3.fromRGB(165, 246, 255) or Color3.fromRGB(82, 220, 255)
-		seg.Material = Enum.Material.Neon
-		seg.Anchored = true; seg.CanCollide = false; seg.CanQuery = false; seg.CanTouch = false
-		seg.Parent = folder
-		cur = nextPt
+	local mark, md = groundDecal(folder, strikePos, 7, TEX.scorch, Color3.fromRGB(255, 255, 255), 0.05)
+	TweenService:Create(md, TweenInfo.new(5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Position, a1.Position = Vector3.new(math.random(-9, 9), 90, math.random(-9, 9)), Vector3.zero
+	a0.Parent, a1.Parent = mark, mark
+	for i, w in ipairs({ 13, 8 }) do
+		local b = Instance.new("Beam")
+		b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = i == 1 and TEX.boltA or TEX.boltB, Enum.TextureMode.Stretch, 1, 0
+		b.Attachment0, b.Attachment1, b.Width0, b.Width1, b.FaceCamera, b.Segments = a0, a1, w, w * 0.7, true, 1
+		b.Color, b.LightEmission, b.LightInfluence, b.Brightness = ColorSequence.new(Color3.fromRGB(214, 226, 240)), 0.8, 0, 1.4
+		b.Transparency = NumberSequence.new(0.05)
+		b.Parent = mark
+		task.spawn(function()
+			for _, on in ipairs({ true, false, true, true, false, true }) do if not b.Parent then return end b.Enabled = on task.wait(0.05) end
+			b:Destroy()
+		end)
 	end
-
-	local flash = Instance.new("Part")
-	flash.Shape = Enum.PartType.Ball
-	flash.Size = Vector3.new(14, 14, 14)
-	flash.CFrame = CFrame.new(strikePos + Vector3.new(0, 1.5, 0))
-	flash.Color = Color3.fromRGB(140, 244, 255)
-	flash.Material = Enum.Material.Neon
-	flash.Transparency = 0.25
-	flash.Anchored = true; flash.CanCollide = false; flash.CanQuery = false; flash.CanTouch = false
-	flash.Parent = folder
 	local pl = Instance.new("PointLight")
-	pl.Color = Color3.fromRGB(115, 236, 255); pl.Brightness = 5; pl.Range = 42; pl.Parent = flash
-	playBossSfx(flash, "thunder")
-
-	TweenService:Create(flash, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.new(22, 22, 22),
-		Transparency = 1,
-	}):Play()
-
-	task.delay(0.52, function()
-		if folder.Parent then folder:Destroy() end
-	end)
+	pl.Color, pl.Brightness, pl.Range, pl.Shadows = Color3.fromRGB(206, 222, 244), 4, 44, false
+	pl.Parent = mark
+	TweenService:Create(pl, TweenInfo.new(0.35), { Brightness = 0 }):Play()
+	playBossSfx(mark, "thunder")
+	game:GetService("Debris"):AddItem(folder, 5.2)
 end
 
 local function nearestSurvivor(fromPos, maxDist)
@@ -436,7 +433,7 @@ local function spawnBoss(spawnPos, triggerName, bossId, opts)
 			if addXP  then addXP:Fire(p, def.xp, "BOSS SLAIN") end
 		end
 		if gameHint then
-			gameHint:FireAllClients(("%s VANQUISHED! +¥%d & %s Title unlocked — collect dropped specimens!"):format(def.name, def.yen, def.titleName), "info")
+			gameHint:FireAllClients(("%s is dead. +¥%d. New title: %s. Take what it dropped."):format(def.name, def.yen, def.titleName), "info")
 		end
 		task.delay(14, function()
 			if boss and boss.Parent then boss:Destroy() end
@@ -778,13 +775,14 @@ end
 -- Hook Trigger 1: Cursed Well Ritual ProximityPrompt in CastleCourtyard (KUROGANE NO ONI)
 task.spawn(function()
 	local otc = ws:WaitForChild("WardDistricts", 15)
-	otc = otc and otc:FindFirstChild("OldTownCastle")
-	local cc = otc and otc:FindFirstChild("CastleCourtyard")
-	local well = cc and cc:FindFirstChild("CursedWell")
+	otc = otc and otc:FindFirstChild("Town")
+	local cc = otc and otc:FindFirstChild("Under")
+	local well = workspace:GetAttribute("MatchMode") ~= "Campaign" and workspace:GetAttribute("MatchMode") ~= "War" and cc and cc:FindFirstChild("TheWell") -- (town 1)
 	if well then
-		local anchor = well:IsA("BasePart") and well or well:FindFirstChildWhichIsA("BasePart")
+		local anchor = well:FindFirstChild("BossAnchor")
+		if not anchor then anchor = Instance.new("Part") anchor.Name, anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch, anchor.Transparency, anchor.Size = "BossAnchor", true, false, false, false, 1, Vector3.new(0.4, 0.4, 0.4) anchor.CFrame = CFrame.new(well:GetPivot().Position + Vector3.new(0, 4.4, 0)) anchor.Parent = well end
 		if anchor then
-			if not anchor:FindFirstChild("WellCrimsonGlow") then
+			if false then -- (town 1) no glow
 				local gl = Instance.new("PointLight")
 				gl.Name = "WellCrimsonGlow"; gl.Color = Color3.fromRGB(220, 26, 22)
 				gl.Brightness = 2.2; gl.Range = 28; gl.Parent = anchor
@@ -796,7 +794,7 @@ task.spawn(function()
 			prompt.ActionText = "Awaken Kurogane no Oni"
 			prompt.ObjectText = "Cursed Well (RAID BOSS)"
 			prompt.HoldDuration = 1.6
-			prompt.MaxActivationDistance = 12
+			prompt.MaxActivationDistance = 15
 			prompt.RequiresLineOfSight = false
 			prompt.Parent = anchor
 
@@ -810,7 +808,7 @@ task.spawn(function()
 					if gameHint then gameHint:FireClient(plr, ("The Cursed Well is dormant (%ds remaining)."):format(math.ceil(cdLeft)), "locked") end
 					return
 				end
-				spawnBoss(anchor.Position + Vector3.new(12, 0, 0), plr.Name, "Shogun")
+				spawnBoss(anchor.Position + Vector3.new(0, -3, -26), plr.Name, "Shogun")
 			end)
 		end
 	end
@@ -865,7 +863,7 @@ task.spawn(function()
 				if st == "Called" or st == "Inbound" or st == true then
 					hasAutoSpawned = true
 					local p = pt:IsA("Model") and pt:GetPivot().Position or (pt:IsA("BasePart") and pt.Position or Vector3.new(279, 3, 180))
-					spawnBoss(p + Vector3.new(-42, 2, -25), "Extraction", "Random")
+					spawnBoss(p.Y > 20 and Vector3.new(0, 3, -118) or p + Vector3.new(44, 2, 0), "Extraction", "Random") -- (town 1)
 					break
 				end
 			end
@@ -881,3 +879,5 @@ _G.TLN_SpawnCampaignBoss = function(bossId, pos, opts)
 end
 _G.GetActiveWardBoss = function() return activeBoss end
 print("[BossService] Active — Kurogane no Oni (Castle Well) & Yomi no Daitengu (Sakura Park Storm Altar) ready.")
+
+-- (road 1) Dec 24 2026

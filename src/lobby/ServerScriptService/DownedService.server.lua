@@ -227,4 +227,5 @@ _G.TLN_AdminRevive = function(p)
 	return true, p.Name .. (wasDown and " revived & healed to full" or " healed to full")
 end
 
+_G.TLN_LetDie = allowDeath -- (RespawnService: the Respawn button in the menu)
 print("[DownedService] Active.")

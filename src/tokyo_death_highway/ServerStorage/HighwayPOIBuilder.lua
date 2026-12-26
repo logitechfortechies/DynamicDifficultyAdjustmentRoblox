@@ -1,6 +1,6 @@
 --!nocheck
 -- HighwayPOIBuilder (ServerStorage/HighwayPOIBuilder)
--- The places you can stop at on Tokyo Death Highway. Rewritten Dec 22 2026: every stop is now a real building from
+-- The places you can stop at on Tokoyo Death Highway. Rewritten Dec 22 2026: every stop is now a real building from
 -- ServerStorage.HighwayTemplates (made in Blender, see HighwayKit), 50 to 110 studs wide, that you can walk into,
 -- loot and fight inside. Loot, zombies, people, lamps and sign text go where the building's anchors say.
 --   M.lot(poiType)      -> how much room the stop takes: { depth, half } (studs from the road edge, half length along the road)
@@ -275,7 +275,7 @@ local STOPS = {
 	},
 	DeadTown = {
 		tpl = "HK_Warehouse", front = 33, back = 32, park = 48, half = 82, npc = 0, alive = { 4, 5 },
-		sign = { rgb(42, 62, 96), WHITE, "旭川物流  FREIGHT DEPOT" },
+		sign = { rgb(42, 62, 96), WHITE, "北物流  FREIGHT DEPOT" },
 		props = { { "ShippingContainer", 62, 6, 0 }, { "ShippingContainer", 62, -28, 4 }, { "ContainerStack", -72, 4, 0 }, { "LK_Pallet", 20, -38, 10 }, { "LK_Pallet", 25, -40, 30 }, { "LK_Barrel", -20, -36, 0 } },
 		trucks = { { "HK_BoxTruck", -34, -58, 176 }, { "HK_BoxTruck", 40, -60, 190 } },
 		cars = { { 4, -58 } }, cargo = { { "GasCan", 10, -36 }, { "ShrineRelic", -44, 24 }, { "KegareCore", 44, 24, 0.5 }, { "ArmorPlate", -8, 20, 0.5 } }, outside = { { 0, -46 }, { -52, -50 } },
@@ -337,7 +337,9 @@ function M.buildPOI(chunk, poiType, side, zCenter, biome, rng, callbacks)
 	if S.tint then M.tint(b, S.tint) end
 	local root = b.PrimaryPart
 	local loot, spawns = {}, {}
+	local stage = callbacks.stage -- (the time loop) who is here, how many of the dead, lamps on or off
 	local peopleHere = rng:NextNumber() < (S.npc or 0)
+	if stage then peopleHere = stage.people end
 	local glow = (biome.id == "ShutoBloodMoonRing" or biome.id == "TokyoBayBarrierZero") and rgb(255, 196, 150) or rgb(255, 222, 176)
 	for _, at in ipairs(root:GetChildren()) do
 		if at:IsA("Attachment") then
@@ -348,7 +350,7 @@ function M.buildPOI(chunk, poiType, side, zCenter, biome, rng, callbacks)
 			elseif kind == "spawn" then
 				table.insert(spawns, world.Position)
 			elseif kind == "light" then
-				lampAt(at, glow, 36, 1.25)
+				if not (stage and stage.dark) then lampAt(at, glow, 36, 1.25) end
 			elseif kind == "npc" and peopleHere then
 				local who = at:GetAttribute("Who")
 				if S.who and S.who[who] ~= nil then who = S.who[who] end
@@ -430,12 +432,14 @@ function M.buildPOI(chunk, poiType, side, zCenter, biome, rng, callbacks)
 	end
 	for i = #spawns, 2, -1 do local j = rng:NextInteger(1, i) spawns[i], spawns[j] = spawns[j], spawns[i] end
 	local lo, hi = S.alive[1], S.alive[2]
-	if S.npc < 1 and not peopleHere then lo, hi = lo + 1, hi + 1 end
+	if stage then lo, hi = stage.alive[1], stage.alive[2] elseif S.npc < 1 and not peopleHere then lo, hi = lo + 1, hi + 1 end
 	for i = 1, math.min(rng:NextInteger(lo, hi), #spawns) do mark(spawns[i]) end
 	for _, o in ipairs(S.outside or {}) do
-		if rng:NextNumber() < 0.7 then mark((base * CFrame.new(o[1], 0, o[2])).Position):SetAttribute("Indoors", false) end
+		if rng:NextNumber() < (stage and stage.out or 0.7) then mark((base * CFrame.new(o[1], 0, o[2])).Position):SetAttribute("Indoors", false) end
 	end
 	return poi, anchors
 end
 
 return M
+
+-- (loop 8) Dec 24 2026

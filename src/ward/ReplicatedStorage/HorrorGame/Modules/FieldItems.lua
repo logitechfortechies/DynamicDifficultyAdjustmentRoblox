@@ -254,7 +254,8 @@ function F.build(page, gui, api)
 			tag.Text, name.Text, desc.Text, worth.Text, stats.Text = "EMPTY", "", "", "", ""
 			return
 		end
-		tag.Text = kindOf(it.id, reg)
+		tag.Text = kindOf(it.id, reg) .. (reg.admin and "     ADMIN" or "")
+		tag.TextColor3 = reg.admin and C.RED or C.DIM
 		name.Text = reg.name or it.name or it.id
 		desc.Text = reg.description or ""
 		local w = worthOf(it.id)

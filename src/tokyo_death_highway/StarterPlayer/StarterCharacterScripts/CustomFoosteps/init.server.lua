@@ -27,7 +27,15 @@ updateWalkspeedRemote.OnServerEvent:Connect(function(plr, walkspeed)
 	if char then
 		local hum = char:FindFirstChildOfClass("Humanoid")
 		if hum then
-			hum.WalkSpeed = math.clamp(tonumber(walkspeed) or 16, 0, 19)
+			local top = 19
+			do -- a ration, the Dragon Nation's perk
+				top *= ((plr:GetAttribute("WarFast") or 0) > workspace:GetServerTimeNow() - 1 and 1.25 or 1) * (((workspace:GetAttribute("MatchMode") == "War" and plr:GetAttribute("WarArmy")) or plr:GetAttribute("Nation")) == "Dragon" and 1.08 or 1)
+			end
+			hum.WalkSpeed = math.clamp(tonumber(walkspeed) or 16, 0, top)
 		end
 	end
 end)
+
+-- (boost 1) Dec 25 2026
+
+-- (boost 2) Dec 25 2026

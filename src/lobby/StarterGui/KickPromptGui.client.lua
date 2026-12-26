@@ -125,6 +125,21 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
+-- (Dec 23 2026) next to a staggered body [E] is KICK and nothing else: a bag or a door beside it used to take the key
+local PPS = game:GetService("ProximityPromptService")
+local heldPrompts = false
+RunService.Heartbeat:Connect(function()
+	local want = _G.KICK_TARGET_MODEL ~= nil
+	if want and not heldPrompts and PPS.Enabled then
+		PPS.Enabled, heldPrompts = false, true
+	elseif not want and heldPrompts then
+		heldPrompts = false
+		local c = player.Character
+		if player:GetAttribute("IsGrabbed") ~= true and not (c and c:GetAttribute("Downed") == true) then PPS.Enabled = true
+		else player:SetAttribute("PromptGate", true) end -- grabbed meanwhile: GrabClient turns them back on
+	end
+end)
+
 local trackedConnections = {}
 
 local function trackEnemy(model)

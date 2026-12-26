@@ -38,7 +38,7 @@ keyText.BackgroundTransparency = 1
 keyText.Text = "F"
 keyText.TextColor3 = Color3.fromRGB(220, 220, 220)
 keyText.TextScaled = true
-keyText.Font = Enum.Font.Gotham
+keyText.Font = Enum.Font.RobotoCondensed
 keyText.TextTransparency = 1
 local function showKey()
     TweenService:Create(keyFrame, TweenInfo.new(0.12), {BackgroundTransparency = 0.45}):Play()

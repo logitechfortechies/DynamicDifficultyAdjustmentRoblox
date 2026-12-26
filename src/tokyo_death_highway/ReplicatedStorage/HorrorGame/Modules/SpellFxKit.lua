@@ -257,7 +257,7 @@ function K.ground(pos, up, down)
 	for _ = 1, 3 do
 		local hit = workspace:Raycast(o, Vector3.new(0, -((up or 4) + (down or 12)), 0), rayParams)
 		if not hit then return nil end
-		if hit.Instance.Transparency < 0.9 and hit.Instance.CanCollide then return hit.Position, hit.Normal, hit.Instance end
+		if (hit.Instance.Transparency < 0.9 or hit.Instance.Name == "Collider") and hit.Instance.CanCollide then return hit.Position, hit.Normal, hit.Instance end
 		local l = rayParams.FilterDescendantsInstances
 		table.insert(l, hit.Instance)
 		rayParams.FilterDescendantsInstances = l
@@ -681,3 +681,5 @@ function K.serverBlast(pos, radius, buildingDamage, player)
 end
 
 return K
+
+-- (solid 1) Dec 25 2026

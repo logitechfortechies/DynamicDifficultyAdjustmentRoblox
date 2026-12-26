@@ -4,7 +4,7 @@
 --   * Hostile Zombie / Anomaly Spawner (real EnemyBrain AI + RangeAnomalies templates)
 --   * Hostile Human Squad Spawner (exact AllyService templates from ServerStorage.AllyTemplates +
 --     real WeaponModel guns, LocalAnimations R6 clips, and AllyShot tracers/SFX!)
---   * Driveable JGSDF Humvees (cloned from ServerStorage.MapKit.Military.Humvee with smooth physics,
+--   * Driveable SDF Humvees (cloned from ServerStorage.MapKit.Military.Humvee with smooth physics,
 --     anti-flip stabilization, 4 seats, headlights, and tactical ramming against Simulation hostiles!)
 --   * Free-For-All PvP, Co-op vs Hostiles toggle, 1v1 First-to-3 Honor Duels, and 4 Weapon Rule Presets
 --   * Zero ammo loss, zero Kegare loss, zero inventory drop, non-lethal Simulation K.O.s
@@ -80,10 +80,10 @@ vehiclesFolder.Parent = arena
 -- Constants & Simulation Config
 ---------------------------------------------------------------------------
 local RULES = {
-	ALL    = { label = "ALL OUT",        guns = true,  melee = true,  spells = true  },
-	GUNS   = { label = "GUNSLINGER",     guns = true,  melee = false, spells = false },
-	SPELLS = { label = "ONMYO SPELLS",   guns = false, melee = false, spells = true  },
-	MELEE  = { label = "BLADES & FISTS", guns = false, melee = true,  spells = false },
+	ALL    = { label = "Everything allowed",        guns = true,  melee = true,  spells = true  },
+	GUNS   = { label = "Guns only",     guns = true,  melee = false, spells = false },
+	SPELLS = { label = "Spells only",   guns = false, melee = false, spells = true  },
+	MELEE  = { label = "Blades only", guns = false, melee = true,  spells = false },
 }
 
 local ZOMBIE_MODES = {
@@ -94,7 +94,7 @@ local ZOMBIE_MODES = {
 }
 
 local HUMAN_MODES = {
-	JGSDF  = { label = "JGSDF SQUAD",   kits = { "Soldier", "Soldier", "Officer", "Medic", "Marksman" } },
+	SDF  = { label = "SDF SQUAD",   kits = { "Soldier", "Soldier", "Officer", "Medic", "Marksman" } },
 	KOBAN  = { label = "POLICE & FIRE", kits = { "Police", "Riot", "Officer", "Firefighter", "Police", "Paramedic" } },
 	SHRINE = { label = "SANCTUARY CAST",kits = { "Keeper", "Doctor", "Worker", "Medic", "Cook", "Mechanic", "Hunter" } },
 	ALL    = { label = "ALL ALLY CAST", kits = { "Soldier", "Officer", "Police", "Medic", "Firefighter", "Worker", "Doctor", "Keeper", "Riot", "Marksman", "Hunter", "Paramedic", "Cook", "Mechanic" } },
@@ -102,7 +102,7 @@ local HUMAN_MODES = {
 
 -- Fair, fun tactical balance (85-110 HP, 4-7 dmg/hit, exact player & AllyService weapons!)
 local HUMAN_KIT_GEAR = {
-	Soldier     = { weapon = "M4",       unit = "SIM HOSTILE · JGSDF",       hp = 95,  speed = 11.5, dmg = 4, mag = 10, burst = 2 },
+	Soldier     = { weapon = "M4",       unit = "SIM HOSTILE · SDF",       hp = 95,  speed = 11.5, dmg = 4, mag = 10, burst = 2 },
 	Officer     = { weapon = "USP",      unit = "SIM HOSTILE · CAPTAIN",     hp = 100, speed = 11.2, dmg = 5, mag = 7,  burst = 2 },
 	Medic       = { weapon = "SMG",      unit = "SIM HOSTILE · MEDIC",       hp = 85,  speed = 11.8, dmg = 4, mag = 12, burst = 3 },
 	Police      = { weapon = "Shotgun",  unit = "SIM HOSTILE · KOBAN",       hp = 95,  speed = 11.2, dmg = 7, mag = 5,  burst = 1 },
@@ -130,7 +130,7 @@ local simCfg = {
 	zombieCount = 0,
 	zombieMode  = "MIXED",
 	humanCount  = 0,
-	humanMode   = "JGSDF",
+	humanMode   = "SDF",
 	vehicleCount = 2,
 	autoRespawn = true,
 	pvpPlayers  = true, -- true = PvP FFA, false = Co-op vs Hostiles!
@@ -319,12 +319,12 @@ end
 local function setArenaAtmosphere(combatLive)
 	if arenaLitCombat == combatLive then return end
 	arenaLitCombat = combatLive
-	local lightCol = combatLive and Color3.fromRGB(255, 62, 42) or Color3.fromRGB(255, 164, 72)
-	local emberCol = combatLive and Color3.fromRGB(255, 48, 36) or Color3.fromRGB(255, 136, 42)
-	local stripCol = combatLive and Color3.fromRGB(224, 56, 44) or Color3.fromRGB(224, 156, 62)
+	local lightCol = Color3.fromRGB(255, 176, 108)
+	local emberCol = Color3.fromRGB(186, 88, 40)
+	local stripCol = Color3.fromRGB(74, 70, 64) -- a steel rail, not a light
 	if braziers then
 		for _, d in ipairs(braziers:GetDescendants()) do
-			if d:IsA("PointLight") then d.Color = lightCol; d.Brightness = combatLive and 3.0 or 2.2
+			if d:IsA("PointLight") then d.Color = lightCol; d.Brightness = 1.3
 			elseif d:IsA("BasePart") and d.Name == "Brazier_EmberCore" then d.Color = emberCol end
 		end
 	end
@@ -375,23 +375,22 @@ local function refreshChampionBoard()
 	local rowsLbl   = root:FindFirstChild("Rows")
 	local tMeta = Terrains.META[simCfg.terrain] or Terrains.META.SHRINE
 	if statusLbl then
-		statusLbl.Text = string.format("%s  •  %d PLR | %d ZOM | %d SQD", tMeta.name, livePlayers, zCount, hCount)
+		statusLbl.Text = livePlayers > 0 and string.format("%s.  %d inside.", tMeta.name, livePlayers) or tMeta.name .. ".  Nobody inside."
 	end
 	if rowsLbl then
 		local rows = getLeaderboardRows()
 		local anyScore = false
 		for _, r in ipairs(rows) do if r.kos > 0 or r.duelWins > 0 then anyScore = true break end end
 		if not anyScore then
-			rowsLbl.Text = string.format("TERRAIN: %s\nHUMVEES: %d  •  MODE: %s\n\nWalk through the Torii Gate or use [E]\non the War Gong to configure Terrains,\nZombies, Hostile Squads & Humvees!",
-				tMeta.name, #simVehicles, simCfg.pvpPlayers and "FFA PVP" or "CO-OP VS BOTS")
+			rowsLbl.Text = "Fight here for free.\nNothing you use is lost.\n\nWalk through the gate to go in.\nUse the terminal to choose who you fight."
 		else
 			local lines = {
-				string.format("%-13s %3s %4s %4s", "OPERATOR", "KO", "WIN", "STRK"),
+				string.format("%-13s %5s %5s %4s", "NAME", "KILLS", "DUELS", "RUN"),
 				"-----------------------------",
 			}
 			for i = 1, math.min(6, #rows) do
 				local r = rows[i]
-				table.insert(lines, string.format("#%d %-11s %3d %4d %4d", i, string.sub(r.name, 1, 11), r.kos, r.duelWins, r.bestStreak))
+				table.insert(lines, string.format("%d %-11s %5d %5d %4d", i, string.sub(r.name, 1, 11), r.kos, r.duelWins, r.bestStreak))
 			end
 			rowsLbl.Text = table.concat(lines, "\n")
 		end
@@ -440,7 +439,7 @@ local function broadcastArenaState()
 end
 
 ---------------------------------------------------------------------------
--- DRIVEABLE JGSDF HUMVEES (ServerStorage.MapKit.Military.Humvee)
+-- DRIVEABLE SDF HUMVEES (ServerStorage.MapKit.Military.Humvee)
 ---------------------------------------------------------------------------
 local function clearVehicles()
 	for _, v in ipairs(simVehicles) do
@@ -453,13 +452,14 @@ end
 local function spawnHumveeAt(cf, index)
 	local mapKit = ServerStorage:FindFirstChild("MapKit")
 	local mil = mapKit and mapKit:FindFirstChild("Military")
-	local tpl = mil and mil:FindFirstChild("Humvee")
+	local own = HG:FindFirstChild("Vehicles") and HG.Vehicles:FindFirstChild("TLN_HMV") -- (Dec 24 2026) the same truck as everywhere else
+	local tpl = own or (mil and mil:FindFirstChild("Humvee"))
 	if not tpl then return nil end
 
 	local m = tpl:Clone()
 	m.Name = "SimHumvee_" .. index
 	for _, d in ipairs(m:GetDescendants()) do
-		if d:IsA("BaseScript") then d:Destroy() end
+		if d:IsA("BaseScript") or (own and (d:IsA("Constraint") or d:IsA("ProximityPrompt") or d:IsA("JointInstance") or d:IsA("WeldConstraint"))) then d:Destroy() end
 	end
 
 	-- Position model upright cleanly on the Arena floor first
@@ -469,7 +469,13 @@ local function spawnHumveeAt(cf, index)
 	m:PivotTo(m:GetPivot() + Vector3.new(0, floorY - (bCF.Position.Y - bSz.Y * 0.5) + 0.15, 0))
 	bCF, bSz = m:GetBoundingBox()
 
-	local driveSeat = m:FindFirstChild("DriveSeat")
+	local driveSeat = m:FindFirstChild("DriveSeat", true)
+	if own and not driveSeat then -- the template has no seats of its own (VehicleKit builds them elsewhere)
+		driveSeat = Instance.new("VehicleSeat")
+		driveSeat.Name, driveSeat.Size, driveSeat.Transparency = "DriveSeat", Vector3.new(2, 0.4, 2), 1
+		driveSeat.CFrame = m:GetPivot() * CFrame.new(1.92, 3.72, -0.40)
+		driveSeat.Parent = m
+	end
 	if not driveSeat or not driveSeat:IsA("VehicleSeat") then m:Destroy() return nil end
 
 	-- Invisible smooth physics chassis base aligned with forward (-Z) of the Humvee!
@@ -479,7 +485,7 @@ local function spawnHumveeAt(cf, index)
 
 	local chassis = Instance.new("Part")
 	chassis.Name = "SimChassis"
-	chassis.Size = Vector3.new(6.4, 2.4, 14.4)
+	chassis.Size = own and Vector3.new(8.6, 2.8, 18.6) or Vector3.new(6.4, 2.4, 14.4)
 	chassis.CFrame = chassisCF
 	chassis.Transparency = 1
 	chassis.Anchored = false
@@ -508,12 +514,13 @@ local function spawnHumveeAt(cf, index)
 	-- ProximityPrompt so players can hop in immediately with [E]
 	local enterPr = Instance.new("ProximityPrompt")
 	enterPr.Name = "DrivePrompt"
-	enterPr.ActionText = "Drive Humvee"
-	enterPr.ObjectText = "JGSDF HUMVEE #" .. index
+	enterPr.ActionText = "Drive"
+	enterPr.ObjectText = "Army truck"
 	enterPr.HoldDuration = 0
 	enterPr.MaxActivationDistance = 12
 	enterPr.RequiresLineOfSight = false
 	enterPr.Parent = driveSeat
+	driveSeat:GetPropertyChangedSignal("Occupant"):Connect(function() enterPr.Enabled = driveSeat.Occupant == nil end)
 	enterPr.Triggered:Connect(function(p)
 		if p:GetAttribute("InPvP") ~= true then return end
 		local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
@@ -527,7 +534,8 @@ local function spawnHumveeAt(cf, index)
 		local hl = Instance.new("Part")
 		hl.Name = "Headlight"
 		hl.Size = Vector3.new(0.7, 0.5, 0.2)
-		hl.CFrame = chassisCF * CFrame.new(sx, 1.3, -7.25)
+		hl.CFrame = chassisCF * CFrame.new(own and sx * 1.45 or sx, own and 2.6 or 1.3, own and -10.4 or -7.25)
+		hl.Transparency = own and 1 or 0
 		hl.Material = Enum.Material.Glass
 		hl.Color = Color3.fromRGB(255, 236, 188)
 		hl.CanCollide = false; hl.Massless = true
@@ -649,7 +657,7 @@ RunService.Heartbeat:Connect(function(dt)
 						if (v.ramCd[enemy] or 0) < now then
 							v.ramCd[enemy] = now + 0.65
 							if _G.TLN_PvPDamage then
-								_G.TLN_PvPDamage(driver, enemy, 85, "JGSDF Humvee", er.Position, true, "melee")
+								_G.TLN_PvPDamage(driver, enemy, 85, "SDF Humvee", er.Position, true, "melee")
 							end
 						end
 					end
@@ -664,7 +672,7 @@ RunService.Heartbeat:Connect(function(dt)
 							if (v.ramCd[pl] or 0) < now then
 								v.ramCd[pl] = now + 0.9
 								if _G.TLN_PvPDamage then
-									_G.TLN_PvPDamage(driver, pl.Character, 62, "JGSDF Humvee", pr.Position, true, "melee")
+									_G.TLN_PvPDamage(driver, pl.Character, 62, "SDF Humvee", pr.Position, true, "melee")
 								end
 							end
 						end
@@ -804,7 +812,7 @@ local function loadAnimTrack(animator, hum, key, looped, prio)
 end
 
 local function spawnOneHostileHuman()
-	local modeDef = HUMAN_MODES[simCfg.humanMode] or HUMAN_MODES.JGSDF
+	local modeDef = HUMAN_MODES[simCfg.humanMode] or HUMAN_MODES.SDF
 	local kit = modeDef.kits[math.random(1, #modeDef.kits)]
 	local gear = HUMAN_KIT_GEAR[kit] or HUMAN_KIT_GEAR.Soldier
 	local atFolder = ServerStorage:FindFirstChild("AllyTemplates")
@@ -961,13 +969,13 @@ local function spawnOneHostileHuman()
 	bb.AlwaysOnTop = false
 	bb.Adornee = head
 	local t1 = Instance.new("TextLabel")
-	t1.Size = UDim2.new(1, 0, 0, 16); t1.BackgroundTransparency = 1; t1.Font = Enum.Font.GothamBlack
-	t1.TextScaled = true; t1.TextColor3 = Color3.fromRGB(246, 98, 86); t1.TextStrokeTransparency = 0.25
-	t1.Text = ("HOSTILE " .. kit):upper(); t1.Parent = bb
+	t1.Size = UDim2.new(1, 0, 0, 16); t1.BackgroundTransparency = 1; t1.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+	t1.TextScaled = true; t1.TextColor3 = Color3.fromRGB(214, 58, 48); t1.TextStrokeTransparency = 0.25
+	t1.Text = gear.unit; t1.Parent = bb
 	local t2 = Instance.new("TextLabel")
-	t2.Size = UDim2.new(1, 0, 0, 12); t2.Position = UDim2.fromOffset(0, 15); t2.BackgroundTransparency = 1; t2.Font = Enum.Font.GothamBold
+	t2.Size = UDim2.new(1, 0, 0, 12); t2.Position = UDim2.fromOffset(0, 15); t2.BackgroundTransparency = 1; t2.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	t2.TextScaled = true; t2.TextColor3 = Color3.fromRGB(224, 186, 118); t2.TextStrokeTransparency = 0.4
-	t2.Text = gear.unit .. " · " .. (weaponId or meleeId or "UNARMED"); t2.Parent = bb
+	t2.Text = ""; t2.Parent = bb
 	local hpBg = Instance.new("Frame")
 	hpBg.Size = UDim2.new(0.75, 0, 0, 5); hpBg.Position = UDim2.new(0.125, 0, 0, 30)
 	hpBg.BackgroundColor3 = Color3.fromRGB(22, 16, 16); hpBg.BorderSizePixel = 0; hpBg.Parent = bb
@@ -1276,6 +1284,7 @@ task.spawn(function()
 			clearHumans()
 			broadcastArenaState()
 		end
+		if livePlayers == 0 and #simVehicles > 0 and os.clock() - lastActiveClock > 30 then clearVehicles() end
 	end
 end)
 
@@ -1292,7 +1301,7 @@ local function switchTerrain(presetId)
 		if p:GetAttribute("InPvP") == true then
 			teleportPlayerToCF(p, randomSimSpawnCF())
 			grantSpawnShield(p, 1.8)
-			pvpRemote:FireClient(p, { kind = "toast", text = "TERRAIN LOADED: " .. meta.name })
+			pvpRemote:FireClient(p, { kind = "toast", text = meta.name })
 		end
 	end
 	for m in pairs(simZombies) do
@@ -1466,8 +1475,8 @@ local function handleKO(attackerName, attackerPlayer, victimModel, weaponName, h
 		local duel = dId and activeDuels[dId]
 		if duel and attackerPlayer and playerDuel[attackerPlayer] == dId then
 			if duel.a == attackerPlayer then duel.scoreA += 1 else duel.scoreB += 1 end
-			pvpRemote:FireClient(attackerPlayer, { kind = "koBanner", win = true, text = string.format("ROUND WON  (%d - %d)", duel.scoreA, duel.scoreB) })
-			pvpRemote:FireClient(victimPlayer,   { kind = "koBanner", win = false, text = string.format("DEFEATED BY %s  (%d - %d)", attackerName, duel.scoreA, duel.scoreB) })
+			pvpRemote:FireClient(attackerPlayer, { kind = "koBanner", win = true, text = string.format("ROUND WON   %d - %d", duel.scoreA, duel.scoreB) })
+			pvpRemote:FireClient(victimPlayer,   { kind = "koBanner", win = false, text = string.format("%s WON THIS ONE   %d - %d", attackerName, duel.scoreA, duel.scoreB) })
 			if duel.scoreA >= DUEL_WIN_SCORE or duel.scoreB >= DUEL_WIN_SCORE then
 				clearDuel(duel, attackerPlayer)
 			else
@@ -1480,9 +1489,9 @@ local function handleKO(attackerName, attackerPlayer, victimModel, weaponName, h
 			teleportPlayerToCF(victimPlayer, pad and (pad.CFrame + Vector3.new(0, 3.4, 0)) or randomSimSpawnCF())
 			grantSpawnShield(victimPlayer, INVULN_SECONDS)
 			if attackerPlayer then
-				pvpRemote:FireClient(attackerPlayer, { kind = "koBanner", win = true, text = "ELIMINATED " .. victimName .. (streak >= 2 and ("  •  " .. streak .. "x") or "") })
+				pvpRemote:FireClient(attackerPlayer, { kind = "koBanner", win = true, text = "YOU GOT " .. victimName .. (streak >= 2 and ("  •  " .. streak .. "x") or "") })
 			end
-			pvpRemote:FireClient(victimPlayer, { kind = "koBanner", win = false, text = "K.O. BY " .. attackerName .. " — REDEPLOYED" })
+			pvpRemote:FireClient(victimPlayer, { kind = "koBanner", win = false, text = attackerName .. " GOT YOU" })
 		end
 	elseif victimModel:GetAttribute("PvPBot") == true then
 		if simHumans[victimModel] then
@@ -1496,7 +1505,7 @@ local function handleKO(attackerName, attackerPlayer, victimModel, weaponName, h
 			task.delay(1.8, function() if victimModel.Parent then victimModel:Destroy() end end)
 		end
 		if attackerPlayer and streak >= 3 and streak % 3 == 0 then
-			pvpRemote:FireClient(attackerPlayer, { kind = "koBanner", win = true, text = streak .. "x KILL STREAK!" })
+			pvpRemote:FireClient(attackerPlayer, { kind = "koBanner", win = true, text = streak .. " IN A ROW" })
 		end
 	end
 	broadcastArenaState()
@@ -1603,7 +1612,7 @@ local function hookHealthGuard(p, hum)
 			teleportPlayerToCF(p, pad and (pad.CFrame + Vector3.new(0, 3.4, 0)) or randomSimSpawnCF())
 			grantSpawnShield(p, INVULN_SECONDS)
 			local vs = getStats(p); vs.deaths += 1; vs.streak = 0
-			pvpRemote:FireClient(p, { kind = "koBanner", win = false, text = "OVERWHELMED BY HOSTILES — REDEPLOYED!" })
+			pvpRemote:FireClient(p, { kind = "koBanner", win = false, text = "THEY GOT YOU" })
 			broadcastArenaState()
 		end
 	end)
@@ -1631,6 +1640,7 @@ task.spawn(function()
 				changed = true
 				if inside then
 					p:SetAttribute("InPvP", true)
+					if #simVehicles == 0 then task.spawn(spawnVehiclesForConfig) end -- the trucks are only there while somebody is
 					if not p:GetAttribute("PvPRule") then p:SetAttribute("PvPRule", "ALL") end
 				else
 					local dId = playerDuel[p]
@@ -1650,7 +1660,7 @@ task.spawn(function()
 			end
 		end
 		if changed then refreshChampionBoard() end
-		task.wait(0.15)
+		task.wait(0.25)
 	end
 end)
 
@@ -1727,11 +1737,11 @@ pvpRemote.OnServerEvent:Connect(function(p, req)
 		local ruleKey = RULES[req.rule] and req.rule or "ALL"
 		local target = targetId and Players:GetPlayerByUserId(targetId)
 		if not target or target == p or target:GetAttribute("InGame") == true or target:GetAttribute("InRoulette") == true then
-			pvpRemote:FireClient(p, { kind = "toast", text = "Operator unavailable for a duel." })
+			pvpRemote:FireClient(p, { kind = "toast", text = "They cannot fight now." })
 			return
 		end
 		if playerDuel[p] or playerDuel[target] then
-			pvpRemote:FireClient(p, { kind = "toast", text = "Already in an active 1v1 Duel." })
+			pvpRemote:FireClient(p, { kind = "toast", text = "Finish this duel first." })
 			return
 		end
 		pendingInvites[target] = { from = p, rule = ruleKey, expiresAt = os.clock() + INVITE_LIFETIME }
@@ -1740,7 +1750,7 @@ pvpRemote.OnServerEvent:Connect(function(p, req)
 			kind = "invite", fromUserId = p.UserId, fromName = pName,
 			rule = ruleKey, ruleLabel = RULES[ruleKey].label, timeout = INVITE_LIFETIME,
 		})
-		pvpRemote:FireClient(p, { kind = "toast", text = "1v1 Challenge sent to " .. (target.DisplayName ~= "" and target.DisplayName or target.Name) })
+		pvpRemote:FireClient(p, { kind = "toast", text = "You challenged " .. (target.DisplayName ~= "" and target.DisplayName or target.Name) })
 	elseif act == "respondInvite" then
 		local inv = pendingInvites[p]
 		if not inv or os.clock() > inv.expiresAt then pendingInvites[p] = nil; return end
@@ -1749,7 +1759,7 @@ pvpRemote.OnServerEvent:Connect(function(p, req)
 		if req.accept == true and from and from.Parent and not playerDuel[from] and not playerDuel[p] then
 			startHonorDuel(from, p, inv.rule)
 		elseif from and from.Parent then
-			pvpRemote:FireClient(from, { kind = "toast", text = (p.DisplayName ~= "" and p.DisplayName or p.Name) .. " declined your challenge." })
+			pvpRemote:FireClient(from, { kind = "toast", text = (p.DisplayName ~= "" and p.DisplayName or p.Name) .. " said no." })
 		end
 	end
 end)
@@ -1770,12 +1780,15 @@ Players.PlayerAdded:Connect(function(p)
 	task.delay(1.5, function() if p.Parent then pushStateTo(p); refreshChampionBoard() end end)
 end)
 
--- Boot default terrain (if missing) & initial 2 JGSDF Humvees inside the 280x280 Combat Simulation!
+-- Boot default terrain (if missing) & initial 2 SDF Humvees inside the 280x280 Combat Simulation!
 if not arena:FindFirstChild("TerrainActive") or #arena.TerrainActive:GetChildren() == 0 then
 	Terrains.apply(arena, simCfg.terrain)
 end
-spawnVehiclesForConfig()
 for _, p in ipairs(Players:GetPlayers()) do getStats(p) end
 refreshChampionBoard()
 print("[CombatSim] 280x280 Combat Simulation active (5 Terrains, Zombies, Ally-Model Hostile Squads, Driveable Humvees).")
 
+
+-- (perf 1) Dec 24 2026
+
+-- (ui 2) Dec 24 2026: plain words, one look

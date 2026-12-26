@@ -1,7 +1,7 @@
 --!nocheck
--- RoadMap (client, Tokyo Death Highway) - Dec 22 2026: the MAP page of the field menu on the Highway.
+-- RoadMap (client, Tokoyo Death Highway) - Dec 22 2026: the MAP page of the field menu on the Highway.
 -- The ward's street map means nothing out here, so this draws the road: this stretch (large, with how
--- far to the next rest stop), the whole way to Tokyo, and the three rules of the run.
+-- far to the next rest stop), the whole way to Tokoyo, and the three rules of the run.
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
@@ -13,8 +13,8 @@ local X = Enum.TextXAlignment
 
 local M = {}
 local function num(a) return tonumber(workspace:GetAttribute(a)) or 0 end
-local NAMES = { ShimokawaPass = "SHIMOKAWA PASS", AsahikawaIndustrial = "FREIGHT YARDS", TohokuAutumnGorge = "AUTUMN GORGE", SendaiStormViaduct = "STORM BRIDGE",
-	KantoDeadSuburbs = "DEAD SUBURBS", ShutoBloodMoonRing = "BLOOD MOON RING", TokyoBayBarrierZero = "TOKYO" }
+local NAMES = { ShimokawaPass = "YOMIKAWA PASS", AsahikawaIndustrial = "FREIGHT YARDS", TohokuAutumnGorge = "AUTUMN GORGE", SendaiStormViaduct = "STORM BRIDGE",
+	KantoDeadSuburbs = "DEAD SUBURBS", ShutoBloodMoonRing = "BLOOD MOON RING", TokyoBayBarrierZero = "TOKOYO" }
 
 function M.build(page)
 	local S = {}
@@ -73,7 +73,7 @@ function M.build(page)
 	local worth, bestT, nightT = tile(1, "Loot is worth"), tile(2, "Your best run"), tile(3, "Night falls in")
 	local nightName = nightT.Parent:FindFirstChildOfClass("TextLabel")
 	-- the rules, for someone who opened this page to find out what to do
-	for i, r in ipairs({ { "1", "Drive to Tokyo", "The farther you get, the more it pays." }, { "2", "Stop and search", "You need fuel. They need you to stop." }, { "3", "Fly home", "Press P at a rest stop. Die, and you lose what you carry." } }) do
+	for i, r in ipairs({ { "1", "Drive to Tokoyo", "The farther you get, the more it pays." }, { "2", "Stop and search", "You need fuel. They need you to stop." }, { "3", "Fly home", "Press P at a rest stop. Die, and you lose what you carry." } }) do
 		local px = 50 + (i - 1) * 515
 		text(box, r[1], { font = K.oswald(Enum.FontWeight.Bold), size = 54, color = C.ACCENT_HI, sz = UDim2.fromOffset(40, 60), pos = UDim2.fromOffset(px + 6, 672), z = 3 })
 		text(box, r[2], { font = K.oswald(Enum.FontWeight.Bold), size = 26, sz = UDim2.fromOffset(420, 32), pos = UDim2.fromOffset(px + 56, 672), z = 3 })
@@ -87,7 +87,7 @@ function M.build(page)
 		f1.Size = UDim2.fromScale(r, 1)
 		me1.Position = UDim2.fromOffset(x0 + len * r, y1 + 5)
 		aL.Text = a == 0 and "START" or ("REST STOP  \u{00B7}  %d KM"):format(a)
-		bL.Text = (a + leg >= goal and "TOKYO BRIDGE  \u{00B7}  %d KM" or "REST STOP  \u{00B7}  %d KM"):format(a + leg)
+		bL.Text = (a + leg >= goal and "TOKOYO BRIDGE  \u{00B7}  %d KM" or "REST STOP  \u{00B7}  %d KM"):format(a + leg)
 		toGo.Text = inStop and "YOU ARE AT A REST STOP" or ("%.1f KM TO GO"):format(a + leg - km)
 		local whole = math.clamp(km / goal, 0, 1)
 		f2.Size = UDim2.fromScale(whole, 1)

@@ -24,7 +24,7 @@ local Director     = require(script.Parent:WaitForChild("AIDirector"))
 
 local zwsRoot   = ReplicatedStorage:WaitForChild("ZombieWaveSystemV1")
 local zTemplates = zwsRoot:WaitForChild("Zombies")
-local animSaves  = zwsRoot:WaitForChild("AnimSaves")
+local animSaves  = (zwsRoot:FindFirstChild("AnimSaves") or game:GetService("ServerStorage"):WaitForChild("ZombieAnimSaves"))
 local events     = zwsRoot:WaitForChild("Events")
 local endlessEvent  = events:WaitForChild("EndlessEvent")
 local statusRequest = events:WaitForChild("StatusRequest")
@@ -173,7 +173,7 @@ end
 -- Wave spawning -----------------------------------------------------------
 --------------------------------------------------------------------------
 
--- Shimokawa's anomalies (bodies from ServerStorage.AnomalyKit; the template's
+-- Yomikawa's anomalies (bodies from ServerStorage.AnomalyKit; the template's
 -- Type value picks the EnemyConfig). perRound adds weight as rounds go on,
 -- minRound keeps a type out of the early rounds, heavy keeps it out of hordes.
 -- The old kit zombies (NormalZombie1-4, RunnerZombie1, TankZombie1) are kept
@@ -755,7 +755,7 @@ local function runThreatDirector()
 					if r then
 						local near = false
 						for _, root in ipairs(roots) do
-							if (root.Position - r.Position).Magnitude < 300 then near = true; break end
+							if (root.Position - r.Position).Magnitude < (endless and 440 or 300) then near = true; break end
 						end
 						if not near then model:Destroy() end
 					end
@@ -952,3 +952,5 @@ setupAnimations()
 task.spawn(runThreatDirector)
 
 print("[ZombieRoundDirector] Active.")
+
+-- (loop 8) Dec 24 2026

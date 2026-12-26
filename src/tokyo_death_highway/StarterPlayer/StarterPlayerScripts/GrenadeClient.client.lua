@@ -24,16 +24,35 @@ do
 end
 
 local last = 0
-_G.ThrowGrenade = function()
+-- the AK-12 with the GP-34 under it: no throw, the launcher kicks (DestructionService flies the grenade)
+local Attach = require(HG.Modules:WaitForChild("WeaponAttachments"))
+local function launcherUp()
+	for _, m in ipairs(player.Character and player.Character:GetChildren() or {}) do
+		if m:GetAttribute("_TLNServerWeapon") and m:GetAttribute("WeaponId") == "AK12" and m:GetAttribute("Hidden") ~= true then
+			return Attach.fitted(Attach.setFor(player, "AK12"), "grip") == "GPL"
+		end
+	end
+	return false
+end
+local thump = Instance.new("Sound")
+thump.SoundId, thump.Volume, thump.PlaybackSpeed, thump.Parent = "rbxassetid://9118173988", 0.55, 1.5, script
+_G.ThrowGrenade = function(posed) -- posed: the arm is thrown by ItemHands already
 	if os.clock() - last < 1.1 then return false end
 	if (player:GetAttribute("Grenades") or 0) <= 0 then return false end
 	last = os.clock()
 	local dir = camera.CFrame.LookVector
 	dir = Vector3.new(dir.X, math.clamp(dir.Y, -0.4, 0.8), dir.Z)
+	local gl = launcherUp()
+	if gl then dir = camera.CFrame.LookVector end
 	remote:FireServer(dir)
+	if gl then
+		thump:Play()
+		if _G.ShowHint then pcall(_G.ShowHint, "GRENADES LEFT  -  " .. math.max(0, (player:GetAttribute("Grenades") or 1) - 1), "info") end
+		return true
+	end
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local animator = hum and hum:FindFirstChildOfClass("Animator")
-	if animator and throwAnimId then
+	if animator and throwAnimId and not posed then
 		pcall(function()
 			local a = Instance.new("Animation")
 			a.AnimationId = throwAnimId
@@ -45,3 +64,7 @@ _G.ThrowGrenade = function()
 	if _G.ShowHint then pcall(_G.ShowHint, "GRENADE OUT  -  " .. math.max(0, (player:GetAttribute("Grenades") or 1) - 1) .. " LEFT", "info") end
 	return true
 end
+
+-- (rifles 1) Dec 25 2026
+
+-- (gear 1) Dec 26 2026

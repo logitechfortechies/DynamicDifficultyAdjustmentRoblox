@@ -41,11 +41,11 @@ sub.Size = UDim2.new(1, 0, 0, 40)
 
 -- step banner (centre)
 local banner = Instance.new("TextLabel")
-banner.AnchorPoint = Vector2.new(0.5, 0.5); banner.Position = UDim2.fromScale(0.5, 0.26); banner.Size = UDim2.fromScale(0.8, 0.07)
+banner.AnchorPoint = Vector2.new(0.5, 0.5); banner.Position = UDim2.fromScale(0.5, 0.365); banner.Size = UDim2.fromScale(0.6, 0.05)
 banner.BackgroundTransparency = 1; banner.TextScaled = true; banner.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
 banner.TextColor3 = AMBER; banner.TextTransparency = 1; banner.TextStrokeTransparency = 1; banner.Parent = gui
 local bannerSub = Instance.new("TextLabel")
-bannerSub.AnchorPoint = Vector2.new(0.5, 0); bannerSub.Position = UDim2.fromScale(0.5, 0.30); bannerSub.Size = UDim2.fromScale(0.6, 0.03)
+bannerSub.AnchorPoint = Vector2.new(0.5, 0); bannerSub.Position = UDim2.fromScale(0.5, 0.395); bannerSub.Size = UDim2.fromScale(0.6, 0.03)
 bannerSub.BackgroundTransparency = 1; bannerSub.TextScaled = true; bannerSub.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium)
 bannerSub.TextColor3 = BONE; bannerSub.TextTransparency = 1; bannerSub.TextStrokeTransparency = 1; bannerSub.Parent = gui
 
@@ -150,13 +150,13 @@ workspace:GetAttributeChangedSignal("Campaign_Step"):Connect(function()
 	if s == 0 and _G.HELI_CINEMATIC then return end
 	local t = workspace:GetAttribute("Campaign_Title") or ""
 	if s == 0 then showBanner(t, workspace:GetAttribute("Campaign_Sub"))
-	elseif type(s) == "number" and s > 0 then showBanner("NEW OBJECTIVE", t) end
+	elseif type(s) == "number" and s > 0 then showBanner(t, "") end
 end)
 workspace:GetAttributeChangedSignal("Campaign_Complete"):Connect(function()
 	if workspace:GetAttribute("Campaign_Complete") == true then
 		local ch = tonumber(workspace:GetAttribute("Campaign_Chapter")) or 1
 		local chTitle = tostring(workspace:GetAttribute("Campaign_ChapterTitle") or "Last Light")
-		showBanner(("CHAPTER %02d COMPLETE"):format(ch), chTitle)
+		showBanner("STORY COMPLETE", chTitle)
 	end
 end)
 
@@ -184,13 +184,14 @@ RunService.Heartbeat:Connect(function(dt)
 	box.Position = evacOpen and UDim2.new(1, -24, 0, 134) or UDim2.new(1, -24, 0, 70)
 	box.Visible = inWard and root ~= nil and type(step) == "number" and step > 0
 	if box.Visible then
-		kicker.Text = ("CHAPTER %02d   \u{00B7}   OBJECTIVE %d / %d"):format(ch, step, totalSteps)
+		kicker.Text = ("STORY   \u{00B7}   %d / %d"):format(step, totalSteps)
 		title.Text = workspace:GetAttribute("Campaign_Title") or ""
 		local parts = {}
 		local target = workspace:GetAttribute("Campaign_Target")
 		if typeof(target) == "Vector3" and root then
 			local d = (Vector2.new(target.X, target.Z) - Vector2.new(root.Position.X, root.Position.Z)).Magnitude
-			table.insert(parts, ("%d STUDS %s"):format(d, direction(target)))
+			local dy = target.Y - root.Position.Y
+			table.insert(parts, ("%d STUDS %s%s"):format(d, direction(target), dy > 9 and "  UP" or (dy < -9 and "  DOWN" or "")))
 		end
 		local te = tonumber(workspace:GetAttribute("Campaign_TimerEnd")) or 0
 		if te > now() then table.insert(parts, "HOLD  " .. mmss(te - now())) end
@@ -215,7 +216,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local raidBossShowing = raidBossHud and raidBossHud:FindFirstChild("BossBar") and raidBossHud.BossBar.Visible
 	local bn = workspace:GetAttribute("Campaign_Boss")
 	local showBoss = inWard and not raidBossShowing and type(bn) == "string" and bn ~= ""
-	bossFrame.Visible = showBoss
+	bossFrame.Visible = false and showBoss -- (town 1) BossHud shows it
 	if showBoss then
 		bossName.Text = bn
 		local hp = tonumber(workspace:GetAttribute("Campaign_BossHP")) or 0

@@ -76,17 +76,13 @@ end
 _G.TLN_WardFeed = feed
 
 local DISTRICTS = {
-	{ "the base camp", 440, 700, 60, 360 },
-	{ "Kitamachi", 198, 440, -345, -164 },
-	{ "Hoshizora", 200, 440, -164, 140 },
-	{ "Sakuragaoka", 156, 440, 140, 530 },
-	{ "Minamimachi", -236, 156, 289, 530 },
-	{ "the clinic", -10, 110, -290, -200 },
-	{ "Kamikawa", -236, 200, -345, 300 },
-	{ "the old town", -700, -236, -400, 600 },
+	{ "the castle", -200, 200, -420, -205 }, { "the hospital", -60, 60, -205, -104 }, { "the north lane", -260, 270, -204, -72 },
+	{ "the army gate", -260, -190, -72, 72 }, { "the harbour", 190, 270, -160, 160 }, { "the crossing", -60, 60, -72, 72 }, { "Hoshizora Street", -190, 190, -72, 72 },
+	{ "the underpass", -50, 50, 72, 215 }, { "the school", -190, -90, 100, 160 }, { "the south lane", -260, 270, 72, 190 },
 }
 local function district(pos)
 	if typeof(pos) ~= "Vector3" then return "the ward" end
+	if pos.Y < -55 then return "the well" elseif pos.Y < -30 then return "Site 7" elseif pos.Y < -10 then return "the tunnels" end -- (town 1)
 	for _, d in ipairs(DISTRICTS) do
 		if pos.X >= d[2] and pos.X <= d[3] and pos.Z >= d[4] and pos.Z <= d[5] then return d[1] end
 	end
@@ -156,8 +152,8 @@ local KIND = {
 }
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local OSWALD_M = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
-local GOTHAM = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium)
-local GOTHAM_B = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+local GOTHAM = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
+local GOTHAM_B = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 
 local function text(parent, t, font, size, color, props)
 	local l = Instance.new("TextLabel")
@@ -237,7 +233,7 @@ local function buildFeedScreen()
 	local W = part.Size.X * 42
 	local H = part.Size.Y * 42
 	text(bg, "LIVE WARD FEED", OSWALD, 64, C.BONE, { Position = UDim2.fromOffset(40, 22), Size = UDim2.fromOffset(W - 300, 70) })
-	text(bg, "下川区  ·  JGSDF 通信網  ·  ALL SERVERS", GOTHAM, 24, C.DIM, { Position = UDim2.fromOffset(42, 92), Size = UDim2.fromOffset(W - 300, 30) })
+	text(bg, "夜見川区  ·  SDF 通信網  ·  ALL SERVERS", GOTHAM, 24, C.DIM, { Position = UDim2.fromOffset(42, 92), Size = UDim2.fromOffset(W - 300, 30) })
 	local live = text(bg, "● LIVE", OSWALD, 40, C.RED, { Name = "Live", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -40, 0, 34), Size = UDim2.fromOffset(200, 50), TextXAlignment = Enum.TextXAlignment.Right })
 	frame(bg, { Size = UDim2.new(1, -80, 0, 3), Position = UDim2.fromOffset(40, 134), BackgroundColor3 = C.AMBER })
 	feedRows = {}
@@ -299,7 +295,7 @@ local okSub, subErr = pcall(function()
 end)
 if not okSub then warn("[RecordsService] feed subscribe failed: " .. tostring(subErr)) end
 if #FEED == 0 then
-	receive({ { k = "radio", x = "JGSDF net open. Listening on the ward frequency...", t = os.time() } })
+	receive({ { k = "radio", x = "SDF net open. Listening on the ward frequency...", t = os.time() } })
 end
 
 -- rank-ups in the Sanctuary go out too (contracts and rations can level you here)

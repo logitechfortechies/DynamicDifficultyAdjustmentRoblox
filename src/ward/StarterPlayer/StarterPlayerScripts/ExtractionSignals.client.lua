@@ -160,6 +160,6 @@ remote.OnClientEvent:Connect(function(d)
 		end)
 	elseif d.kind == "radio" then
 		say(who, "Convoy, convoy, this is the marshalling yard. Survivors need pick-up, over.", C.AMBER, 3.8)
-		say("JGSDF CONVOY", "Copy, marshalling yard. Rolling out of the forward base now. Hold that yard, out.", CONVOY, 4.4)
+		say("SDF CONVOY", "Copy, marshalling yard. Rolling out of the forward base now. Hold that yard, out.", CONVOY, 4.4)
 	end
 end)

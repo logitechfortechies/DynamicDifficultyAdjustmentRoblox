@@ -37,12 +37,12 @@ P.REWARDS = {
 	[2] = { yen = 300, items = { { "Grenade", 2 } }, text = "2 HAND GRENADES" },
 	[3] = { yen = 400, items = { { "HealthInjector", 1 } }, text = "HEALTH INJECTOR" },
 	[4] = { yen = 600, items = { { "AmmoRifle", 30 }, { "Grenade", 1 } }, text = "RIFLE AMMO + GRENADE  ·  TITLE: SCAVENGER" },
-	[5] = { yen = 800, items = { { "Shotgun", 1 }, { "AmmoShotgun", 12 } }, text = "PUMP SHOTGUN" },
+	[5] = { yen = 800, items = { { "Shotgun", 1 }, { "AmmoShotgun", 12 } }, text = "REMINGTON 870" },
 	[6] = { yen = 900, text = "2 FREE GRENADES EVERY TIME YOU GO OUT" },
-	[8] = { yen = 1200, items = { { "M4", 1 }, { "AmmoRifle", 60 } }, text = "M4 CARBINE  ·  TITLE: SURVIVOR" },
+	[8] = { yen = 1200, items = { { "M4", 1 }, { "AmmoRifle", 60 } }, text = "M4A1  ·  TITLE: SURVIVOR" },
 	[10] = { yen = 1500, items = { { "HealthInjector", 2 } }, text = "A FREE INJECTOR EVERY TIME YOU GO OUT" },
-	[12] = { yen = 2000, items = { { "HuntingRifle", 1 }, { "Ammo308", 20 } }, text = "HUNTING RIFLE  ·  TITLE: WARD RUNNER" },
-	[15] = { yen = 2500, items = { { "Magnum44", 1 }, { "Ammo44", 18 } }, text = "MAGNUM .44" },
+	[12] = { yen = 2000, items = { { "HuntingRifle", 1 }, { "Ammo308", 20 } }, text = "HOWA M1500  ·  TITLE: WARD RUNNER" },
+	[15] = { yen = 2500, items = { { "Magnum44", 1 }, { "Ammo44", 18 } }, text = "MODEL 29 .44" },
 }
 function P.reward(level)
 	return P.REWARDS[level] or { yen = 150 * level + 300 }
@@ -120,3 +120,5 @@ P.RAID_TIME = 20 * 60
 P.ROOKIE_RAIDS = 3
 
 return P
+
+-- (real weapons) Dec 24 2026

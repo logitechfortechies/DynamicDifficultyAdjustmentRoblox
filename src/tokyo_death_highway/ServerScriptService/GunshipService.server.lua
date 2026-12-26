@@ -1,6 +1,6 @@
 --!nocheck
--- GunshipService (server, match & Tokyo Death Highway Endless place) - Nov 23 2026 / Dec 21 Highway Upgrade
--- "Raijin 1-1": a JGSDF armed Kestrel (stub wings, eight Hellfire-style missiles, chin gun) that
+-- GunshipService (server, match & Tokoyo Death Highway Endless place) - Nov 23 2026 / Dec 21 Highway Upgrade
+-- "Raijin 1-1": a SDF armed Kestrel (stub wings, eight Hellfire-style missiles, chin gun) that
 -- answers the ward's radio. A sortie: fly in, hover with a clear line of fire, put three missiles into
 -- a building the dead are crowding (enough to bring it down) and one into the thickest pack in the
 -- street, rake anomalies with the chin gun, then leave. Explosions go through DestructionService.

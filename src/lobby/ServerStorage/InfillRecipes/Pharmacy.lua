@@ -1,5 +1,5 @@
 --!nocheck
--- Shimokawa Pharmacy (lot 14): dispensing pharmacy next to the hospital. Ground floor enterable.
+-- Yomikawa Pharmacy (lot 14): dispensing pharmacy next to the hospital. Ground floor enterable.
 return function(K)
 	local C, M = K.C, K.M
 	local rgb = Color3.fromRGB
@@ -30,7 +30,7 @@ return function(K)
 	b:rooftop(IN, ROOF, { tank = false, ac = 3, antenna = false })
 	-- fascia sign band and the round 薬 blade sign
 	local fcf = b:faceCF("front", R)
-	b:sign(W + 1, 2.6, fcf * CFrame.new(W / 2, L2 - 1.2, 0.5), { { text = "調剤薬局  下川ファーマシー", h = 1.2, color = C.white }, { text = "SHIMOKAWA PHARMACY · 処方せん受付", h = 0.7, color = C.white } },
+	b:sign(W + 1, 2.6, fcf * CFrame.new(W / 2, L2 - 1.2, 0.5), { { text = "調剤薬局  夜見川ファーマシー", h = 1.2, color = C.white }, { text = "YOMIKAWA PHARMACY · 処方せん受付", h = 0.7, color = C.white } },
 		{ bg = rgb(40, 130, 90), depth = 0.6, glow = true, panel = rgb(40, 130, 90), brightness = 0.9, name = "PharmacySign" })
 	local disc = b:hcyl(0.6, 5, fcf * CFrame.new(1.5, L2 + 7, 3.4), C.white, M.SmoothPlastic, { name = "KusuriSign", group = "Signs" })
 	for _, f in ipairs({ Enum.NormalId.Left, Enum.NormalId.Right }) do K.text(disc, f, { { text = "薬", color = rgb(40, 130, 90) } }, { glow = true, panel = nil }) end
@@ -38,7 +38,7 @@ return function(K)
 	-- notices taped to the glass
 	b:sign(3.2, 4, fcf * CFrame.new(5, 6.5, -0.45), { { text = "在庫なし", h = 1.2, color = rgb(180, 20, 20) }, { text = "OUT OF STOCK", h = 0.7 }, { text = "解熱剤・抗生物質", h = 0.7 } },
 		{ bg = C.white, depth = 0.05, collide = false, font = Enum.Font.PermanentMarker, name = "Notice" })
-	b:sign(3.2, 4, fcf * CFrame.new(21, 6, -0.45), { { text = "臨時休業", h = 1.2, color = C.black }, { text = "CLOSED", h = 0.7 }, { text = "自衛隊の指示による", h = 0.6 } },
+	b:sign(3.2, 4, fcf * CFrame.new(21, 6, -0.45), { { text = "臨時休業", h = 1.2, color = C.black }, { text = "CLOSED", h = 0.7 }, { text = "防衛隊の指示による", h = 0.6 } },
 		{ bg = rgb(250, 240, 200), depth = 0.05, collide = false, name = "Notice" })
 	-- interior: dispensary counter, medicine shelves, waiting bench, looted boxes
 	local F = L1 + 0.2

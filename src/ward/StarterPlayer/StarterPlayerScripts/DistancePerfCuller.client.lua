@@ -1,4 +1,4 @@
--- DistancePerfCuller (client, Lobby & Shimokawa Ward)
+-- DistancePerfCuller (client, Lobby & Yomikawa Ward)
 -- Streaming-safe, event-driven distance culler for decorative world Lights, overhead power-line Beams,
 -- and distant ParticleEmitters. Eliminates hundreds of off-range GPU light/beam evaluations while
 -- respecting SettingsController (DynamicLights, Particles, PerformanceMode, RenderDistance).

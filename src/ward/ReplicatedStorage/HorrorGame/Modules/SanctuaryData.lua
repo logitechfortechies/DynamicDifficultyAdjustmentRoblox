@@ -64,11 +64,11 @@ S.STATIONS = {
 -- Radio transmissions, unlocked by Radio level (story; see the story bible)
 S.TRANSMISSIONS = {
 	{ level = 1, band = "EMERGENCY BAND 121.5", time = "NOV 2 · 21:10",
-	  text = "...this is the Shimokawa Ward Office. Residents are to stay indoors. Do not open your door to anyone with a fever. Do not attempt to restrain the sick..." },
+	  text = "...this is the Yomikawa Ward Office. Residents are to stay indoors. Do not open your door to anyone with a fever. Do not attempt to restrain the sick..." },
 	{ level = 1, band = "KAMIYAMA RELAY", time = "NOV 2 · 23:41",
 	  text = "...they're at the gate. The generator, it's the generator, they can hear it - Kenji, cut the power, cut the -" },
 	{ level = 1, band = "PREFECTURAL ORDER No. 7", time = "NOV 3 · 06:00",
-	  text = "By order of the Governor, Shimokawa Ward is sealed. Evacuation points: the helipad below the Kamiyama Broadcast Tower, and the JGSDF convoy marshalling area." },
+	  text = "By order of the Governor, Yomikawa Ward is sealed. Evacuation points: the helipad below the Kamiyama Broadcast Tower, and the SDF convoy marshalling area." },
 	{ level = 1, band = "EMERGENCY BAND 121.5", time = "NOV 3 · LOOP",
 	  text = "...if you can hear this, go up the hill. The shrine on Kamiyama. Nothing crosses the torii. If you can hear this, go up the hill..." },
 	{ level = 2, band = "2ND COMPANY NET", time = "NOV 3 · 01:12",

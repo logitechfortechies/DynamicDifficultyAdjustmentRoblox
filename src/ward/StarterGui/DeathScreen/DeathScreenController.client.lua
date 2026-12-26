@@ -109,6 +109,7 @@ end
 local active = false
 
 diedEvent.OnClientEvent:Connect(function()
+    if player:GetAttribute("Mode") == "War" then return end -- WarClient has its own
     if active then return end
     active = true
     showDeathScreen()
@@ -120,3 +121,5 @@ respawnEvent.OnClientEvent:Connect(function()
     active = false
     hideDeathScreen()
 end)
+
+-- (war 1) Dec 25 2026

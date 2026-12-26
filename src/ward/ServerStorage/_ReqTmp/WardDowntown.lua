@@ -1,4 +1,4 @@
--- WardDowntown (edit-time): 上川 KAMIKAWA, the packed downtown of the Shimokawa Ward (Nov 21 2026).
+-- WardDowntown (edit-time): 上川 KAMIKAWA, the packed downtown of the Yomikawa Ward (Nov 21 2026).
 -- Replaces the copied city pack with our own kit on a tight Tokyo / Osaka grid: narrow streets,
 -- 4-6 stud back alleys, pencil buildings shoulder to shoulder, a covered shotengai, a yokocho
 -- lantern lane, wires everywhere, wrecked cars and police lines (Resident Evil night streets).
@@ -505,10 +505,10 @@ function D.hospital(d, s, rnd)
 	local hosp = OK.place("WK_Hospital", CFrame.new(33, G + 0.25, -241) * CFrame.Angles(0, math.rad(-90), 0), f)
 	hosp.Name = "ShimokawaGeneral"
 	ownSigns(hosp, {
-		band = { "下川総合クリニック", { bg = rgb(240, 240, 236), fg = rgb(20, 70, 130), sub = "SHIMOKAWA GENERAL CLINIC" } },
+		band = { "夜見川総合クリニック", { bg = rgb(240, 240, 236), fg = rgb(20, 70, 130), sub = "YOMIKAWA GENERAL CLINIC" } },
 		er = { "救急外来  EMERGENCY", { bg = rgb(176, 18, 18), fg = rgb(255, 255, 255), bright = 2 } },
 		canopy = { "正面玄関  MAIN ENTRANCE", { bg = rgb(28, 58, 108), fg = rgb(255, 255, 255) } },
-		roofsign = { "下川総合クリニック", { bg = rgb(20, 70, 130), fg = rgb(255, 255, 255), sub = "SHIMOKAWA GENERAL CLINIC", bright = 2 } },
+		roofsign = { "夜見川総合クリニック", { bg = rgb(20, 70, 130), fg = rgb(255, 255, 255), sub = "YOMIKAWA GENERAL CLINIC", bright = 2 } },
 		quarantine = { "隔離病棟  立入禁止", { bg = rgb(230, 190, 20), fg = rgb(10, 10, 10), sub = "QUARANTINE WARD · NO ENTRY" } },
 	})
 	-- service yard: parking bays, abandoned cars, the army's trucks at the ER
@@ -629,7 +629,7 @@ function D.park(d, s, rnd)
 end
 
 -- ------------------------------------------------------------------ Ginza shotengai
-D.BANNERS = { "下川銀座", "大売出し", "夏まつり", "福引き", "ようこそ", "商店街", "大特価", "越年市" }
+D.BANNERS = { "夜見川銀座", "大売出し", "夏まつり", "福引き", "ようこそ", "商店街", "大特価", "越年市" }
 local BANNER_COL = { { rgb(186, 24, 30), rgb(255, 255, 255) }, { rgb(240, 236, 226), rgb(160, 20, 20) }, { rgb(30, 60, 140), rgb(255, 255, 255) }, { rgb(240, 196, 40), rgb(30, 20, 10) } }
 
 local function dressArcadePiece(m, rnd)
@@ -637,9 +637,9 @@ local function dressArcadePiece(m, rnd)
 		local k = a:GetAttribute("Kind")
 		if k == "banner" then
 			local c = BANNER_COL[rnd:NextInteger(1, #BANNER_COL)]
-			WK.sign(a, D.BANNERS[rnd:NextInteger(1, #D.BANNERS)], { bg = c[1], fg = c[2], vertical = true, font = Enum.Font.GothamBlack, bright = 1.2, maxDist = 180 })
+			WK.sign(a, D.BANNERS[rnd:NextInteger(1, #D.BANNERS)], { bg = c[1], fg = c[2], vertical = true, font = Enum.Font.Oswald, bright = 1.2, maxDist = 180 })
 		elseif k == "gatesign" then
-			WK.sign(a, "下川銀座商店街", { bg = rgb(150, 18, 22), fg = rgb(255, 236, 200), sub = "SHIMOKAWA GINZA SHOTENGAI", bright = 2, border = rgb(230, 180, 60) })
+			WK.sign(a, "夜見川銀座商店街", { bg = rgb(150, 18, 22), fg = rgb(255, 236, 200), sub = "YOMIKAWA GINZA SHOTENGAI", bright = 2, border = rgb(230, 180, 60) })
 		elseif k == "light" then
 			local pl = Instance.new("PointLight")
 			pl.Range = 18
@@ -1039,7 +1039,7 @@ function D.wardOffice(d, s, rnd)
 	for _, a in ipairs(m.Anchors:GetChildren()) do
 		local k = a:GetAttribute("Kind")
 		if k == "band" then
-			WK.sign(a, "下川区役所", { bg = rgb(236, 234, 226), fg = rgb(20, 40, 90), sub = "SHIMOKAWA WARD OFFICE" })
+			WK.sign(a, "夜見川区役所", { bg = rgb(236, 234, 226), fg = rgb(20, 40, 90), sub = "YOMIKAWA WARD OFFICE" })
 		elseif k == "roofsign" then
 			WK.sign(a, "災害対策本部", { bg = rgb(40, 60, 36), fg = rgb(255, 255, 255), sub = "JGSDF 34th REGT · DISASTER HQ", bright = 1.8 })
 		end
@@ -1142,7 +1142,7 @@ function D.build(progress)
 	D.koban(d, { xr = xs[3], zr = zs[4] }, rnd)
 	D.bridgehead(d, rnd)
 	task.wait()
-	local pharm = resign(placed, Vector3.new(95, G, -165), "下川薬局", { bg = rgb(28, 120, 70), fg = rgb(255, 255, 255), sub = "SHIMOKAWA PHARMACY" })
+	local pharm = resign(placed, Vector3.new(95, G, -165), "夜見川薬局", { bg = rgb(28, 120, 70), fg = rgb(255, 255, 255), sub = "YOMIKAWA PHARMACY" })
 	if pharm then pharm:SetAttribute("Lore", "Pharmacy") end
 	local hana = resign(placed, Vector3.new(-105, G, -66), "はなや雑貨店", { bg = rgb(236, 210, 220), fg = rgb(110, 30, 60), sub = "HANAYA GENERAL STORE" })
 	if hana then hana:SetAttribute("Lore", "HanaShop") end

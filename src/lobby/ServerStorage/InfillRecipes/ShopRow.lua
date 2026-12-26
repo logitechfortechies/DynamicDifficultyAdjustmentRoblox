@@ -1,6 +1,6 @@
 --!nocheck
 -- Shotengai row (lot 6): four shop-houses facing east onto the lane along the compound fence.
--- North to south: Kissa Maron (cafe), Ramen Ryu (walk-in), Drug Shimokawa (shuttered), Shimokawa Fudosan.
+-- North to south: Kissa Maron (cafe), Ramen Ryu (walk-in), Drug Yomikawa (shuttered), Yomikawa Fudosan.
 return function(K)
 	local C, M = K.C, K.M
 	local rgb = Color3.fromRGB
@@ -74,12 +74,12 @@ return function(K)
 			for k = 1, 4 do b:vcyl(0.9, 1.6, Vector3.new(mx + b.rng:NextNumber(-8, 8), F + 3.8, 4 + b.rng:NextNumber(-0.6, 0.6)), C.white, M.SmoothPlastic, { name = "Bowl", group = "Interior", collide = false, shadow = false }) end
 			b:light(Vector3.new(mx, L2 - 2, 2), { brightness = 0.6, range = 18, color = rgb(255, 200, 140) })
 		elseif s.name == "Drug" then
-			b:sign(22, 2.6, fcf * CFrame.new(12.5, L2 - 1.6, 0.35), { { text = "ドラッグ しもかわ   DRUG SHIMOKAWA", color = C.white } }, { bg = rgb(20, 100, 190), depth = 0.4, name = "ShopSign" })
+			b:sign(22, 2.6, fcf * CFrame.new(12.5, L2 - 1.6, 0.35), { { text = "ドラッグ よみかわ   DRUG YOMIKAWA", color = C.white } }, { bg = rgb(20, 100, 190), depth = 0.4, name = "ShopSign" })
 			b:sign(18, 3, fcf * CFrame.new(12.5, 6, 0.05), { { text = "略奪禁止 — 薬は空", h = 1.2, color = rgb(190, 20, 20) }, { text = "NO LOOTING · NO MEDS INSIDE", h = 0.8, color = rgb(20, 20, 20) } },
 				{ bg = C.shutter, mat = M.Metal, depth = 0.05, collide = false, font = Enum.Font.PermanentMarker, name = "ShutterGraffiti" })
 			b:bladeSign("front", R, 2.2, L2 + 1, ROOF - 1, 3.4, { { text = "ドラッグ", vertical = true, color = C.white } }, { bg = rgb(20, 100, 190), glow = true, panel = rgb(20, 100, 190), brightness = 0.8, name = "BladeSign" })
 		else
-			b:sign(20, 2.4, fcf * CFrame.new(12.5, L2 - 1.6, 0.35), { { text = "下川不動産   SHIMOKAWA REAL ESTATE", color = C.navy } }, { bg = C.white, depth = 0.4, name = "ShopSign" })
+			b:sign(20, 2.4, fcf * CFrame.new(12.5, L2 - 1.6, 0.35), { { text = "夜見川不動産   YOMIKAWA REAL ESTATE", color = C.navy } }, { bg = C.white, depth = 0.4, name = "ShopSign" })
 			for r = 0, 1 do for c = 0, 3 do
 				b:sign(2.6, 3.2, fcf * CFrame.new(3.4 + c * 3.1, 3.4 + r * 3.6, -0.45), { { text = ({ "1K", "2LDK", "3DK", "1R" })[c + 1], h = 1, color = rgb(190, 20, 20) }, { text = "¥" .. tostring(48 + c * 9 + r * 4) .. ",000", h = 0.8 } },
 					{ bg = C.white, depth = 0.04, collide = false, name = "Listing" })

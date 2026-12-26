@@ -1,11 +1,11 @@
 --!nocheck
 -- HighwayHeliEvac (ServerScriptService/HighwayHeliEvac)
 -- Real Animated Kestrel 2 Helicopter Extraction + On-Demand RAIJIN 1-1 Gunship Air Support
--- for TOKYO DEATH HIGHWAY (360 km)!
+-- for TOKOYO DEATH HIGHWAY (360 km)!
 --   * Kestrel 2 (TLN_Kestrel): red signal flare -> 60s inbound orbit with LIVE door-gunner
 --     fire killing approaching anomalies -> smooth touchdown on Waystation Helipad OR Roadside Flare LZ ->
 --     doors slide open -> 9s boarding window -> cinematic climb-out -> Travel.toLobby(p, "extract")!
---   * RAIJIN 1-1 Gunship Support: callable anytime via [V] / HUD button / JGSDF Officer NPC
+--   * RAIJIN 1-1 Gunship Support: callable anytime via [V] / HUD button / SDF Officer NPC
 --     (Free for Gunship pass, or ¥1,200 with 75s cooldown for any survivor!).
 
 local Players           = game:GetService("Players")
@@ -83,6 +83,7 @@ workspace:SetAttribute("Highway_HeliState", "Idle")
 local gunshipCdUntil = 0
 
 local function requestGunshipStrike(player, customFocus)
+	if workspace:GetAttribute("Loop_N") == 1 then hint(player, "Nobody answers.", "locked") return false end
 	local nowT = workspace:GetServerTimeNow()
 	if workspace:GetAttribute("GunshipBusy") == true then
 		hint(player, "The gunship is already here.", "locked")
@@ -151,6 +152,8 @@ local activeEvac = nil -- { padPos, km, t0, landAt, departAt, doneAt, boarded = 
 local SHOT_SOUND = "rbxassetid://131072992"
 
 local function startKestrelExtraction(caller, padPos, kmReached, freeAtPad)
+	if workspace:GetAttribute("Loop_N") == 1 then hint(caller, "Nobody answers.", "locked") return false end -- the first loop is lived through (Alex, Dec 24)
+	if workspace:GetAttribute("Loop_Busy") or workspace:GetAttribute("Loop_Won") then return false end -- the road is being laid again
 	if activeEvac then
 		hint(caller, "The helicopter is already on its way.", "info")
 		return false
@@ -239,6 +242,18 @@ local function startKestrelExtraction(caller, padPos, kmReached, freeAtPad)
 end
 
 _G.TLN_HighwayStartHeliEvac = startKestrelExtraction
+-- a new loop starts: whoever is not on board yet stays, and the helicopter is gone with the road (HighwayLoopServer)
+local boardPromptPart = nil
+_G.TLN_HighwayCancelEvac = function()
+	local ev = activeEvac
+	if not ev then return end
+	activeEvac = nil
+	if boardPromptPart then boardPromptPart:Destroy() boardPromptPart = nil end
+	workspace:SetAttribute("Highway_Extracting", false)
+	workspace:SetAttribute("Highway_HeliState", "Idle")
+	for p in pairs(ev.boarded) do if p.Parent and not ev.departed then p:SetAttribute("Boarded", nil) end end
+	heliEv:FireAllClients("cancel", { id = ev.id })
+end
 local startHeliHook = hooks:FindFirstChild("StartHighwayHeliEvac") or Instance.new("BindableEvent")
 startHeliHook.Name = "StartHighwayHeliEvac"
 startHeliHook.Parent = hooks
@@ -248,7 +263,6 @@ end)
 
 -- Live Kestrel 2 Door Gunner AI + Landing Boarding Prompt + Final Extraction Teleport!
 local gunAccum = 0
-local boardPromptPart = nil
 
 RunService.Heartbeat:Connect(function(dt)
 	if not activeEvac then return end
@@ -354,6 +368,7 @@ RunService.Heartbeat:Connect(function(dt)
 					if kmReached > prevBest then p:SetAttribute("BestHighwayKm", kmReached) end
 					addYen(p, bonusYen)
 					p:SetAttribute("RaidKm", kmReached) -- for the results screen
+					if workspace:GetAttribute("Highway_HeliTo") == "Tokoyo" and _G.TLN_RoadEnding then _G.TLN_RoadEnding(p, "good") continue end -- this one went to the capital
 					-- the same way home as every other extraction: gear saved, loading screen, then the Sanctuary
 					local home = hooks:FindFirstChild("ReturnToLobby")
 					local okHome, going = pcall(function() return home and home:Invoke(p, "extract") end)
@@ -380,6 +395,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 		workspace:SetAttribute("Highway_Extracting", false)
 		workspace:SetAttribute("Highway_HeliState", "Idle")
+		workspace:SetAttribute("Highway_HeliTo", nil)
 		activeEvac = nil
 	end
 end)
@@ -406,3 +422,7 @@ supportRem.OnServerEvent:Connect(function(player, action)
 end)
 
 print("[HighwayHeliEvac] Active - Kestrel 2 Animated Helicopter Extraction + RAIJIN 1-1 Gunship Support ready!")
+
+-- (cam 1) Dec 24 2026
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings

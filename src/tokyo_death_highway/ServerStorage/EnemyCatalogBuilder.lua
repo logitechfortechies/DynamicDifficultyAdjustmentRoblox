@@ -58,7 +58,7 @@ M.VARIANTS = {
 		type = "Ganado",
 		skin = rgb(162, 166, 154),
 		face = 12467159,
-		shirt = 12364954943,     -- Shimokawa konbini store shirt
+		shirt = 12364954943,     -- Yomikawa konbini store shirt
 		pants = 18988436342,     -- Ripped dark slacks
 		hair = "82513768344536", -- Messy straggly black hair
 		eyeColor = rgb(238, 225, 130),
@@ -234,7 +234,7 @@ M.VARIANTS.Bride = { type = "Hanayome", skin = rgb(204, 206, 208), face = 124671
 	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_HeadIchor", limb = "Head", noEyes = true },
 		{ piece = "KH_ClawArm", limb = "Right Arm", scale = 0.9 }, { piece = "KH_ClawArm", limb = "Left Arm", scale = 0.9, offset = LEFT } } }
 
--- Dec 22 2026: the Tokyo Death Highway roster (gear: Tools\npc\npc_highway_kit.py)
+-- Dec 22 2026: the Tokoyo Death Highway roster (gear: Tools\npc\npc_highway_kit.py)
 M.VARIANTS.Trucker = { type = "Trucker", skin = rgb(152, 146, 130), face = 12467159, scale = 1.06,
 	shirt = 88396534929400, pants = 108666310906368, hat = "80106846174119", hair = "82513768344536",
 	kegare = { { piece = "KH_DeadEyes", limb = "Head" }, { piece = "KH_JawRot", limb = "Head" },

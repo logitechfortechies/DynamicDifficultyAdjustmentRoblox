@@ -4,7 +4,7 @@ if workspace:GetAttribute("MatchMode") == "Endless" or workspace:GetAttribute("P
 -- Chapters:
 --   CHAPTER 01 — LAST LIGHT               (8 steps · Boss: Kurogane no Oni · ¥12,000 + ¥8,000 first clear)
 --   CHAPTER 02 — STORM OVER SAKURA PARK   (6 steps · Boss: Yomi no Daitengu · ¥18,000 + ¥12,000 first clear)
---   CHAPTER 03 — ECLIPSE OF SHIMOKAWA     (6 steps · Dual Boss Gauntlet · ¥30,000 + ¥20,000 first clear)
+--   CHAPTER 03 — ECLIPSE OF YOMIKAWA     (6 steps · Dual Boss Gauntlet · ¥30,000 + ¥20,000 first clear)
 --
 -- Every chapter opens with a Kestrel 2 Helicopter Insertion cinematic (HeliDeployClient),
 -- dual-narrator story radio exchanges (Signal 121.5 vs Oracle Kagura + Kestrel 2),
@@ -37,7 +37,7 @@ if workspace:GetAttribute(PlaceConfig.MODE_ATTRIBUTE) ~= "Campaign" then
 	return
 end
 
--- Landmarks (verified walkable coordinates across Shimokawa Ward)
+-- Landmarks (verified walkable coordinates across Yomikawa Ward)
 local districts = workspace:WaitForChild("WardDistricts", 30)
 local hosh = districts and districts:FindFirstChild("Hoshizora")
 local fieldPost = hosh and hosh:FindFirstChild("FieldPost")
@@ -407,7 +407,7 @@ ch1Steps[8] = function(myRun)
 		"Kestrel 2 is circling north-east. Reach the rooftop EVAC LZ and pop the extraction flare.",
 		{
 			{ source = "air", callsign = "KESTREL 2", banner = "KESTREL 2 · EVAC FLIGHT", jp = "航空支援", mood = "air",
-				text = "Kestrel Two inbound to Shimokawa General helipad! Light the EVAC flare when your squad is clear!" },
+				text = "Kestrel Two inbound to Yomikawa General helipad! Light the EVAC flare when your squad is clear!" },
 			{ narr = "oracle", banner = "88.8 · ORACLE KAGURA", mood = "blessing", delay = 4.5,
 				text = "The cursed Shogun rests once more. Make haste to the rooftop — the Sanctuary awaits." },
 		})
@@ -415,12 +415,12 @@ end
 
 ch1Steps[7] = function(myRun)
 	setStep(7)
-	publish("SHIMOKAWA CASTLE", "Kegare surges from the Cursed Well. Vanquish KUROGANE NO ONI.", CASTLE, 0)
+	publish("YOMIKAWA CASTLE", "Kegare surges from the Cursed Well. Vanquish KUROGANE NO ONI.", CASTLE, 0)
 	while step == 7 and run == myRun and not near(CASTLE, 82) do task.wait(0.4) end
 	if step ~= 7 or run ~= myRun then return end
 	narratorExchange({
 		{ narr = "overseer", banner = "121.5 · MAIN EVENT", mood = "alert", showDrone = true,
-			text = "Ladies and gentlemen, the star of Shimokawa-jo! Meet Kurogane no Oni — try pressing F before he cleaves you!" },
+			text = "Ladies and gentlemen, the star of Yomikawa-jo! Meet Kurogane no Oni — try pressing F before he cleaves you!" },
 		{ narr = "oracle", banner = "88.8 · ORACLE KAGURA", mood = "oracle", delay = 4.6,
 			text = "Hold firm! Parry his heavy odachi swing to stagger him, and stay outside the crimson slam ring!" },
 	})
@@ -431,7 +431,7 @@ end
 
 ch1Steps[6] = function(myRun)
 	setStep(6)
-	publish("CROSS THE OLD BRIDGE", "Cross the west span into Old Town. Shimokawa Castle waits on the far bank.", BRIDGE, 0)
+	publish("CROSS THE OLD BRIDGE", "Cross the west span into Old Town. Yomikawa Castle waits on the far bank.", BRIDGE, 0)
 	while step == 6 and run == myRun and not near(BRIDGE, 48) do task.wait(0.4) end
 	if step ~= 6 or run ~= myRun then return end
 	narratorSpeak({ narr = "overseer", banner = "121.5 · BRIDGE AMBUSH", mood = "amused",
@@ -444,7 +444,7 @@ end
 
 ch1Steps[5] = function(myRun)
 	setStep(5)
-	publish("OPEN THE QUARANTINE WING", "Use Dr. Mori's key at Shimokawa General Hospital checkpoint.", CHECKPOINT, 0)
+	publish("OPEN THE QUARANTINE WING", "Use Dr. Mori's key at Yomikawa General Hospital checkpoint.", CHECKPOINT, 0)
 	local m = marker("QuarantineDoor", groundAt(CHECKPOINT + Vector3.new(6, 0, 0)), Color3.fromRGB(230, 60, 50), Vector3.new(2, 0.5, 2))
 	local pr = makePrompt(m, "Unlock", "Quarantine Wing (Dr. Mori's Key)", 2.5, 11)
 	pr.Triggered:Once(function(p)
@@ -454,7 +454,7 @@ ch1Steps[5] = function(myRun)
 		horde(CHECKPOINT, 2)
 		narratorExchange({
 			{ narr = "oracle", banner = "88.8 · DR. MORI'S NOTES", mood = "oracle",
-				text = "Dr. Mori's journal confirms it — Patient Zero drank from the Shimokawa Castle well. The source flows downriver!" },
+				text = "Dr. Mori's journal confirms it — Patient Zero drank from the Yomikawa Castle well. The source flows downriver!" },
 			{ narr = "overseer", banner = "121.5 · SPOILER ALERT", mood = "smug", delay = 4.8,
 				text = "Heading to the castle? Splendid! I'll tell the old Shogun to polish his sword." },
 		})
@@ -474,7 +474,7 @@ ch1Steps[4] = function(myRun)
 		m:Destroy()
 		workspace:SetAttribute("Campaign_KeyHolder", p.DisplayName)
 		narratorSpeak({ narr = "oracle", banner = "88.8 · KEY RECOVERED", mood = "blessing",
-			text = ("%s recovered Dr. Mori's quarantine key! Head north to Shimokawa General Hospital."):format(p.DisplayName) })
+			text = ("%s recovered Dr. Mori's quarantine key! Head north to Yomikawa General Hospital."):format(p.DisplayName) })
 		ch1Steps[5](myRun)
 	end)
 end
@@ -525,9 +525,9 @@ end
 ch1Steps[1] = function(myRun)
 	setStep(1)
 	local pos = opsMap and opsMap.Position or Vector3.new(305, 7, -2)
-	publish("REACH THE FIELD POST", "Inspect the JGSDF SITREP map at the Hoshizora Crossing Field Post.", pos, 0)
+	publish("REACH THE FIELD POST", "Inspect the SDF SITREP map at the Hoshizora Crossing Field Post.", pos, 0)
 	local host = opsMap or marker("OpsMap", groundAt(pos), Color3.fromRGB(255, 196, 70))
-	local pr = makePrompt(host, "Read", "JGSDF SITREP", 1.2, 11)
+	local pr = makePrompt(host, "Read", "SDF SITREP", 1.2, 11)
 	pr.Triggered:Once(function()
 		if step ~= 1 or run ~= myRun then return end
 		pr:Destroy()
@@ -551,7 +551,7 @@ ch2Steps[6] = function(myRun)
 			{ narr = "oracle", banner = "88.8 · STORM PURIFIED", mood = "blessing",
 				text = "Yomi no Daitengu has fallen and the thunder yields! Kestrel Two has clear airspace to the EVAC LZ!" },
 			{ source = "air", callsign = "KESTREL 2", banner = "KESTREL 2 · EVAC FLIGHT", jp = "航空支援", mood = "air", delay = 4.4,
-				text = "Radar's clean over Shimokawa General! Light the flare at the rooftop LZ — we're coming down hot!" },
+				text = "Radar's clean over Yomikawa General! Light the flare at the rooftop LZ — we're coming down hot!" },
 		})
 end
 
@@ -655,7 +655,7 @@ ch2Steps[1] = function(myRun)
 end
 
 ---------------------------------------------------------------------------
--- CHAPTER 03 — ECLIPSE OF SHIMOKAWA (6 Steps · Dual Boss Gauntlet!)
+-- CHAPTER 03 — ECLIPSE OF YOMIKAWA (6 Steps · Dual Boss Gauntlet!)
 ---------------------------------------------------------------------------
 local ch3Steps = {}
 
@@ -677,7 +677,7 @@ ch3Steps[5] = function(myRun)
 	publish("ECLIPSE GAUNTLET (1/2)", "Signal 121.5 unleashes YOMI NO DAITENGU in the Castle Courtyard!", CASTLE, 0)
 	narratorExchange({
 		{ narr = "overseer", banner = "121.5 · SEASON FINALE", mood = "alert", showDrone = true,
-			text = "Welcome to the finale, Shimokawa! No commercial breaks — let's see you survive BOTH of my champions!" },
+			text = "Welcome to the finale, Yomikawa! No commercial breaks — let's see you survive BOTH of my champions!" },
 		{ narr = "oracle", banner = "88.8 · ORACLE KAGURA", mood = "oracle", delay = 4.6,
 			text = "The Storm Lord strikes first! Focus your spells, parry his dives, and save your herbs for what rises next!" },
 	})
@@ -688,9 +688,9 @@ ch3Steps[5] = function(myRun)
 	publish("ECLIPSE GAUNTLET (2/2)", "The Cursed Well erupts — KUROGANE NO ONI rises for the final duel!", CASTLE, 0)
 	narratorExchange({
 		{ narr = "overseer", banner = "121.5 · ENCORE!!", mood = "alert", showDrone = true,
-			text = "Not so fast! Rise from the well, Kurogane! Show these survivors why Shimokawa belongs to me!" },
+			text = "Not so fast! Rise from the well, Kurogane! Show these survivors why Yomikawa belongs to me!" },
 		{ narr = "oracle", banner = "88.8 · FINAL STAND", mood = "blessing", delay = 4.4,
-			text = "One final titan stands between Shimokawa and dawn! Strike true — the entire Sanctuary stands with you!" },
+			text = "One final titan stands between Yomikawa and dawn! Strike true — the entire Sanctuary stands with you!" },
 	})
 	task.wait(2.5)
 	if step ~= 5 or run ~= myRun then return end
@@ -701,7 +701,7 @@ end
 
 ch3Steps[4] = function(myRun)
 	setStep(4)
-	publish("MARCH TO SHIMOKAWA CASTLE", "Cross the Old Bridge into Old Town and enter the Castle Courtyard.", CASTLE, 0)
+	publish("MARCH TO YOMIKAWA CASTLE", "Cross the Old Bridge into Old Town and enter the Castle Courtyard.", CASTLE, 0)
 	local bridged = false
 	while step == 4 and run == myRun do
 		task.wait(0.4)
@@ -743,7 +743,7 @@ ch3Steps[3] = function(myRun)
 		if m.Parent then m:Destroy() end
 		workspace:SetAttribute("WardScreenMode", nil)
 		narratorSpeak({ narr = "oracle", banner = "88.8 · LOCK BROKEN", mood = "blessing",
-			text = "The Eclipse Lock shatters! Signal one-two-one is retreating toward Shimokawa Castle — pursue him across the Old Bridge!" })
+			text = "The Eclipse Lock shatters! Signal one-two-one is retreating toward Yomikawa Castle — pursue him across the Old Bridge!" })
 		task.wait(3.2)
 		if step == 3 and run == myRun then ch3Steps[4](myRun) end
 	end)
@@ -876,7 +876,7 @@ local function startChapter(overrideChapter)
 				{ source = "air", callsign = "KESTREL 2", banner = "KESTREL 2 · INSERTION FLIGHT", jp = "航空支援", mood = "air",
 					text = "Kestrel Two on final into Hoshizora LZ! Doors sliding open — fast-ropes away in five!" },
 				{ narr = "oracle", banner = "88.8 MHz · ORACLE KAGURA", mood = "oracle", delay = 4.6,
-					text = "Welcome to Shimokawa, squad. Reach the JGSDF Field Post first — the Sanctuary guides your path." },
+					text = "Welcome to Yomikawa, squad. Reach the SDF Field Post first — the Sanctuary guides your path." },
 				{ narr = "overseer", banner = "121.5 MHz · THE BROADCASTER", mood = "smug", delay = 5.2,
 					text = "Ooh, arriving by helicopter! Fancy! Don't mind the welcoming committee on the boulevard." },
 			})
@@ -896,7 +896,7 @@ local function startChapter(overrideChapter)
 				{ narr = "overseer", banner = "121.5 MHz · ECLIPSE PROTOCOL", mood = "alert", delay = 4.5,
 					text = "Welcome to my Blood Moon finale, survivors! Let's see if you even make it past Relay Alpha!" },
 				{ narr = "oracle", banner = "88.8 MHz · ORACLE KAGURA", mood = "blessing", delay = 5.0,
-					text = "Do not falter! Shatter his three Hijack Relays and break Signal one-two-one's hold over Shimokawa forever!" },
+					text = "Do not falter! Shatter his three Hijack Relays and break Signal one-two-one's hold over Yomikawa forever!" },
 			})
 		end
 	end)
@@ -976,4 +976,4 @@ task.spawn(function()
 	end
 end)
 
-print("[CampaignService] Active — 3-Chapter Overhaul (Last Light / Storm Over Sakura Park / Eclipse of Shimokawa)")
+print("[CampaignService] Active — 3-Chapter Overhaul (Last Light / Storm Over Sakura Park / Eclipse of Yomikawa)")

@@ -180,7 +180,7 @@ function B.offeringBox(root, host)
 	t.BackgroundTransparency = 1
 	t.Size = UDim2.fromScale(1, 1)
 	t.Text = "奉納"
-	t.Font = Enum.Font.GothamBold
+	t.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	t.TextScaled = true
 	t.TextColor3 = Color3.fromRGB(226, 196, 140)
 	t.Parent = sg
@@ -225,10 +225,10 @@ local function sign(parent, pos, kanji, title, sub)
 		t.Parent = plate
 		return t
 	end
-	local k = lbl(kanji, UDim2.fromScale(0.03, 0.12), UDim2.fromScale(0.2, 0.76), Enum.Font.GothamBold, Color3.fromRGB(214, 160, 82))
+	local k = lbl(kanji, UDim2.fromScale(0.03, 0.12), UDim2.fromScale(0.2, 0.76), Enum.Font.RobotoCondensed, Color3.fromRGB(214, 160, 82))
 	k.TextXAlignment = Enum.TextXAlignment.Center
 	lbl(title, UDim2.fromScale(0.3, 0.1), UDim2.fromScale(0.66, 0.48), Enum.Font.Oswald, Color3.fromRGB(236, 230, 216))
-	lbl(sub, UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0.66, 0.28), Enum.Font.Gotham, Color3.fromRGB(170, 162, 148))
+	lbl(sub, UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0.66, 0.28), Enum.Font.RobotoCondensed, Color3.fromRGB(170, 162, 148))
 	return a
 end
 

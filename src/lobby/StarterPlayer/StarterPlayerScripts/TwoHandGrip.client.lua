@@ -8,7 +8,7 @@
 --   pistols Makarov / USP / Judge / Magnum: the left hand cups the shooting hand
 --          (let go while sprinting so both arms can pump)
 -- The knife and fists stay one-handed. It runs for every character on every
--- client (players and the JGSDF allies in Workspace.Allies), so everyone sees it
+-- client (players and the SDF allies in Workspace.Allies), so everyone sees it
 -- without any extra network traffic. Left-hand clips (reload, heal, kick,
 -- punches, pushes, grabs, vaults...) are left alone: they are recognised by clip
 -- id (LocalAnimations / AnimIds) and, for your own character, by WeaponController's
@@ -20,7 +20,7 @@ local RunService = game:GetService("RunService")
 
 local TWO_HANDED = { M4 = true, Shotgun = true, SMG = true, HuntingRifle = true, FireAxe = true, Crowbar = true }
 local ONE_HANDED = { CombatKnife = true }
-local PISTOLS = { Marakov = true, Handgun = true, USP = true, Magnum = true, Magnum44 = true, Judge = true }
+local PISTOLS = { Marakov = true, Handgun = true, USP = true, Magnum = true, Magnum44 = true } -- the sawn-off is held by its forend (real weapons)
 -- pistol support point in Handle space (+Y up, -Z toward the muzzle): beside and
 -- just under the shooting hand, so the left hand wraps it
 local PISTOL_SUPPORT = CFrame.new(-0.34, -0.16, 0.06)
@@ -29,6 +29,7 @@ local SPRINT_SPEED = 17.5
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalAnimations = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("LocalAnimations"))
 local localPlayer = Players.LocalPlayer
+local okReg, ItemRegistry = pcall(require, ReplicatedStorage.HorrorGame.Modules:WaitForChild("ItemRegistry")) -- (arms patch)
 -- clips that use the left hand for something else, by id (their Animation
 -- objects are all called "Animation", so names alone can't tell them apart)
 local BUSY_CLIPS = {
@@ -56,6 +57,10 @@ local function getBusyIds()
 			if idR6 then busyIds[idR6] = true end
 			if idR15 then busyIds[idR15] = true end
 		end
+	end
+	for _, n in ipairs({ "Sling Rifle", "Unsling Rifle", "Holster Hip", "Draw Hip" }) do -- R15 only (HolsterKit)
+		local id = LocalAnimations.UploadedR15 and LocalAnimations.UploadedR15["Weapon/" .. n]
+		if id then busyIds[id] = true end
 	end
 	return busyIds
 end
@@ -99,7 +104,9 @@ local function infoFor(model)
 	end
 	if not vis then weaponInfo[model] = false return nil end
 	local melee = model.Name == "MeleeWeapon"
-	if not ((key and TWO_HANDED[key]) or (not melee and reach > 2.6)) then weaponInfo[model] = false return nil end
+	local reg = okReg and key and ItemRegistry.get(key) or nil -- twoHanded / supportZ in ItemRegistryData
+	if type(reg) ~= "table" then reg = nil end
+	if not ((key and TWO_HANDED[key]) or (reg and reg.twoHanded) or (not melee and reach > 2.6)) then weaponInfo[model] = false return nil end
 	local support
 	if not melee then
 		for _, n in ipairs(SUPPORT_PARTS) do
@@ -112,6 +119,7 @@ local function infoFor(model)
 		-- no support part: 40% down a gun; a hand's width up an axe / bar haft
 		offset = melee and CFrame.new(0, 0, -math.clamp(reach * 0.3, 0.7, 1.1)) or CFrame.new(0, 0.05, -reach * 0.4),
 	}
+	if reg and tonumber(reg.supportZ) then info.offset = CFrame.new(0, 0, reg.supportZ) end -- a sword: the left hand sits behind the right
 	weaponInfo[model] = info
 	return info
 end
@@ -120,18 +128,20 @@ local function heldWeapon(char)
 	local swing = char:FindFirstChild("MeleeWeapon")
 	if swing and swing:IsA("Model") then return swing end
 	for _, c in ipairs(char:GetChildren()) do
-		if c:IsA("Model") and c.Name:sub(1, 4) == "TLN_" then return c end
+		if c:IsA("Model") and c.Name:sub(1, 4) == "TLN_" and c:GetAttribute("Stowed") ~= true then return c end
 	end
 	-- allies carry theirs as "Gun" on the same WeaponGrip motor
 	local arm = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
 	local grip = arm and arm:FindFirstChild("WeaponGrip")
-	local h = grip and grip.Part1
+	local h = grip and grip.Part0 == arm and grip.Part1 or nil -- (on the back it hangs on the same joint)
 	local m = h and h:FindFirstAncestorWhichIsA("Model")
-	if m and m ~= char and m.Parent == char then return m end
+	if m and m ~= char and m.Parent == char and m:GetAttribute("Stowed") ~= true then return m end
 	return nil
 end
 
 local function busyLeftHand(animator, char)
+	local work = _G.BODY_WORK and _G.BODY_WORK[char] -- the left hand is doing a job (HandWork)
+	if work and work.l then return true end
 	if char == localPlayer.Character and (_G.IS_RELOADING or _G.IS_MELEE or _G.IS_KICKING or _G.IS_GRABBED) then
 		return true
 	end
@@ -308,6 +318,14 @@ end
 
 local rigs = {}
 local alliesFolder = nil
+-- (Dec 24 2026) soldiers who are not with you yet hold their guns with both hands too (ServerStorage.NpcGun tags them)
+local soldiers = {}
+do
+	local CS = game:GetService("CollectionService")
+	for _, m in ipairs(CS:GetTagged("NpcGun")) do soldiers[m] = true end
+	CS:GetInstanceAddedSignal("NpcGun"):Connect(function(m) soldiers[m] = true end)
+	CS:GetInstanceRemovedSignal("NpcGun"):Connect(function(m) soldiers[m] = nil end)
+end
 local enemiesFolder = nil
 -- (Nov 28 2026) the support hand is a close-up detail: rigs further than this from the camera
 -- keep their animation's own hand and cost nothing per frame
@@ -329,6 +347,9 @@ RunService.PreSimulation:Connect(function()
 		for _, e in ipairs(enemiesFolder:GetChildren()) do
 			if e:IsA("Model") and e:GetAttribute("SimFaction") == "Human" then table.insert(rigs, e) end
 		end
+	end
+	for m in pairs(soldiers) do
+		if m.Parent and m.Parent ~= alliesFolder then table.insert(rigs, m) end
 	end
 	for _, char in ipairs(rigs) do
 		local pivot = char.PrimaryPart
@@ -389,3 +410,7 @@ RunService.PreSimulation:Connect(function()
 		end
 	end
 end)
+
+-- (npc 1) Dec 24 2026
+
+-- (holster 1) Dec 25 2026

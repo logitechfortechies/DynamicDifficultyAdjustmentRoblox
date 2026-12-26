@@ -14,7 +14,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
+local GOTHAM = "rbxasset://fonts/families/RobotoCondensed.json"
 local BONE = Color3.fromRGB(232, 224, 210)
 local SOFT = Color3.fromRGB(190, 186, 178)
 local RED  = Color3.fromRGB(226, 64, 52)

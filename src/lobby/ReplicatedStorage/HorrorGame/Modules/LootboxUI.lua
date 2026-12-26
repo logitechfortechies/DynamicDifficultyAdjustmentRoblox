@@ -194,7 +194,7 @@ function M.mount(parentFrame, callbacks)
 	local function makeBtn(parent, label, pos, sz, bg, textCol, z)
 		local b = new("TextButton", {
 			Text = label, AutoButtonColor = false, FontFace = OSW(Enum.FontWeight.Bold), TextSize = 18,
-			TextColor3 = textCol or C.BONE, BackgroundColor3 = bg or Color3.fromRGB(44, 46, 52),
+			TextColor3 = textCol or C.BONE, BackgroundColor3 = bg or Color3.fromRGB(47, 47, 48),
 			BackgroundTransparency = 0.08, BorderSizePixel = 0, Position = pos, Size = sz, ZIndex = z or 6, Parent = parent,
 		})
 		local st = MenuKit.stroke(b, C.LINE, 0.55)
@@ -282,7 +282,7 @@ function M.mount(parentFrame, callbacks)
 	-- =====================================================================
 	-- TOP BAR: CASE SELECTOR + ODDS + HOT PITY + UNSEAL / x3 MULTI (Y = 0..144)
 	-- =====================================================================
-	local topRow = frame(parentFrame, { Position = UDim2.fromOffset(40, 0), Size = UDim2.fromOffset(1840, 144), BackgroundColor3 = C.INK, BackgroundTransparency = 0.16, ZIndex = 2 })
+	local topRow = frame(parentFrame, { Position = UDim2.fromOffset(1132, 0), Size = UDim2.fromOffset(748, 300), BackgroundColor3 = C.INK, BackgroundTransparency = 0.16, ZIndex = 2 })
 	MenuKit.stroke(topRow, C.LINE, 0.7)
 	frame(topRow, { Size = UDim2.fromOffset(48, 3), BackgroundColor3 = GOLD, ZIndex = 3 })
 
@@ -291,27 +291,25 @@ function M.mount(parentFrame, callbacks)
 	local cardGap = 10
 	local cardW = math.floor((868 - (cardCount - 1) * cardGap) / cardCount)
 	for i, cDef in ipairs(LootboxCatalog.CASES) do
-		local cx = 16 + (i - 1) * (cardW + cardGap)
 		local b = new("TextButton", {
-			Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(cx, 16), Size = UDim2.fromOffset(cardW, 112),
-			BackgroundColor3 = Color3.fromRGB(18, 20, 26), BackgroundTransparency = 0.08, BorderSizePixel = 0, ZIndex = 3, Parent = topRow,
+			Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(40, (i - 1) * 104), Size = UDim2.fromOffset(420, 92),
+			BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 3, Parent = parentFrame,
 		})
-		local st = MenuKit.stroke(b, cDef.accent, 0.55)
-		frame(b, { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = cDef.accent, ZIndex = 4 })
-		text(b, cDef.jp .. "  \u{00B7}  " .. cDef.tag, { font = GOT(Enum.FontWeight.Bold), size = 9, color = cDef.accent, sz = UDim2.fromOffset(cardW - 20, 14), pos = UDim2.fromOffset(12, 9), z = 4 })
-		text(b, cDef.name, { font = OSW(Enum.FontWeight.Bold), size = 19, color = C.BONE, sz = UDim2.fromOffset(cardW - 104, 26), pos = UDim2.fromOffset(12, 26), z = 4 })
-		text(b, SYM .. fmtYen(cDef.price), { font = OSW(Enum.FontWeight.Bold), size = 20, color = GOLD, sz = UDim2.fromOffset(92, 26), pos = UDim2.fromOffset(cardW - 10, 25), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
-		text(b, cDef.desc, { size = 11, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(cardW - 22, 48), pos = UDim2.fromOffset(12, 56), z = 4 })
+		local st = MenuKit.stroke(b, C.BONE, 0.85)
+		frame(b, { Name = "Edge", Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = C.AMBER, Visible = false, ZIndex = 4 })
+		text(b, cDef.name, { font = OSW(Enum.FontWeight.Bold), size = 22, color = C.BONE, sz = UDim2.fromOffset(380, 28), pos = UDim2.fromOffset(20, 14), z = 4 })
+		text(b, cDef.line or cDef.tag, { size = 16, color = C.SOFT, sz = UDim2.fromOffset(280, 22), pos = UDim2.fromOffset(20, 48), z = 4 })
+		text(b, SYM .. fmtYen(cDef.price), { font = OSW(Enum.FontWeight.Bold), size = 22, color = GOLD, sz = UDim2.fromOffset(120, 26), pos = UDim2.fromOffset(402, 47), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
 		caseCards[cDef.id] = { btn = b, stroke = st, def = cDef }
 	end
 
 	-- Middle: Transparent Drop Odds + Dual Pity + Hot Pity Pulse Badge
-	local oddsPanel = frame(topRow, { Position = UDim2.fromOffset(896, 16), Size = UDim2.fromOffset(556, 112), BackgroundColor3 = Color3.fromRGB(12, 14, 18), BackgroundTransparency = 0.2, ZIndex = 3 })
+	local oddsPanel = frame(topRow, { Position = UDim2.fromOffset(896, 16), Size = UDim2.fromOffset(556, 112), BackgroundColor3 = Color3.fromRGB(14, 14, 15), BackgroundTransparency = 0.2, ZIndex = 3 })
 	MenuKit.stroke(oddsPanel, C.LINE, 0.72)
 	local oddsTitle = text(oddsPanel, "TRANSPARENT DROP ODDS  \u{00B7}  STACKABLE DUPES", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.DIM, sz = UDim2.fromOffset(340, 14), pos = UDim2.fromOffset(14, 6), z = 4 })
 	local hotPityBadge = frame(oddsPanel, { Position = UDim2.fromOffset(358, 4), Size = UDim2.fromOffset(96, 16), BackgroundColor3 = Color3.fromRGB(82, 42, 12), Visible = false, ZIndex = 5 })
 	MenuKit.stroke(hotPityBadge, GOLD, 0.15)
-	text(hotPityBadge, "\u{2605} HOT PITY!", { font = GOT(Enum.FontWeight.Bold), size = 9, color = GOLD, x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 6 })
+	text(hotPityBadge, "ALMOST THERE", { font = GOT(Enum.FontWeight.Bold), size = 9, color = GOLD, x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 6 })
 	local openedLabel = text(oddsPanel, "OPENED: 0", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.DIM, sz = UDim2.fromOffset(100, 14), pos = UDim2.fromOffset(542, 6), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 4 })
 	local oddsRow = frame(oddsPanel, { Position = UDim2.fromOffset(14, 22), Size = UDim2.fromOffset(528, 34), BackgroundTransparency = 1, ZIndex = 4 })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = oddsRow })
@@ -329,7 +327,7 @@ function M.mount(parentFrame, callbacks)
 	openBtn.TextSize = 22
 	openStroke.Color = GOLD
 
-	local multiBtn, multiStroke = makeBtn(topRow, "\u{00D7}3 MULTI", UDim2.fromOffset(1672, 18), UDim2.fromOffset(152, 68), Color3.fromRGB(44, 46, 50), GOLD, 5)
+	local multiBtn, multiStroke = makeBtn(topRow, "\u{00D7}3 MULTI", UDim2.fromOffset(1672, 18), UDim2.fromOffset(152, 68), Color3.fromRGB(46, 46, 47), GOLD, 5)
 	multiBtn.TextSize = 18
 	multiBtn.TextYAlignment = Enum.TextYAlignment.Top
 	new("UIPadding", { PaddingTop = UDim.new(0, 12), Parent = multiBtn })
@@ -340,31 +338,49 @@ function M.mount(parentFrame, callbacks)
 	skipBtn.TextSize = 14
 	skipBtn.Visible = false
 
-	local modeBtn, modeStroke = makeBtn(topRow, "3D CHEST UNBOXING: ON  (CLICK TO TOGGLE)", UDim2.fromOffset(1466, 94), UDim2.fromOffset(358, 32), Color3.fromRGB(24, 26, 34), C.SOFT, 5)
+	local modeBtn, modeStroke = makeBtn(topRow, "Chest animation: ON", UDim2.fromOffset(1466, 94), UDim2.fromOffset(358, 32), Color3.fromRGB(28, 28, 29), C.SOFT, 5)
 	modeBtn.TextSize = 12
 	modeStroke.Color = C.LINE
 	modeBtn.Activated:Connect(function()
 		fastUnboxOff = not fastUnboxOff
 		MenuKit.sound(MenuKit.SND.click, 0.22)
-		modeBtn.Text = fastUnboxOff and "3D CHEST UNBOXING: FAST REEL ONLY" or "3D CHEST UNBOXING: ON  (CLICK TO TOGGLE)"
+		modeBtn.Text = fastUnboxOff and "Chest animation: OFF" or "Chest animation: ON"
 		modeBtn.TextColor3 = fastUnboxOff and GOLD or C.SOFT
 	end)
+
+	-- (ui 2) the right-hand panel, laid out
+	oddsPanel.Position, oddsPanel.Size, oddsPanel.BackgroundTransparency = UDim2.fromOffset(16, 12), UDim2.fromOffset(716, 164), 1
+	oddsTitle.Position, oddsTitle.Size = UDim2.fromOffset(0, 2), UDim2.fromOffset(300, 20)
+	hotPityBadge.Position, hotPityBadge.Size = UDim2.fromOffset(440, 2), UDim2.fromOffset(130, 20)
+	openedLabel.Position, openedLabel.Size = UDim2.fromOffset(716, 2), UDim2.fromOffset(140, 20)
+	oddsRow.Position, oddsRow.Size = UDim2.fromOffset(0, 28), UDim2.fromOffset(716, 46)
+	pityLabel.Position, pityLabel.Size, pityLabel.TextColor3, pityLabel.TextSize = UDim2.fromOffset(0, 84), UDim2.fromOffset(716, 20), C.SOFT, 16
+	pityTrack.Position, pityTrack.Size, pityFill.BackgroundColor3 = UDim2.fromOffset(0, 108), UDim2.fromOffset(716, 4), C.AMBER
+	mythicPityLabel.Position, mythicPityLabel.Size, mythicPityLabel.TextColor3, mythicPityLabel.TextSize = UDim2.fromOffset(0, 122), UDim2.fromOffset(716, 20), C.SOFT, 16
+	mythicTrack.Position, mythicTrack.Size = UDim2.fromOffset(0, 146), UDim2.fromOffset(716, 4)
+	openBtn.Position, openBtn.Size = UDim2.fromOffset(16, 184), UDim2.fromOffset(352, 66)
+	multiBtn.Position, multiBtn.Size = UDim2.fromOffset(380, 184), UDim2.fromOffset(352, 66)
+	openStroke.Color, multiStroke.Color, multiBtn.TextColor3 = C.AMBER, C.LINE, C.BONE
+	openBtn.TextSize, multiBtn.TextSize, multiCostL.TextSize = 22, 22, 17
+	skipBtn.Position, skipBtn.Size = UDim2.fromOffset(16, 258), UDim2.fromOffset(716, 30)
+	modeBtn.Position, modeBtn.Size, modeBtn.TextSize, modeBtn.BackgroundTransparency = UDim2.fromOffset(16, 258), UDim2.fromOffset(716, 30), 15, 1
+	modeStroke.Transparency = 1
 
 	-- =====================================================================
 	-- CENTER STAGE: LIVE 3D RELIQUARY CHEST (LEFT) + CS2 SUSPENSE REEL (RIGHT)
 	-- =====================================================================
 	local chestStage = new("TextButton", {
 		Name = "Reliquary3DStage", Text = "", AutoButtonColor = false, BorderSizePixel = 0,
-		Position = UDim2.fromOffset(40, 158), Size = UDim2.fromOffset(324, 248),
-		BackgroundColor3 = Color3.fromRGB(11, 13, 19), BackgroundTransparency = 0.04, ClipsDescendants = true, ZIndex = 2, Parent = parentFrame,
+		Position = UDim2.fromOffset(476, 0), Size = UDim2.fromOffset(640, 300),
+		BackgroundColor3 = Color3.fromRGB(14, 14, 15), BackgroundTransparency = 0.04, ClipsDescendants = true, ZIndex = 2, Parent = parentFrame,
 	})
 	local chestStroke = MenuKit.stroke(chestStage, GOLD, 0.42, 1.5)
 	new("UIGradient", {
 		Parent = chestStage, Rotation = 90,
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 20, 30)),
-			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(10, 12, 18)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 7, 10)),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 24, 25)),
+			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(13, 13, 14)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 7, 8)),
 		}),
 	})
 	local chestGlowBg = frame(chestStage, {
@@ -386,16 +402,18 @@ function M.mount(parentFrame, callbacks)
 	chestCam.Parent = chestVP
 	chestVP.CurrentCamera = chestCam
 
-	local chestJpL = text(chestStage, "下川遺物箱", { font = GOT(Enum.FontWeight.Bold), size = 11, color = GOLD, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(12, 8), z = 5 })
-	local chestHintL = text(chestStage, "CLICK CHEST TO UNSEAL  \u{00B7}  DRAG TO SPIN", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(304, 16), pos = UDim2.fromOffset(10, 224), z = 5 })
+	local chestJpL = text(chestStage, "夜見川遺物箱", { font = GOT(Enum.FontWeight.Bold), size = 11, color = GOLD, sz = UDim2.fromOffset(300, 16), pos = UDim2.fromOffset(12, 8), z = 5 })
+	local chestHintL = text(chestStage, "Click to open. Drag to turn.", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(304, 16), pos = UDim2.fromOffset(10, 224), z = 5 })
 
+	chestHintL.Position, chestHintL.Size, chestHintL.TextSize = UDim2.new(0, 10, 1, -30), UDim2.new(1, -20, 0, 20), 16
+	chestJpL.Position = UDim2.fromOffset(18, 12)
 	local chest3D = { rig = nil, hover = false, dragging = false, yaw = 0, lidPeek = 0, lastDragX = 0, dragMoved = false }
 	local function loadShowcaseChest(caseId)
 		local cDef = LootboxCatalog.getCase(caseId)
 		if cDef then
 			chestStroke.Color = cDef.accent
 			chestGlowBg.BackgroundColor3 = cDef.accent
-			chestJpL.Text = cDef.jp .. "  \u{00B7}  3D RELIQUARY"
+			chestJpL.Text = cDef.jp
 			chestJpL.TextColor3 = cDef.accent
 		end
 		chest3D.rig = createChestRig(chestVP, caseId)
@@ -433,24 +451,24 @@ function M.mount(parentFrame, callbacks)
 	end)
 
 	-- Right: Upgraded CS2 Suspense Reel (X = 376..1880, width = 1504)
-	local REEL_W = 1504
-	local reelBasePos = UDim2.fromOffset(376, 158)
-	local reelFrame = frame(parentFrame, { Name = "CS2ReelBox", Position = reelBasePos, Size = UDim2.fromOffset(REEL_W, 248), BackgroundColor3 = Color3.fromRGB(10, 12, 16), BackgroundTransparency = 0.04, ClipsDescendants = true, ZIndex = 2 })
+	local REEL_W = 1840
+	local reelBasePos = UDim2.fromOffset(40, 314)
+	local reelFrame = frame(parentFrame, { Name = "CS2ReelBox", Position = reelBasePos, Size = UDim2.fromOffset(REEL_W, 226), BackgroundColor3 = Color3.fromRGB(12, 12, 13), BackgroundTransparency = 0.04, ClipsDescendants = true, ZIndex = 2 })
 	local reelStroke = MenuKit.stroke(reelFrame, GOLD, 0.5, 1.5)
 	frame(reelFrame, { Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = GOLD, BackgroundTransparency = 0.3, ZIndex = 6 })
 	frame(reelFrame, { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = GOLD, BackgroundTransparency = 0.3, ZIndex = 6 })
 
 	local tape = frame(reelFrame, { Name = "ReelTape", Position = UDim2.fromOffset(0, 28), Size = UDim2.fromOffset(14000, 194), BackgroundTransparency = 1, ZIndex = 3 })
 
-	local vigL = frame(reelFrame, { Size = UDim2.fromOffset(190, 248), BackgroundColor3 = Color3.fromRGB(6, 7, 10), ZIndex = 7 })
+	local vigL = frame(reelFrame, { Size = UDim2.fromOffset(190, 248), BackgroundColor3 = Color3.fromRGB(7, 7, 8), ZIndex = 7 })
 	new("UIGradient", { Parent = vigL, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 1) }) })
-	local vigR = frame(reelFrame, { Size = UDim2.fromOffset(190, 248), Position = UDim2.new(1, -190, 0, 0), BackgroundColor3 = Color3.fromRGB(6, 7, 10), ZIndex = 7 })
+	local vigR = frame(reelFrame, { Size = UDim2.fromOffset(190, 248), Position = UDim2.new(1, -190, 0, 0), BackgroundColor3 = Color3.fromRGB(7, 7, 8), ZIndex = 7 })
 	new("UIGradient", { Parent = vigR, Rotation = 180, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 1) }) })
 
 	local needle = frame(reelFrame, { Name = "CenterNeedle", Position = UDim2.new(0.5, -2, 0, 0), Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = GOLD, ZIndex = 9 })
 	local needleTop = frame(reelFrame, { Position = UDim2.new(0.5, -15, 0, 2), Size = UDim2.fromOffset(30, 12), BackgroundColor3 = GOLD, ZIndex = 10 })
 	local needleBot = frame(reelFrame, { Position = UDim2.new(0.5, -15, 1, -14), Size = UDim2.fromOffset(30, 12), BackgroundColor3 = GOLD, ZIndex = 10 })
-	local reelStatus = text(reelFrame, "SELECT A RELIQUARY AND CLICK UNSEAL (OR CLICK THE 3D CHEST)", {
+	local reelStatus = text(reelFrame, "", {
 		font = OSW(Enum.FontWeight.Medium), size = 14, color = C.DIM,
 		sz = UDim2.fromOffset(720, 20), pos = UDim2.fromOffset(20, 4), x = Enum.TextXAlignment.Left, z = 8,
 	})
@@ -463,13 +481,13 @@ function M.mount(parentFrame, callbacks)
 	-- =====================================================================
 	-- BOTTOM GRID: CASE CONTENTS (Y = 420..806)
 	-- =====================================================================
-	local gridPanel = frame(parentFrame, { Position = UDim2.fromOffset(40, 420), Size = UDim2.fromOffset(1840, 386), BackgroundColor3 = C.INK, BackgroundTransparency = 0.16, ZIndex = 2 })
+	local gridPanel = frame(parentFrame, { Position = UDim2.fromOffset(40, 554), Size = UDim2.fromOffset(1840, 252), BackgroundColor3 = C.INK, BackgroundTransparency = 0.16, ZIndex = 2 })
 	MenuKit.stroke(gridPanel, C.LINE, 0.7)
 	frame(gridPanel, { Size = UDim2.fromOffset(44, 2), BackgroundColor3 = C.AMBER, ZIndex = 3 })
-	text(gridPanel, track("RELIQUARY CONTENTS  \u{00B7}  CLICK ANY SKIN TO INSPECT IN LIVE 3D"), { font = OSW(Enum.FontWeight.Medium), size = 18, color = C.BONE, sz = UDim2.fromOffset(900, 24), pos = UDim2.fromOffset(20, 12), z = 3 })
+	text(gridPanel, track("WHAT IS INSIDE"), { font = OSW(Enum.FontWeight.Medium), size = 18, color = C.BONE, sz = UDim2.fromOffset(900, 24), pos = UDim2.fromOffset(20, 12), z = 3 })
 
 	local gridScroll = new("ScrollingFrame", {
-		Position = UDim2.fromOffset(16, 44), Size = UDim2.fromOffset(1808, 328), BackgroundTransparency = 1, BorderSizePixel = 0,
+		Position = UDim2.fromOffset(16, 44), Size = UDim2.fromOffset(1808, 198), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 5, ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 3, Parent = gridPanel,
 	})
 	new("UIGridLayout", {
@@ -483,10 +501,10 @@ function M.mount(parentFrame, callbacks)
 	-- =====================================================================
 	local unboxOverlay = frame(parentFrame, {
 		Name = "ChestUnboxOverlay", Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(5, 6, 10), BackgroundTransparency = 0.08, Visible = false, ZIndex = 20,
+		BackgroundColor3 = Color3.fromRGB(7, 7, 8), BackgroundTransparency = 0.08, Visible = false, ZIndex = 20,
 	})
-	frame(unboxOverlay, { Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Color3.fromRGB(6, 7, 10), BackgroundTransparency = 0.02, ZIndex = 21 })
-	frame(unboxOverlay, { Position = UDim2.new(0, 0, 1, -56), Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Color3.fromRGB(6, 7, 10), BackgroundTransparency = 0.02, ZIndex = 21 })
+	frame(unboxOverlay, { Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Color3.fromRGB(7, 7, 8), BackgroundTransparency = 0.02, ZIndex = 21 })
+	frame(unboxOverlay, { Position = UDim2.new(0, 0, 1, -56), Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Color3.fromRGB(7, 7, 8), BackgroundTransparency = 0.02, ZIndex = 21 })
 
 	local unboxStage = frame(unboxOverlay, {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(960, 410),
@@ -511,11 +529,11 @@ function M.mount(parentFrame, callbacks)
 	unboxCam.Parent = unboxVP
 	unboxVP.CurrentCamera = unboxCam
 
-	local unboxJpL = text(unboxOverlay, "下川遺物箱", { font = GOT(Enum.FontWeight.Bold), size = 15, color = GOLD, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(900, 22), pos = UDim2.fromOffset(510, 74), z = 23 })
-	local unboxTitleL = text(unboxOverlay, "UNSEALING RELIQUARY...", { font = OSW(Enum.FontWeight.Bold), size = 38, color = C.BONE, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(900, 44), pos = UDim2.fromOffset(510, 96), z = 23 })
-	local unboxSubL = text(unboxOverlay, "BREAKING SHRINE SEAL", { font = GOT(Enum.FontWeight.Bold), size = 14, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(900, 22), pos = UDim2.fromOffset(510, 690), z = 23 })
+	local unboxJpL = text(unboxOverlay, "夜見川遺物箱", { font = GOT(Enum.FontWeight.Bold), size = 15, color = GOLD, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(900, 22), pos = UDim2.fromOffset(510, 74), z = 23 })
+	local unboxTitleL = text(unboxOverlay, "OPENING", { font = OSW(Enum.FontWeight.Bold), size = 38, color = C.BONE, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(900, 44), pos = UDim2.fromOffset(510, 96), z = 23 })
+	local unboxSubL = text(unboxOverlay, "", { font = GOT(Enum.FontWeight.Bold), size = 14, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(900, 22), pos = UDim2.fromOffset(510, 690), z = 23 })
 	local unboxFlash = frame(unboxOverlay, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 25 })
-	local unboxSkipBtn = makeBtn(unboxOverlay, "SKIP  [CLICK]", UDim2.fromOffset(1710, 728), UDim2.fromOffset(170, 40), Color3.fromRGB(36, 37, 41), GOLD, 26)
+	local unboxSkipBtn = makeBtn(unboxOverlay, "SKIP  [CLICK]", UDim2.fromOffset(1710, 728), UDim2.fromOffset(170, 40), Color3.fromRGB(38, 38, 39), GOLD, 26)
 	unboxSkipBtn.TextSize = 15
 	unboxSkipBtn.Activated:Connect(function()
 		skipRequested = true
@@ -536,10 +554,10 @@ function M.mount(parentFrame, callbacks)
 		end
 
 		unboxOverlay.Visible = true
-		unboxJpL.Text = cDef.jp .. (multiCount and multiCount > 1 and ("  \u{00B7}  \u{00D7}" .. multiCount .. " RITUAL") or "  \u{00B7}  SHRINE RELIQUARY")
+		unboxJpL.Text = cDef.jp .. (multiCount and multiCount > 1 and ("  \u{00B7}  \u{00D7}" .. multiCount .. "") or "")
 		unboxJpL.TextColor3 = cDef.accent
-		unboxTitleL.Text = multiCount and multiCount > 1 and ("UNSEALING \u{00D7}" .. multiCount .. " " .. cDef.name) or ("UNSEALING " .. cDef.name)
-		unboxSubL.Text = "UNFASTENING BRASS CLASP..."
+		unboxTitleL.Text = multiCount and multiCount > 1 and (cDef.name .. "  \u{00D7}" .. multiCount) or cDef.name
+		unboxSubL.Text = ""
 		unboxSubL.TextColor3 = C.SOFT
 		unboxAura.BackgroundColor3 = cDef.accent
 		unboxAura.BackgroundTransparency = 0.88
@@ -586,7 +604,7 @@ function M.mount(parentFrame, callbacks)
 				if not claspPopped then
 					claspPopped = true
 					playSfx(GACHA_SFX.tick, 0.55, 0.72, 1.2)
-					unboxSubL.Text = isHighTease and "\u{2605} ANCIENT SPIRIT SURGE DETECTED!" or "BREAKING SPIRIT SEAL..."
+					unboxSubL.Text = isHighTease and "Something is awake in there." or ""
 					unboxSubL.TextColor3 = glowCol
 					unboxAura.BackgroundColor3 = glowCol
 					vfx.ring(unboxOverlay, 960, 425, glowCol, 60, 320, 0.35, 24)
@@ -604,7 +622,7 @@ function M.mount(parentFrame, callbacks)
 				if not sealBroken then
 					sealBroken = true
 					playSfx(GACHA_SFX.sealBreak, 0.78, isHighTease and 1.05 or 1.0, 3.5)
-					unboxSubL.Text = multiCount and multiCount > 1 and "RELIQUARY OPEN — REVEALING \u{00D7}3 DROPS!" or "SEAL SHATTERED!"
+					unboxSubL.Text = ""
 					unboxSubL.TextColor3 = GOLD
 					unboxFlash.BackgroundColor3 = glowCol
 					unboxFlash.BackgroundTransparency = isHighTease and 0.32 or 0.52
@@ -636,9 +654,9 @@ function M.mount(parentFrame, callbacks)
 	-- =====================================================================
 	-- UPGRADED 3D REVEAL / INSPECT MODAL (SUNBURST RAYS + PARTICLES + SHAKE)
 	-- =====================================================================
-	local modal = frame(parentFrame, { Name = "RevealModal", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(6, 7, 10), BackgroundTransparency = 0.12, ZIndex = 25, Visible = false })
+	local modal = frame(parentFrame, { Name = "RevealModal", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(7, 7, 8), BackgroundTransparency = 0.12, ZIndex = 25, Visible = false })
 	local modalBasePos = UDim2.fromScale(0.5, 0.49)
-	local modalBox = frame(modal, { AnchorPoint = Vector2.new(0.5, 0.5), Position = modalBasePos, Size = UDim2.fromOffset(1080, 694), BackgroundColor3 = Color3.fromRGB(14, 16, 22), BackgroundTransparency = 0.03, ZIndex = 26 })
+	local modalBox = frame(modal, { AnchorPoint = Vector2.new(0.5, 0.5), Position = modalBasePos, Size = UDim2.fromOffset(1080, 694), BackgroundColor3 = Color3.fromRGB(17, 17, 18), BackgroundTransparency = 0.03, ZIndex = 26 })
 	local modalScale = new("UIScale", { Scale = 1, Parent = modalBox })
 	local modalStroke = MenuKit.stroke(modalBox, GOLD, 0.12, 2)
 	local modalBar = frame(modalBox, { Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = GOLD, ZIndex = 27 })
@@ -646,7 +664,7 @@ function M.mount(parentFrame, callbacks)
 	local modalTitleL = text(modalBox, "", { font = OSW(Enum.FontWeight.Bold), size = 44, color = C.BONE, sz = UDim2.fromOffset(820, 50), pos = UDim2.fromOffset(36, 42), z = 27 })
 	local modalBadge = text(modalBox, "", { font = OSW(Enum.FontWeight.Bold), size = 20, color = C.GREEN, sz = UDim2.fromOffset(360, 34), pos = UDim2.fromOffset(1044, 48), anchor = Vector2.new(1, 0), x = Enum.TextXAlignment.Right, z = 27 })
 
-	local vpFrame = frame(modalBox, { Position = UDim2.fromOffset(36, 104), Size = UDim2.fromOffset(1008, 424), BackgroundColor3 = Color3.fromRGB(10, 12, 17), BackgroundTransparency = 0.06, ClipsDescendants = true, ZIndex = 27 })
+	local vpFrame = frame(modalBox, { Position = UDim2.fromOffset(36, 104), Size = UDim2.fromOffset(1008, 424), BackgroundColor3 = Color3.fromRGB(13, 13, 14), BackgroundTransparency = 0.06, ClipsDescendants = true, ZIndex = 27 })
 	local vpStroke = MenuKit.stroke(vpFrame, C.LINE, 0.5)
 
 	-- Rotating Sunburst Rays behind the 3D weapon/spell viewport for Covert / Mythic / ???
@@ -681,16 +699,16 @@ function M.mount(parentFrame, callbacks)
 		if ch:IsA("ViewportFrame") then ch.ZIndex = 29 end
 	end
 
-	local vpHintL = text(vpFrame, "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  HIGH-POLY 3D SKIN", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(520, 18), pos = UDim2.fromOffset(14, 398), z = 31 })
-	local modalSfxBtn = makeBtn(vpFrame, "PREVIEW SFX", UDim2.fromOffset(836, 384), UDim2.fromOffset(158, 30), Color3.fromRGB(44, 46, 50), GOLD, 32)
+	local vpHintL = text(vpFrame, "Drag to turn it.", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, sz = UDim2.fromOffset(520, 18), pos = UDim2.fromOffset(14, 398), z = 31 })
+	local modalSfxBtn = makeBtn(vpFrame, "HEAR IT", UDim2.fromOffset(836, 384), UDim2.fromOffset(158, 30), Color3.fromRGB(46, 46, 47), GOLD, 32)
 	modalSfxBtn.TextSize = 13
 	modalSfxBtn.Visible = false
 
 	local modalDescL = text(modalBox, "", { size = 16, color = C.SOFT, wrap = true, sz = UDim2.fromOffset(1008, 44), pos = UDim2.fromOffset(36, 540), z = 27 })
-	local modalEquipBtn = makeBtn(modalBox, "EQUIP SKIN NOW", UDim2.fromOffset(36, 602), UDim2.fromOffset(242, 58), Color3.fromRGB(128, 24, 24), C.BONE, 28)
-	local modalSellBtn = makeBtn(modalBox, "SELL DUPE", UDim2.fromOffset(290, 602), UDim2.fromOffset(242, 58), Color3.fromRGB(44, 46, 50), GOLD, 28)
+	local modalEquipBtn = makeBtn(modalBox, "EQUIP", UDim2.fromOffset(36, 602), UDim2.fromOffset(242, 58), Color3.fromRGB(128, 24, 24), C.BONE, 28)
+	local modalSellBtn = makeBtn(modalBox, "SELL ONE", UDim2.fromOffset(290, 602), UDim2.fromOffset(242, 58), Color3.fromRGB(46, 46, 47), GOLD, 28)
 	local modalAgainBtn = makeBtn(modalBox, "OPEN ANOTHER", UDim2.fromOffset(544, 602), UDim2.fromOffset(242, 58), Color3.fromRGB(128, 24, 24), C.BONE, 28)
-	local modalCloseBtn = makeBtn(modalBox, "CLOSE", UDim2.fromOffset(798, 602), UDim2.fromOffset(246, 58), Color3.fromRGB(40, 42, 48), C.BONE, 28)
+	local modalCloseBtn = makeBtn(modalBox, "CLOSE", UDim2.fromOffset(798, 602), UDim2.fromOffset(246, 58), Color3.fromRGB(43, 43, 44), C.BONE, 28)
 	modalEquipBtn.TextSize = 16
 	modalSellBtn.TextSize = 15
 	modalAgainBtn.TextSize = 16
@@ -770,11 +788,11 @@ function M.mount(parentFrame, callbacks)
 					modalBadge.TextColor3 = GOLD
 				end
 			elseif isNew then
-				modalBadge.Text = "NEW SKIN UNLOCKED!" .. pitySuffix
+				modalBadge.Text = "NEW" .. pitySuffix
 				modalBadge.TextColor3 = C.GREEN
 			else
 				local cnt = math.max(2, extra.stackCount or skinCnt)
-				modalBadge.Text = ("DUPLICATE STORED (\u{00D7}%d) \u{00B7} TRADE OR SELL"):format(cnt) .. pitySuffix
+				modalBadge.Text = ("YOU HAVE %d. TRADE OR SELL."):format(cnt) .. pitySuffix
 				modalBadge.TextColor3 = GOLD
 			end
 			modalAgainBtn.Visible = true
@@ -852,7 +870,7 @@ function M.mount(parentFrame, callbacks)
 				modalSellBtn.Text = ("SELL SCROLL (+%s%s)"):format(SYM, fmtYen(salVal))
 				modalSellBtn.Visible = true
 			end
-			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  CINEMATIC ONMYODO SPELL"
+			vpHintL.Text = "Drag to turn it."
 			modalSfxBtn.Visible = true
 			revealVP:setActive(false)
 			spellVP:setSpell(sk.spell, "Default")
@@ -870,10 +888,10 @@ function M.mount(parentFrame, callbacks)
 			modalEquipBtn.Visible = isUnbox or isOwned(category, sk.id)
 			if skinCnt >= 2 or (isUnbox and not isNew) then
 				modalSellCat = "SpellSkins"
-				modalSellBtn.Text = ("SELL DUPE (+%s%s)"):format(SYM, fmtYen(salVal))
+				modalSellBtn.Text = ("SELL ONE (+%s%s)"):format(SYM, fmtYen(salVal))
 				modalSellBtn.Visible = true
 			end
-			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  LIVE 3D SPELL VFX & SFX SKIN"
+			vpHintL.Text = "Drag to turn it."
 			modalSfxBtn.Visible = true
 			revealVP:setActive(false)
 			spellVP:setSpell(sk.spell, sk.id)
@@ -890,10 +908,10 @@ function M.mount(parentFrame, callbacks)
 			modalEquipBtn.Visible = isUnbox or isOwned(category, sk.id)
 			if skinCnt >= 2 or (isUnbox and not isNew) then
 				modalSellCat = "WeaponSkins"
-				modalSellBtn.Text = ("SELL DUPE (+%s%s)"):format(SYM, fmtYen(salVal))
+				modalSellBtn.Text = ("SELL ONE (+%s%s)"):format(SYM, fmtYen(salVal))
 				modalSellBtn.Visible = true
 			end
-			vpHintL.Text = "DRAG TO INSPECT 360\u{00B0}  \u{00B7}  HIGH-POLY 3D WEAPON SKIN"
+			vpHintL.Text = "Drag to turn it."
 			local wfx = CosmeticCatalog.getWeaponFx and CosmeticCatalog.getWeaponFx(sk.id) or nil
 			modalSfxBtn.Visible = (wfx ~= nil and wfx.shotSound ~= nil)
 			spellVP:setActive(false)
@@ -978,18 +996,18 @@ function M.mount(parentFrame, callbacks)
 	-- x3 MULTI-UNSEAL 3-CARD FLIP SHOWCASE MODAL (ZIndex 26)
 	-- =====================================================================
 	local multiUI = { results = {}, dupes = {} }
-	local multiModal = frame(parentFrame, { Name = "MultiRevealModal", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(6, 7, 11), BackgroundTransparency = 0.08, Visible = false, ZIndex = 24 })
+	local multiModal = frame(parentFrame, { Name = "MultiRevealModal", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(8, 8, 9), BackgroundTransparency = 0.08, Visible = false, ZIndex = 24 })
 	local multiBoxPos = UDim2.fromScale(0.5, 0.49)
-	local multiBox = frame(multiModal, { AnchorPoint = Vector2.new(0.5, 0.5), Position = multiBoxPos, Size = UDim2.fromOffset(1180, 680), BackgroundColor3 = Color3.fromRGB(13, 15, 22), BackgroundTransparency = 0.03, ZIndex = 24 })
+	local multiBox = frame(multiModal, { AnchorPoint = Vector2.new(0.5, 0.5), Position = multiBoxPos, Size = UDim2.fromOffset(1180, 680), BackgroundColor3 = Color3.fromRGB(16, 16, 17), BackgroundTransparency = 0.03, ZIndex = 24 })
 	MenuKit.stroke(multiBox, GOLD, 0.2, 2)
 	frame(multiBox, { Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = GOLD, ZIndex = 25 })
 	local multiTitleL = text(multiBox, track("\u{00D7}3 RELIQUARY RITUAL UNSEALED"), { font = OSW(Enum.FontWeight.Bold), size = 34, color = GOLD, sz = UDim2.fromOffset(800, 42), pos = UDim2.fromOffset(36, 18), z = 25 })
-	local multiSubL = text(multiBox, "CLICK ANY REVEALED CARD TO INSPECT IN FULL 3D", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.SOFT, sz = UDim2.fromOffset(800, 18), pos = UDim2.fromOffset(38, 62), z = 25 })
+	local multiSubL = text(multiBox, "Click a card to look at it.", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.SOFT, sz = UDim2.fromOffset(800, 18), pos = UDim2.fromOffset(38, 62), z = 25 })
 	local multiRow = frame(multiBox, { Position = UDim2.fromOffset(36, 98), Size = UDim2.fromOffset(1108, 476), BackgroundTransparency = 1, ZIndex = 25 })
 
-	local multiSellAllBtn = makeBtn(multiBox, "SELL DUPES", UDim2.fromOffset(36, 596), UDim2.fromOffset(340, 58), Color3.fromRGB(44, 46, 50), GOLD, 26)
-	local multiAgainBtn = makeBtn(multiBox, "UNSEAL \u{00D7}3 AGAIN", UDim2.fromOffset(420, 596), UDim2.fromOffset(340, 58), Color3.fromRGB(128, 24, 24), C.BONE, 26)
-	local multiCloseBtn = makeBtn(multiBox, "CLOSE", UDim2.fromOffset(804, 596), UDim2.fromOffset(340, 58), Color3.fromRGB(40, 42, 48), C.BONE, 26)
+	local multiSellAllBtn = makeBtn(multiBox, "SELL DUPES", UDim2.fromOffset(36, 596), UDim2.fromOffset(340, 58), Color3.fromRGB(46, 46, 47), GOLD, 26)
+	local multiAgainBtn = makeBtn(multiBox, "OPEN 3 MORE", UDim2.fromOffset(420, 596), UDim2.fromOffset(340, 58), Color3.fromRGB(128, 24, 24), C.BONE, 26)
+	local multiCloseBtn = makeBtn(multiBox, "CLOSE", UDim2.fromOffset(804, 596), UDim2.fromOffset(340, 58), Color3.fromRGB(43, 43, 44), C.BONE, 26)
 	multiSellAllBtn.TextSize = 18; multiAgainBtn.TextSize = 19; multiCloseBtn.TextSize = 18
 	multiCloseBtn.Activated:Connect(function() MenuKit.sound(MenuKit.SND.click, 0.25); multiModal.Visible = false end)
 
@@ -1002,15 +1020,15 @@ function M.mount(parentFrame, callbacks)
 	local function buildSpellArt(parent, sk, pos, sz, z, category)
 		local sp = sk and SpellData.SPELLS[sk.spell] or nil
 		local pCol = (sk and sk.primary) or (sp and sp.color) or GOLD
-		local sCol = (sk and sk.secondary) or Color3.fromRGB(24, 26, 36)
+		local sCol = (sk and sk.secondary) or Color3.fromRGB(28, 28, 29)
 		local art = frame(parent, { Position = pos, Size = sz, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.08, ZIndex = z })
 		MenuKit.stroke(art, pCol, 0.3)
 		new("UIGradient", {
 			Parent = art, Rotation = 135,
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, sCol:Lerp(Color3.fromRGB(10, 12, 18), 0.35)),
-				ColorSequenceKeypoint.new(0.55, pCol:Lerp(Color3.fromRGB(12, 14, 22), 0.25)),
-				ColorSequenceKeypoint.new(1, sCol:Lerp(Color3.fromRGB(8, 10, 14), 0.55)),
+				ColorSequenceKeypoint.new(0, sCol:Lerp(Color3.fromRGB(13, 13, 14), 0.35)),
+				ColorSequenceKeypoint.new(0.55, pCol:Lerp(Color3.fromRGB(16, 16, 17), 0.25)),
+				ColorSequenceKeypoint.new(1, sCol:Lerp(Color3.fromRGB(10, 10, 11), 0.55)),
 			}),
 		})
 		text(art, (sp and sp.glyph) or "\u{970A}", { font = GOT(Enum.FontWeight.Bold), size = sz.Y.Offset > 100 and 58 or 48, color = (sk and sk.core) or Color3.new(1, 1, 1), sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = z + 1 })
@@ -1018,7 +1036,7 @@ function M.mount(parentFrame, callbacks)
 		local isMythicUnlock = isSpellUnlock and sk and sk.rarity == "Mythic"
 		local tagW = isSpellUnlock and 92 or 58
 		local tagCol = isMythicUnlock and GOLD or pCol
-		local tag = frame(art, { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(tagW, 16), BackgroundColor3 = Color3.fromRGB(10, 12, 18), BackgroundTransparency = 0.2, ZIndex = z + 2 })
+		local tag = frame(art, { Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(tagW, 16), BackgroundColor3 = Color3.fromRGB(13, 13, 14), BackgroundTransparency = 0.2, ZIndex = z + 2 })
 		MenuKit.stroke(tag, tagCol, 0.25)
 		text(tag, isMythicUnlock and "\u{2605} FORBIDDEN" or (isSpellUnlock and "STRONG SPELL" or "VFX \u{00B7} SFX"), { font = GOT(Enum.FontWeight.Bold), size = 8, color = tagCol, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = z + 3 })
 		return art
@@ -1042,12 +1060,12 @@ function M.mount(parentFrame, callbacks)
 
 		if isSecretUnknown then
 			text(card, "???", { font = OSW(Enum.FontWeight.Bold), size = 64, color = rMeta.color, sz = UDim2.fromOffset(CARD_W, 88), pos = UDim2.fromOffset(0, 14), x = Enum.TextXAlignment.Center, z = 5 })
-			text(card, "UNKNOWN RELIC", { font = OSW(Enum.FontWeight.Bold), size = 15, color = rMeta.color, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
+			text(card, "NOBODY KNOWS", { font = OSW(Enum.FontWeight.Bold), size = 15, color = rMeta.color, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
 			text(card, "??? \u{00B7} 0.5%", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(200, 206, 230), sz = UDim2.fromOffset(CARD_W - 12, 16), pos = UDim2.fromOffset(6, 146), x = Enum.TextXAlignment.Center, z = 5 })
 		elseif isSecretMythic then
 			text(card, "\u{2605}", { font = OSW(Enum.FontWeight.Bold), size = 68, color = GOLD, sz = UDim2.fromOffset(CARD_W, 88), pos = UDim2.fromOffset(0, 14), x = Enum.TextXAlignment.Center, z = 5 })
-			text(card, (category == "SpellUnlocks" and "\u{2605} FORBIDDEN SPELL") or (category == "SpellSkins" and "MYTHIC / FORBIDDEN") or "RARE SPECIAL ITEM", { font = OSW(Enum.FontWeight.Bold), size = 15, color = GOLD, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
-			text(card, "EXCEEDINGLY RARE \u{00B7} 0.5%", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(224, 206, 168), sz = UDim2.fromOffset(CARD_W - 12, 16), pos = UDim2.fromOffset(6, 146), x = Enum.TextXAlignment.Center, z = 5 })
+			text(card, (category == "SpellUnlocks" and "\u{2605} FORBIDDEN SPELL") or (category == "SpellSkins" and "MYTHIC / FORBIDDEN") or "ONI", { font = OSW(Enum.FontWeight.Bold), size = 15, color = GOLD, sz = UDim2.fromOffset(CARD_W - 12, 24), pos = UDim2.fromOffset(6, 118), x = Enum.TextXAlignment.Center, z = 5 })
+			text(card, "0.5%", { font = GOT(Enum.FontWeight.Bold), size = 10, color = Color3.fromRGB(224, 206, 168), sz = UDim2.fromOffset(CARD_W - 12, 16), pos = UDim2.fromOffset(6, 146), x = Enum.TextXAlignment.Center, z = 5 })
 		elseif category == "SpellSkins" or category == "SpellUnlocks" then
 			buildSpellArt(card, sk, UDim2.fromOffset(10, 10), UDim2.fromOffset(CARD_W - 20, 110), 5, category)
 			local sp = sk and SpellData.SPELLS[sk.spell] or nil
@@ -1085,21 +1103,23 @@ function M.mount(parentFrame, callbacks)
 		if not cDef then return end
 		for id, cc in pairs(caseCards) do
 			local on = id == selCaseId
-			cc.stroke.Transparency = on and 0.05 or 0.72
-			cc.btn.BackgroundColor3 = on and Color3.fromRGB(24, 26, 36) or Color3.fromRGB(16, 18, 24)
+			cc.stroke.Transparency = on and 0.5 or 0.85
+			cc.btn.BackgroundColor3 = on and C.ROW_ON or C.PANEL
+			cc.btn.BackgroundTransparency = on and 0 or 0.12
+			cc.btn.Edge.Visible = on
 		end
 		if not chest3D.rig or chest3D.rig.caseId ~= selCaseId then
 			loadShowcaseChest(selCaseId)
 		end
 
 		clear(oddsRow)
-		local pillW = math.min(98, math.floor((528 - (#cDef.odds - 1) * 8) / math.max(1, #cDef.odds)))
+		local pillW = math.floor((716 - (#cDef.odds - 1) * 8) / math.max(1, #cDef.odds))
 		for idx, o in ipairs(cDef.odds) do
 			local rm = LootboxCatalog.getRarity(o.rarity)
-			local pill = frame(oddsRow, { Size = UDim2.fromOffset(pillW, 32), BackgroundColor3 = rm.bg, BackgroundTransparency = 0.1, LayoutOrder = idx, ZIndex = 5 })
+			local pill = frame(oddsRow, { Size = UDim2.fromOffset(pillW, 46), BackgroundColor3 = rm.bg, BackgroundTransparency = 0.1, LayoutOrder = idx, ZIndex = 5 })
 			MenuKit.stroke(pill, rm.color, 0.35)
-			text(pill, rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(pillW - 6, 12), pos = UDim2.fromOffset(3, 2), x = Enum.TextXAlignment.Center, z = 6 })
-			text(pill, string.format("%.1f%%", o.weight), { font = OSW(Enum.FontWeight.Bold), size = 14, color = C.BONE, sz = UDim2.fromOffset(pillW - 6, 16), pos = UDim2.fromOffset(3, 14), x = Enum.TextXAlignment.Center, z = 6 })
+			text(pill, rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(pillW - 6, 18), pos = UDim2.fromOffset(3, 4), x = Enum.TextXAlignment.Center, z = 6 })
+			text(pill, string.format("%.1f%%", o.weight), { font = OSW(Enum.FontWeight.Bold), size = 17, color = C.BONE, sz = UDim2.fromOffset(pillW - 6, 20), pos = UDim2.fromOffset(3, 22), x = Enum.TextXAlignment.Center, z = 6 })
 		end
 
 		local isSpellTrack = (cDef.pityTrack == "Spell") or (cDef.category == "SpellSkins")
@@ -1109,22 +1129,22 @@ function M.mount(parentFrame, callbacks)
 		local mytPity = tonumber(player:GetAttribute(isSpellTrack and "Lootbox_SpellMythicPity" or "Lootbox_WeaponMythicPity")) or 0
 		local trackOpened = tonumber(player:GetAttribute(isSpellTrack and "Lootbox_SpellOpened" or "Lootbox_WeaponOpened")) or 0
 
-		oddsTitle.Text = isSpellTrack and "SPELL TRACK ODDS  \u{00B7}  STACKABLE DUPES" or "WEAPON TRACK ODDS  \u{00B7}  STACKABLE DUPES"
-		pityLabel.Text = (isSpellTrack and "SPELL COVERT+ PITY:  %d / %d" or "WEAPON COVERT+ PITY:  %d / %d"):format(covPity, covLimit)
-		mythicPityLabel.Text = (isSpellTrack and "\u{2605} FORBIDDEN SPELL HARD PITY (GUARANTEED):  %d / %d" or "\u{2605} MYTHIC WEAPON HARD PITY (GUARANTEED):  %d / %d"):format(mytPity, mytLimit)
-		openedLabel.Text = ("OPENED: %d"):format(trackOpened)
+		oddsTitle.Text = "CHANCES"
+		pityLabel.Text = ("%s or better within %d more"):format(LootboxCatalog.getRarity("Covert").short, math.max(1, covLimit - covPity))
+		mythicPityLabel.Text = ("%s guaranteed within %d more"):format(LootboxCatalog.getRarity("Mythic").short, math.max(1, mytLimit - mytPity))
+		openedLabel.Text = ("OPENED  %d"):format(trackOpened)
 		pityFill.Size = UDim2.fromScale(math.clamp(covPity / covLimit, 0, 1), 1)
 		mythicFill.Size = UDim2.fromScale(math.clamp(mytPity / mytLimit, 0, 1), 1)
 		hotPityBadge.Visible = (covPity >= covLimit - 4) or (mytPity >= mytLimit - 10)
 
 		local yen = tonumber(player:GetAttribute("Yen")) or 0
-		openBtn.Text = spinning and "UNSEALING..." or ("UNSEAL\n%s%s"):format(SYM, fmtYen(cDef.price))
+		openBtn.Text = spinning and "OPENING" or ("OPEN    %s%s"):format(SYM, fmtYen(cDef.price))
 		openBtn.BackgroundColor3 = (not spinning and yen >= cDef.price) and Color3.fromRGB(128, 24, 24) or Color3.fromRGB(48, 50, 56)
 
 		local multiCost = cDef.price * 3
-		multiBtn.Text = spinning and "..." or "\u{00D7}3 MULTI"
+		multiBtn.Text = spinning and "..." or "OPEN 3"
 		multiCostL.Text = SYM .. fmtYen(multiCost)
-		multiBtn.BackgroundColor3 = (not spinning and yen >= multiCost) and Color3.fromRGB(44, 46, 50) or Color3.fromRGB(42, 44, 50)
+		multiBtn.BackgroundColor3 = (not spinning and yen >= multiCost) and Color3.fromRGB(46, 46, 47) or Color3.fromRGB(45, 45, 46)
 
 		clear(gridScroll)
 		local cat = cDef.category or "WeaponSkins"
@@ -1171,10 +1191,10 @@ function M.mount(parentFrame, callbacks)
 							pillCol, pillW = GOLD, 78
 						end
 					elseif stackCnt >= 2 then
-						ownedTxt = "OWNED \u{00D7}" .. stackCnt
+						ownedTxt = "OWNED  \u{00D7}" .. stackCnt
 						pillCol, pillW = GOLD, 78
 					end
-					local tag = frame(card, { Position = UDim2.new(1, -8, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(pillW, 18), BackgroundColor3 = Color3.fromRGB(22, 42, 30), ZIndex = 8 })
+					local tag = frame(card, { Position = UDim2.new(1, -8, 0, 8), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(pillW, 18), BackgroundColor3 = Color3.fromRGB(31, 31, 32), ZIndex = 8 })
 					MenuKit.stroke(tag, pillCol, 0.2)
 					text(tag, ownedTxt, { font = GOT(Enum.FontWeight.Bold), size = 9, color = pillCol, sz = UDim2.fromScale(1, 1), x = Enum.TextXAlignment.Center, z = 9 })
 				end
@@ -1219,8 +1239,8 @@ function M.mount(parentFrame, callbacks)
 		skipRequested = false
 		skipBtn.Visible = true
 		modeBtn.Visible = false
-		openBtn.Text = "UNSEALING..."
-		reelStatus.Text = "UNSEALING " .. cDef.name .. "..."
+		openBtn.Text = "OPENING"
+		reelStatus.Text = ""
 		reelStatus.TextColor3 = GOLD
 		reelTensionL.Text = ""
 
@@ -1302,7 +1322,7 @@ function M.mount(parentFrame, callbacks)
 					if not heartbeatPlayed then
 						heartbeatPlayed = true
 						playSfx(GACHA_SFX.heartbeat, 0.52, 1.08, 2.5)
-						reelTensionL.Text = "\u{2605} HIGH RARITY IN SIGHT..."
+						reelTensionL.Text = "SOMETHING RARE IS CLOSE"
 						reelTensionL.TextColor3 = Color3.fromRGB(255, 92, 92)
 					end
 					local pulse = 0.5 + 0.5 * math.sin(os.clock() * 14)
@@ -1380,8 +1400,8 @@ function M.mount(parentFrame, callbacks)
 		skipRequested = false
 		skipBtn.Visible = true
 		modeBtn.Visible = false
-		openBtn.Text = "UNSEALING..."
-		reelStatus.Text = "UNSEALING \u{00D7}3 " .. cDef.name .. "..."
+		openBtn.Text = "OPENING"
+		reelStatus.Text = ""
 		reelStatus.TextColor3 = GOLD
 
 		local okCall, res = pcall(function() return lootboxRemote:InvokeServer("openMulti", selCaseId) end)
@@ -1435,7 +1455,7 @@ function M.mount(parentFrame, callbacks)
 				end
 			end
 
-			multiTitleL.Text = track("\u{00D7}3 " .. cDef.name:upper() .. " UNSEALED")
+			multiTitleL.Text = track(cDef.name:upper() .. "  \u{00D7}3")
 			multiSellAllBtn.Visible = (#multiUI.dupes > 0)
 			multiSellAllBtn.Text = ("SELL %d DUPE%s (+%s%s)"):format(#multiUI.dupes, #multiUI.dupes == 1 and "" or "S", SYM, fmtYen(totalDupeYen))
 			multiModal.Visible = true
@@ -1448,13 +1468,13 @@ function M.mount(parentFrame, callbacks)
 				local card = new("TextButton", {
 					Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = Color3.fromRGB(22, 20, 30), BorderSizePixel = 0, ZIndex = 26, Parent = holder,
+					BackgroundColor3 = Color3.fromRGB(24, 24, 25), BorderSizePixel = 0, ZIndex = 26, Parent = holder,
 				})
 				local st = MenuKit.stroke(card, GOLD, 0.25, 2)
 				-- Sealed back face initially
 				text(card, cDef.jp, { font = GOT(Enum.FontWeight.Bold), size = 18, color = cDef.accent, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 28), pos = UDim2.fromOffset(0, 150), z = 27 })
 				text(card, "\u{5370}", { font = OSW(Enum.FontWeight.Bold), size = 86, color = GOLD, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 100), pos = UDim2.fromOffset(0, 188), z = 27 })
-				text(card, "UNSEALING...", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 20), pos = UDim2.fromOffset(0, 310), z = 27 })
+				text(card, "OPENING", { font = GOT(Enum.FontWeight.Bold), size = 12, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 20), pos = UDim2.fromOffset(0, 310), z = 27 })
 				cardSlots[slotIdx] = { holder = holder, card = card, stroke = st, res = r, cx = 36 + cx + 176 }
 			end
 
@@ -1504,7 +1524,7 @@ function M.mount(parentFrame, callbacks)
 					text(slot.card, (sk and sk.name or win.skinId):upper(), { font = OSW(Enum.FontWeight.Bold), size = 24, color = C.BONE, x = Enum.TextXAlignment.Center, wrap = true, sz = UDim2.fromOffset(320, 56), pos = UDim2.fromOffset(16, 286), z = 27 })
 					local bdg = r.isNew and "NEW UNLOCK!" or (r.storedAsScroll and ("SCROLL \u{00D7}" .. (r.stackCount or 1)) or ("DUPE \u{00D7}" .. (r.stackCount or 2)))
 					text(slot.card, bdg, { font = GOT(Enum.FontWeight.Bold), size = 13, color = r.isNew and C.GREEN or GOLD, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(320, 22), pos = UDim2.fromOffset(16, 354), z = 27 })
-					text(slot.card, "CLICK FOR 3D INSPECT", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(320, 16), pos = UDim2.fromOffset(16, 424), z = 27 })
+					text(slot.card, "LOOK AT IT", { font = GOT(Enum.FontWeight.Bold), size = 10, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.fromOffset(320, 16), pos = UDim2.fromOffset(16, 424), z = 27 })
 
 					slot.card.Activated:Connect(function()
 						MenuKit.sound(MenuKit.SND.click, 0.25)
@@ -1641,3 +1661,5 @@ function M.mount(parentFrame, callbacks)
 end
 
 return M
+
+-- (ui 2) Dec 24 2026

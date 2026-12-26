@@ -22,6 +22,7 @@ local remotes = HG:WaitForChild("Remotes")
 local modules = HG:WaitForChild("Modules")
 local ItemRegistry = require(modules:WaitForChild("ItemRegistry"))
 local ServerInventory = require(modules:WaitForChild("ServerInventory"))
+local Attach = require(modules:WaitForChild("WeaponAttachments"))
 local okCos, CosmeticCatalog = pcall(require, modules:WaitForChild("CosmeticCatalog", 5))
 
 local function remote(name, class)
@@ -54,6 +55,19 @@ local function strip(p)
 	p.Massless = true
 end
 
+local Kit = require(modules:WaitForChild("HolsterKit"))
+local Feel = require(modules:WaitForChild("WeaponFeel")) -- the same times as HolsterClient
+local function pace(what, kind, id) return Feel.pace(what, (what == "stow" and Kit.STOW or Kit.DRAW)[kind], id, ItemRegistry.get(id)) end
+local carried = {} -- player -> { back = { id, model }, hip = { id, model } }: the guns that hang on them
+local function kindOf(id)
+	local s = id and ItemRegistry.get(id)
+	if type(s) ~= "table" or s.isWeapon ~= true then return nil end
+	return tostring(s.idleAnimId or ""):find("Pistol") and "hip" or "back"
+end
+local function unhang(player, kind)
+	local w = carried[player] and carried[player][kind]
+	if w then carried[player][kind] = nil w.model:Destroy() end
+end
 local function clear(player)
 	local cur = current[player]
 	current[player] = nil
@@ -82,7 +96,7 @@ local function gripC0(spec, hand)
 	return c0
 end
 
-local function build(player, id, seq)
+local function build(player, id, seq, stow)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then return nil end
@@ -103,6 +117,7 @@ local function build(player, id, seq)
 	local model, handle
 	if src and src:IsA("Model") then
 		model = src:Clone()
+		Attach.apply(model, id, player) -- the parts this player fitted (real weapons)
 		handle = model:FindFirstChild("Handle", true) or model:FindFirstChildWhichIsA("BasePart", true)
 	elseif src and src:IsA("BasePart") then
 		model = Instance.new("Model")
@@ -190,6 +205,22 @@ local function build(player, id, seq)
 			table.insert(auraNodes, pl)
 		end
 	end
+	if stow then
+		for _, n in ipairs(auraNodes) do n:Destroy() end
+		for _, n in ipairs({ "_TLNWeaponModel", "_TLNServerWeapon", "EquipSeq" }) do model:SetAttribute(n, nil) end
+		model.Name = "Stowed_" .. id
+		model:SetAttribute("Stowed", true)
+		local part = char:FindFirstChild(stow == "back" and "UpperTorso" or "LowerTorso")
+		if not part then model:Destroy() return nil end
+		local spot = stow == "back" and Kit.backSpot(char, model, handle, model:FindFirstChild("End", true) or handle) or Kit.hipSpot(char)
+		model:PivotTo(part.CFrame * spot * handle.CFrame:ToObjectSpace(model:GetPivot()))
+		local mo = Instance.new("Motor6D")
+		mo.Name, mo.Part0, mo.Part1, mo.C0 = "WeaponGripS", part, handle, spot
+		for _, d in ipairs(model:GetDescendants()) do if d:IsA("BasePart") then d.CastShadow = false end end
+		mo.Parent = handle
+		model.Parent = char
+		return { id = id, model = model }
+	end
 	model.Parent = char
 	local motor = Instance.new("Motor6D")
 	motor.Name = "WeaponGrip"
@@ -201,6 +232,22 @@ local function build(player, id, seq)
 	return { id = id, seq = seq, skinId = skinId, model = model, motor = motor, hidden = false, auraNodes = auraNodes }
 end
 
+local function hang(player, id)
+	local kind = kindOf(id)
+	local char = player.Character
+	if not kind or not char or not char:FindFirstChild("UpperTorso") or (current[player] and current[player].id == id) then return end
+	local ok, w = pcall(build, player, id, 0, kind)
+	if not ok then warn("[WeaponDisplay] on the back: " .. tostring(w)) return end
+	if not w then return end
+	unhang(player, kind)
+	carried[player] = carried[player] or {}
+	carried[player][kind] = w
+end
+local function bare(player)
+	clear(player)
+	unhang(player, "back")
+	unhang(player, "hip")
+end
 local function apply(player)
 	scheduled[player] = nil
 	lastApply[player] = os.clock()
@@ -208,11 +255,37 @@ local function apply(player)
 	local cur = current[player]
 	local wantSkin = want and want.id and tostring(player:GetAttribute("WeaponSkin_" .. want.id) or "Standard") or "Standard"
 	if cur and want and cur.seq == want.seq and cur.skinId == wantSkin and cur.model.Parent then return end
-	clear(player)
+	-- the old gun stays in the hand until it is behind the shoulder (or at the hip), then it hangs there
+	local wait = 0
+	local char = player.Character
+	local kind = cur and kindOf(cur.id)
+	if cur and kind and cur.model.Parent == char and char:FindFirstChild("UpperTorso") and (not want or want.id ~= cur.id) then
+		current[player] = nil
+		cur.model:SetAttribute("_TLNServerWeapon", nil)
+		wait = Kit.STOW[kind].swap / pace("stow", kind, cur.id)
+		task.delay(wait, function()
+			if cur.motor then cur.motor:Destroy() end
+			cur.model:Destroy()
+			if player.Parent and player.Character == char then hang(player, cur.id) end
+		end)
+		wait = Kit.STOW[kind].go / pace("stow", kind, cur.id)
+	else
+		clear(player)
+	end
 	if want and want.id then
 		local ok, res = pcall(build, player, want.id, want.seq)
 		if ok then
 			current[player] = res
+			local k2 = res and kindOf(want.id)
+			if k2 and char and char:FindFirstChild("UpperTorso") then
+				-- it shows in the hand when the hand has been to the back / the hip for it
+				res.model:SetAttribute("Hidden", true)
+				task.delay(wait + Kit.DRAW[k2].swap / pace("draw", k2, want.id), function()
+					if res.model.Parent and not res.hidden then res.model:SetAttribute("Hidden", false) end
+					local w = carried[player] and carried[player][k2]
+					if w and w.id == want.id and current[player] == res then unhang(player, k2) end
+				end)
+			end
 		else
 			warn("[WeaponDisplay] build failed:", res)
 		end
@@ -260,7 +333,7 @@ aimRemote.OnServerEvent:Connect(function(player, pitch, arms)
 end)
 
 local function onCharacter(player, char)
-	clear(player)
+	bare(player)
 	desired[player] = nil
 	-- dying drops the gun before DeathSystemServer ragdolls the body (it turns every Motor6D into
 	-- a ball socket, so the gun would dangle from the corpse's hand)
@@ -269,6 +342,8 @@ local function onCharacter(player, char)
 		hum.Died:Connect(function()
 			local cur = current[player]
 			if cur and cur.model.Parent == char then clear(player) end
+			unhang(player, "back")
+			unhang(player, "hip")
 			desired[player] = nil
 		end)
 	end
@@ -277,6 +352,11 @@ local function watch(player)
 	player.CharacterAdded:Connect(function(char) onCharacter(player, char) end)
 	if player.Character then task.spawn(onCharacter, player, player.Character) end
 	player.AttributeChanged:Connect(function(attr)
+		if attr:sub(1, 4) == "Att_" then
+			local cur = current[player]
+			if cur and cur.id == attr:sub(5) then cur.skinId = nil apply(player) end
+			return
+		end
 		if attr:sub(1, 11) == "WeaponSkin_" then
 			local wId = attr:sub(12)
 			local cur = current[player]
@@ -289,7 +369,8 @@ end
 Players.PlayerAdded:Connect(watch)
 for _, p in ipairs(Players:GetPlayers()) do watch(p) end
 Players.PlayerRemoving:Connect(function(player)
-	clear(player)
+	bare(player)
+	carried[player] = nil
 	desired[player], scheduled[player], lastApply[player], lastAim[player] = nil, nil, nil, nil
 end)
 
@@ -305,7 +386,38 @@ task.spawn(function()
 			end
 			if gone then clear(player) end
 		end
+		-- the first long gun and the first pistol in the bag that are not in the hands
+		for _, player in ipairs(Players:GetPlayers()) do
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 and char:FindFirstChild("UpperTorso") and os.clock() - (lastApply[player] or 0) > 1 then
+				local ok, err = pcall(function()
+					local held = current[player] and current[player].id
+					local inv = ServerInventory.GetInventory(player) or {}
+					local c = carried[player] or {}
+					carried[player] = c
+					for _, kind in ipairs({ "back", "hip" }) do
+						local w = c[kind]
+						if w and (w.model.Parent ~= char or w.id == held or ServerInventory.GetTotalQuantity(player, w.id) < 1) then unhang(player, kind) end
+						if not c[kind] then
+							local best, at
+							for slot, it in pairs(inv) do
+								if type(it) == "table" and it.id ~= held and kindOf(it.id) == kind and (not at or (tonumber(slot) or 99) < at) then best, at = it.id, tonumber(slot) or 99 end
+							end
+							if best then hang(player, best) end
+						end
+					end
+				end)
+				if not ok then warn("[WeaponDisplay] carried: " .. tostring(err)) end
+			end
+		end
 	end
 end)
 
 print("[WeaponDisplay] Active - server-built held guns, aim sync")
+
+-- (holster 1) Dec 25 2026
+
+-- (pace 1) Dec 25 2026
+
+-- (feel 1) Dec 26 2026

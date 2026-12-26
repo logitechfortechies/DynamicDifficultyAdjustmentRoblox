@@ -325,6 +325,7 @@ local function adaptive() return mode == "Adaptive" and squad.count > 0 end
 
 -- how many roamers to keep around the survivors
 function D.ambientTarget(base, cap)
+	if base <= 0 then return 0 end -- the Highway asks for none
 	if not adaptive() then return base end
 	local scale = (lerp(0.75, 1.2, squad.condition) + 0.15 * squad.stakes) * DDA.squadScale()
 	if phase == "Relax" then scale *= 0.5 end
@@ -461,3 +462,5 @@ function D.start(enemiesFolder)
 end
 
 return D
+
+-- (loop 8) Dec 24 2026

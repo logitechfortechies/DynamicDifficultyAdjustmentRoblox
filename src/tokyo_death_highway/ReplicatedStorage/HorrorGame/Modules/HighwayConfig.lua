@@ -1,7 +1,7 @@
 --!nocheck
 -- HighwayConfig (ModuleScript, ReplicatedStorage/HorrorGame/Modules/HighwayConfig)
--- Master specification for TOKYO DEATH HIGHWAY (東京死道) — 360 KM Massive Roadtrip Overhaul!
---   * Full 360 km Hokkaido-to-Tokyo Bay expedition (7 distinct Japanese highway biomes!)
+-- Master specification for TOKOYO DEATH HIGHWAY (常世死道) — 360 KM Massive Roadtrip Overhaul!
+--   * Full 360 km the Northern Province-to-Tokoyo Bay expedition (7 distinct Japanese highway biomes!)
 --   * 100% ground-level enterable roadside buildings + lush non-barebones canyon/forest/skyline scenery
 --   * Helpful Blocky R15 NPCs along the entire highway (Traders, Soldiers, Police, Riot, Medics,
 --     Doctors, Paramedics, Mechanics, Cooks, Hunters, Marksmen, Shrine Keepers)
@@ -11,11 +11,11 @@
 local HighwayConfig = {}
 
 HighwayConfig.MODE_NAME        = "Endless"
-HighwayConfig.TITLE            = "TOKYO DEATH HIGHWAY"
-HighwayConfig.JP_TITLE         = "東京死道"
+HighwayConfig.TITLE            = "TOKOYO DEATH HIGHWAY"
+HighwayConfig.JP_TITLE         = "常世死道"
 HighwayConfig.STUDS_PER_KM     = 750       -- 10 km = 7,500 studs (crisp driving pace & zero float drift!)
 HighwayConfig.WAYSTATION_KM    = 10        -- Safe Shrine Waystation + Helipad + Torii Tunnel every 10 km
-HighwayConfig.BARRIER_ZERO_KM  = 360       -- 360 KM Tokyo Bay Quarantine Gate final climax (then ∞ Overdrive!)
+HighwayConfig.BARRIER_ZERO_KM  = 360       -- 360 KM Tokoyo Bay Quarantine Gate final climax (then ∞ Overdrive!)
 HighwayConfig.CHUNK_LEN        = 240       -- studs per expressway chunk along -Z
 HighwayConfig.ROAD_WIDTH       = 48        -- spacious 4-lane Japanese expressway deck
 HighwayConfig.SHOULDER_WIDTH   = 16        -- smooth paved pull-off shoulders
@@ -31,7 +31,7 @@ HighwayConfig.VEHICLE = {
 	MaxFuel               = 100,
 	FuelTankBonusPerTier  = 45,        -- Tank Expansion upgrade (+45 capacity per tier!)
 	MaxSpiritFuel         = 100,
-	FuelBurnPerStud       = 0.0086,    -- ~65% tank per 10 km leg -> encourages fun gas/konbini pit stops
+	FuelBurnPerStud       = 0.0055,    -- ~65% tank per 10 km leg -> encourages fun gas/konbini pit stops
 	IdleFuelBurnPerSec    = 0.035,
 	SpiritFuelBurnMul     = 1.22,
 	SpiritSpeedBonus      = 1.28,      -- +28% top speed when burning Kegare Spirit Oil
@@ -64,8 +64,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "ShimokawaPass",
 		minKm = 0, maxKm = 40,
-		name = "SHIMOKAWA SNOWY CEDAR PASS",
-		jp = "下川針葉峠",
+		name = "YOMIKAWA SNOWY CEDAR PASS",
+		jp = "夜見川針葉峠",
 		weather = "NightDrizzle",
 		fogColor = Color3.fromRGB(54, 64, 82),
 		fogEnd = 520,
@@ -88,8 +88,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "AsahikawaIndustrial",
 		minKm = 40, maxKm = 90,
-		name = "ASAHIKAWA FREIGHT CORRIDOR",
-		jp = "旭川貨物幹線",
+		name = "NORTHERN FREIGHT LINE",
+		jp = "北部貨物線",
 		weather = "SteadyRain",
 		fogColor = Color3.fromRGB(46, 54, 68),
 		fogEnd = 460,
@@ -113,8 +113,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "TohokuAutumnGorge",
 		minKm = 90, maxKm = 150,
-		name = "TŌHOKU AUTUMN GORGE",
-		jp = "東北紅葉渓谷",
+		name = "THE AUTUMN GORGE",
+		jp = "紅葉渓谷",
 		weather = "NightDrizzle",
 		fogColor = Color3.fromRGB(58, 48, 52),
 		fogEnd = 440,
@@ -138,8 +138,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "SendaiStormViaduct",
 		minKm = 150, maxKm = 210,
-		name = "SENDAI STORM VIADUCT",
-		jp = "仙台暴風高架",
+		name = "THE STORM BRIDGE",
+		jp = "暴風高架",
 		weather = "HeavyStorm",
 		fogColor = Color3.fromRGB(34, 44, 62),
 		fogEnd = 390,
@@ -163,8 +163,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "KantoDeadSuburbs",
 		minKm = 210, maxKm = 270,
-		name = "KANTŌ DEAD SUBURBS",
-		jp = "関東廃墟郊外",
+		name = "THE DEAD SUBURBS",
+		jp = "廃墟郊外",
 		weather = "SteadyRain",
 		fogColor = Color3.fromRGB(44, 46, 58),
 		fogEnd = 410,
@@ -188,8 +188,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "ShutoBloodMoonRing",
 		minKm = 270, maxKm = 330,
-		name = "SHUTO BLOOD MOON EXPRESSWAY",
-		jp = "首都高紅月環状",
+		name = "BLOOD MOON EXPRESSWAY",
+		jp = "紅月環状線",
 		weather = "KegareMist",
 		fogColor = Color3.fromRGB(64, 28, 34),
 		fogEnd = 360,
@@ -213,8 +213,8 @@ HighwayConfig.BIOMES = {
 	{
 		id = "TokyoBayBarrierZero",
 		minKm = 330, maxKm = 99999,
-		name = "TOKYO BAY · BARRIER ZERO",
-		jp = "東京湾封鎖零門",
+		name = "TOKOYO BAY · BARRIER ZERO",
+		jp = "常世湾封鎖零門",
 		weather = "KegareMist",
 		fogColor = Color3.fromRGB(72, 22, 28),
 		fogEnd = 340,
@@ -295,27 +295,31 @@ HighwayConfig.CARGO_ITEMS = {
 	},
 }
 
+-- (the time loop) what the people on the road need
+HighwayConfig.CARGO_ITEMS.CarJack = { label = "Car jack", jp = "ジャッキ", kind = "quest", sellYen = 60, size = Vector3.new(1.5, 1.9, 1.5), color = Color3.fromRGB(120, 40, 34), mat = Enum.Material.Metal, template = "TDH_JackStand" }
+HighwayConfig.CARGO_ITEMS.Medicine = { label = "Medicine case", jp = "薬箱", kind = "quest", sellYen = 80, size = Vector3.new(1.9, 1.4, 0.9), color = Color3.fromRGB(200, 200, 194), mat = Enum.Material.Metal, template = "Loot_FirstAid" }
+
 -- Daichi & Roadside Mechanic Upgrade Shop
 HighwayConfig.UPGRADES = {
-	RefuelFull   = { name = "Full Tank Refuel",           cost = 350,  desc = "A full tank." },
+	RefuelFull   = { name = "Full Tank Refuel",           cost = 350,  desc = "The truck is faster for a long while." },
 	RepairHull   = { name = "Full Hull Overhaul",         cost = 500,  desc = "Body back to full." },
 	TurretAmmo   = { name = "M2 Turret Belt (+220)",      cost = 420,  desc = "220 rounds for the gun on the roof." },
-	FuelTank1    = { name = "Aux Fuel Tank (+45 Cap)",    cost = 850,  tier = 1, desc = "Holds 45% more fuel." },
-	FuelTank2    = { name = "Long-Haul Tank (+90 Cap)",   cost = 1800, tier = 2, desc = "Holds almost twice the fuel." },
+	FuelTank1    = { name = "Aux Fuel Tank (+45 Cap)",    cost = 850,  tier = 1, desc = "The boost lasts half as long again." },
+	FuelTank2    = { name = "Long-Haul Tank (+90 Cap)",   cost = 1800, tier = 2, desc = "The boost lasts twice as long." },
 	EngineTier1  = { name = "Turbo Diesel I (+14% SPD)",  cost = 1100, tier = 1, desc = "The truck goes faster (+14%)." },
 	EngineTier2  = { name = "Twin-Turbo II (+28% SPD)",   cost = 2400, tier = 2, desc = "Fast enough to outrun anything at night (+28%)." },
-	ArmorTier1   = { name = "Armor I: Timber Planks",     cost = 850,  tier = 1, desc = "The truck takes more hits (+500)." },
-	ArmorTier2   = { name = "Armor II: JGSDF Steel",      cost = 1900, tier = 2, desc = "The truck takes more hits (+1000)." },
-	ArmorTier3   = { name = "Armor III: Ofuda Wards",     cost = 3600, tier = 3, desc = "The truck takes a lot more hits (+1500)." },
-	PlowTier1    = { name = "Front Bullbar Plow",         cost = 1100, tier = 1, desc = "Hitting them hurts the truck half as much." },
-	PlowTier2    = { name = "Spiked Ofuda Ram Plow",      cost = 2500, tier = 2, desc = "Hitting them barely hurts the truck." },
+	ArmorTier1   = { name = "Armor I: Timber Planks",     cost = 850,  tier = 1, desc = "They hurt you less inside (-25%)." },
+	ArmorTier2   = { name = "Armor II: Army Steel",      cost = 1900, tier = 2, desc = "They hurt you less inside (-50%)." },
+	ArmorTier3   = { name = "Armor III: Ofuda Wards",     cost = 3600, tier = 3, desc = "They hardly hurt you inside (-75%)." },
+	PlowTier1    = { name = "Front Bullbar Plow",         cost = 1100, tier = 1, desc = "The big ones go down in two hits." },
+	PlowTier2    = { name = "Spiked Ofuda Ram Plow",      cost = 2500, tier = 2, desc = "The big ones go down in one hit." },
 }
 
 -- Highway Roadside & Waystation Trader Market (Buy Weapons, Ammo, Meds, Cargo, Flare Guns & Air Support!)
 HighwayConfig.TRADER_STOCK = {
-	{ key = "buy_gas",      name = "Gasoline Jerrycan",     cat = "CARGO",   cargo = "GasCan",         cost = 220,  desc = "Pour it in the truck: +42% fuel." },
-	{ key = "buy_spirit",   name = "Kegare Spirit Oil",     cat = "CARGO",   cargo = "SpiritFuelCan",  cost = 550,  desc = "Pour it in the truck: faster for a while." },
-	{ key = "buy_repair",   name = "Repair Kit",      cat = "CARGO",   cargo = "RepairKit",      cost = 300,  desc = "Use it on the truck: body +480." },
+	{ key = "buy_gas",      name = "Gasoline Jerrycan",     cat = "CARGO",   cargo = "GasCan",         cost = 220,  desc = "Pour it in the truck: faster for a short while." },
+	{ key = "buy_spirit",   name = "Kegare Spirit Oil",     cat = "CARGO",   cargo = "SpiritFuelCan",  cost = 550,  desc = "Pour it in the truck: faster for a long while." },
+	{ key = "buy_armor",   name = "Armor Plate",      cat = "CARGO",   cargo = "ArmorPlate",      cost = 700,  desc = "Bolt it on the truck: they hurt you less inside." },
 	{ key = "buy_ammo_m2",  name = "Roof Gun Ammo",    cat = "CARGO",   cargo = "TurretAmmoBox",  cost = 350,  desc = "140 rounds for the gun on the roof." },
 	{ key = "buy_injector", name = "Health Injector",       cat = "MEDICAL", item = "HealthInjector",  qty = 1, cost = 420,  desc = "Heals you right away." },
 	{ key = "buy_herb",     name = "Green Herb",   cat = "MEDICAL", item = "GreenHerb",       qty = 2, cost = 240,  desc = "Two herbs. Each heals a little." },
@@ -342,6 +346,8 @@ end
 
 -- Helper: loot multiplier per 10 km milestone (scales up richly across 360 km!)
 function HighwayConfig.lootMultiplier(km)
+	local n = tonumber(workspace:GetAttribute("Loop_N"))
+	if n then return 1 + (n - 1) * 0.25 end -- the time loop: every loop pays more
 	local legs = math.floor(math.max(0, tonumber(km) or 0) / HighwayConfig.WAYSTATION_KM)
 	return math.floor((1.0 + legs * 0.25) * 100 + 0.5) / 100
 end
@@ -359,3 +365,9 @@ function HighwayConfig.pickWeighted(rng, list)
 end
 
 return HighwayConfig
+
+-- (loop 8) Dec 24 2026
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (drive 1) Dec 26 2026

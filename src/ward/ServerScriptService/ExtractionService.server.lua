@@ -21,7 +21,7 @@
 --
 -- Nov 21 2026 (Alex): calling takes an item. EVAC LZ is the helipad on the clinic's roof and
 -- Kestrel 2 only comes for a red flare (RequiresItem = "FlareGun", spent); the convoy rolls out of
--- the JGSDF base camp when someone raises it on a radio (RequiresItem = "FieldRadio", kept).
+-- the SDF base camp when someone raises it on a radio (RequiresItem = "FieldRadio", kept).
 -- ExtractionSignal tells every client to draw the flare going up / play the radio exchange, the
 -- caller holds the flare gun or the handset for a moment, and the pad's red smoke burns while
 -- Kestrel is inbound.

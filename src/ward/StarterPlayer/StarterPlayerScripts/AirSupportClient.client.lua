@@ -1,7 +1,7 @@
 --!nocheck
 local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Keybinds")) -- Settings > CONTROLS
 -- AirSupportClient (client, match place) - HUD card Nov 28 2026
--- For Raijin Priority Strike gamepass owners: press [U] in Shimokawa Ward to call Raijin 1-1 once per raid.
+-- For Raijin Priority Strike gamepass owners: press [U] in Yomikawa Ward to call Raijin 1-1 once per raid.
 -- The status card sits under EXTRACTION in the HUD's right column (HudLayout), with the kit's key cap.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")

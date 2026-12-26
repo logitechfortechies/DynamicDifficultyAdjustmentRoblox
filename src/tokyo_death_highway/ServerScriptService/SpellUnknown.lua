@@ -1,5 +1,5 @@
 -- SpellUnknown (ModuleScript, ServerScriptService): the five ??? spells (0.5%, Dec 22 2026).
--- The same file runs in every place: Sanctuary (combat sim), Shimokawa Ward and Tokyo Death Highway.
+-- The same file runs in every place: Sanctuary (combat sim), Yomikawa Ward and Tokoyo Death Highway.
 --   HYAKKI       FORBIDDEN  plant the night-parade standard: anomalies around it get a command ofuda and fight for
 --                           you. Press the spell again while it stands to send them where you aim.
 --   KATASHIRO    WOOD       fold a squad of ofuda spearmen that march with you, fight, and draw the dead onto themselves.

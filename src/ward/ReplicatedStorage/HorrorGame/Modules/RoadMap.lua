@@ -13,7 +13,7 @@ local X = Enum.TextXAlignment
 
 local M = {}
 local function num(a) return tonumber(workspace:GetAttribute(a)) or 0 end
-local NAMES = { ShimokawaPass = "SHIMOKAWA PASS", AsahikawaIndustrial = "FREIGHT YARDS", TohokuAutumnGorge = "AUTUMN GORGE", SendaiStormViaduct = "STORM BRIDGE",
+local NAMES = { ShimokawaPass = "YOMIKAWA PASS", AsahikawaIndustrial = "FREIGHT YARDS", TohokuAutumnGorge = "AUTUMN GORGE", SendaiStormViaduct = "STORM BRIDGE",
 	KantoDeadSuburbs = "DEAD SUBURBS", ShutoBloodMoonRing = "BLOOD MOON RING", TokyoBayBarrierZero = "TOKYO" }
 
 function M.build(page)

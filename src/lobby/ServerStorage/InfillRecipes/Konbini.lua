@@ -1,5 +1,5 @@
 --!nocheck
--- Hoshi Mart (lot 10): the konbini the JGSDF used as a ration point. Still lit. Walk-in.
+-- Hoshi Mart (lot 10): the konbini the SDF used as a ration point. Still lit. Walk-in.
 return function(K)
 	local C, M = K.C, K.M
 	local rgb = Color3.fromRGB
@@ -27,7 +27,7 @@ return function(K)
 	local rcf = b:faceCF("right", RS)
 	b:sign(D - 2, 3.2, rcf * CFrame.new((D - 2) / 2, 12.6, 0.45), { { text = "★ HOSHI MART   24H", color = C.white } }, { bg = teal, depth = 0.6, glow = true, panel = teal, brightness = 1.1, name = "BrandBandSide" })
 	-- window notices
-	b:sign(4, 5, fcf * CFrame.new(5, 6, -0.45), { { text = "臨時配給所", h = 1.2, color = rgb(170, 20, 20) }, { text = "FOOD RATIONS", h = 0.8 }, { text = "10:00–12:00", h = 0.8 }, { text = "陸上自衛隊", h = 0.7 } },
+	b:sign(4, 5, fcf * CFrame.new(5, 6, -0.45), { { text = "臨時配給所", h = 1.2, color = rgb(170, 20, 20) }, { text = "FOOD RATIONS", h = 0.8 }, { text = "10:00–12:00", h = 0.8 }, { text = "桜国防衛隊", h = 0.7 } },
 		{ bg = C.white, depth = 0.05, collide = false, name = "RationNotice" })
 	b:sign(3.4, 3.4, fcf * CFrame.new(27, 7, -0.45), { { text = "一人一点まで", h = 1, color = C.black }, { text = "ONE PER PERSON", h = 0.8 } }, { bg = rgb(255, 240, 160), depth = 0.05, collide = false, name = "Notice" })
 	-- interior
@@ -75,5 +75,5 @@ return function(K)
 	local pole = fcf * CFrame.new(-2, 0, 15)
 	b:vcyl(18, 0.8, pole.Position, C.alu, M.Metal, { name = "SignPole", group = "Signs" })
 	b:sign(7, 4.4, pole * CFrame.new(0, 20, 0), { { text = "★", h = 1.2, color = yellow }, { text = "HOSHI MART", h = 0.8, color = C.white } }, { bg = teal, depth = 1.2, glow = true, panel = teal, both = true, name = "PoleSign" })
-	return b:done({ Lot = 10, Lore = "Konbini that became the JGSDF ration point; still on mains power" })
+	return b:done({ Lot = 10, Lore = "Konbini that became the SDF ration point; still on mains power" })
 end

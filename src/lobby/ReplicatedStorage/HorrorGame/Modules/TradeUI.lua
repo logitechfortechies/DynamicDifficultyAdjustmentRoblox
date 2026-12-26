@@ -55,6 +55,10 @@ local function track(s)
 end
 
 local function lookupMeta(cat, id)
+	if cat == "Weapons" then -- an admin weapon itself (ItemRegistryData admin = true)
+		local reg = require(game:GetService("ReplicatedStorage").HorrorGame.Modules.ItemRegistry).get(id)
+		return reg and { name = reg.name, rarity = "Admin", desc = reg.description } or nil
+	end
 	if cat == "SpellScrolls" then
 		return CosmeticCatalog.get("SpellUnlocks", id)
 	end
@@ -91,7 +95,7 @@ function M.mount(parentFrame, callbacks)
 	local tradeRemote = Remotes:WaitForChild("TradeRemote", 15)
 	local tradeEvent  = Remotes:WaitForChild("TradeEvent", 15)
 
-	local cosState = { owned = {}, counts = { WeaponSkins = {}, SpellSkins = {}, SpellScrolls = {} } }
+	local cosState = { owned = {}, counts = { WeaponSkins = {}, SpellSkins = {}, SpellScrolls = {}, Weapons = {} } }
 	local activeSession = nil
 	local pendingInvites = {}
 	local onlinePlayers = {}
@@ -438,7 +442,7 @@ function M.mount(parentFrame, callbacks)
 		})
 		local st = MenuKit.stroke(tile, rm.color, 0.25, 1.5)
 		frame(tile, { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = rm.color, ZIndex = 6 })
-		local catTag = entry.category == "SpellScrolls" and "\u{2605} SPELL SCROLL" or (entry.category == "SpellSkins" and "SPELL SKIN" or "WEAPON SKIN")
+		local catTag = entry.category == "SpellScrolls" and "\u{2605} SPELL SCROLL" or (entry.category == "SpellSkins" and "SPELL SKIN" or (entry.category == "Weapons" and "WEAPON" or "WEAPON SKIN"))
 		text(tile, catTag .. "  \u{00B7}  " .. rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = rm.color, sz = UDim2.fromOffset(180, 13), pos = UDim2.fromOffset(12, 8), z = 6 })
 		text(tile, (meta and meta.name or entry.id):upper(), { font = OSW(Enum.FontWeight.Medium), size = 16, color = C.BONE, sz = UDim2.fromOffset(182, 22), pos = UDim2.fromOffset(12, 24), z = 6 })
 		text(tile, removable and "CLICK TO REMOVE 1" or "OFFERED BY PARTNER", { font = GOT(Enum.FontWeight.Bold), size = 9, color = C.DIM, sz = UDim2.fromOffset(180, 14), pos = UDim2.fromOffset(12, 54), z = 6 })
@@ -691,13 +695,13 @@ function M.mount(parentFrame, callbacks)
 		local counts = cosState.counts or {}
 		local entries = {}
 		local totalItems = 0
-		for _, cat in ipairs({ "SpellScrolls", "WeaponSkins", "SpellSkins" }) do
+		for _, cat in ipairs({ "Weapons", "SpellScrolls", "WeaponSkins", "SpellSkins" }) do
 			local map = counts[cat] or {}
 			for id, cnt in pairs(map) do
 				local n = tonumber(cnt) or 0
 				if n >= 1 and id ~= "Standard" and id ~= "Default" then
 					totalItems += n
-					if vaultFilter == "ALL" or vaultFilter == cat then
+					if vaultFilter == "ALL" or vaultFilter == cat or (cat == "Weapons" and vaultFilter == "WeaponSkins") then
 						local meta = lookupMeta(cat, id)
 						if meta then
 							local rm = LootboxCatalog.getRarity(meta.rarity)
@@ -732,10 +736,10 @@ function M.mount(parentFrame, callbacks)
 			})
 			local cst = MenuKit.stroke(card, e.rm.color, avail > 0 and 0.35 or 0.78)
 			frame(card, { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = e.rm.color, ZIndex = 5 })
-			local catLbl = e.cat == "SpellScrolls" and "\u{2605} SPELL SCROLL" or (e.cat == "SpellSkins" and "SPELL SKIN" or "WEAPON SKIN")
+			local catLbl = e.cat == "SpellScrolls" and "\u{2605} SPELL SCROLL" or (e.cat == "SpellSkins" and "SPELL SKIN" or (e.cat == "Weapons" and "WEAPON" or "WEAPON SKIN"))
 			text(card, catLbl .. "  \u{00B7}  " .. e.rm.short, { font = GOT(Enum.FontWeight.Bold), size = 9, color = e.rm.color, sz = UDim2.fromOffset(220, 13), pos = UDim2.fromOffset(12, 8), z = 5 })
 			text(card, e.meta.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 17, color = C.BONE, sz = UDim2.fromOffset(224, 22), pos = UDim2.fromOffset(12, 24), z = 5 })
-			local sub = activeSession and (avail > 0 and "CLICK TO ADD TO OFFER" or "ALL COPIES IN OFFER") or ("EST. VALUE: " .. SYM .. fmtYen(LootboxCatalog.salvageValue(e.meta.rarity)))
+			local sub = activeSession and (avail > 0 and "CLICK TO ADD TO OFFER" or "ALL COPIES IN OFFER") or (e.cat == "Weapons" and "GIVEN BY THE OWNER" or ("EST. VALUE: " .. SYM .. fmtYen(LootboxCatalog.salvageValue(e.meta.rarity))))
 			text(card, sub, { font = GOT(Enum.FontWeight.Bold), size = 9, color = avail > 0 and C.SOFT or C.DIM, sz = UDim2.fromOffset(220, 14), pos = UDim2.fromOffset(12, 58), z = 5 })
 			local qPill = frame(card, { Position = UDim2.new(1, -10, 0.5, -14), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(44, 28), BackgroundColor3 = Color3.fromRGB(16, 18, 24), ZIndex = 5 })
 			MenuKit.stroke(qPill, avail > 0 and GOLD or C.LINE, 0.35)

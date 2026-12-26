@@ -14,7 +14,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
-local GOTHAM = "rbxasset://fonts/families/GothamSSm.json"
+local GOTHAM = "rbxasset://fonts/families/RobotoCondensed.json"
 local BONE = Color3.fromRGB(232, 224, 210)
 local SOFT = Color3.fromRGB(190, 186, 178)
 local RED  = Color3.fromRGB(226, 64, 52)
@@ -49,7 +49,7 @@ end
 --   title = string, urgent = bool, steps = { { text = string, optional = bool } } }
 local MODE = require(game:GetService("ReplicatedStorage").HorrorGame.Modules.PlaceConfig).matchMode()
 
--- Tokyo Death Highway: the truck, the next rest stop, the way home
+-- Tokoyo Death Highway: the truck, the next rest stop, the way home
 local function road()
 	local function n(a) return tonumber(workspace:GetAttribute(a)) or 0 end
 	if workspace:GetAttribute("Highway_Extracting") == true then
@@ -63,6 +63,7 @@ local function road()
 	if n("HMV_HullMax") > 0 and n("HMV_HullHP") <= 0 then
 		return { key = "wreck", title = "Fix the truck", urgent = true, steps = { { text = "Carry a repair kit to the truck" } } }
 	end
+	if workspace:GetAttribute("Loop_N") then return nil end -- the loop has its own card at the top
 	if workspace:GetAttribute("Highway_InWaystation") == true and n("Highway_CurrentKm") > 1 then
 		return { key = "stop", title = "You made it to a rest stop", steps = {
 			{ text = "Fix the truck, trade, eat" }, { text = Keybinds.fmt("Fly home with your loot [P], or keep going"), optional = true } } }
@@ -119,3 +120,5 @@ local function compute()
 end
 _G.GetObjective = compute
 
+
+-- (loop 8) Dec 24 2026

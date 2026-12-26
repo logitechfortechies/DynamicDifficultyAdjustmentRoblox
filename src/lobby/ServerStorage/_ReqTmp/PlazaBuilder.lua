@@ -167,8 +167,8 @@ local function folder(parent, name)
 	return f
 end
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-local GOTHAM_B = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
-local GOTHAM_M = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Medium)
+local GOTHAM_B = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+local GOTHAM_M = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 
 -- a sign face on a part's Front: big line + small line
 local function signGui(p, big, small, bg, fg, ppx, lightInfluence)
@@ -279,7 +279,7 @@ function B.recordsWall(plaza)
 	part(f, "Wall", Vector3.new(34, 14, 1.2), base * CFrame.new(0, 8, 0.6), M.Concrete, rgb(58, 60, 64))
 	part(f, "Cap", Vector3.new(34.6, 0.6, 1.8), base * CFrame.new(0, 15.3, 0.6), M.Concrete, rgb(84, 86, 88))
 	local head = part(f, "Header", Vector3.new(22, 1.6, 0.12), base * CFrame.new(0, 13.9, -0.06) * FACE_ROAD * FACE_ROAD, M.SmoothPlastic, rgb(12, 12, 14), { CanCollide = false })
-	signGui(head, "WARD RECORDS  ·  下川区記録", nil, rgb(12, 12, 14), rgb(255, 196, 70), 50, 0)
+	signGui(head, "WARD RECORDS  ·  夜見川区記録", nil, rgb(12, 12, 14), rgb(255, 196, 70), 50, 0)
 	for i, key in ipairs({ "XP", "Extracts", "Kills" }) do
 		local x = (2 - i) * 11 -- XP on the left as you face the wall
 		part(f, "Bezel", Vector3.new(10.4, 11.4, 0.3), base * CFrame.new(x, 7.2, -0.12), M.Metal, rgb(30, 31, 34), { CanCollide = false })

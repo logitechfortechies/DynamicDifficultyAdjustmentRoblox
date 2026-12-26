@@ -53,7 +53,7 @@ local function getMissileTemplate()
 end
 
 local function buildRig(spec)
-	local k = templates:FindFirstChild("TLN_Kestrel")
+	local k = templates:FindFirstChild("TLN_Apache") or templates:FindFirstChild("TLN_Kestrel")
 	local e = templates:FindFirstChild("TLN_ESSS")
 	if not k then return nil end
 	local m = Instance.new("Model")
@@ -92,7 +92,7 @@ local function buildRig(spec)
 		c.Parent = m
 	end
 	addModel(k)
-	if e then addModel(e) end
+	if e and k.Name ~= "TLN_Apache" then addModel(e) end
 	-- Faint spinning rotor blur disc (matches Kestrel 2 extraction heli)
 	local disc = Instance.new("Part")
 	disc.Name = "RotorDisc"
@@ -303,3 +303,5 @@ remote.OnClientEvent:Connect(function(d)
 		burst(d)
 	end
 end)
+
+-- (air 1) Dec 26 2026

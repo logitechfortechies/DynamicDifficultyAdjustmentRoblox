@@ -179,7 +179,7 @@ function EVENTS.SUPPLY()
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
 	t.Size = UDim2.fromScale(1, 1)
-	t.Font = Enum.Font.GothamBlack
+	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t.TextScaled = true
 	t.TextColor3 = Color3.fromRGB(255, 90, 70)
 	t.TextStrokeTransparency = 0.3
@@ -187,7 +187,7 @@ function EVENTS.SUPPLY()
 	t.Parent = bb
 	bb.Parent = flare
 	flare.Parent = workspace
-	hintAll(("SUPPLY DROP - a JGSDF crate came down near %s. The flare will draw them in."):format(s[1]), "info")
+	hintAll(("SUPPLY DROP - a SDF crate came down near %s. The flare will draw them in."):format(s[1]), "info")
 	task.delay(20, function() if crate.Parent then horde(pos, 4) end end)
 	task.delay(240, function()
 		if flare.Parent then flare:Destroy() end
@@ -228,7 +228,7 @@ function EVENTS.BOUNTY()
 	local tl = Instance.new("TextLabel")
 	tl.BackgroundTransparency = 1
 	tl.Size = UDim2.fromScale(1, 0.6)
-	tl.Font = Enum.Font.GothamBlack
+	tl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	tl.TextScaled = true
 	tl.TextColor3 = Color3.fromRGB(255, 70, 60)
 	tl.TextStrokeTransparency = 0.3

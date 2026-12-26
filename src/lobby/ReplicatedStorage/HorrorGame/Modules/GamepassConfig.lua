@@ -1,93 +1,69 @@
--- GamepassConfig (shared, both places)
--- Central catalog of Shop Game Passes for The Last Noobian / Shimokawa Ward.
--- Pass IDs are live on Universe 532668559 (initially created Off Sale for price review).
-
+-- GamepassConfig (shared, every place): the game passes. Plain words, and only what the pass really does (GamepassService and the files named there).
+-- Pictures: our emblem + the things you get (Dec 24 2026). id = 0: the pass is not on Roblox yet, the shop shows "not for sale yet".
 local GamepassConfig = {}
+
+local function pic(id) return "rbxassetid://" .. id end
 
 GamepassConfig.PASSES = {
 	{
-		key = "VIP",
-		attr = "Pass_VIP",
-		id = 2099736465,
-		name = "VIP SURVIVOR",
-		jp = "特別隊員",
-		suggestedRobux = 299,
-		icon = "rbxthumb://type=Asset&id=100324240141551&w=420&h=420",
-		accent = Color3.fromRGB(255, 196, 70),
-		badge = "POPULAR",
-		blurb = "Command-priority survivor status across the Sanctuary and Shimokawa Ward.",
+		key = "VIP", attr = "Pass_VIP", id = 2099736465, name = "SAKURA OFFICER", jp = "桜国将校", suggestedRobux = 299,
+		icon = pic(87574552018773), accent = Color3.fromRGB(255, 196, 70), badge = "MORE PAY",
+		blurb = "The Sakura Defense Force makes you an officer.",
 		perks = {
-			"+25% Yen & XP on every extraction and kill",
-			"2x Daily Contract payout rewards",
-			"Golden [VIP] survivor nameplate & squad badge",
+			"+25% yen and XP",
+			"Daily contracts pay double",
+			"1,500 yen at every rest stop (normally 1,000)",
+			"The gold title [Sakura Officer], yellow name and yellow chat",
 		},
 	},
 	{
-		key = "ExtraSlots",
-		attr = "Pass_ExtraSlots",
-		id = 2098350469,
-		name = "EXPANDED PACK (+8 SLOTS)",
-		jp = "拡張装備袋",
-		suggestedRobux = 199,
-		icon = "rbxthumb://type=Asset&id=77964403016582&w=420&h=420",
-		accent = Color3.fromRGB(100, 215, 145),
-		badge = "UTILITY",
-		blurb = "JGSDF long-range field rucksack. Carry significantly more loot out of every raid.",
+		key = "ExtraSlots", attr = "Pass_ExtraSlots", id = 2098350469, name = "EXPANDED PACK", jp = "拡張装備袋", suggestedRobux = 199,
+		icon = pic(78186171784727), accent = Color3.fromRGB(100, 215, 145), badge = "MORE SPACE",
+		blurb = "A long-range army pack. You bring more home.",
 		perks = {
-			"Permanently expands inventory from 15 → 23 slots",
-			"Carry extra weapons, ammo, herbs & specimens",
-			"Active in both the Sanctuary and Shimokawa Ward",
+			"23 slots instead of 15",
+			"More guns, ammo and medicine on you",
+			"Works in every mode",
 		},
 	},
 	{
-		key = "TacticalKit",
-		attr = "Pass_TacticalKit",
-		id = 2100228407,
-		name = "TACTICAL STARTER KIT",
-		jp = "戦術支給品",
-		suggestedRobux = 249,
-		icon = "rbxthumb://type=Asset&id=139730662269318&w=420&h=420",
-		accent = Color3.fromRGB(245, 150, 62),
-		badge = "COMBAT",
-		blurb = "Emergency JGSDF requisition drop whenever you deploy into the ward under-equipped.",
+		key = "TacticalKit", attr = "Pass_TacticalKit", id = 2100228407, name = "TACTICAL STARTER KIT", jp = "戦術支給品", suggestedRobux = 249,
+		icon = pic(90878827743773), accent = Color3.fromRGB(245, 150, 62), badge = "START ARMED",
+		blurb = "You never go out with empty hands.",
 		perks = {
-			"Spawn with a USP 9mm sidearm if unarmed",
-			"+24x 9mm rounds, 1x Health Injector & 1x Grenade",
-			"Replenishes automatically on every fresh raid",
+			"SFP9 pistol and 24 rounds",
+			"A health injector and a grenade",
+			"Topped up at the start of every trip",
 		},
 	},
 	{
-		key = "Onmyodo",
-		attr = "Pass_Onmyodo",
-		id = 2101901598,
-		name = "ONMYODO ADEPT",
-		jp = "陰陽師の印",
-		suggestedRobux = 349,
-		icon = "rbxthumb://type=Asset&id=76205857907352&w=420&h=420",
-		accent = Color3.fromRGB(165, 115, 255),
-		badge = "ARCANE",
-		blurb = "The Keeper's inner seal. Master the shrine rites and draw deeper from the Kegare.",
+		key = "Marine", attr = "Pass_Marine", id = 0, name = "FEDERATION MARINE", jp = "連邦海兵隊", suggestedRobux = 349,
+		icon = pic(138658546605625), accent = Color3.fromRGB(120, 150, 210), badge = "NEW",
+		blurb = "First ashore. The Federation lends you its rifle.",
 		perks = {
-			"All 8 Purify Shrine spells immediately unsealed",
-			"+30% Kegare yield from harvesting fallen anomalies",
-			"-15% cooldown on every equipped Onmyodo spell",
+			"An M4A1 at the start of every trip (it goes back to the armoury when you get home)",
+			"60 rifle rounds and a health injector",
+			"The title [Federation Marine] before your name, in blue",
 		},
 	},
 	{
-		key = "Gunship",
-		attr = "Pass_Gunship",
-		id = 2100180458,
-		name = "RAIJIN PRIORITY STRIKE",
-		jp = "雷神航空支援",
-		suggestedRobux = 399,
-		icon = "rbxthumb://type=Asset&id=106271520833619&w=420&h=420",
-		accent = Color3.fromRGB(235, 72, 62),
-		badge = "HEAVY",
-		blurb = "Encrypted command frequency straight to Raijin 1-1 orbiting above Shimokawa.",
+		key = "Onmyodo", attr = "Pass_Onmyodo", id = 2101901598, name = "ONMYODO ADEPT", jp = "陰陽師の印", suggestedRobux = 349,
+		icon = pic(88196792662289), accent = Color3.fromRGB(165, 115, 255), badge = "SPELLS",
+		blurb = "The Keeper gives you her own seal.",
 		perks = {
-			"Press [U] in the ward to call Raijin 1-1 once per raid",
-			"Armed Kestrel fires Hellfire missiles & chin gun on your area",
-			"Turns the tide during Extraction holds & Boss fights",
+			"8 shrine spells learned at once",
+			"+30% Kegare from the dead",
+			"Every spell is ready 15% sooner",
+		},
+	},
+	{
+		key = "Gunship", attr = "Pass_Gunship", id = 2100180458, name = "RAIJIN PRIORITY STRIKE", jp = "雷神航空支援", suggestedRobux = 399,
+		icon = pic(104017457464281), accent = Color3.fromRGB(235, 72, 62), badge = "AIR SUPPORT",
+		blurb = "Your own line to the gunship Raijin 1-1.",
+		perks = {
+			"Call the gunship once per trip with [U]",
+			"It fires missiles and its gun at the dead around you",
+			"On the Highway it is free (normally 1,200 yen)",
 		},
 	},
 }
@@ -95,7 +71,7 @@ GamepassConfig.PASSES = {
 GamepassConfig.BY_ID = {}
 GamepassConfig.BY_KEY = {}
 for _, p in ipairs(GamepassConfig.PASSES) do
-	GamepassConfig.BY_ID[p.id] = p
+	if p.id ~= 0 then GamepassConfig.BY_ID[p.id] = p end
 	GamepassConfig.BY_KEY[p.key] = p
 end
 

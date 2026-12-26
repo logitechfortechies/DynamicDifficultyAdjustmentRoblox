@@ -102,7 +102,11 @@ return {
 	["Weapon/Rifle Crouch Walk Back"] = "rbxassetid://78689304912159",
 	["Weapon/Rifle Crouch Walk Left"] = "rbxassetid://85349412321277",
 	["Weapon/Rifle Crouch Walk Right"] = "rbxassetid://78227162855980",
-	["Weapon/Rifle Equip"] = "rbxassetid://122923104753833",
+	["Weapon/Sling Rifle"] = "rbxassetid://110589310049383",
+	["Weapon/Unsling Rifle"] = "rbxassetid://104791090246405",
+	["Weapon/Holster Hip"] = "rbxassetid://75342105876808",
+	["Weapon/Draw Hip"] = "rbxassetid://92162842650594",
+	["Weapon/Rifle Equip"]  = "rbxassetid://122923104753833",
 	["Weapon/Rifle Idle"] = "rbxassetid://102418361490002",
 	["Weapon/Rifle Reload"] = "rbxassetid://96428574562610",
 	["Weapon/Rifle Shoot"] = "rbxassetid://99643493939658",
@@ -115,3 +119,4 @@ return {
 	["Weapon/Shotgun Load Shell"] = "rbxassetid://103489641848942",
 	["Weapon/Shotgun Pump"] = "rbxassetid://98929892952995",
 }
+-- (holster 1) Dec 25 2026

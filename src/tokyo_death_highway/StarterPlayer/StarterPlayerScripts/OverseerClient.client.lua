@@ -1,5 +1,5 @@
 --!nocheck
--- OverseerClient (standalone client script, Shimokawa Ward match place only)
+-- OverseerClient (standalone client script, Yomikawa Ward match place only)
 -- Unified 3D-Portrait Radio Comms & Living Narrator Client:
 --   1. SIGNAL 121.5 — THE BROADCASTER: live 3D CRT-Hannya portrait, Roblox AudioTextToSpeech
 --      routed through PA radio EQ/Distortion/Echo, zero-touch WardScreen billboard hijacking,
@@ -498,6 +498,28 @@ local function showPortrait(kind, callsign, accentCol)
 		vp.LightDirection = Vector3.new(-0.35, -0.35, 0.85)
 		vpCam.FieldOfView = 34
 		vpCam.CFrame = CFrame.lookAt(Vector3.new(0.45, 1.85, -6.2), Vector3.new(0, 1.55, 0))
+	elseif kind == "story" then
+		activePortraitKind = "story"
+		vpWrap.BackgroundColor3 = Color3.fromRGB(14, 14, 16)
+		local set = npcPortraitCache["(RADIO SET)"]
+		if not set then
+			local faces = HG:FindFirstChild("OverseerAllyPortraits")
+			set = faces and faces:FindFirstChild("RadioSet") and faces.RadioSet:Clone()
+			if set then
+				local cf = set:GetBoundingBox()
+				set:PivotTo(cf:ToObjectSpace(set:GetPivot()))
+				npcPortraitCache["(RADIO SET)"] = set
+			end
+		end
+		if set then
+			activeNpcModel = set
+			set.Parent = worldModel
+			vp.Ambient = Color3.fromRGB(150, 146, 140)
+			vp.LightColor = Color3.fromRGB(255, 240, 220)
+			vp.LightDirection = Vector3.new(-0.35, -0.45, 0.8)
+			vpCam.FieldOfView = 34
+			vpCam.CFrame = CFrame.lookAt(Vector3.new(1.3, -0.5, -4.7), Vector3.new(0.05, -1.25, 0))
+		end
 	elseif kind == "air" then
 		activePortraitKind = "air"
 		vpWrap.BackgroundColor3 = Color3.fromRGB(12, 16, 18)
@@ -606,7 +628,7 @@ muteBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
 muteBtn.BackgroundTransparency = 0.15
 muteBtn.BorderSizePixel = 0
 muteBtn.AutoButtonColor = false
-muteBtn.Font = Enum.Font.GothamBold
+muteBtn.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 muteBtn.TextSize = 9
 muteBtn.TextColor3 = C.SOFT
 muteBtn.Text = "SFX"
@@ -674,7 +696,7 @@ local function setBillboardHijack(active, jpTitle, subText)
 					top.Size = UDim2.fromScale(0.94, 0.48)
 					top.Position = UDim2.fromScale(0.03, 0.08)
 					top.BackgroundTransparency = 1
-					top.Font = Enum.Font.GothamBlack
+					top.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 					top.TextColor3 = Color3.fromRGB(255, 58, 48)
 					top.TextScaled = true
 					top.ZIndex = 13
@@ -731,7 +753,7 @@ local function pumpQueue()
 			currentGen += 1
 			local myGen = currentGen
 			local narratorKind = (item.narrator == "oracle" or item.source == "oracle") and "oracle"
-				or ((item.source == "ally" or item.source == "air") and item.source or "overseer")
+				or ((item.source == "ally" or item.source == "air" or item.source == "story") and item.source or "overseer")
 			local isNarrator = (narratorKind == "overseer" or narratorKind == "oracle")
 			activeItemIsOverseer = isNarrator
 
@@ -767,12 +789,13 @@ local function pumpQueue()
 
 			local full = tostring(item.text or "")
 			local stepDelay = math.clamp(0.85 / math.max(1, #full), 0.010, 0.024)
-			for i = 1, #full, 2 do
+			bodyLbl.Text = full
+			for i = 1, utf8.len(full) or #full, 2 do -- by letter, not by byte: some of them speak Russian
 				if currentGen ~= myGen then break end
-				bodyLbl.Text = string.sub(full, 1, i)
+				bodyLbl.MaxVisibleGraphemes = i
 				task.wait(stepDelay)
 			end
-			if currentGen == myGen then bodyLbl.Text = full end
+			bodyLbl.MaxVisibleGraphemes = -1
 
 			local hold = math.max(1.5, (item.dur or (isOv and 4.6 or 3.1)) - 0.9)
 			hideAt = os.clock() + hold
@@ -791,8 +814,17 @@ local function pumpQueue()
 	end)
 end
 
+local storyUntil = 0
 local function enqueue(payload)
 	if not payload or type(payload.text) ~= "string" or payload.text == "" then return end
+	if payload.source == "story" then -- cuts everybody else off
+		table.clear(queue)
+		table.insert(queue, payload)
+		storyUntil = os.clock() + (payload.dur or 6) + 1
+		if activeSpeaking then currentGen += 1 else pumpQueue() end
+		return
+	end
+	if os.clock() < storyUntil or workspace:GetAttribute("Loop_Nuke") == true or workspace:GetAttribute("Loop_Won") == true then return end
 	local narratorKind = (payload.narrator == "oracle" or payload.source == "oracle") and "oracle"
 		or ((payload.source == "ally" or payload.source == "air") and payload.source or "overseer")
 	local isNarrator = (narratorKind == "overseer" or narratorKind == "oracle")
@@ -847,13 +879,13 @@ if hintRem then
 		if kit == "medic" or kit == "doctor" or up:find("DR.") or up:find("MEDIC") then
 			return "ally", "衛生班", GREEN, up .. " · MED NET"
 		elseif kit == "firefighter" then
-			return "ally", "下川消防", AMBER, up .. " · FIRE BRIGADE"
+			return "ally", "夜見川消防", AMBER, up .. " · FIRE BRIGADE"
 		elseif kit == "police" or up:find("OFFICER") then
 			return "ally", "交番無線", CYAN, up .. " · WARD NET"
 		elseif kit == "worker" then
 			return "ally", "星空建設", AMBER, up .. " · WORKS NET"
 		else
-			return "ally", "陸上自衛隊", AMBER, up .. " · JGSDF NET"
+			return "ally", "桜国防衛隊", AMBER, up .. " · SDF NET"
 		end
 	end
 
@@ -896,7 +928,7 @@ if bossRem then
 		overseer = {
 			Spawn = {
 				"Ah — Kurogane no Oni is awake. Go on, try pressing F when that blade drops. I dare you.",
-				"The Cursed Shogun of Shimokawa has entered the broadcast! Do try not to become two halves of a survivor.",
+				"The Cursed Shogun of Yomikawa has entered the broadcast! Do try not to become two halves of a survivor.",
 				"Oh splendid — Kurogane's out of the well. Keep your distance when the floor glows red.",
 			},
 			Phase2 = {
@@ -969,7 +1001,7 @@ if bossRem then
 			},
 			Defeated = {
 				"The thunder yields and the blossoms settle. Yomi no Daitengu is purified — well done.",
-				"The storm breaks over Shimokawa. Claim the altar's relics with the Shrine's gratitude.",
+				"The storm breaks over Yomikawa. Claim the altar's relics with the Shrine's gratitude.",
 			},
 		},
 	}
@@ -1104,3 +1136,9 @@ _G.TLN_OverseerClient = {
 }
 
 print("[OverseerClient] SIGNAL 121.5 + Live 3D Allied NPC & Raijin Gunship Comms ready (TTS=" .. tostring(ttsReady) .. ", press [I] for ward intel)")
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (nations 1) Dec 25 2026
+
+-- (gear 1) Dec 26 2026

@@ -53,7 +53,7 @@ local strip = frame(canvas, { Name = "TripStrip", AnchorPoint = Vector2.new(0.5,
 MK.stroke(strip, C.LINE, H.STROKE_T)
 frame(strip, { Name = "Tick", Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = C.ACCENT })
 local kmL = text(strip, "0.0", { font = MK.oswald(Enum.FontWeight.Bold), size = 30, x = X.Right, sz = UDim2.fromOffset(84, 46), pos = UDim2.fromOffset(8, 0) })
-text(strip, "KM", { font = MK.oswald(), size = 15, color = C.DIM, sz = UDim2.fromOffset(30, 18), pos = UDim2.fromOffset(98, 20) })
+local kmU = text(strip, "KM", { font = MK.oswald(), size = 15, color = C.DIM, sz = UDim2.fromOffset(30, 18), pos = UDim2.fromOffset(98, 20) })
 local stopL = text(strip, "", { font = MK.oswald(), size = 16, color = C.SOFT, sz = UDim2.fromOffset(220, 20), pos = UDim2.fromOffset(148, 6) })
 local stopR = text(strip, "", { font = MK.oswald(Enum.FontWeight.Bold), size = 16, x = X.Right, sz = UDim2.fromOffset(120, 20), pos = UDim2.fromOffset(348, 6) })
 local track = frame(strip, { Size = UDim2.fromOffset(320, 4), Position = UDim2.fromOffset(148, 32), BackgroundColor3 = C.FAINT })
@@ -82,7 +82,7 @@ local function meter(y, name)
 		v.TextColor3 = r < 0.25 and C.RED or C.BONE
 	end
 end
-local setFuel, setBody = meter(24, "FUEL"), meter(46, "BODY")
+local setFuel, setBody = meter(24, "FUEL"), meter(46, "BOOST")
 local loadL = text(truck, "", { font = MK.oswald(), size = 15, color = C.SOFT, sz = UDim2.new(1, 0, 0, 18), pos = UDim2.fromOffset(0, 72) })
 
 local call = H.card(right, 2, 96, "Call")
@@ -185,8 +185,7 @@ setHints({ { "W/S", "Choose" }, { "Enter", "Buy", function() act() end } })
 
 -- plain words for the bench; an upgrade line shows the next step only
 local FIX = {
-	{ key = "RefuelFull", name = "Fill the tank", desc = "Full tank. No fuel, no drive.", full = function() return num("HMV_Fuel") >= num("HMV_FuelMax", 100) - 0.5 end },
-	{ key = "RepairHull", name = "Fix the truck", desc = "Body back to full.", full = function() return num("HMV_HullHP") >= num("HMV_HullMax", 1) - 1 end },
+	{ key = "RefuelFull", name = "Tune the engine", desc = "The truck is faster for a long while.", full = function() return num("HMV_SpiritFuel") >= 99 end },
 	{ key = "TurretAmmo", name = "Load the roof gun" },
 }
 local LINES = {
@@ -382,6 +381,14 @@ RunService.RenderStepped:Connect(function(dt)
 		stopR.TextColor3 = C.BONE
 		legFill.Size = UDim2.fromScale(1 - left / leg, 1)
 	end
+	local loopN = tonumber(attr("Loop_N"))
+	if loopN then
+		if loopN > 1 then kmL.Text, kmU.Text = tostring(loopN), "LOOP" else kmL.Text, kmU.Text = ("%.0f"):format(math.max(0, num("Loop_Len") - num("Loop_Left"))), "KM" end
+		local left = num("Loop_Left")
+		stopL.Text, stopR.Text = "THE TUNNEL", ("%.1f KM"):format(left)
+		stopR.TextColor3 = C.BONE
+		legFill.Size = UDim2.fromScale(math.clamp(1 - left / math.max(1, num("Loop_Len")), 0, 1), 1)
+	end
 	local phase = tostring(attr("Highway_TimePhase", "Day"))
 	local pl = num("Highway_PhaseTimeLeft")
 	phaseL.Text = phase == "BloodMoon" and "BLOOD MOON" or (phase == "Night" and "SUNRISE IN" or "NIGHT IN")
@@ -389,10 +396,15 @@ RunService.RenderStepped:Connect(function(dt)
 	phaseR.TextColor3 = phase == "BloodMoon" and C.RED or ((phase ~= "Night" and pl < 30) and C.RED or C.BONE)
 	phaseL.TextColor3 = phase == "BloodMoon" and C.RED or C.DIM
 
+	if loopN and pl > 9000 then -- time does not move here
+		phaseL.Text, phaseR.Text = "TIME", phase == "BloodMoon" and "RED MOON" or string.upper(phase)
+		phaseL.TextColor3, phaseR.TextColor3 = C.DIM, phase == "BloodMoon" and C.RED or C.BONE
+	end
+
 	local fuel, fuelMax = num("HMV_Fuel"), math.max(1, num("HMV_FuelMax", Cfg.VEHICLE.MaxFuel))
 	local spirit = num("HMV_SpiritFuel")
-	if attr("HMV_SpiritActive") == true and spirit > 0 then setFuel(spirit / 100, nil, C.ACCENT_HI) else setFuel(fuel / fuelMax, attr("HMV_Stalled") == true and "EMPTY" or nil) end
-	setBody(num("HMV_HullHP") / math.max(1, num("HMV_HullMax", Cfg.VEHICLE.BaseHullHP)))
+	setFuel(fuel / fuelMax)
+	setBody(spirit / 100, spirit < 0.5 and "-" or nil, spirit < 0.5 and C.FAINT or C.AMBER)
 	speedL.Text = ("%d KM/H"):format(num("HMV_Speed") < 2 and 0 or math.floor(num("HMV_Speed") * 1.15))
 	loadL.Text = ("ROOF GUN %d   \u{00B7}   CARGO %d/%d"):format(num("HMV_TurretAmmo"), num("HMV_WeldedCount"), Cfg.MAX_WELDED_CARGO or 16)
 
@@ -411,6 +423,7 @@ RunService.RenderStepped:Connect(function(dt)
 	elseif t < ready then setGunship(math.ceil(ready - t) .. "s", C.DIM, false)
 	else setGunship(cost == 0 and "FREE" or (SYM .. " " .. fmt(cost)), (cost == 0 or yenNow() >= cost) and C.BONE or C.BAD, true) end
 
+	call.Visible = attr("Loop_N") ~= 1 and attr("Loop_Nuke") ~= true -- nobody answers in the first loop
 	-- the way home
 	local eta = math.max(0, math.ceil(num("Highway_ExtractEndsAt", t) - t))
 	if attr("Highway_Extracting") == true then
@@ -442,8 +455,14 @@ RunService.RenderStepped:Connect(function(dt)
 		if lastBiome ~= nil and not busyMenu() then
 			local lg = player.PlayerGui:FindFirstChild("LobbyGui")
 			local show = lg and lg:FindFirstChild("ShowLocation")
-			if show then show:Fire(biome, ("%d km out"):format(math.floor(km))) end
+			if show then show:Fire(biome, (loopN and loopN > 1 and ("Loop %d"):format(loopN) or ("%d km out"):format(math.floor(km)))) end
 		end
 		lastBiome = biome
 	end
 end)
+
+-- (loop 8) Dec 24 2026
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (drive 1) Dec 26 2026

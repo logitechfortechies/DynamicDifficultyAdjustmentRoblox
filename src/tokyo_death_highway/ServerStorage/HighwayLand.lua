@@ -1,5 +1,5 @@
 --!native
--- HighwayLand (ServerStorage, Dec 22 2026): the land beside Tokyo Death Highway as smooth Terrain.
+-- HighwayLand (ServerStorage, Dec 22 2026): the land beside Tokoyo Death Highway as smooth Terrain.
 -- One height function for the whole road, so hills run on from chunk to chunk, trees stand on the ground and the
 -- lots of the buildings are cut flat into the slope. Chunks are written in slices (no hitch) and wiped when they leave.
 --   L.height(x, z)                -- ground height at a world point (uses the lots of the live chunks)
@@ -77,6 +77,13 @@ local function rise(chunk, x, z)
 		if ax > 60 then hill *= smooth(back, (ax - 60) * 0.35 - 10, (ax - 60) * 0.35 + 30) end
 		h = max(h, hill)
 	end
+	if chunk.backZ and z > chunk.backZ then -- the same mountain, behind the place where the road starts
+		local back = z - chunk.backZ
+		local hill = (43 + mid * 7) * (1 - 0.45 * smooth(d, 110, 250))
+		if ax > 60 then hill *= smooth(back, (ax - 60) * 0.35 - 10, (ax - 60) * 0.35 + 30) end
+		h = max(h, hill)
+	end
+	if h < -1.5 then h = max(-1.5 + (h + 1.5) * 0.25, -5) end -- a valley, never deeper than the terrain goes
 	return h
 end
 
@@ -93,7 +100,7 @@ end
 
 function L.begin(idx, zCenter, biome, kmOffset, lots, opts)
 	local id = biome.id
-	live[idx] = { z = zCenter, look = LOOK[id] or LOOK.ShimokawaPass, lots = lots or {}, zShift = kmOffset * Cfg.STUDS_PER_KM, seed = 0.37, idx = idx, bridgeZ = opts and opts.bridgeZ, tunnelZ = opts and opts.tunnelZ }
+	live[idx] = { z = zCenter, look = LOOK[id] or LOOK.ShimokawaPass, lots = lots or {}, zShift = kmOffset * Cfg.STUDS_PER_KM, seed = 0.37, idx = idx, bridgeZ = opts and opts.bridgeZ, tunnelZ = opts and opts.tunnelZ, backZ = opts and opts.backZ }
 	if colored ~= id then
 		colored = id
 		for name, col in pairs(COLORS[id] or {}) do pcall(function() Terrain:SetMaterialColor(MAT[name], col) end) end
@@ -101,6 +108,11 @@ function L.begin(idx, zCenter, biome, kmOffset, lots, opts)
 end
 
 local SLICE = 48 -- studs of road per write
+local function grass(m) return m == Enum.Material.Grass or m == Enum.Material.LeafyGrass end
+local function onLot(c, side, ax, z) -- under a paved lot nothing grows
+	local lot = c.lots and c.lots[side]
+	return lot and abs(z - c.z) < lot.half + 1 and ax < EDGE + lot.depth
+end
 local function writeSlice(c, side, z0)
 	local look = c.look
 	local nx, nz = (OUT - IN) / 4, SLICE / 4
@@ -110,7 +122,7 @@ local function writeSlice(c, side, z0)
 		for iz = 1, nz do
 			local z = z0 + (iz - 0.5) * 4
 			local h
-			if c.tunnelZ and z < c.tunnelZ and ax < 32 then h = G - 3.4
+			if (c.tunnelZ and z < c.tunnelZ and ax < 32) or (c.backZ and z > c.backZ and ax < 32) then h = G - 3.4
 			elseif ax < EDGE - 4 then h = G - 3.4 elseif ax < EDGE then h = G - 1.9 else h = G - 0.35 + rise(c, side * ax, z) end
 			hs[(ix - 1) * nz + iz] = h
 			if h > top then top = h end
@@ -135,6 +147,7 @@ local function writeSlice(c, side, z0)
 			local full = floor(up)
 			for iy = 1, min(full, ny) do mx[iy][iz] = (iy < full - 1) and look.rock or m ox[iy][iz] = 1 end
 			local part = up - full
+			if grass(m) and onLot(c, side, ax, z0 + (iz - 0.5) * 4) then m = Enum.Material.Ground if full >= 1 and full <= ny then mx[full][iz] = m end end
 			if part > 0.02 and full + 1 <= ny then mx[full + 1][iz] = m ox[full + 1][iz] = part end
 		end
 		mats[ix], occ[ix] = mx, ox
@@ -165,6 +178,13 @@ function L.capTunnel(idx)
 	c.maxY = max(c.maxY or 0, 60)
 end
 
+function L.capBack(idx)
+	local c = live[idx]
+	if not (c and c.backZ) then return end
+	Terrain:FillBlock(CFrame.new(0, G + 36.5, c.backZ + 46), Vector3.new(68, 15, 88), c.look.top)
+	c.maxY = max(c.maxY or 0, 60)
+end
+
 function L.clear(idx)
 	local c = live[idx]
 	if not c then return end
@@ -182,3 +202,5 @@ function L.clearAll()
 end
 
 return L
+
+-- (loop 8) Dec 24 2026

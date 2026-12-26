@@ -24,10 +24,6 @@ local Keybinds = require(game:GetService("ReplicatedStorage"):WaitForChild("Horr
 --   Fire Axe / Crowbar swing two-handed (Melee 2H Light A / B), the knife's
 --   heavy is a lunging stab (Knife Heavy). Between blows you hold a guard
 --   (Fight Stance) or the weapon at the ready (Melee 1H / 2H Ready).
---   [T]           Heat Action once the Heat meter is half full (was Q, which
---                 also quick-heals - PickupClient): CURB STOMP
---                 (downed), EXECUTION (staggered + melee weapon), FISTICUFFS
---                 (anything else), WALL SLAM / HEAT THROW (while carrying)
 -- Every attack soft-locks onto the nearest anomaly (or deployed player) in
 -- front of the camera: you turn to face it and step in when it's just out of
 -- reach, and MeleeServer gets it as a hint (it still checks range and line of
@@ -58,6 +54,8 @@ if not okReg then ItemRegistry = nil end
 local meleeRequest  = hg.Remotes:WaitForChild("MeleeRequest")
 local meleeFeedback = hg.Remotes:WaitForChild("MeleeFeedback")
 local meleeImpact   = hg.Remotes:WaitForChild("MeleeImpact", 10)
+local MeleeFx = require(hg.Modules:WaitForChild("MeleeFx"))
+local ImpactFx = require(hg.Modules:WaitForChild("ImpactFx"))
 
 local CLIPS = {
 	lightA = "Player/Melee Light A", lightB = "Player/Melee Light B", heavy = "Player/Melee Heavy",
@@ -83,15 +81,17 @@ local REACH    = { light = 6.5,  heavy = 7.5,  push = 6.0,  jab = 5.5,  cross = 
 -- where the lunge stops: close enough that the blow visibly lands (R6 arms are short)
 local STRIKE_DIST = { jab = 2.9, cross = 3.0, hook = 2.8, uppercut = 2.7, light = 3.7, heavy = 4.1, stomp = 2.6, push = 3.2, roundhouse = 3.4, counter = 2.8 }
 local LUNGE_MAX, LUNGE_TIME = 5, 0.12
+-- how far from you the fist, the bar or the foot meets the part it hits; a stunned body hangs forward
+local ARM = { jab = 2.35, cross = 2.35, hook = 1.95, uppercut = 1.8, counter = 2.2, push = 2.15, light = 3.1, heavy = 3.3, roundhouse = 3.0 }
+local AT_HEAD = { jab = true, cross = true, hook = true, uppercut = true, counter = true }
 local PUNCHES = { "jab", "cross", "hook", "uppercut" }
 local BUFFER = 0.35          -- a press this close to the end of the current move is queued
 local SWING_SFX = {
 	punch  = { "rbxassetid://111254855668531" },
 	weapon = { "rbxassetid://9120972444", "rbxassetid://9120972323", "rbxassetid://9120972321" },
+	blade  = { "rbxassetid://9119751240", "rbxassetid://9119750762", "rbxassetid://9119752176", "rbxassetid://9119751819" }, -- Pro Sound Effects "Sword Whip"
 }
-local HEAT_COST = 50
-local HEAT_DUR = { CURB_STOMP = 1.15, EXECUTION = 1.30, FISTICUFFS = 1.45, WALL_SLAM = 0.70, HEAT_THROW = 0.75 }
-local HEAT_BLUE = Color3.fromRGB(110, 190, 255)
+local HEAT_BLUE = Color3.fromRGB(214, 172, 98) -- brass, like everything else you earn (it was blue until Dec 23 2026)
 local HEAVY_HOLD, HEAVY_AUTO   = 0.3, 0.6
 local CHARGE_HOLD, CHARGE_AUTO = 0.25, 0.8
 local DASH_SPEED, DASH_TIME    = 30, 0.38
@@ -113,7 +113,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local box = Instance.new("Frame")
 box.Size = UDim2.fromOffset(260, 46)
-box.Position = UDim2.new(0.5, 0, 1, -150)
+box.Position = UDim2.new(0.5, 0, 1, -196)
 box.AnchorPoint = Vector2.new(0.5, 1)
 box.BackgroundTransparency = 1
 box.Parent = gui
@@ -144,88 +144,6 @@ fill.BackgroundColor3 = Color3.fromRGB(232, 224, 210)
 fill.BackgroundTransparency = 1
 fill.BorderSizePixel = 0
 fill.Parent = track
-
--- Heat meter (Yakuza blue): fills with melee hits, ready at the white tick
-local heatBox = Instance.new("Frame")
-heatBox.Size = UDim2.fromOffset(250, 20)
-heatBox.Position = UDim2.new(0.5, 0, 1, -116)
-heatBox.AnchorPoint = Vector2.new(0.5, 1)
-heatBox.BackgroundTransparency = 1
-heatBox.Visible = false
-heatBox.Parent = gui
-local heatScale = Instance.new("UIScale"); heatScale.Parent = heatBox
-local heatLabel = Instance.new("TextLabel")
-heatLabel.Size = UDim2.fromOffset(46, 20)
-heatLabel.BackgroundTransparency = 1
-heatLabel.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
-heatLabel.TextSize = 15
-heatLabel.TextXAlignment = Enum.TextXAlignment.Left
-heatLabel.TextColor3 = HEAT_BLUE
-heatLabel.TextStrokeTransparency = 0.4
-heatLabel.Text = "HEAT"
-heatLabel.Parent = heatBox
-local heatTrack = Instance.new("Frame")
-heatTrack.Size = UDim2.fromOffset(160, 7)
-heatTrack.Position = UDim2.fromOffset(46, 7)
-heatTrack.BackgroundColor3 = Color3.fromRGB(10, 14, 22)
-heatTrack.BackgroundTransparency = 0.35
-heatTrack.BorderSizePixel = 0
-heatTrack.Parent = heatBox
-local heatFill = Instance.new("Frame")
-heatFill.Size = UDim2.fromScale(0, 1)
-heatFill.BackgroundColor3 = HEAT_BLUE
-heatFill.BorderSizePixel = 0
-heatFill.Parent = heatTrack
-local heatGrad = Instance.new("UIGradient")
-heatGrad.Color = ColorSequence.new(Color3.fromRGB(40, 110, 255), Color3.fromRGB(150, 220, 255))
-heatGrad.Parent = heatFill
-local heatTick = Instance.new("Frame")
-heatTick.Size = UDim2.fromOffset(2, 11)
-heatTick.Position = UDim2.new(0.5, -1, 0, -2)
-heatTick.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
-heatTick.BorderSizePixel = 0
-heatTick.Parent = heatTrack
-local heatHint = Instance.new("TextLabel")
-heatHint.Size = UDim2.fromOffset(40, 20)
-heatHint.Position = UDim2.fromOffset(212, 0)
-heatHint.BackgroundTransparency = 1
-heatHint.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
-heatHint.TextSize = 15
-heatHint.TextColor3 = Color3.fromRGB(240, 246, 255)
-heatHint.TextStrokeColor3 = Color3.fromRGB(30, 90, 220)
-heatHint.TextStrokeTransparency = 0.2
-heatHint.Text = "[" .. Keybinds.label("HeatAction") .. "]"
-Keybinds.Changed:Connect(function() heatHint.Text = "[" .. Keybinds.label("HeatAction") .. "]" end)
-heatHint.Visible = false
-heatHint.Parent = heatBox
-
--- Heat Action title, centre screen
-local banner = Instance.new("TextLabel")
-banner.AnchorPoint = Vector2.new(0.5, 0.5)
-banner.Position = UDim2.fromScale(0.5, 0.3)
-banner.Size = UDim2.new(0.9, 0, 0, 70)
-banner.BackgroundTransparency = 1
-banner.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
-banner.TextSize = 56
-banner.TextColor3 = Color3.fromRGB(245, 248, 255)
-banner.TextStrokeColor3 = Color3.fromRGB(30, 90, 230)
-banner.TextStrokeTransparency = 0
-banner.TextTransparency = 1
-banner.Text = ""
-banner.Parent = gui
-local bannerScale = Instance.new("UIScale"); bannerScale.Parent = banner
-local bannerSub = Instance.new("TextLabel")
-bannerSub.AnchorPoint = Vector2.new(0.5, 1)
-bannerSub.Position = UDim2.new(0.5, 0, 0, 2)
-bannerSub.Size = UDim2.new(1, 0, 0, 20)
-bannerSub.BackgroundTransparency = 1
-bannerSub.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium)
-bannerSub.TextSize = 16
-bannerSub.TextColor3 = HEAT_BLUE
-bannerSub.TextStrokeTransparency = 0.4
-bannerSub.TextTransparency = 1
-bannerSub.Text = "HEAT ACTION"
-bannerSub.Parent = banner
 
 local hudToken = 0
 local function flash(text, color, frac)
@@ -274,6 +192,14 @@ local function getTrack(key)
 	end
 	return tracks[key] or nil
 end
+task.spawn(function() -- load every clip before it is needed: the first swing used to start late
+	task.wait(1.5)
+	for key in pairs(CLIPS) do
+		if not animator.Parent then return end
+		pcall(getTrack, key)
+		task.wait(0.05)
+	end
+end)
 
 -- drive the body along the ground for a moment (step-in, dash, knockback);
 -- the client owns its character, so this is where movement has to happen
@@ -375,7 +301,8 @@ end
 local function weaponClass()
 	local id = player:GetAttribute("MeleeWeapon")
 	if id == nil then return nil end
-	return TWO_HANDED[id] and "2h" or "1h"
+	local data = ItemRegistry and ItemRegistry.get(id) -- (arms patch)
+	return (TWO_HANDED[id] or (data and data.twoHanded)) and "2h" or "1h"
 end
 
 local stunnedUntil = 0
@@ -388,6 +315,7 @@ local function blocked()
 		or character:GetAttribute("IsGrabbed") == true
 		or player:GetAttribute("IsGrabbed") == true
 		or _G.IS_GRABBED == true or _G.IS_KICKING == true
+		or _G.ITEM_HELD ~= nil -- something from the wheel is in the hands (ItemHands)
 		or os.clock() < stunnedUntil
 end
 
@@ -414,12 +342,42 @@ swingSound.Name = "MeleeSwing"
 swingSound.Volume = 0.55
 swingSound.Parent = rootPart
 local function whoosh(kind)
-	local list = (kind == "light" or kind == "heavy") and SWING_SFX.weapon or SWING_SFX.punch
+	local list = (kind == "light" or kind == "heavy" or kind == "flash") and SWING_SFX.weapon or SWING_SFX.punch
+	if list == SWING_SFX.weapon then
+		local id = player:GetAttribute("MeleeWeapon")
+		local data = id and ItemRegistry and ItemRegistry.get(id)
+		if data and data.bladed then list = SWING_SFX.blade end
+	end
 	swingSound.SoundId = list[math.random(#list)]
 	swingSound.PlaybackSpeed = (kind == "heavy" or kind == "uppercut") and 0.8 or (1.0 + math.random() * 0.2)
 	swingSound.Volume = (kind == "jab") and 0.4 or 0.55
 	swingSound.TimePosition = 0
 	swingSound:Play()
+end
+
+-- the last of a blow is steered: the fist (or both palms) ends on the place it hits, not somewhere near it
+local FISTS = { jab = 1, cross = 1, hook = 1, uppercut = 1, counter = 1, push = 2 }
+local function guideFist(kind, target, my)
+	local W = _G.BODY_WORK
+	if not FISTS[kind] or not target or not W then return end
+	task.delay(math.max(0.02, (HIT_AT[kind] or 0.15) - 0.07), function()
+		if my ~= meleeToken or not target.Parent then return end
+		local rh = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+		local lh = character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")
+		local hit = MeleeFx.contact(rootPart, target, kind, 1)
+		if not hit or not rh or not lh then return end
+		local at = hit.position - hit.fwd * 0.15
+		local o = { strike = true, look = hit.position }
+		if FISTS[kind] == 2 then
+			local side = rootPart.CFrame.RightVector * 0.38
+			o.r, o.l = at + side, at - side
+		else -- the hand that is already on its way
+			local f = rootPart.CFrame.LookVector
+			o[(rh.Position - rootPart.Position):Dot(f) >= (lh.Position - rootPart.Position):Dot(f) and "r" or "l"] = at
+		end
+		W[character] = o
+		task.delay(0.14, function() if W[character] == o then W[character] = nil end end)
+	end)
 end
 
 local function startAttack(kind, key, target, dir)
@@ -446,7 +404,9 @@ local function startAttack(kind, key, target, dir)
 	end
 	if kind ~= "push" and kind ~= "stomp" then whoosh(kind) end
 	meleeRequest:FireServer(kind, target)
-	if predictStrike then predictStrike(kind, target, my) end
+	if predictStrike then predictStrike(kind, target, my, (kind == "light" and lightStep % 2 == 0) and -1 or 1) end
+	guideFist(kind, target, my)
+	if _G.AddBreath then _G.AddBreath(MeleeFx.BREATH[kind] or 0.03) end
 	task.delay(DURATION[kind], function()
 		if my == meleeToken then _G.IS_MELEE = false end
 	end)
@@ -512,7 +472,8 @@ local function perform(kind)
 	elseif kind == "heavy" then
 		lightStep, lastLight = 0, now
 	end
-	busyUntil = now + COOLDOWN[kind]
+	-- arms get heavy: out of breath you are a little slower to the next one
+	busyUntil = now + COOLDOWN[kind] * (1 + 0.16 * math.clamp(((_G.BREATH or 0) - 0.65) / 0.35, 0, 1))
 	local key = kind
 	local class = weaponClass()
 	if kind == "light" then
@@ -526,12 +487,115 @@ local function perform(kind)
 	local dir, dist = towards(target, fwd)
 	-- lunge in so the blow visibly connects; with nothing locked, a short step
 	if dist then
-		local gap = dist - (STRIKE_DIST[kind] or 3)
-		if gap > 0.25 then drive(dir, math.min(gap, LUNGE_MAX) / LUNGE_TIME, LUNGE_TIME) end
+		local want = STRIKE_DIST[kind] or 3
+		local hrp = target:FindFirstChild("HumanoidRootPart")
+		local part = target:FindFirstChild(AT_HEAD[kind] and "Head" or "Torso") or target:FindFirstChild("UpperTorso")
+		if part and hrp and ARM[kind] then
+			want = math.max(want - 0.4, math.clamp((hrp.Position - part.Position):Dot(dir), -0.5, 2.4) + ARM[kind])
+		end
+		local gap = dist - want
+		if gap > 0.25 then
+			drive(dir, math.min(gap, LUNGE_MAX) / LUNGE_TIME, LUNGE_TIME)
+		elseif gap < -0.45 and ARM[kind] then
+			drive(-dir, math.min(-gap, 1.7) / 0.1, 0.1) -- too close to swing: half a step back first
+		end
 	elseif kind ~= "push" and kind ~= "stomp" then
 		drive(dir, 7, 0.08)
 	end
 	startAttack(kind, key, target, dir)
+end
+
+local function fovPunchFlash()
+	if _G.IS_ADS == true then return end
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).pull("flashdraw", 9, 0.1, 0.12, 0.35)
+end
+-- FLASH DRAW (the katana's ability; WeaponAbilityClient calls this and sends the direction to the server): coil up,
+-- cross the ground in a fifth of a second with the cut already made, stand still with the blade out, and put it away.
+_G.TLN_FlashDrawLocal = function(ab)
+	if blocked() or os.clock() < busyUntil or player:GetAttribute("Holding") == true then return nil end
+	local look = camera.CFrame.LookVector
+	local dir = Vector3.new(look.X, 0, look.Z)
+	if dir.Magnitude < 0.05 then return nil end
+	dir = dir.Unit
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	rp.RespectCanCollide = true
+	local ignore = { character }
+	for _, n in ipairs({ "Enemies", "Items", "DroppedBags", "Allies" }) do
+		local f = workspace:FindFirstChild(n)
+		if f then table.insert(ignore, f) end
+	end
+	rp.FilterDescendantsInstances = ignore
+	local from, dist = rootPart.Position, tonumber(ab.reach) or 24
+	local wall = workspace:Raycast(from, dir * (dist + 2), rp)
+	if wall then dist = math.max(0, wall.Distance - 2.5) end
+	for d = 3, dist, 2.5 do -- never off an edge
+		if not workspace:Raycast(from + dir * d + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), rp) then dist = math.max(0, d - 3) break end
+	end
+	busyUntil = os.clock() + 1.35
+	face(dir, 1.35)
+	_G.IS_AIMING = false
+	_G.IS_MELEE = true
+	_G.MELEE_HOLDING = nil
+	meleeToken += 1
+	local my = meleeToken
+	lastAttackAt, lastArmed, sheathed = os.clock(), true, false
+	if currentTrack and currentTrack.IsPlaying then currentTrack:Stop(0.06) end
+	local t = getTrack("lightA2") or getTrack("lightA")
+	currentTrack = t
+	if t then
+		t:Play(0.08)
+		t.TimePosition = 0.05
+		t:AdjustSpeed(0.1)
+	end
+	if _G.AddBreath then _G.AddBreath(0.08) end
+	task.delay(0.16, function()
+		if my ~= meleeToken then return end
+		whoosh("flash")
+		if t then t:AdjustSpeed(1.4) end
+		fovPunchFlash()
+		if dist > 1 then
+			drive(dir, dist / 0.2, 0.2)
+			-- through the bodies, not into them
+			local t0 = os.clock()
+			local c
+			c = RunService.Stepped:Connect(function()
+				if os.clock() - t0 > 0.24 or not rootPart.Parent then c:Disconnect() return end
+				for _, p in ipairs(character:GetChildren()) do if p:IsA("BasePart") then p.CanCollide = false end end
+			end)
+			task.delay(0.21, function() if rootPart.Parent then rootPart.AssemblyLinearVelocity = Vector3.new(0, math.min(0, rootPart.AssemblyLinearVelocity.Y), 0) end end)
+		end
+		local w = character:FindFirstChild("MeleeWeapon")
+		local blade = w and w:FindFirstChild("Blade")
+		if blade then
+			local z = blade.Size
+			local axis = (z.X >= z.Y and z.X >= z.Z) and Vector3.xAxis or ((z.Y >= z.Z) and Vector3.yAxis or Vector3.zAxis)
+			local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+			a0.Position, a1.Position = axis * z:Dot(axis) * 0.48, -axis * z:Dot(axis) * 0.48
+			a0.Parent, a1.Parent = blade, blade
+			local tr = Instance.new("Trail")
+			tr.Attachment0, tr.Attachment1 = a0, a1
+			tr.Lifetime, tr.LightEmission, tr.LightInfluence, tr.FaceCamera = 0.24, 0, 1, false
+			tr.Color = ColorSequence.new(Color3.fromRGB(214, 218, 224))
+			tr.Transparency = NumberSequence.new(0.62, 1)
+			tr.Parent = blade
+			task.delay(0.26, function() tr.Enabled = false end)
+			for _, o in ipairs({ a0, a1, tr }) do game:GetService("Debris"):AddItem(o, 0.7) end
+		end
+	end)
+	task.delay(0.42, function() if my == meleeToken and t then t:AdjustSpeed(0) end end) -- standing still, the cut held out
+	task.delay(0.92, function()
+		if my ~= meleeToken then return end
+		if t then t:AdjustSpeed(0.7) t:Stop(0.35) end
+		local s = Instance.new("Sound") -- the blade going home
+		s.SoundId, s.Volume, s.PlaybackSpeed, s.TimePosition = "rbxassetid://9113454109", 0.5, 1.5, 0.1
+		s.Parent = rootPart
+		s:Play()
+		task.delay(0.3, function() s:Destroy() end)
+	end)
+	task.delay(1.02, function() if my == meleeToken and _G.TriggerCameraShake then _G.TriggerCameraShake(0.45, 0.2) end end)
+	task.delay(1.3, function() if my == meleeToken then _G.IS_MELEE = false end end)
+	return dir
 end
 
 -- shoulder charge
@@ -554,7 +618,7 @@ local function charge()
 end
 
 ---------------------------------------------------------------------------
--- Grab and Heat Actions
+-- Grab
 ---------------------------------------------------------------------------
 local function grab()
 	if player:GetAttribute("Holding") == true then throwHeld() return end
@@ -578,105 +642,9 @@ local function grab()
 	meleeRequest:FireServer("grab", target)
 end
 
-local function showBanner(act)
-	banner.Text = string.gsub(act, "_", " ")
-	bannerScale.Scale = 1.45
-	banner.TextTransparency = 0
-	banner.TextStrokeTransparency = 0
-	bannerSub.TextTransparency = 0
-	TweenService:Create(bannerScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	task.delay(1.1, function()
-		local ti = TweenInfo.new(0.45)
-		TweenService:Create(banner, ti, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-		TweenService:Create(bannerSub, ti, { TextTransparency = 1 }):Play()
-	end)
-end
-
 local function fovPunch(dur)
 	if _G.IS_ADS == true then return end
-	local base = camera.FieldOfView
-	TweenService:Create(camera, TweenInfo.new(0.15, Enum.EasingStyle.Quad), { FieldOfView = base - 12 }):Play()
-	task.delay(math.max(0.2, dur - 0.35), function()
-		TweenService:Create(camera, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { FieldOfView = base }):Play()
-	end)
-end
-
-local function runHeat(act, target, fwd)
-	local dur = HEAT_DUR[act]
-	busyUntil = os.clock() + dur
-	local dir, dist = towards(target, fwd)
-	if dist and dist > 3.5 and target then drive(dir, math.min(dist - 3, STEP_MAX) / STEP_TIME, STEP_TIME) end
-	face(dir, dur)
-	_G.IS_AIMING = false
-	_G.IS_MELEE = true
-	_G.HEAT_ACTION = true
-	meleeToken += 1
-	local my = meleeToken
-	local function play(key, speed)
-		if my ~= meleeToken then return end
-		local t = getTrack(key)
-		if t then
-			t:Play(0.05)
-			if speed then t:AdjustSpeed(speed) end
-			currentTrack = t
-		end
-	end
-	if act == "CURB_STOMP" then
-		play("heatStomp")
-	elseif act == "EXECUTION" then
-		play("heavy", 0.75)
-	elseif act == "FISTICUFFS" then
-		play("jab")
-		task.delay(0.40, function() play("cross") end)
-		task.delay(0.88, function() play("uppercut") end)
-	elseif act == "WALL_SLAM" then
-		play("push")
-	else
-		play("throw")
-	end
-	meleeRequest:FireServer("heat", target, act)
-	showBanner(act)
-	fovPunch(dur)
-	if _G.TriggerCameraShake then _G.TriggerCameraShake(0.25, 0.15) end
-	task.delay(dur, function()
-		if my == meleeToken then
-			_G.HEAT_ACTION = nil
-			if player:GetAttribute("Holding") ~= true then _G.IS_MELEE = false end
-		end
-	end)
-end
-
-local wallRay = RaycastParams.new()
-wallRay.FilterType = Enum.RaycastFilterType.Exclude
-local function heatAction()
-	if blocked() or os.clock() < busyUntil then return end
-	if (player:GetAttribute("Heat") or 0) < HEAT_COST then
-		flash("NOT ENOUGH HEAT", HEAT_BLUE)
-		return
-	end
-	if player:GetAttribute("Holding") == true then
-		local ignore = { character }
-		for _, n in ipairs({ "Enemies", "Items", "DroppedBags" }) do
-			local f = workspace:FindFirstChild(n)
-			if f then table.insert(ignore, f) end
-		end
-		wallRay.FilterDescendantsInstances = ignore
-		local look = Vector3.new(rootPart.CFrame.LookVector.X, 0, rootPart.CFrame.LookVector.Z).Unit
-		local hit = workspace:Raycast(rootPart.Position, look * 7, wallRay)
-		local wall = hit and hit.Instance.Anchored and hit.Instance.CanCollide and hit.Instance.Transparency < 0.9
-		runHeat(wall and "WALL_SLAM" or "HEAT_THROW", nil, look)
-		return
-	end
-	local target, fwd = lockTarget(true, true)
-	if not target then flash("NO TARGET", HEAT_BLUE) return end
-	local st = target:GetAttribute("AIState")
-	local act = "FISTICUFFS"
-	if st == "Ragdoll" then
-		act = "CURB_STOMP"
-	elseif hasMelee() and (st == "Stagger" or st == "GettingUp") then
-		act = "EXECUTION"
-	end
-	runHeat(act, target, fwd)
+	require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Cine")).pull("heat", -5, 0.15, math.max(0.05, dur - 0.5), 0.35)
 end
 
 -- carrying (MeleeServer sets the Holding attribute): arms out, slower walk
@@ -690,33 +658,14 @@ local function onHolding()
 		_G.IS_MELEE = true
 		holdTrack = getTrack("hold")
 		if holdTrack then holdTrack:Play(0.15) end
-		flash(((player:GetAttribute("Heat") or 0) >= HEAT_COST) and Keybinds.fmt("[G] THROW     [T] HEAT ACTION") or Keybinds.fmt("[G] THROW"), HEAT_BLUE)
+		flash(Keybinds.fmt("[G] THROW"), HEAT_BLUE)
 	else
 		if holdTrack then holdTrack:Stop(0.15) end
-		if not _G.HEAT_ACTION then _G.IS_MELEE = false end
+		_G.IS_MELEE = false
 	end
 end
 table.insert(conns, player:GetAttributeChangedSignal("Holding"):Connect(onHolding))
 
--- heat meter
-local heatHideToken = 0
-local function onHeat()
-	local v = math.clamp(player:GetAttribute("Heat") or 0, 0, 100)
-	heatScale.Scale = math.clamp(camera.ViewportSize.Y / 1080, 0.6, 1.3)
-	TweenService:Create(heatFill, TweenInfo.new(0.15), { Size = UDim2.fromScale(v / 100, 1) }):Play()
-	local ready = v >= HEAT_COST
-	heatHint.Visible = ready
-	heatLabel.TextColor3 = ready and Color3.fromRGB(240, 246, 255) or HEAT_BLUE
-	heatHideToken += 1
-	if v > 0 then
-		heatBox.Visible = true
-	else
-		local my = heatHideToken
-		task.delay(2, function() if my == heatHideToken then heatBox.Visible = false end end)
-	end
-end
-table.insert(conns, player:GetAttributeChangedSignal("Heat"):Connect(onHeat))
-onHeat()
 if player:GetAttribute("Holding") == true then onHolding() end
 
 ---------------------------------------------------------------------------
@@ -754,9 +703,31 @@ local function freezeVictim(model, seconds)
 		end
 	end
 end
-predictStrike = function(kind, target, my)
+-- nothing soft-locked: a wall, a car or a door in the way stops the blow, and tells you what it is made of
+local swingRay = RaycastParams.new()
+swingRay.FilterType = Enum.RaycastFilterType.Exclude
+local WALL_REACH = { light = 4.6, heavy = 5.0, roundhouse = 3.6 }
+local function hitWorld(kind, my)
+	if my ~= meleeToken or not rootPart.Parent or kind == "stomp" or kind == "push" then return end
+	local ignore = { character }
+	for _, n in ipairs({ "Enemies", "Allies", "Items", "DroppedBags" }) do
+		local f = workspace:FindFirstChild(n)
+		if f then table.insert(ignore, f) end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(ignore, p.Character) end end
+	swingRay.FilterDescendantsInstances = ignore
+	local armed = kind == "light" or kind == "heavy"
+	local hit = workspace:Raycast(rootPart.Position + Vector3.new(0, 0.9, 0), rootPart.CFrame.LookVector * (WALL_REACH[kind] or 3.1), swingRay)
+	if not hit or (hit.Instance.Transparency > 0.8 and hit.Instance.Name ~= "Collider") or not hit.Instance.CanCollide then return end
+	local power = (kind == "heavy" and 1.7) or (armed and 1.2) or (kind == "roundhouse" and 1.2) or 0.6
+	ImpactFx.world(hit.Position, hit.Normal, hit.Instance, power, { noHole = true, noRicochet = true })
+	hitStop(armed and 2 or 1)
+	if _G.TriggerCameraShake then _G.TriggerCameraShake(armed and 0.36 or 0.16, 0.14) end
+end
+predictStrike = function(kind, target, my, side)
 	local at = HIT_AT[kind]
-	if not at or typeof(target) ~= "Instance" then return end
+	if not at then return end
+	if typeof(target) ~= "Instance" then task.delay(at, hitWorld, kind, my) return end
 	task.delay(at, function()
 		if my ~= meleeToken or not target.Parent or not rootPart.Parent then return end
 		local hum = target:FindFirstChildOfClass("Humanoid")
@@ -766,13 +737,13 @@ predictStrike = function(kind, target, my)
 		local strength = FINISHERS[kind] and 2.6 or (HEAVY_HITS[kind] and 1.6 or 1)
 		predictedAt = os.clock()
 		hitStop(strength)
-		freezeVictim(target, 0.05 + 0.03 * strength)
-		if _G.TLN_PredictHit and kind ~= "push" then
-			local part = target:FindFirstChild("Torso") or target:FindFirstChild("UpperTorso") or r
-			local push = Vector3.new(r.Position.X - rootPart.Position.X, 0, r.Position.Z - rootPart.Position.Z)
-			if push.Magnitude > 0.1 then
-				pcall(_G.TLN_PredictHit, part, part.Position - push.Unit * 0.6 + Vector3.new(0, 0.4, 0), push.Unit, 0.8 + 0.5 * strength)
-			end
+		freezeVictim(target, 0.04 + 0.02 * strength)
+		local weapon = (kind == "light" or kind == "heavy") and player:GetAttribute("MeleeWeapon") or nil
+		local c = MeleeFx.contact(rootPart, target, kind, side, weapon)
+		if c then
+			if FINISHERS[kind] then c.power = 2.1 end
+			if _G.TLN_PredictImpact then _G.TLN_PredictImpact(c) end
+			if _G.TLN_PredictHit then pcall(_G.TLN_PredictHit, c.hitPart, c.position, c.dir, c.power) end
 		end
 	end)
 end
@@ -784,20 +755,9 @@ meleeFeedback.OnClientEvent:Connect(function(fb)
 			flash(fb.why == "heavy" and "TOO HEAVY TO LIFT" or (fb.why == "stagger" and "STAGGER IT FIRST" or "NOTHING TO GRAB"), Color3.fromRGB(205, 52, 44))
 		end
 		return
-	elseif fb.kind == "heatDenied" then
-		if currentTrack then currentTrack:Stop(0.1) end
-		_G.HEAT_ACTION = nil
-		if player:GetAttribute("Holding") ~= true then _G.IS_MELEE = false end
-		busyUntil = os.clock() + 0.3
-		flash("NO HEAT ACTION HERE", Color3.fromRGB(205, 52, 44))
-		return
 	elseif fb.kind == "collide" or fb.kind == "wallslam" then
 		if _G.TriggerCameraShake then _G.TriggerCameraShake(0.35, 0.15) end
 		if fb.kind == "wallslam" then flash("WALL SLAM", HEAT_BLUE) end
-		return
-	elseif fb.kind == "heat" then
-		hitStop(2.4)
-		if _G.TriggerCameraShake then _G.TriggerCameraShake(0.6, 0.25) end
 		return
 	end
 	if (tonumber(fb.hits) or 0) > 0 then
@@ -845,7 +805,7 @@ end
 local holdStart, lmbStart = nil, nil
 -- left / right mouse fight only while no gun is out (a gun owns them)
 local function mouseMelee()
-	return _G.EQUIPPED_WEAPON_SLOT == nil and humanoid.SeatPart == nil and _G.MOUNTED_GUN == nil and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true and _G.WEAPON_WHEEL_OPEN ~= true
+	return _G.EQUIPPED_WEAPON_SLOT == nil and _G.ITEM_HELD == nil and humanoid.SeatPart == nil and _G.MOUNTED_GUN == nil and _G.MENU_OPEN ~= true and _G.INVENTORY_OPEN ~= true and _G.WEAPON_WHEEL_OPEN ~= true
 end
 UserInputService.InputBegan:Connect(function(input, gp)
 	if gp then return end
@@ -869,8 +829,6 @@ UserInputService.InputBegan:Connect(function(input, gp)
 		perform("punch")
 	elseif Keybinds.is(input, "Grab") then
 		grab()
-	elseif Keybinds.is(input, "HeatAction") then
-		heatAction()
 	elseif Keybinds.is(input, "Shove") then
 		if player:GetAttribute("Holding") == true then throwHeld() return end
 		if _G.IS_SPRINTING == true and not blocked() and os.clock() >= busyUntil then
@@ -945,16 +903,58 @@ end)
 -- (Dec 11 2026) the weapon wheel (WeaponWheel) draws a melee weapon like a gun: MeleeServer keeps it
 -- in the hand (player attribute MeleeDrawn) and swings it, and the ready stance holds while it's out.
 -- id = a melee item id, or "Fists" for bare hands. Any gun is holstered first.
+-- (Dec 26 2026) the gun goes onto your back first, then the hand goes to the belt (a long one: over the shoulder) and comes back with the blade
+local Feel = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("WeaponFeel"))
+local HolsterKit = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("HolsterKit"))
+local LocalAnims = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("LocalAnimations"))
+local drawToken, beltTracks = 0, {}
+local function beltClip(clip, k)
+	local t = beltTracks[clip]
+	if t == nil then
+		t = false
+		local an, id = humanoid:FindFirstChildOfClass("Animator"), LocalAnims.get(clip, character)
+		if an and id then
+			local a = Instance.new("Animation")
+			a.AnimationId = id
+			local ok, tr = pcall(function() return an:LoadAnimation(a) end)
+			if ok and tr then tr.Priority, tr.Looped = Enum.AnimationPriority.Action3, false t = tr end
+		end
+		beltTracks[clip] = t
+	end
+	if t then t:Play(0.05, 1, k) end
+end
 _G.DrawMelee = function(id)
 	if blocked() then return false end
-	if _G.EQUIPPED_WEAPON_SLOT ~= nil and _G.UnequipWeapon then _G.UnequipWeapon() end
-	meleeRequest:FireServer("draw", nil, id)
+	drawToken += 1
+	local my = drawToken
+	local free = 0
+	local slot = _G.EQUIPPED_WEAPON_SLOT
+	if slot ~= nil and _G.UnequipWeapon then
+		local it = (_G.INVENTORY or {})[slot]
+		free = Feel.of(it and (it.weaponId or it.id), it).stow
+		_G.UnequipWeapon()
+	end
+	local had = player:GetAttribute("MeleeDrawn")
+	local function swap(what) -- to the belt and back; the server shows the blade when the hand is there
+		local long = what ~= "Fists" and ({ CombatKnife = true, Hammer = true })[what] ~= true
+		local d = long and HolsterKit.DRAW.back or HolsterKit.DRAW.hip
+		local k = d.len * 0.86 / Feel.CLASS.melee.draw
+		if long then k = math.min(k, 1.35) end
+		beltClip(d.clip, k)
+		busyUntil = math.max(busyUntil, os.clock() + d.len * 0.86 / k)
+		task.delay(d.swap / k, function() if my == drawToken and humanoid.Health > 0 then meleeRequest:FireServer("draw", nil, what) end end)
+	end
+	busyUntil = math.max(busyUntil, os.clock() + free)
+	if id == "Fists" and (had == nil or had == "Fists") then meleeRequest:FireServer("draw", nil, id) -- nothing in the hand
+	elseif free > 0 then task.delay(free, function() if my == drawToken and _G.EQUIPPED_WEAPON_SLOT == nil then swap(id) end end)
+	else swap(id) end
 	sheathed = id == "Fists"
 	lastArmed = id ~= "Fists"
-	lastAttackAt = os.clock()
+	lastAttackAt = os.clock() + free
 	return true
 end
 
+local stanceKey, stanceTrack = nil, nil
 local stanceKey, stanceTrack = nil, nil
 local function wantStance()
 	local d = player:GetAttribute("MeleeDrawn")
@@ -1009,3 +1009,13 @@ character.AncestryChanged:Connect(function()
 		gui:Destroy()
 	end
 end)
+
+-- (real weapons 9) Dec 24 2026
+
+-- (cam 1) Dec 24 2026
+
+-- (solid 1) Dec 25 2026
+
+-- (no heat 1) Dec 26 2026
+
+-- (gear 1) Dec 26 2026

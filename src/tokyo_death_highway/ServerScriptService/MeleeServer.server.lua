@@ -44,6 +44,7 @@ local remotes       = ReplicatedStorage.HorrorGame:WaitForChild("Remotes")
 local meleeRequest  = remotes:WaitForChild("MeleeRequest")
 local meleeFeedback = remotes:WaitForChild("MeleeFeedback")
 local hitEffect     = remotes:WaitForChild("HitEffect", 10)
+local MeleeFx       = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("MeleeFx"))
 local meleeImpact   = remotes:FindFirstChild("MeleeImpact") or Instance.new("RemoteEvent")
 meleeImpact.Name    = "MeleeImpact"
 meleeImpact.Parent  = remotes
@@ -58,6 +59,7 @@ local SFX = {
 	punch = { "rbxassetid://132504023010884", "rbxassetid://126895218143022", "rbxassetid://121339611256342" },
 	heavy = { "rbxassetid://82235785832022", "rbxassetid://106216110417159" },
 	blunt = { "rbxassetid://126976659766267" },
+	slice = { "rbxassetid://9116197520", "rbxassetid://9116197517", "rbxassetid://9116197790" }, -- Pro Sound Effects "Knife Stab"
 	crack = "rbxassetid://137212568357148",
 	slam  = "rbxassetid://79476956608476",
 }
@@ -206,7 +208,7 @@ local function showWeapon(char, itemId, seconds)
 	-- (Dec 17 2026) the wrist is cocked so the blade / haft runs on along the forearm instead of standing
 	-- square to it (a knife pointed at the sky in every stab, an axe swung with its head up): -60 deg for
 	-- one-handed weapons, -25 for two-handed ones. R6 and R15 alike (hand space).
-	local tilt = MELEE_TILT[itemId] or -45
+	local tilt = MELEE_TILT[itemId] or (ItemRegistry.get(itemId) or {}).meleeTilt or -45 -- (arms patch)
 	m:PivotTo(arm.CFrame * CFrame.new(0, gripY, -0.15) * CFrame.Angles(math.rad(tilt), 0, 0))
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = arm
@@ -266,7 +268,7 @@ local function clearLine(char, t)
 	for _, p in ipairs(Players:GetPlayers()) do if p.Character then table.insert(ignore, p.Character) end end
 	losParams.FilterDescendantsInstances = ignore
 	local hit = workspace:Raycast(head.Position, t.root.Position - head.Position, losParams)
-	return hit == nil or not hit.Instance.CanCollide or hit.Instance.Transparency >= 0.9
+	return hit == nil or not hit.Instance.CanCollide or (hit.Instance.Transparency >= 0.9 and hit.Instance.Name ~= "Collider")
 end
 
 local function findTargets(attacker, char, spec, maxTargets, hint, exclude)
@@ -326,14 +328,18 @@ local function impactPlayer(attackerRoot, t, speed, stun)
 	meleeImpact:FireClient(t.player, { dir = away, speed = speed, time = 0.2, stun = stun })
 end
 
--- power (Dec 11 2026): how hard the body jolts on every screen (HitReactions); the attacker's own
--- client has already played it on the contact frame (MeleeController predicts it)
-local function showHit(attackerRoot, t, power)
-	if not hitEffect then return end
-	local part = t.model:FindFirstChild("Torso") or t.model:FindFirstChild("UpperTorso") or t.root
-	local toward = attackerRoot.Position - part.Position
-	local n = toward.Magnitude > 0.1 and toward.Unit or Vector3.yAxis
-	hitEffect:FireAllClients({ position = part.Position + n * 0.6 + Vector3.new(0, 0.4, 0), normal = n, isHumanoid = true, hitPart = part, power = power })
+-- (Dec 23 2026) every blow lands somewhere and goes somewhere (MeleeFx): a hook turns the head, an uppercut lifts it,
+-- a swing opens the side it comes from, and the target is moved by it. Everyone sees the same thing; the attacker's
+-- own client has already played it on the contact frame (MeleeController predicts it).
+local function showHit(attackerRoot, t, kind, side, itemId, power)
+	local c = MeleeFx.contact(attackerRoot, t.model, kind, side, itemId)
+	if not c then return end
+	if power then c.power = power end
+	if hitEffect then hitEffect:FireAllClients(c) end
+	if c.move > 0 and not t.player then
+		local tank = t.root.Size.Y > 2.6
+		task.defer(MeleeFx.shove, t.root, c.fwd, c.move * (tank and 0.25 or 1), 0.16)
+	end
 end
 
 local function damage(player, t, amount)
@@ -343,10 +349,11 @@ local function damage(player, t, amount)
 end
 
 -- tell the attacker what landed: damage number, marker, hit flash, combo count
+local Body = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("BodyHealth"))
 local function confirm(player, t, amount, finisher, kind)
 	local part = t.model:FindFirstChild("Head") or t.root
 	hitConfirm:FireClient(player, {
-		damage = math.floor(amount + 0.5), position = part.Position + Vector3.new(0, 0.8, 0),
+		damage = math.floor(Body.points(t.model, t.hum, amount) + 0.5), position = part.Position + Vector3.new(0, 0.8, 0),
 		crit = finisher == true, kill = t.hum.Health <= 0, melee = true, model = t.model,
 		finisher = finisher == true, kind = kind,
 	})
@@ -354,7 +361,9 @@ end
 
 local function impactSound(t, kind, itemId, finisher)
 	local part = t.model:FindFirstChild("Head") or t.root
-	if itemId then
+	if itemId and (ItemRegistry.get(itemId) or {}).bladed then
+		playAt(part, SFX.slice[math.random(#SFX.slice)], finisher and 1 or 0.85)
+	elseif itemId then
 		playAt(part, SFX.blunt[1], finisher and 1 or 0.8, finisher and 0.85 or nil)
 	elseif finisher or kind == "cross" or kind == "hook" then
 		playAt(part, SFX.heavy[math.random(#SFX.heavy)], finisher and 1 or 0.85)
@@ -367,6 +376,7 @@ end
 local function wearDown(player, itemId)
 	local data = ItemRegistry.get(itemId)
 	local max = data and data.durability or 50
+	if data and data.unbreakable then return max, max, false end
 	durability[player] = durability[player] or {}
 	local left = (durability[player][itemId] or max) - 1
 	if left <= 0 then
@@ -387,52 +397,11 @@ local function publishDurability(player, itemId)
 end
 
 ---------------------------------------------------------------------------
--- Heat: melee hits fill it, it drains once you stop fighting. Published as
--- the player attribute Heat; a blue aura burns while a Heat Action is ready.
+-- Heat Actions are gone (Dec 26 2026, balance): nothing fills, nothing drains
 ---------------------------------------------------------------------------
-local HEAT_MAX, HEAT_COST = 100, 50
-local HEAT_IDLE, HEAT_DRAIN = 6, 3 -- seconds without a hit before it drains; drain per second
+local HEAT_MAX, HEAT_IDLE, HEAT_DRAIN = 100, 6, 3
 local heat, heatAt = {}, {}
-
-local function setAura(player, on)
-	local char = player.Character
-	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
-	if not torso then return end
-	local aura = torso:FindFirstChild("HeatAura")
-	if on and not aura then
-		aura = Instance.new("ParticleEmitter")
-		aura.Name = "HeatAura"
-		aura.Texture = "rbxasset://textures/particles/fire_main.dds"
-		aura.Color = ColorSequence.new(Color3.fromRGB(90, 190, 255), Color3.fromRGB(30, 90, 255))
-		aura.LightEmission = 1
-		aura.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.3), NumberSequenceKeypoint.new(1, 0) })
-		aura.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1) })
-		aura.Lifetime = NumberRange.new(0.35, 0.6)
-		aura.Rate = 28
-		aura.Speed = NumberRange.new(1.5, 3)
-		aura.SpreadAngle = Vector2.new(180, 180)
-		aura.Acceleration = Vector3.new(0, 6, 0)
-		aura.Parent = torso
-		local glow = Instance.new("PointLight")
-		glow.Name = "HeatGlow"; glow.Color = Color3.fromRGB(80, 170, 255); glow.Range = 8; glow.Brightness = 1.1; glow.Shadows = false
-		glow.Parent = torso
-	elseif not on and aura then
-		aura:Destroy()
-		local g = torso:FindFirstChild("HeatGlow")
-		if g then g:Destroy() end
-	end
-end
-
-local function addHeat(player, n)
-	if n > 0 and _G.TLN_RoleMult then n *= _G.TLN_RoleMult(player, "heat") end -- Martial Artist
-	local v = math.clamp((heat[player] or 0) + n, 0, HEAT_MAX)
-	heat[player] = v
-	if n > 0 then heatAt[player] = os.clock() end
-	local shown = math.floor(v + 0.5)
-	if player:GetAttribute("Heat") ~= shown then player:SetAttribute("Heat", shown) end
-	setAura(player, v >= HEAT_COST)
-end
-_G.TLN_AddHeat = addHeat -- RosterService: the Martial Artist's Focus
+local function addHeat() end
 
 ---------------------------------------------------------------------------
 -- Attacks
@@ -448,12 +417,8 @@ local function strike(player, char, kind, spec, itemId, hint, step, finisher)
 				impactPlayer(root, t, 18, 0.4)
 			else
 				local chance = enemyType(t.model) == "Tank" and TANK_PUSH_STAGGER or PUSH_STAGGER
-				if math.random() < chance then
-					-- shove them back a little (still inside kick range), then stagger
-					local away = Vector3.new(t.root.Position.X - root.Position.X, 0, t.root.Position.Z - root.Position.Z)
-					if away.Magnitude > 0.1 then t.model:PivotTo(t.model:GetPivot() + away.Unit * 1.5) end
-					stagger(t)
-				end
+				if math.random() < chance then stagger(t) end
+				showHit(root, t, "push") -- it goes back on its heels (still inside kick range)
 			end
 		end
 		return targets
@@ -467,7 +432,7 @@ local function strike(player, char, kind, spec, itemId, hint, step, finisher)
 		end
 		if not down then return {} end
 		damage(player, down, spec.damage)
-		showHit(root, down, 1.6)
+		showHit(root, down, "stomp")
 		playAt(down.model:FindFirstChild("Torso") or down.root, SFX.slam, 0.9)
 		confirm(player, down, spec.damage, false, "stomp")
 		addHeat(player, HEAT_GAIN.stomp + (down.hum.Health <= 0 and HEAT_GAIN.kill or 0))
@@ -478,15 +443,28 @@ local function strike(player, char, kind, spec, itemId, hint, step, finisher)
 	if spec.weapon then
 		dmg = (kind == "heavy") and (data.meleeHeavy or 20) or (data.meleeLight or 10)
 		chance = (kind == "heavy") and (data.meleeStaggerHeavy or 0.5) or (data.meleeStaggerLight or 0.2)
-		maxTargets = (kind == "heavy") and (data.meleeCleave or 1) or 1
+		maxTargets = (kind == "heavy") and (data.meleeCleave or 1) or (data.meleeCleaveLight or 1)
+		if data.meleeReach then -- a long blade reaches further
+			spec = table.clone(spec)
+			spec.range += data.meleeReach
+		end
+		if data.meleeCone and kind == "heavy" then -- a wide sweep (kanabo)
+			spec = table.clone(spec)
+			spec.cone = data.meleeCone
+		end
 	end
+	local perk = data and data.perk or {} -- (real weapons) one perk per weapon: WeaponRealism
 	-- each step of a string hits a little harder
 	dmg = dmg * (1 + COMBO_BONUS * math.clamp((step or 1) - 1, 0, 3))
 	targets = findTargets(player, char, spec, maxTargets, hint)
 	for _, t in ipairs(targets) do
 		local brain = not t.player and EnemyBrain.getByModel(t.model)
 		local sturdy = t.player ~= nil or enemyType(t.model) == "Tank" or not brain or brain.config.CanBeKicked == false
-		if finisher and not sturdy then
+		-- SILENT KILL (bayonet): it never saw you coming
+		local base = dmg
+		local dmg = dmg
+		if perk.unseen and brain and not sturdy and (brain.state == "Idle" or brain.state == "Wander" or brain.state == "Patrol" or brain.state == "Investigate" or brain.state == "Routine") then dmg = base * perk.unseen end
+		if (finisher or (perk.floorAll and kind == "heavy")) and not sturdy then -- ONI'S CLUB (kanabo)
 			-- the finisher puts it on the floor (then [X]/LMB on it is a stomp)
 			t.model:SetAttribute("LastHitBy", player.UserId)
 			local ok = pcall(function() brain:knockDown(player, dmg, spec.force or 24) end)
@@ -494,17 +472,39 @@ local function strike(player, char, kind, spec, itemId, hint, step, finisher)
 		else
 			damage(player, t, dmg)
 		end
-		showHit(root, t, finisher and 2.1 or ((kind == "heavy" or kind == "cross" or kind == "hook") and 1.5 or 1.1))
+		showHit(root, t, kind, (kind == "light" and (step or 1) % 2 == 0) and -1 or 1, itemId, finisher and 2.1 or nil)
 		impactSound(t, kind, itemId, finisher)
 		confirm(player, t, dmg, finisher, kind)
 		addHeat(player, (HEAT_GAIN[kind] or 0) + (finisher and 4 or 0) + (t.hum.Health <= 0 and HEAT_GAIN.kill or 0))
 		if t.player then
 			impactPlayer(root, t, (finisher or kind == "heavy" or kind == "cross") and 14 or 7, (finisher or kind == "heavy") and 0.5 or 0.2)
-		elseif finisher then
+		elseif finisher or (perk.floorAll and kind == "heavy" and not sturdy) then
 			if sturdy and t.hum.Health > 0 then stagger(t) end -- brutes only stagger
 		else
 			local c = enemyType(t.model) == "Tank" and chance * 0.4 or chance
 			if t.hum.Health > 0 and math.random() < c then stagger(t) end
+			-- BELL RINGER (shovel): a heavy blow keeps them stunned
+			if perk.stun and kind == "heavy" and t.hum.Health > 0 and brain then
+				task.spawn(function()
+					local stop = os.clock() + perk.stun * (enemyType(t.model) == "Tank" and 0.4 or 1)
+					while os.clock() < stop and t.model.Parent and t.hum.Health > 0 do
+						if brain.state ~= "Stagger" and brain.state ~= "Ragdoll" and brain.state ~= "GettingUp" and brain.state ~= "Dead" then stagger(t) end
+						task.wait(0.25)
+					end
+				end)
+			end
+		end
+	end
+	-- BREAKER (axe): a heavy swing with nobody in front goes into the wall, the barricade, the door
+	if #targets == 0 and perk.world and kind == "heavy" then
+		local root = char:FindFirstChild("HumanoidRootPart")
+		local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
+		local ws = gh and gh:FindFirstChild("WorldShot")
+		if root and ws then
+			local rp = RaycastParams.new()
+			rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { char }
+			local r = workspace:Raycast(root.Position, root.CFrame.LookVector * 8, rp)
+			if r then ws:Fire(player, r.Instance, r.Position, r.Normal, dmg * perk.world) end
 		end
 	end
 	return targets
@@ -522,7 +522,7 @@ local function chargeRun(player, char, spec, hint)
 		for _, t in ipairs(findTargets(player, char, spec, spec.maxTargets - hits, hint, hitSet)) do
 			hitSet[t.model] = true
 			hits += 1
-			showHit(root, t, 1.8) -- shoulder charge
+			showHit(root, t, "charge")
 			playAt(t.model:FindFirstChild("Torso") or t.root, SFX.heavy[1], 0.95, 0.8)
 			confirm(player, t, spec.damage, true, "charge")
 			addHeat(player, HEAT_GAIN.charge)
@@ -574,7 +574,7 @@ end
 local function solidAhead(origin, dir, dist)
 	wallParams.FilterDescendantsInstances = bodiesToIgnore()
 	local hit = workspace:Raycast(origin, dir * dist, wallParams)
-	if hit and hit.Instance.Anchored and hit.Instance.CanCollide and hit.Instance.Transparency < 0.9 then return hit end
+	if hit and hit.Instance.Anchored and hit.Instance.CanCollide and (hit.Instance.Transparency < 0.9 or hit.Instance.Name == "Collider") then return hit end
 	return nil
 end
 
@@ -658,95 +658,72 @@ local function doThrow(player, power, dmg, force)
 end
 
 ---------------------------------------------------------------------------
--- Heat Actions. The client picks one from what it sees (so the animation
--- starts at once); this checks the situation really matches.
+-- (here were the Heat Actions)
 ---------------------------------------------------------------------------
-local HEAT_ACTIONS = {
-	CURB_STOMP = { duration = 1.15, need = "down" },
-	EXECUTION  = { duration = 1.30, need = "staggered", weapon = true },
-	FISTICUFFS = { duration = 1.45, need = "any" },
-	WALL_SLAM  = { duration = 0.70, need = "holdingWall" },
-	HEAT_THROW = { duration = 0.75, need = "holding" },
-}
-local function heatTarget(player, char, hint, need)
-	for _, t in ipairs(findTargets(player, char, { range = 7, cone = 0.2 }, 4, hint)) do
-		if not t.player then
-			local b = EnemyBrain.getByModel(t.model)
-			local st = b and b.state
-			if b and st ~= "Dead" and st ~= "Held" then
-				if need == "down" and st == "Ragdoll" then return t, b end
-				if need == "staggered" and (st == "Stagger" or st == "GettingUp" or st == "Ragdoll") then return t, b end
-				if need == "any" and st ~= "Ragdoll" then return t, b end
+---------------------------------------------------------------------------
+-- FLASH DRAW (the katana's ability, WeaponAbilityServer): the owner's client drives the body forward; everything along
+-- that line is cut on the way past, and all the cuts open together when the blade goes home.
+---------------------------------------------------------------------------
+_G.TLN_FlashDraw = function(player, itemId, dir, ab)
+	if not canAct(player) or holding(player) then return false end
+	local now = os.clock()
+	if now < (busyUntil[player] or 0) then return false end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return false end
+	dir = typeof(dir) == "Vector3" and Vector3.new(dir.X, 0, dir.Z) or Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if dir.Magnitude < 0.05 then return false end
+	dir = dir.Unit
+	local from = root.Position
+	local dist = ab.reach or 24
+	local wall = solidAhead(from, dir, dist + 2)
+	if wall then dist = math.max(2, (wall.Position - from).Magnitude - 2) end
+	busyUntil[player] = now + 1.25
+	showWeapon(char, itemId, (drawn[player] == itemId) and HELD or (1.4 + WEAPON_LINGER))
+	char:SetAttribute("HeatInvuln", true)
+	task.delay(1.4, function() if char.Parent then char:SetAttribute("HeatInvuln", nil) end end)
+	local cut = {}
+	for _, m in ipairs(victims(player)) do
+		local t = asTarget(m, player)
+		if t and #cut < 12 then
+			local off = t.root.Position - from
+			local along = Vector3.new(off.X, 0, off.Z):Dot(dir)
+			local side = (Vector3.new(off.X, 0, off.Z) - dir * along).Magnitude
+			if along > -1 and along < dist + 4 and side < 4.5 and math.abs(off.Y) < 6 then
+				t.along = along
+				table.insert(cut, t)
 			end
 		end
 	end
-	return nil
-end
-
-local function doHeat(player, char, action, hint)
-	local a = HEAT_ACTIONS[action]
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-	local function deny() meleeFeedback:FireClient(player, { kind = "heatDenied", action = action }) end
-	if not a or not root or (heat[player] or 0) < HEAT_COST then return deny() end
-	local t, b, itemId
-	if a.need == "holding" or a.need == "holdingWall" then
-		b = holding(player)
-		if not b then return deny() end
-		if a.need == "holdingWall" then
-			local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
-			if not solidAhead(root.Position, look, 7.5) then return deny() end
+	for _, t in ipairs(cut) do -- the blade passes: it stops where it stands
+		task.delay(0.16 + 0.2 * math.clamp(t.along / math.max(dist, 1), 0, 1), function()
+			if t.hum.Health <= 0 or not t.model.Parent then return end
+			if not t.player then stagger(t) end
+			playAt(t.model:FindFirstChild("Torso") or t.root, SFX.slice[math.random(#SFX.slice)], 0.5, 1.25)
+		end)
+	end
+	task.delay(1.0, function()
+		if player.Character ~= char then return end
+		for i, t in ipairs(cut) do
+			if t.hum.Health > 0 and t.model.Parent then
+				local tank = enemyType(t.model) == "Tank"
+				local amount = (ab.damage or 80) * (tank and 0.6 or 1)
+				local brain = not t.player and EnemyBrain.getByModel(t.model)
+				local sturdy = t.player ~= nil or tank or not brain or brain.config.CanBeKicked == false
+				t.model:SetAttribute("LastHitBy", player.UserId)
+				showHit(root, t, "heavy", i % 2 == 0 and -1 or 1, itemId, 2.1)
+				impactSound(t, "heavy", itemId, true)
+				confirm(player, t, amount, true, "heavy")
+				if sturdy then
+					damage(player, t, amount)
+				elseif not pcall(function() brain:knockDown(player, amount, 12) end) then
+					damage(player, t, amount)
+				end
+			end
 		end
-	else
-		if a.weapon then
-			itemId = bestMelee(player)
-			if not itemId then return deny() end
-		end
-		t, b = heatTarget(player, char, hint, a.need)
-		if not t then return deny() end
-	end
-	addHeat(player, -HEAT_COST)
-	busyUntil[player] = os.clock() + a.duration * COOLDOWN_SLACK
-	char:SetAttribute("HeatInvuln", true)
-	task.delay(a.duration + 0.15, function() if char.Parent then char:SetAttribute("HeatInvuln", nil) end end)
-	local tank = t and enemyType(t.model) == "Tank"
-	local mult = tank and 0.5 or 1
-	local function hit(amount)
-		if not t or t.hum.Health <= 0 or player.Character ~= char then return end
-		damage(player, t, amount * mult)
-		showHit(root, t, 2.4) -- heat action
-		meleeFeedback:FireClient(player, { kind = "heat", action = action, hits = 1 })
-	end
-	if action == "CURB_STOMP" then
-		task.delay(0.55, function() hit(90) end)
-	elseif action == "EXECUTION" then
-		showWeapon(char, itemId, a.duration)
-		task.delay(0.6, function()
-			hit(120)
-			wearDown(player, itemId)
-			if t.hum.Health > 0 and not tank then pcall(function() b:knockDown(player, 0, 14) end) end
-		end)
-	elseif action == "FISTICUFFS" then
-		if not tank then stagger(t) end
-		task.delay(0.12, function() hit(14) end)
-		task.delay(0.55, function() hit(18) end)
-		task.delay(1.10, function()
-			hit(30)
-			if t.hum.Health > 0 and not tank then pcall(function() b:knockDown(player, 0, 14) end) end
-		end)
-	elseif action == "WALL_SLAM" then
-		task.delay(0.22, function()
-			local hb = holding(player)
-			if not hb then return end
-			held[player] = nil
-			hb.model:SetAttribute("LastHitBy", player.UserId)
-			if hitEffect then hitEffect:FireAllClients({ position = hb.root.Position, normal = Vector3.yAxis, isHumanoid = true, hitPart = hb.root }) end
-			hb.humanoid:TakeDamage(55)
-			if not hb.isDead then hb:throwFrom(player, 0, 4) end
-			meleeFeedback:FireClient(player, { kind = "heat", action = action, hits = 1 })
-		end)
-	elseif action == "HEAT_THROW" then
-		task.delay(0.32, function() doThrow(player, 2, 20, 20) end)
-	end
+		meleeFeedback:FireClient(player, { kind = "flash", hits = #cut })
+	end)
+	return true
 end
 
 meleeRequest.OnServerEvent:Connect(function(player, kind, hint, action)
@@ -781,7 +758,8 @@ meleeRequest.OnServerEvent:Connect(function(player, kind, hint, action)
 		if player:GetAttribute("MeleeWeapon") ~= best then player:SetAttribute("MeleeWeapon", best) end
 		return
 	end
-	if kind == "grab" or kind == "throw" or kind == "heat" then
+	if kind == "heat" then return end
+	if kind == "grab" or kind == "throw" then
 		if not canAct(player) then return end
 		local now = os.clock()
 		if now < (busyUntil[player] or 0) then return end
@@ -794,8 +772,6 @@ meleeRequest.OnServerEvent:Connect(function(player, kind, hint, action)
 			task.delay(KINDS.throw.hitAt, function()
 				if player.Character == char then doThrow(player, 1, 8, 13) end
 			end)
-		elseif type(action) == "string" then
-			doHeat(player, char, action, hint)
 		end
 		return
 	end
@@ -873,7 +849,6 @@ end)
 local function watchCharacter(p)
 	p.CharacterAdded:Connect(function()
 		heat[p] = 0
-		p:SetAttribute("Heat", 0)
 		setDrawn(p, nil) -- a new body starts with empty hands
 	end)
 	-- QA (Studio only): setting the player attribute _SetHeat fills the meter
@@ -947,3 +922,13 @@ task.spawn(function()
 end)
 
 print("[MeleeServer] Active.")
+
+-- (real weapons 5) Dec 24 2026
+
+-- (real weapons 8) Dec 24 2026
+
+-- (solid 1) Dec 25 2026
+
+-- (body 1) Dec 25 2026
+
+-- (no heat 1) Dec 26 2026

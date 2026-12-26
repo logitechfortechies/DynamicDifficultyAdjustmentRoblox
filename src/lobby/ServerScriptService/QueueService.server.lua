@@ -53,9 +53,10 @@ local function padState(model)
 		return nil
 	end
 	return {
-		model = model, mode = mode, def = def, zone = zone, center = center,
+		model = model, mode = mode, base = mode, def = def, zone = zone, center = center,
 		radius = model:GetAttribute("Radius") or 6,
 		convoy = model:FindFirstChild("Vehicles") ~= nil,
+		truck = model:GetAttribute("Truck") ~= nil, -- you are in when you sit in it (TruckBoarding)
 		members = {}, endsAt = nil, state = "Idle", cooldownUntil = 0,
 		sign = model:FindFirstChild("Status", true), -- TextLabel on the pad's sign
 	}
@@ -67,6 +68,7 @@ local function standingIn(player, pad)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 or player:GetAttribute("IsDead") == true then return false end
 	if player:GetAttribute("Mode") ~= "Lobby" or player:GetAttribute("Boarded") == true then return false end
+	if pad.truck then return hum.SeatPart ~= nil and hum.SeatPart:IsDescendantOf(pad.model) end
 	if pad.zone then
 		local rel = pad.zone.CFrame:PointToObjectSpace(root.Position)
 		local half = pad.zone.Size / 2
@@ -101,6 +103,19 @@ local function publish(pad)
 			text = ("SQUAD 0/%d   \u{00B7}   %s"):format(pad.def.squadMax, m:GetAttribute("IdleText") or "STEP INTO THE CIRCLE")
 		end
 		pad.sign.Text = text
+	end
+end
+
+-- (ops 1) a truck is a Highway truck until somebody deploys to the WAR with it; empty again, it is a Highway truck again
+local function setPadMode(pad, mode)
+	local def = PlaceConfig.MODES[mode]
+	if not def or pad.mode == mode then return end
+	pad.mode, pad.def = mode, def
+	pad.model:SetAttribute("Mode", mode)
+	local sub = pad.model:FindFirstChild("Sub", true)
+	if sub and sub:IsA("TextLabel") then
+		pad.sub = pad.sub or sub.Text
+		sub.Text = mode == pad.base and pad.sub or "War  \u{00B7}  Yomikawa Ward  \u{00B7}  four seats"
 	end
 end
 
@@ -147,13 +162,34 @@ local function depart(pad)
 	pad.state = "Idle"
 	pad.endsAt = nil
 	pad.ready = nil
+	pad.counted = nil
 	pad.model:SetAttribute("DepartedAt", nil) -- the convoy is back at the kerb
 	pad.cooldownUntil = os.clock() + RETRY_COOLDOWN
 	publish(pad)
 end
 
+local ALONE_TIME, FRIEND_TIME, PARTY_TIME, FULL_TIME = 10, 30, 45, 30
+-- a friend is still walking around in here: they get the time to climb in too
+local friends = {} -- "a:b" -> bool
+local function friendHere(player)
+	if not player then return false end
+	local any = false
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p:GetAttribute("Mode") == "Lobby" and p:GetAttribute("QueuePad") == nil then
+			local key = player.UserId .. ":" .. p.UserId
+			if friends[key] == nil then
+				friends[key] = false
+				local ok, yes = pcall(player.IsFriendsWith, player, p.UserId)
+				friends[key] = ok and yes == true
+			end
+			any = any or friends[key]
+		end
+	end
+	return any
+end
 local function tick(pad)
 	if pad.state == "Departing" then return end
+	if pad.mode ~= pad.base and #pad.members == 0 and os.clock() > (pad.holdMode or 0) then setPadMode(pad, pad.base) end
 	local open = pad.def.enabled == true
 
 	-- who's standing in it
@@ -185,19 +221,16 @@ local function tick(pad)
 	if #pad.members == 0 then
 		pad.endsAt = nil
 		pad.ready = nil
-	elseif not pad.endsAt and os.clock() >= pad.cooldownUntil then
-		-- a squad of first-timers (sent straight here by the title screen) doesn't wait the full
-		-- countdown: the first zombie should be seconds away, not minutes (Nov 28 2026)
-		local countdown = pad.def.countdown or 15
-		local allNew = true
-		for _, p in ipairs(pad.members) do
-			if tonumber(p:GetAttribute("Stat_Raids")) ~= 0 then allNew = false break end
-		end
-		if allNew then countdown = math.min(countdown, ROOKIE_COUNTDOWN) end
-		pad.endsAt = now() + countdown
-	end
-	if pad.endsAt and #pad.members >= pad.def.squadMax then
-		pad.endsAt = math.min(pad.endsAt, now() + FULL_COUNTDOWN)
+		pad.counted = nil
+	elseif os.clock() >= pad.cooldownUntil and (not pad.endsAt or pad.counted ~= #pad.members) then
+		-- Alex, Dec 24: 10 seconds when you are alone, 30 to 60 with a party. ENTER from everyone leaves at once.
+		local n, more = #pad.members, #pad.members > (pad.counted or 0)
+		local secs = n >= pad.def.squadMax and FULL_TIME or n > 1 and PARTY_TIME or friendHere(pad.members[1]) and FRIEND_TIME or ALONE_TIME
+		local ends = now() + secs
+		if not pad.endsAt then pad.endsAt = ends
+		elseif more and n < pad.def.squadMax then pad.endsAt = math.max(pad.endsAt, ends) -- one more got in: time for the next
+		else pad.endsAt = math.max(math.min(pad.endsAt, ends), now() + 8) end
+		pad.counted = n
 	end
 	pad.state = pad.endsAt and "Counting" or "Idle"
 	publish(pad)
@@ -252,6 +285,22 @@ if not hubDeploy then
 	hubDeploy.Parent = HG.Remotes
 end
 local lastDeploy = {}
+-- three trucks: a friend's truck first, then one that is already filling up, then the first empty one
+local function pickPad(player, mode)
+	local best, score
+	for _, pad in pairs(pads) do
+		local fits = pad.mode == mode or (mode == "War" and pad.truck and pad.mode == pad.base and #pad.members == 0) -- any empty truck can go to the war
+		if fits and pad.state ~= "Departing" and pad.state ~= "Locked" and #pad.members < pad.def.squadMax then
+			local s = (#pad.members > 0 and 10 or 0) - (tonumber(pad.model:GetAttribute("Truck")) or 1)
+			for _, p in ipairs(pad.members) do
+				local ok, friend = pcall(player.IsFriendsWith, player, p.UserId)
+				if ok and friend then s += 100 end
+			end
+			if not best or s > score then best, score = pad, s end
+		end
+	end
+	return best
+end
 hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
 	if type(mode) ~= "string" then return end
 	-- while you wait in the box: "__go" leaves as soon as everyone in it has said so, "__leave" steps out
@@ -268,7 +317,8 @@ hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
 					local a = pad.model:FindFirstChild("Arrival")
 					if not char then return end
 					local out = a and a.CFrame or (pad.zone or pad.center).CFrame * CFrame.new(0, 3.2, 14)
-					if standingIn(player, pad) then char:PivotTo(out) end
+					if pad.truck then if _G.TLN_LeaveTruck then _G.TLN_LeaveTruck(player) end
+					elseif standingIn(player, pad) then char:PivotTo(out) end
 				end
 				return
 			end
@@ -287,8 +337,14 @@ hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
 	if mode == "Campaign" then
 		player:SetAttribute("SelectedChapter", ch)
 	end
-	for _, pad in pairs(pads) do
-		if pad.mode == mode and pad.state ~= "Departing" and pad.state ~= "Locked" then
+	local chosen = pickPad(player, mode)
+	for _, pad in ipairs(chosen and { chosen } or {}) do
+		if pad.mode ~= mode then pad.holdMode = os.clock() + 8 setPadMode(pad, mode) end
+		if pad.truck and _G.TLN_BoardTruck then
+			_G.TLN_BoardTruck(player, pad.model)
+			return
+		end
+		if player.Parent then
 			if mode == "Campaign" then
 				pad.chapter = ch
 				pad.model:SetAttribute("Chapter", ch)
@@ -309,3 +365,5 @@ end)
 Players.PlayerRemoving:Connect(function(p) lastDeploy[p] = nil end)
 
 print("[QueueService] Active - " .. #padsFolder:GetChildren() .. " pads")
+
+-- (trucks 1) Dec 24 2026

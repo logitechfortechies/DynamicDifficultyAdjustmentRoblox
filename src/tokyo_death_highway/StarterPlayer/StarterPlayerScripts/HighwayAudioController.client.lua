@@ -1,6 +1,6 @@
 --!nocheck
 -- HighwayAudioController (StarterPlayerScripts/HighwayAudioController.client.lua)
--- Adaptive Pure Traditional Japanese Wagakki OST + Diegetic HMV Cab Audio for TOKYO DEATH HIGHWAY.
+-- Adaptive Pure Traditional Japanese Wagakki OST + Diegetic HMV Cab Audio for TOKOYO DEATH HIGHWAY.
 -- Priority stack:
 --   Downed (20s) > Extraction (60s) > BarrierZero (16) > Boss (05/06) > Waystation (15)
 --   > BloodMoon Pursuit (14) > Highway Cruise (12) > Roadside Scavenge (13)
@@ -86,7 +86,7 @@ for k, def in pairs(DEFS) do
 	tracks[k] = { sound = s, base = def.vol, looped = def.looped, fast = def.fast == true }
 end
 
--- Diegetic SFX (all 7 custom-rendered Tokyo Death Highway SFX uploaded & approved!)
+-- Diegetic SFX (all 7 custom-rendered Tokoyo Death Highway SFX uploaded & approved!)
 local SFX_IDS = {
 	weld         = "rbxassetid://129780089049533",
 	fuel_pour    = "rbxassetid://101313030822596",

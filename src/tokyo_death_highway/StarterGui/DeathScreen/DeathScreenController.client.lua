@@ -34,7 +34,7 @@ do
     if list then list.SortOrder = Enum.SortOrder.LayoutOrder list.HorizontalAlignment = Enum.HorizontalAlignment.Center list.Padding = UDim.new(0, 14) end
     local rule = MK.frame(content, { Name = "Rule", Size = UDim2.fromOffset(72, 3), BackgroundColor3 = C.ACCENT })
     rule.LayoutOrder = 2
-    local line = MK.text(content, "What you carried is gone. What is in the stash is safe.", { font = MK.typewriter(), size = 22, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 30), name = "Line" })
+    local line = MK.text(content, "Your bag is where you fell. The others are still out there.", { font = MK.typewriter(), size = 22, color = C.SOFT, x = Enum.TextXAlignment.Center, sz = UDim2.new(1, 0, 0, 30), name = "Line" })
     line.LayoutOrder = 3
 end
 
@@ -120,3 +120,5 @@ respawnEvent.OnClientEvent:Connect(function()
     active = false
     hideDeathScreen()
 end)
+
+-- (loop 8) Dec 24 2026

@@ -34,6 +34,7 @@ local function overlay(name, color)
 end
 local splat = overlay("Splat", Color3.fromRGB(8, 5, 10))
 local burn = overlay("Burn", Color3.fromRGB(40, 6, 20))
+local white = overlay("Flash", Color3.fromRGB(226, 226, 220))
 
 local blur = Lighting:FindFirstChild("AnomalyBlur") or Instance.new("BlurEffect")
 blur.Name = "AnomalyBlur"
@@ -62,7 +63,13 @@ fx.OnClientEvent:Connect(function(kind, pos, radius)
 		if near <= 0 then return end
 		if _G.TriggerCameraShake then pcall(_G.TriggerCameraShake, 0.35 + 0.9 * near, 0.6 + 0.8 * near) end
 		pulseBlur(6 + 14 * near, 1.4)
-		if near > 0.3 and _G.ShowHint then pcall(_G.ShowHint, "A shriek tears through the ward. They heard it.", "warn") end
+		if near > 0.3 and _G.ShowHint then pcall(_G.ShowHint, "A shriek. All of them heard it.", "warn") end
+	elseif kind == "whistle" then
+		if _G.ShowHint then pcall(_G.ShowHint, "A police whistle. They know where you are.", "warn") end
+	elseif kind == "flash" then -- one soft flash, no flicker
+		white.BackgroundTransparency = 0.3
+		TweenService:Create(white, TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
+		pulseBlur(12, 1.6)
 	elseif kind == "spithit" then
 		splat.BackgroundTransparency = 0.25
 		TweenService:Create(splat, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
@@ -73,3 +80,7 @@ fx.OnClientEvent:Connect(function(kind, pos, radius)
 		TweenService:Create(burn, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 	end
 end)
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (moves 1) Dec 25 2026

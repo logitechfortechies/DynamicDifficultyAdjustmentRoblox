@@ -76,7 +76,7 @@ local CLIPS = {
 	idle = "Zombie/Zombie Idle 2",
 	crawl = "Zombie/Crawler Crawl",
 	hit1 = "Zombie/Zombie Hit 1", hit2 = "Zombie/Zombie Hit 2", hit3 = "Zombie/Zombie Hit 3",
-	-- the survivor (R6 JGSDF soldier with TLN_M4 — uses the new Dec 17 Blender R6 rifle hold & movement clips)
+	-- the survivor (R6 SDF soldier with TLN_M4 — uses the new Dec 17 Blender R6 rifle hold & movement clips)
 	rIdle = "Weapon/Rifle Idle", rAim = "Weapon/Rifle Aim", rBack = "Weapon/Rifle Walk Back",
 	rShoot = "Weapon/Rifle Shoot", rSprint = "Weapon/Rifle Sprint",
 	sprint = "Player/Sprint", jump = "Player/Jump", fall = "Player/Fall", vault = "Player/Vault", gunner = "Player/Gunner",
@@ -254,7 +254,7 @@ function Intro._run(S, root)
 	end
 
 	-- location caption (the title menu's caption style)
-	local capPlace = label(rootUI, { Text = "SHIMOKAWA WARD  \u{2014}  THE NORTH CORDON", FontFace = oswald(), TextSize = 22, TextColor3 = BONE,
+	local capPlace = label(rootUI, { Text = "YOMIKAWA WARD  \u{2014}  THE NORTH CORDON", FontFace = oswald(), TextSize = 22, TextColor3 = BONE,
 		Size = UDim2.fromOffset(700, 28), Position = UDim2.fromOffset(120, 852), TextXAlignment = Enum.TextXAlignment.Left })
 	local capTime = label(rootUI, { Text = "NOV 2   \u{00B7}   23:20   \u{00B7}   THE FIRST NIGHT", FontFace = ELITE, TextSize = 17, TextColor3 = DIMC,
 		Size = UDim2.fromOffset(700, 22), Position = UDim2.fromOffset(122, 884), TextXAlignment = Enum.TextXAlignment.Left })
@@ -687,7 +687,7 @@ function Intro._run(S, root)
 	-- three of the dead that come over the top after him, and Raijin's rope
 	local noob, rope, pflash = nil, nil, nil
 	local function buildRescue()
-		-- the survivor is one of our JGSDF soldiers (Intro.Survivor = AllyTemplates.Catalog_Soldier);
+		-- the survivor is one of our SDF soldiers (Intro.Survivor = AllyTemplates.Catalog_Soldier);
 		-- a classic noob is the fallback if that copy is missing
 		local surv = root:FindFirstChild("Survivor")
 		if surv then

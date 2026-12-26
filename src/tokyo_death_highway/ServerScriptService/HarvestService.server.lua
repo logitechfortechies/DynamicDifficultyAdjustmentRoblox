@@ -342,6 +342,11 @@ local function rise(model, anomaly)
 	end
 end
 
+_G.TLN_RaiseCorpse = function(model) -- the doctor's patient (EnemyMoves)
+	local a = model:GetAttribute("Anomaly") or model.Name:match("Anom_(%w+)")
+	if a then rise(model, a) end
+end
+
 local function onCorpse(model)
 	if not model:IsA("Model") or not model:IsDescendantOf(workspace) or table.find(bodies, model) then return end
 	table.insert(bodies, model)
@@ -374,3 +379,5 @@ for _, m in ipairs(CollectionService:GetTagged("Corpse")) do task.spawn(onCorpse
 Players.PlayerRemoving:Connect(function(p) holding[p] = nil; endStream(p) end)
 
 print("[HarvestService] Active - bodies stay " .. CORPSE_TIME .. "s")
+
+-- (moves 1) Dec 25 2026

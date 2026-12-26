@@ -1,4 +1,4 @@
--- WardBuilder (edit-time): lays out the rebuilt districts of the Shimokawa Ward with the
+-- WardBuilder (edit-time): lays out the rebuilt districts of the Yomikawa Ward with the
 -- Blender kit (ServerStorage.WardKit). Nov 17 2026.
 --   local WB = require(game.ServerStorage.WardBuilder:Clone())
 --   WB.district("Hoshizora")   -- east neon shopping district (x 205..422, z -164..130)
@@ -196,14 +196,14 @@ WB.VCOL = {
 	{ rgb(246, 128, 30), rgb(255, 255, 255) }, { rgb(16, 16, 20), rgb(90, 240, 255) },
 }
 WB.ROOF = {
-	{ "下川ビール", "SHIMOKAWA BEER", rgb(170, 22, 22) },
+	{ "夜見川ビール", "YOMIKAWA BEER", rgb(170, 22, 22) },
 	{ "星空銀行", "HOSHIZORA BANK", rgb(20, 50, 110) },
 	{ "避難指示 発令中", "EVACUATION ORDER IN EFFECT", rgb(230, 190, 20), rgb(10, 10, 10) },
 	{ "ネオン・ソーダ", "NEON SODA", rgb(20, 20, 24), rgb(80, 255, 200) },
 	{ "東海電機", "TOKAI ELECTRIC", rgb(240, 240, 240), rgb(20, 60, 140) },
 	{ "スマイル保険", "SMILE INSURANCE", rgb(250, 140, 30) },
 }
-WB.LABELS = { "コーポ桜", "メゾン下川", "ハイツ星", "サンライズ荘", "グリーンハイム", "第二松風荘", "レジデンス月見", "コーポ白鷺" }
+WB.LABELS = { "コーポ桜", "メゾン夜見川", "ハイツ星", "サンライズ荘", "グリーンハイム", "第二松風荘", "レジデンス月見", "コーポ白鷺" }
 WB.NAMES = { "田中", "佐藤", "鈴木", "高橋", "渡辺", "伊藤", "山本", "中村", "小林", "加藤" }
 
 local function pick(rnd, list) return list[rnd:NextInteger(1, #list)] end
@@ -215,7 +215,7 @@ function WB.dress(m, rnd, district)
 		local k = a:GetAttribute("Kind")
 		if k == "band" then
 			if piece == "WK_Underpass" then
-				WK.sign(a, "地下街 入口", { bg = rgb(16, 120, 130), fg = rgb(255, 255, 255), sub = "SHIMOKAWA UNDERGROUND" })
+				WK.sign(a, "地下街 入口", { bg = rgb(16, 120, 130), fg = rgb(255, 255, 255), sub = "YOMIKAWA UNDERGROUND" })
 			elseif piece == "WK_Arcade" then
 				WK.sign(a, "ARCADE · CLAW CATCHER · PRIZES · 24H", { bg = rgb(30, 10, 50), fg = rgb(255, 120, 230) })
 			else
@@ -225,7 +225,7 @@ function WB.dress(m, rnd, district)
 		elseif k == "tenant" then
 			if rnd:NextNumber() < 0.75 then
 				local col = pick(rnd, WB.VCOL)
-				WK.sign(a, a:GetAttribute("Floor") + 1 .. "F  " .. pick(rnd, WB.TENANTS), { bg = col[1], fg = col[2], font = Enum.Font.GothamBold })
+				WK.sign(a, a:GetAttribute("Floor") + 1 .. "F  " .. pick(rnd, WB.TENANTS), { bg = col[1], fg = col[2], font = Enum.Font.RobotoCondensed })
 			end
 		elseif k == "roofsign" then
 			local r = pick(rnd, WB.ROOF)
@@ -237,28 +237,28 @@ function WB.dress(m, rnd, district)
 				local txt = pick(rnd, WB.VERT)
 				local col = pick(rnd, WB.VCOL)
 				for _, f in ipairs(vs.Anchors:GetChildren()) do
-					WK.sign(f, txt, { bg = col[1], fg = col[2], vertical = true, font = Enum.Font.GothamBlack })
+					WK.sign(f, txt, { bg = col[1], fg = col[2], vertical = true, font = Enum.Font.Oswald })
 				end
 				for _, p in ipairs(vs.Visual:GetChildren()) do
 					if p.Name == "SignEdge" then p.Color = col[2] end
 				end
 			end
 		elseif k == "izakaya" then
-			WK.sign(a, pick(rnd, { "居酒屋 とり吉", "酒処 ちょうちん", "串焼 ひのき", "おでん 椿" }), { bg = rgb(30, 22, 16), fg = rgb(250, 236, 210), font = Enum.Font.GothamBold })
+			WK.sign(a, pick(rnd, { "居酒屋 とり吉", "酒処 ちょうちん", "串焼 ひのき", "おでん 椿" }), { bg = rgb(30, 22, 16), fg = rgb(250, 236, 210), font = Enum.Font.RobotoCondensed })
 		elseif k == "small" then
 			local col = pick(rnd, WB.VCOL)
 			WK.sign(a, pick(rnd, WB.VERT), { bg = col[1], fg = col[2], vertical = true })
 		elseif k == "label" then
-			WK.sign(a, pick(rnd, WB.LABELS), { bg = rgb(60, 62, 66), fg = rgb(236, 230, 210), font = Enum.Font.GothamBold, bright = 0.8 })
+			WK.sign(a, pick(rnd, WB.LABELS), { bg = rgb(60, 62, 66), fg = rgb(236, 230, 210), font = Enum.Font.RobotoCondensed, bright = 0.8 })
 		elseif k == "nameplate" then
 			local n = m:GetAttribute("Family") or pick(rnd, WB.NAMES)
-			WK.sign(a, n, { bg = rgb(232, 226, 210), fg = rgb(20, 20, 20), vertical = true, font = Enum.Font.GothamBold, bright = 0.6 })
+			WK.sign(a, n, { bg = rgb(232, 226, 210), fg = rgb(20, 20, 20), vertical = true, font = Enum.Font.RobotoCondensed, bright = 0.6 })
 		elseif k == "arcadesign" then
 			WK.sign(a, "GAME STATION ほしぞら", { bg = rgb(18, 6, 30), fg = rgb(255, 92, 220), sub = "HOSHIZORA ARCADE · 2F PRIZE CORNER", bright = 2.2, border = rgb(90, 240, 255) })
 		elseif k == "b1sign" then
-			WK.sign(a, "B1 閉鎖中", { bg = rgb(150, 20, 20), fg = rgb(255, 255, 255), sub = "CLOSED BY ORDER OF JGSDF" })
+			WK.sign(a, "B1 閉鎖中", { bg = rgb(150, 20, 20), fg = rgb(255, 255, 255), sub = "CLOSED BY ORDER OF SDF" })
 		elseif k == "screen" and piece == "WK_ScreenTower" then
-			local sg = WK.sign(a, "緊急速報", { bg = rgb(10, 10, 16), fg = rgb(255, 60, 60), sub = "EMERGENCY BROADCAST · SHIMOKAWA WARD", bright = 2.5 })
+			local sg = WK.sign(a, "緊急速報", { bg = rgb(10, 10, 16), fg = rgb(255, 60, 60), sub = "EMERGENCY BROADCAST · YOMIKAWA WARD", bright = 2.5 })
 			CollectionService:AddTag(sg, "WardScreen")
 		end
 	end
@@ -317,7 +317,7 @@ function WB.poles(parent, axis, fixed, from, to, step, toward, rnd)
 				pl.Shadows = false
 				pl.Parent = a
 			elseif k == "poletag" then
-				WK.sign(a, string.format("下川%d-%d", rnd:NextInteger(1, 4), rnd:NextInteger(1, 30)), { bg = rgb(230, 230, 226), fg = rgb(20, 20, 20), vertical = true, font = Enum.Font.GothamBold, bright = 0.5, maxDist = 60 })
+				WK.sign(a, string.format("夜見川%d-%d", rnd:NextInteger(1, 4), rnd:NextInteger(1, 30)), { bg = rgb(230, 230, 226), fg = rgb(20, 20, 20), vertical = true, font = Enum.Font.RobotoCondensed, bright = 0.5, maxDist = 60 })
 			end
 		end
 		table.insert(list, m)

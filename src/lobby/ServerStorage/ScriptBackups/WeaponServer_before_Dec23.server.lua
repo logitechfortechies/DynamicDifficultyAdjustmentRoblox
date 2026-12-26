@@ -1,0 +1,472 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local remotes = ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Remotes")
+local modules = ReplicatedStorage.HorrorGame:WaitForChild("Modules")
+local ItemRegistry    = require(modules:WaitForChild("ItemRegistry"))
+local ServerInventory = require(modules:WaitForChild("ServerInventory"))
+local WeaponUpgrades  = require(modules:WaitForChild("WeaponUpgrades"))
+
+local fireWeaponEvent = remotes:FindFirstChild("FireWeapon") or Instance.new("RemoteEvent")
+fireWeaponEvent.Name = "FireWeapon"
+fireWeaponEvent.Parent = remotes
+
+local hitEffectEvent = remotes:FindFirstChild("HitEffect") or Instance.new("RemoteEvent")
+hitEffectEvent.Name = "HitEffect"
+hitEffectEvent.Parent = remotes
+
+-- Shooter-only hit confirmation (hit marker, damage number, kill ping on the client).
+local hitConfirmEvent = remotes:FindFirstChild("HitConfirm") or Instance.new("RemoteEvent")
+hitConfirmEvent.Name = "HitConfirm"
+hitConfirmEvent.Parent = remotes
+
+-- Everyone else sees / hears your shots (Dec 11 2026): muzzle flash, light, 3D gunshot, tracer and
+-- a kick on your server-built gun (WeaponDisplayService), drawn by RemoteWeaponPose on their screens.
+-- Unreliable: a dropped flash costs nothing. The shooter draws their own (WeaponController).
+local weaponFxEvent = remotes:FindFirstChild("WeaponFx")
+if weaponFxEvent and not weaponFxEvent:IsA("UnreliableRemoteEvent") then weaponFxEvent:Destroy() weaponFxEvent = nil end
+if not weaponFxEvent then
+	weaponFxEvent = Instance.new("UnreliableRemoteEvent")
+	weaponFxEvent.Name = "WeaponFx"
+	weaponFxEvent.Parent = remotes
+end
+-- Favour the shooter (Dec 11 2026): the client sends what its round hit on ITS screen (payload
+-- hitPart / hitPos). An anomaly on the move is a little further on by the time a shot arrives, so a
+-- server re-trace missed shots that had plainly landed. For a single-shot gun the claim is used when
+-- it checks out: on the client's ray, within range, on (or just behind, for a moving target) the
+-- part it names, and nothing solid between the muzzle and the point. Otherwise the server traces.
+local claimParams = RaycastParams.new()
+claimParams.FilterType = Enum.RaycastFilterType.Exclude
+local function validateClaim(char, origin, dir, range, part, pos)
+	if not part:IsA("BasePart") or not part:IsDescendantOf(workspace) or part:IsDescendantOf(char) then return nil end
+	local rel = pos - origin
+	local along = rel:Dot(dir)
+	if along < 0 or along > range + 1 then return nil end
+	if (rel - dir * along).Magnitude > 1 then return nil end
+	local lp = part.CFrame:PointToObjectSpace(pos)
+	local slack = 1.25 + math.clamp(part.AssemblyLinearVelocity.Magnitude * 0.4, 0, 8)
+	local h = part.Size / 2
+	if math.abs(lp.X) > h.X + slack or math.abs(lp.Y) > h.Y + slack or math.abs(lp.Z) > h.Z + slack then return nil end
+	-- line of sight through the static world only (characters and anomalies move, so they don't count)
+	local ignore = { char }
+	local target = part:FindFirstAncestorOfClass("Model")
+	if target and target:FindFirstChildOfClass("Humanoid") then table.insert(ignore, target) end
+	for _, n in ipairs({ "Enemies", "Allies" }) do
+		local f = workspace:FindFirstChild(n)
+		if f then table.insert(ignore, f) end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p.Character then table.insert(ignore, p.Character) end
+	end
+	claimParams.FilterDescendantsInstances = ignore
+	if along > 1 and workspace:Raycast(origin, dir * (along - 0.75), claimParams) then return nil end
+	return { Instance = part, Position = pos, Normal = -dir }
+end
+
+local FX_RANGE = 650
+local function broadcastShot(shooter, weaponId, origin, endPos)
+	if typeof(endPos) ~= "Vector3" then return end
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= shooter then
+			local c = p.Character
+			local r = c and c.PrimaryPart
+			if r and (r.Position - origin).Magnitude <= FX_RANGE then
+				weaponFxEvent:FireClient(p, shooter, weaponId, endPos)
+			end
+		end
+	end
+end
+
+local lastShotByPlayer = {}
+local DEFAULT_RANGE    = 250
+local MIN_FIRE_INTERVAL = 0.05 -- hard floor for any gun (fastest: the tuned SMG, ~16/s)
+local FIRE_TOLERANCE    = 1.25 -- network jitter: shots may arrive this much faster than the gun fires
+local FIRE_BURST        = 2
+local EXTRA_PELLET      = 0.4  -- every pellet after the first on the same target adds 40% of its damage
+-- deployed survivors can shoot each other only when PlaceConfig.PVP is on (melee
+-- too: MeleeServer). Off = co-op, which public match servers need.
+local FRIENDLY_FIRE = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("PlaceConfig")).PVP == true
+local DEBUG_HITS = false    -- print every hit / crit to the server log
+
+local DEFAULT_CRIT_ZONES = {
+	head = true,
+	leg  = true,
+}
+
+local hitStreaks = {}
+
+-- Per weapon fire rate (token bucket): a gun can't shoot faster than its own
+-- (upgraded) fire rate, whatever the client sends.
+local fireBuckets = {}
+local ammoTrack = {}
+local function isFiniteVec(v)
+	return typeof(v) == "Vector3"
+		and v.X == v.X and v.Y == v.Y and v.Z == v.Z
+		and math.abs(v.X) < 1e6 and math.abs(v.Y) < 1e6 and math.abs(v.Z) < 1e6
+end
+local function allowAmmo(player, weaponId, ammoId, magSize)
+	if type(ammoId) ~= "string" then return true end
+	local pt = ammoTrack[player]
+	if not pt then pt = {}; ammoTrack[player] = pt end
+	local cur = ServerInventory.GetTotalQuantity(player, ammoId) or 0
+	local t = pt[weaponId]
+	if not t then
+		t = { shots = 0, last = cur }
+		pt[weaponId] = t
+	elseif cur < t.last then
+		t.shots = 0
+		t.last = cur
+	elseif cur > t.last then
+		t.last = cur
+	end
+	t.shots += 1
+	local limit = math.max(1, tonumber(magSize) or 12) + 4
+	if t.shots > limit then
+		if cur <= 0 then return false end
+		ServerInventory.RemoveById(player, ammoId, 1)
+		t.last = math.max(0, cur - 1)
+	end
+	return true
+end
+local function allowShot(player, weaponId, rate)
+	local now = os.clock()
+	local pb = fireBuckets[player]
+	if not pb then pb = {}; fireBuckets[player] = pb end
+	local b = pb[weaponId]
+	if not b then b = { tokens = FIRE_BURST, last = now }; pb[weaponId] = b end
+	b.tokens = math.min(FIRE_BURST, b.tokens + (now - b.last) * rate * FIRE_TOLERANCE)
+	b.last = now
+	if b.tokens < 1 then return false end
+	b.tokens -= 1
+	return true
+end
+
+local function isPlayerGrabbed(player)
+	if _G.GrabbedPlayers and _G.GrabbedPlayers[player] then return true end
+	local char = player.Character
+	return player:GetAttribute("IsGrabbed") == true
+		or (char and char:GetAttribute("IsGrabbed") == true)
+end
+
+local function getHitStreak(enemyModel, zone)
+	if not hitStreaks[enemyModel] then hitStreaks[enemyModel] = {} end
+	return hitStreaks[enemyModel][zone] or 0
+end
+
+local function incrementHitStreak(enemyModel, zone)
+	if not hitStreaks[enemyModel] then hitStreaks[enemyModel] = {} end
+	hitStreaks[enemyModel][zone] = (hitStreaks[enemyModel][zone] or 0) + 1
+	return hitStreaks[enemyModel][zone]
+end
+
+local function resetHitStreak(enemyModel, zone)
+	if hitStreaks[enemyModel] then
+		hitStreaks[enemyModel][zone] = 0
+	end
+end
+
+local function watchEnemy(model)
+	model.AncestryChanged:Connect(function()
+		if not model.Parent then
+			hitStreaks[model] = nil
+		end
+	end)
+end
+
+-- the Sanctuary range (RangeService): its targets and practice anomalies
+local function onRangeTarget(model)
+	local lobby = workspace:FindFirstChild("Lobby")
+	local range = lobby and lobby:FindFirstChild("Range")
+	return range ~= nil and model:IsDescendantOf(range)
+end
+
+local function getCharacterHumanoid(instance)
+	if not instance then return nil, nil end
+	local model = instance:FindFirstAncestorOfClass("Model")
+	if not model then return nil, nil end
+	return model:FindFirstChildOfClass("Humanoid"), model
+end
+
+local function getZone(partName, hitPart)
+	local lname = partName:lower()
+	if lname == "head" then return "head"
+	elseif lname == "torso" or lname == "humanoidrootpart" then return "torso"
+	elseif lname:find("arm") then return "arm"
+	elseif lname:find("leg") then return "leg"
+	elseif lname == "handle" then
+
+		if hitPart then
+			local accessory = hitPart.Parent
+			local char = accessory and accessory.Parent
+			if char then
+				local head = char:FindFirstChild("Head")
+				if head and (hitPart.Position - head.Position).Magnitude < 1.5 then
+					return "head"
+				end
+			end
+		end
+		return "torso"
+	else return "torso" end
+end
+
+local defaults = {
+	head  = 3.5,
+	torso = 1.0,
+	arm   = 0.75,
+	leg   = 0.75,
+}
+
+fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
+	if type(payload) ~= "table" then return end
+	-- The lobby is a safe zone: only players deployed in Survival can hurt anything,
+	-- except on the Sanctuary range's firing line (RangeService sets InRange),
+	-- where only the range's own targets and practice anomalies take hits.
+	local rangeOnly = player:GetAttribute("InGame") ~= true
+	local inPvP = player:GetAttribute("InPvP") == true
+	if rangeOnly and player:GetAttribute("InRange") ~= true and not inPvP then return end
+	if inPvP and _G.TLN_PvPAllowKind and not _G.TLN_PvPAllowKind(player, "gun") then return end
+	if player.Character and player.Character:GetAttribute("Downed") == true then return end
+	if isPlayerGrabbed(player) then return end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	local origin    = payload.origin
+	local direction = payload.direction
+	local aimPoint  = payload.aimPoint
+	if not isFiniteVec(origin) or not isFiniteVec(direction) then return end
+	if direction.Magnitude < 0.001 then return end
+	if aimPoint ~= nil and not isFiniteVec(aimPoint) then aimPoint = nil end
+
+	-- Weapon stats come from ItemRegistry on the server. The client only says
+	-- which weapon it fired, and it must actually own that weapon.
+	if type(payload.weaponId) ~= "string" then return end
+	local stats = ItemRegistry.get(payload.weaponId)
+	if not stats or not stats.isWeapon then return end
+	if ServerInventory.GetTotalQuantity(player, payload.weaponId) < 1 then return end
+	local skinId = tostring(player:GetAttribute("WeaponSkin_" .. payload.weaponId) or "Standard")
+
+	-- the player's gunsmith tune-ups (WeaponUpgrades) on top of the stock stats
+	local tuned  = WeaponUpgrades.forPlayer(player, payload.weaponId, stats)
+	local range  = math.clamp(tonumber(stats.range)  or DEFAULT_RANGE, 20, 600)
+	local damage = math.clamp(tonumber(tuned.damage) or 20, 1, 200)
+	local ragdollForce = math.clamp(tonumber(stats.ragdollForce) or 18, 0, 200)
+
+	local critChance = math.clamp(tonumber(stats.critChance) or 0, 0, 1)
+
+	local critZonesLookup = DEFAULT_CRIT_ZONES
+	if type(stats.critZones) == "table" and #stats.critZones > 0 then
+		critZonesLookup = {}
+		for _, zone in ipairs(stats.critZones) do
+			if type(zone) == "string" then
+				critZonesLookup[zone:lower()] = true
+			end
+		end
+	end
+
+	local now = os.clock()
+	local last = lastShotByPlayer[player] or 0
+	if now - last < MIN_FIRE_INTERVAL then return end
+	if not allowShot(player, payload.weaponId, math.clamp(tonumber(tuned.fireRate) or 3, 0.2, 20)) then return end
+	if not rangeOnly and not allowAmmo(player, payload.weaponId, stats.ammoId, tuned.magazineSize or stats.magazineSize) then return end
+	lastShotByPlayer[player] = now
+
+	-- Only shots that actually go off make noise (feeds the horde meter).
+	if _G.ReportEnemyNoise then
+		_G.ReportEnemyNoise(origin, math.clamp(range * 0.45, 55, 160))
+	end
+
+	local eyePos = root.Position + Vector3.new(0, 1.5, 0)
+	local originBlocked = false
+	if (origin - eyePos).Magnitude > 0.25 then
+		local checkParams = RaycastParams.new()
+		checkParams.FilterType = Enum.RaycastFilterType.Exclude
+		checkParams.FilterDescendantsInstances = { char }
+		checkParams.RespectCanCollide = true
+		local wall = workspace:Raycast(eyePos, origin - eyePos, checkParams)
+		if wall then originBlocked = true end
+	end
+	local originOk = not originBlocked and (origin - root.Position).Magnitude <= 6 -- favour-the-shooter needs a trusted muzzle
+	if originBlocked or (origin - root.Position).Magnitude > 6 then
+		origin = eyePos
+		if typeof(aimPoint) == "Vector3" then
+			local corrected = aimPoint - origin
+			if corrected.Magnitude > 0.01 then direction = corrected.Unit end
+		end
+	end
+
+	local pellets   = math.clamp(math.floor(tonumber(stats.pellets) or 1), 1, 20)
+	-- (Dec 11 2026) only a pellet pattern spreads here. A single-shot gun's spread is already in the
+	-- cone the client fired through (and drew on the crosshair); adding it again made shots stray unseen.
+	local spreadDeg = pellets > 1 and math.clamp(tonumber(stats.spread) or 0, 0, 45) or 0
+	local spreadRad = math.rad(spreadDeg)
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = {char}
+
+	local wm = (type(stats.hitMultipliers) == "table") and stats.hitMultipliers or {}
+
+	local function applySpread(baseDir, spreadRadians)
+		if spreadRadians <= 0 then return baseDir end
+		local right = baseDir:Cross(Vector3.new(0, 1, 0))
+		if right.Magnitude < 0.01 then right = baseDir:Cross(Vector3.new(1, 0, 0)) end
+		right = right.Unit
+		local up = right:Cross(baseDir).Unit
+		local angle   = math.random() * spreadRadians
+		local azimuth = math.random() * math.pi * 2
+		return (baseDir + (right * math.cos(azimuth) + up * math.sin(azimuth)) * math.tan(angle)).Unit
+	end
+
+	local hitHumanoids = {}
+	local dealtThisShot = {} -- humanoid -> damage queued this shot (TakeDamage is deferred)
+	local fxEnd = nil -- where the first pellet stopped: the tracer other players see
+	local claim = nil
+	if pellets == 1 and originOk and typeof(payload.hitPart) == "Instance" and isFiniteVec(payload.hitPos) then
+		claim = validateClaim(char, origin, direction.Unit, range, payload.hitPart, payload.hitPos)
+	end
+
+	for pellet = 1, pellets do
+		local pelletDir = applySpread(direction.Unit, spreadRad)
+		local result = (pellet == 1 and claim) or workspace:Raycast(origin, pelletDir * range, params)
+		if pellet == 1 then fxEnd = result and result.Position or (origin + pelletDir * range) end
+		if not result then continue end
+
+		local hitPos   = result.Position
+		local hitNormal = result.Normal
+		local hitPart  = result.Instance
+
+		-- spell objects you can shoot (SpellService sets SpellShootable, e.g. the Onibi wisp): secret combos
+		if hitPart:GetAttribute("SpellShootable") then
+			hitEffectEvent:FireAllClients({
+				position   = hitPos,
+				normal     = hitNormal,
+				isHumanoid = false,
+				hitPart    = hitPart,
+				skinId     = skinId,
+			})
+			local gh = game:GetService("ServerStorage"):FindFirstChild("GameHooks")
+			local ev = gh and gh:FindFirstChild("SpellShot")
+			if ev then ev:Fire(player, hitPart, hitPos) end
+			continue
+		end
+		local targetHumanoid, enemyModel = getCharacterHumanoid(hitPart)
+		if not targetHumanoid or not enemyModel then
+			hitEffectEvent:FireAllClients({
+				position   = hitPos,
+				normal     = hitNormal,
+				isHumanoid = false,
+				hitPart    = hitPart,
+				skinId     = skinId,
+			})
+			continue
+		end
+		if enemyModel:GetAttribute("Ally") == true then continue end
+		local pvpTarget = inPvP and _G.TLN_PvPCanHit ~= nil and _G.TLN_PvPCanHit(player, enemyModel, "gun") == true
+		if rangeOnly and not onRangeTarget(enemyModel) and not pvpTarget then continue end
+		if char and targetHumanoid.Parent == char then continue end
+		-- more pellets of one blast on the same target: extra damage, no extra crit rolls
+		local extraPellet = hitHumanoids[targetHumanoid] == true
+		-- Players still in the lobby can't be damaged (unless both are active in Lobby PvP Arena).
+		local targetPlayer = Players:GetPlayerFromCharacter(enemyModel)
+		if not pvpTarget then
+			if targetPlayer and targetPlayer:GetAttribute("InGame") ~= true then continue end
+			if targetPlayer and not FRIENDLY_FIRE then continue end
+			if targetPlayer and enemyModel:GetAttribute("Downed") == true then continue end -- downed: revive, don't finish
+		end
+
+		hitEffectEvent:FireAllClients({
+			position   = hitPos,
+			normal     = hitNormal,
+			isHumanoid = true,
+			hitPart    = hitPart,
+			skinId     = skinId,
+		})
+
+		-- Team system removed: all players can damage each other (hostile).
+		-- Zombies aren't Players, so GetPlayerFromCharacter returns nil for them.
+
+		if not hitStreaks[enemyModel] then
+			watchEnemy(enemyModel)
+		end
+
+		local zone       = getZone(hitPart.Name, hitPart)
+		local multiplier = wm[zone] or defaults[zone] or 1.0
+		local finalDamage = math.floor(damage * multiplier * (extraPellet and EXTRA_PELLET or 1) + 0.5)
+
+		local isCritical = false
+
+		if critZonesLookup[zone] and not extraPellet then
+
+			local streak = incrementHitStreak(enemyModel, zone)
+
+			if streak >= 5 then
+
+				isCritical = true
+				resetHitStreak(enemyModel, zone)
+			else
+
+				if math.random() < critChance then
+					isCritical = true
+					if DEBUG_HITS then
+						print(string.format("[WeaponServer] CRIT (%.0f%%) streak=%d zone=%s on %s",
+							critChance * 100, streak, zone, enemyModel.Name))
+					end
+				end
+			end
+		else
+
+		end
+
+		enemyModel:SetAttribute("LastHitZone", zone)
+		if not extraPellet then enemyModel:SetAttribute("LastHitIsCritical", isCritical) end
+		enemyModel:SetAttribute("LastHitBy", player.UserId) -- kill rewards (WardSecretsService)
+		hitHumanoids[targetHumanoid] = true
+		if not targetPlayer and _G.TLN_RoleMult then finalDamage *= _G.TLN_RoleMult(player, "gun") end -- squad role perks (RosterService)
+
+		local capturedHumanoid = targetHumanoid
+		local capturedModel    = enemyModel
+		local capturedDamage   = finalDamage
+		local capturedDir      = pelletDir
+		capturedModel:SetAttribute("LastHitDirX", capturedDir.X)
+		capturedModel:SetAttribute("LastHitDirY", capturedDir.Y)
+		capturedModel:SetAttribute("LastHitDirZ", capturedDir.Z)
+		capturedModel:SetAttribute("LastShotRagdollForce", ragdollForce)
+		if pvpTarget and _G.TLN_PvPDamage then
+			local applied, wasKO, actualDmg = _G.TLN_PvPDamage(player, capturedModel, capturedDamage, payload.weaponId, hitPos, isCritical, "gun")
+			if applied then
+				hitConfirmEvent:FireClient(player, {
+					damage = actualDmg or capturedDamage, zone = zone, crit = isCritical, kill = wasKO == true,
+					position = hitPos, extra = extraPellet,
+				})
+			end
+		else
+			if not targetPlayer then
+				local dealt = (dealtThisShot[targetHumanoid] or 0) + finalDamage
+				dealtThisShot[targetHumanoid] = dealt
+				local willKill = targetHumanoid.Health > 0 and targetHumanoid.Health - dealt <= 0
+				hitConfirmEvent:FireClient(player, {
+					damage = finalDamage, zone = zone, crit = isCritical, kill = willKill,
+					position = hitPos, extra = extraPellet,
+				})
+			end
+			task.defer(function()
+				if capturedHumanoid and capturedHumanoid.Parent then
+					capturedHumanoid:TakeDamage(capturedDamage)
+				end
+			end)
+		end
+
+		if DEBUG_HITS then
+			print(string.format("[WeaponServer] hit '%s' zone=%s crit=%s | %d x%.2f = %d",
+				hitPart.Name, zone, tostring(isCritical), damage, multiplier, finalDamage))
+		end
+	end
+	broadcastShot(player, payload.weaponId, origin, fxEnd)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	lastShotByPlayer[player] = nil
+	fireBuckets[player] = nil
+	ammoTrack[player] = nil
+end)

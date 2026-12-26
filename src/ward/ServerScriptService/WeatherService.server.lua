@@ -55,36 +55,36 @@ local PRESETS = IS_LOBBY and {
 	{
 		name = "NightDrizzle", weight = 3, dur = { 90, 140 },
 		rainRate = 480, wind = Vector3.new(6, 0, 3),
-		clock = 6.2, bright = 2.1, exposure = 0.05, -- dawn (Alex Dec 19: "brighter, like dawn")
-		atmDensity = 0.34, atmHaze = 1.8, atmColor = Color3.fromRGB(176, 160, 162), atmDecay = Color3.fromRGB(104, 92, 104),
+		clock = 7.5, bright = 1.95, exposure = 0.04, -- dawn (Alex Dec 19: "brighter, like dawn")
+		atmDensity = 0.34, atmHaze = 1.1, atmColor = Color3.fromRGB(172, 176, 184), atmDecay = Color3.fromRGB(100, 102, 112),
 		fogEnd = 620, lightning = false, kegare = 0,
 	},
 	{
 		name = "SteadyRain", weight = 3, dur = { 95, 145 },
 		rainRate = 1350, wind = Vector3.new(12, 0, 6),
-		clock = 6.35, bright = 1.95, exposure = 0.0,
-		atmDensity = 0.38, atmHaze = 2.2, atmColor = Color3.fromRGB(150, 150, 164), atmDecay = Color3.fromRGB(88, 88, 102),
+		clock = 7.45, bright = 1.85, exposure = 0.0,
+		atmDensity = 0.38, atmHaze = 1.4, atmColor = Color3.fromRGB(150, 150, 164), atmDecay = Color3.fromRGB(88, 88, 102),
 		fogEnd = 540, lightning = false, kegare = 0,
 	},
 	{
 		name = "HeavyStorm", weight = 2, dur = { 75, 115 },
 		rainRate = 2400, wind = Vector3.new(26, 0, 12),
-		clock = 6.05, bright = 1.65, exposure = -0.08,
-		atmDensity = 0.44, atmHaze = 2.8, atmColor = Color3.fromRGB(116, 120, 138), atmDecay = Color3.fromRGB(62, 66, 82),
+		clock = 7.2, bright = 1.65, exposure = 0.0,
+		atmDensity = 0.44, atmHaze = 1.8, atmColor = Color3.fromRGB(116, 120, 138), atmDecay = Color3.fromRGB(62, 66, 82),
 		fogEnd = 430, lightning = true, kegare = 0,
 	},
 	{
 		name = "DenseFog", weight = 2, dur = { 70, 110 },
 		rainRate = 200, wind = Vector3.new(4, 0, 2),
-		clock = 6.45, bright = 1.9, exposure = 0.0,
-		atmDensity = 0.52, atmHaze = 3.4, atmColor = Color3.fromRGB(176, 172, 176), atmDecay = Color3.fromRGB(116, 110, 114),
+		clock = 7.5, bright = 1.85, exposure = 0.01,
+		atmDensity = 0.52, atmHaze = 2.4, atmColor = Color3.fromRGB(172, 175, 182), atmDecay = Color3.fromRGB(110, 112, 118),
 		fogEnd = 300, lightning = false, kegare = 0,
 	},
 	{
 		name = "KegareMist", weight = 1, dur = { 65, 95 },
 		rainRate = 650, wind = Vector3.new(10, 0, -8),
-		clock = 6.0, bright = 1.7, exposure = -0.05,
-		atmDensity = 0.46, atmHaze = 3.0, atmColor = Color3.fromRGB(164, 104, 118), atmDecay = Color3.fromRGB(92, 50, 64),
+		clock = 7.2, bright = 1.7, exposure = 0.0,
+		atmDensity = 0.46, atmHaze = 2.0, atmColor = Color3.fromRGB(142, 134, 131), atmDecay = Color3.fromRGB(80, 73, 71),
 		fogEnd = 380, lightning = true, kegare = 1,
 	},
 }
@@ -204,4 +204,4 @@ _G.TLN_AdminWeather = function(arg)
 	return false, ("Weather: %s | Available: %s, bolt"):format(current.name, table.concat(names, ", "))
 end
 
-print("[WeatherService] Active (" .. (IS_LOBBY and "Sanctuary" or "Shimokawa Ward") .. ") - initial: " .. current.name)
+print("[WeatherService] Active (" .. (IS_LOBBY and "Sanctuary" or "Yomikawa Ward") .. ") - initial: " .. current.name)

@@ -1,4 +1,4 @@
--- WardKit (edit-time tool): the Blender-made Shimokawa Ward building kit (Nov 17 2026).
+-- WardKit (edit-time tool): the Blender-made Yomikawa Ward building kit (Nov 17 2026).
 --
 -- Source: C:\Users\ACER\Documents\TheLastNoobian\Tools\ward_kit\ward_kit.py (headless Blender:
 --   blender -b --factory-startup -P ward_kit.py -- all). FBX files in Assets\Props\Ward, uploaded as
@@ -49,7 +49,7 @@ WK.ASSETS = {
 	AK_Cone = 111147305468941,
 	AK_TrashBags = 138148125782382,
 	AK_KeiTruck = 121748584277444,
-	-- density pack (Tools\ward_kit\ward_kit4.py, Nov 21): Tokyo / Osaka-tight downtown
+	-- density pack (Tools\ward_kit\ward_kit4.py, Nov 21): Tokoyo / Osaka-tight downtown
 	WK_Zakkyo_A = 122078917026132,
 	WK_Zakkyo_B = 131877144420775,
 	WK_Mansion = 117446429137619,
@@ -400,7 +400,7 @@ function WK.sign(anchor, text, opts)
 	t.BackgroundTransparency = 1
 	t.Size = opts.sub and UDim2.fromScale(0.94, 0.62) or UDim2.fromScale(0.94, 0.92)
 	t.Position = UDim2.fromScale(0.03, opts.sub and 0.02 or 0.04)
-	t.Font = opts.font or Enum.Font.GothamBlack
+	t.Font = opts.font or Enum.Font.Oswald
 	t.TextColor3 = opts.fg or Color3.new(1, 1, 1)
 	t.TextScaled = false
 	t.TextSize = math.floor(ts)
@@ -424,7 +424,7 @@ function WK.sign(anchor, text, opts)
 		s.BackgroundTransparency = 1
 		s.Size = UDim2.fromScale(0.94, 0.3)
 		s.Position = UDim2.fromScale(0.03, 0.66)
-		s.Font = Enum.Font.GothamBold
+		s.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		s.TextColor3 = opts.fg or Color3.new(1, 1, 1)
 		s.TextScaled = false
 		s.TextSize = math.floor(math.min(h * pps * 0.24, w * pps * 0.9 / math.max(#opts.sub * 0.62, 1)))

@@ -55,6 +55,11 @@ local function setWeaponHidden(h)
 	if r then r:FireServer("hide", h) end
 end
 local equippedSlot = nil
+local Holster = require(ReplicatedStorage:WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("HolsterClient")) -- onto the back / the hip and out again
+local Feel = require(ReplicatedStorage.HorrorGame.Modules:WaitForChild("WeaponFeel")) -- how long things take with this kind of weapon
+_G.GUN_FEEL = nil
+local heldId = nil
+_G.WEAPON_HIDDEN = function() return weaponHidden end
 local equippedModel = nil
 local equippedHandle = nil
 local aimTrack = nil
@@ -214,6 +219,8 @@ local WEAPON_REGISTRY_KEYS = {
 	"icon", "hudIcon",
 	"modelName", -- registry wins, so saved inventories pick up remodelled guns
 	"scope", "adsZoom", "hipSpread", "adsSpread", "weaponClass", -- ADS / hipfire
+	"perk", "reticle", "name", "description", "breakOpen", "launcher", "twoHanded",
+	"spinUp", "heavy", "silent", "fxClass", "fireVolume", "cycleSoundId", "spinSoundId", -- (arms patch)
 }
 local function isWeaponItem(item)
 	return item and item.isWeapon == true
@@ -228,9 +235,11 @@ local function isWeaponActionBlocked()
 		or (character and character:GetAttribute("IsGrabbed") == true)
 		or (character and character:GetAttribute("Downed") == true)
 		or _G.IS_KICKING == true
+		or _G.IS_WORKING == true -- both hands are on something else (HandWork)
 		or _G.IS_MELEE == true -- mid melee swing / push (MeleeController)
 		or _G.MOUNTED_GUN ~= nil -- on a turret / door gun or flying (MountedGunClient, GunshipClient): hands are busy
 end
+local Attach = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("WeaponAttachments"))
 local function syncWeaponDataFromRegistry(item)
 	if not isWeaponItem(item) then return end
 	local reg = getItemRegistry()
@@ -313,6 +322,7 @@ local function mountWeaponModel(item)
 	local model, handle
 	if sourceModel and sourceModel:IsA("Model") then
 		model = sourceModel:Clone()
+		Attach.apply(model, weaponId, player) -- the parts you fitted (real weapons)
 		handle = model:FindFirstChild("Handle", true) or model:FindFirstChildWhichIsA("BasePart", true)
 	elseif sourceModel and sourceModel:IsA("BasePart") then
 		local part = sourceModel:Clone()
@@ -380,12 +390,20 @@ _G.RefreshEquippedWeaponSkin = function(changedWeaponId)
 	if changedWeaponId and changedWeaponId ~= wId then return end
 	mountWeaponModel(item)
 end
+-- (Dec 23 2026) a gun fed by a magazine keeps the round in the chamber when you change it: 7 + 1.
+-- Revolvers, the pump gun and the bolt rifle hold what they hold.
+local function chambers(item)
+	return item.shellReload ~= true and item.pumpAction ~= true and item.breakOpen ~= true
+end
+local function fullLoad(item) -- what a reload fills it to, right now
+	return item.magazineSize + ((chambers(item) and (tonumber(item.currentAmmo) or 0) > 0) and 1 or 0)
+end
 local function ensureAmmoFields(item)
 	item.magazineSize = math.max(1, tonumber(item.magazineSize) or 7)
 	if item.currentAmmo == nil then
 		item.currentAmmo = item.magazineSize
 	else
-		item.currentAmmo = math.clamp(tonumber(item.currentAmmo) or 0, 0, item.magazineSize)
+		item.currentAmmo = math.clamp(tonumber(item.currentAmmo) or 0, 0, item.magazineSize + (chambers(item) and 1 or 0))
 	end
 	item.reloadTime = math.max(0.4, tonumber(item.reloadTime) or 1.1)
 	local sprintAnimId = "rbxassetid://127608805495876"
@@ -495,8 +513,14 @@ local function equipSlot(slot)
 	end
 
 	autoAssignHotkey(slot)
+	local newId, free = item.weaponId or item.id, 0
+	if equippedModel and heldId and heldId ~= newId then free = Holster.leave(equippedModel, heldId) end
 	releaseTracks()
+	local again = heldId == newId and equippedModel ~= nil
 	mountWeaponModel(item)
+	heldId = newId
+	_G.GUN_FEEL = Feel.of(newId, item) -- RECameraController, SightView
+	local drawn = again or Holster.enter(function() return equippedModel end, newId, free)
 	updateHudFromEquipped()
 
 	local _equipSlot = slot
@@ -525,14 +549,14 @@ local function equipSlot(slot)
 				aimTrack.Looped = true
 			end
 		end
-		if _equipItem.equipAnimId and _equipItem.equipAnimId ~= "" and _equipItem.equipAnimId ~= "rbxassetid://0" then
+		if not drawn and _equipItem.equipAnimId and _equipItem.equipAnimId ~= "" and _equipItem.equipAnimId ~= "rbxassetid://0" then
 			safeDestroy(equipAnimTrack)
 			local equipAnim = Instance.new("Animation")
 			equipAnim.AnimationId = LocalAnimations.resolve(_equipItem.equipAnimId)
 			equipAnimTrack = animator:LoadAnimation(equipAnim)
 			equipAnimTrack.Priority = Enum.AnimationPriority.Action3
 			equipAnimTrack.Looped = false
-			equipAnimTrack:Play(0.05, 1, 1)
+			equipAnimTrack:Play(0.05, 1, _equipItem.perk and _equipItem.perk.draw or 1)
 		end
 		if _equipItem.equipSoundId and _equipItem.equipSoundId ~= "" then
 			playOneShot(
@@ -577,6 +601,9 @@ local function unequip()
 	startReloadTrack = nil
 	endReloadTrack = nil
 	equipAnimTrack = nil
+	if equippedModel and heldId and not isDead then Holster.leave(equippedModel, heldId) end
+	heldId = nil
+	_G.GUN_FEEL = nil
 	destroyWeaponModel()
 	sendEquip(nil)
 	clearHUD()
@@ -706,127 +733,6 @@ local function getOrCreateMuzzle()
 	end
 	return muzzle
 end
--- (Dec 11 2026) one light and one set of emitters per gun, reused shot after shot. Every shot used
--- to build 3 ParticleEmitters, an Attachment and a shadow-casting PointLight and throw them away
--- (48 emitters and 16 shadow lights a second from the SMG).
-local flashLightAtt, flashLight, flashToken = nil, nil, 0
-local function pulseFlashLight(muzzle)
-	-- Light the scene in front of the barrel, not the shooter: the flash light
-	-- sits 3 studs ahead of the muzzle (a light right at the gun blew the
-	-- player's own avatar out to pure white on every shot).
-	if not flashLightAtt or not flashLightAtt.Parent then
-		flashLightAtt = Instance.new("Attachment")
-		flashLightAtt.Name = "MuzzleFlashLight"
-		flashLightAtt.Parent = workspace.Terrain
-		flashLight = Instance.new("PointLight")
-		flashLight.Range = 12
-		flashLight.Color = Color3.fromRGB(255, 210, 120)
-		flashLight.Shadows = true
-		flashLight.Enabled = false
-		flashLight.Parent = flashLightAtt
-	end
-	local cam = workspace.CurrentCamera
-	flashLightAtt.WorldPosition = muzzle.WorldPosition + (cam and cam.CFrame.LookVector or Vector3.zero) * 3
-	flashToken += 1
-	local my = flashToken
-	flashLight.Brightness = 1.8
-	flashLight.Enabled = true
-	task.spawn(function()
-		for i = 1, 5 do
-			task.wait(0.012)
-			if flashToken ~= my then return end
-			flashLight.Brightness = 1.8 * (1 - i / 5)
-		end
-		if flashToken == my then flashLight.Enabled = false end
-	end)
-end
-local function emitMuzzleFlash()
-	local muzzle = getOrCreateMuzzle()
-	if not muzzle then return end
-	-- found by name: a weak table keyed by the attachment lost them whenever Luau collected its
-	-- wrapper object (3 sets piled up on one muzzle in an 18-round burst)
-	local kf, ks, kp = muzzle:FindFirstChild("TLN_Flash"), muzzle:FindFirstChild("TLN_Smoke"), muzzle:FindFirstChild("TLN_Sparks")
-	if kf and ks and kp then
-		kf:Emit(10)
-		ks:Emit(5)
-		kp:Emit(8)
-		pulseFlashLight(muzzle)
-		return
-	end
-	local flash = Instance.new("ParticleEmitter")
-	flash.Texture      = "rbxasset://textures/particles/fire_main.dds"
-	flash.LightEmission = 1
-	flash.LightInfluence = 0
-	flash.Rate         = 0
-	flash.Rotation     = NumberRange.new(0, 360)
-	flash.RotSpeed     = NumberRange.new(-180, 180)
-	flash.Lifetime     = NumberRange.new(0.03, 0.06)
-	flash.Speed        = NumberRange.new(18, 32)
-	flash.SpreadAngle  = Vector2.new(6, 6)
-	flash.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0,  0.32),
-		NumberSequenceKeypoint.new(0.4,0.18),
-		NumberSequenceKeypoint.new(1,  0),
-	})
-	flash.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0,   Color3.fromRGB(255, 255, 210)),
-		ColorSequenceKeypoint.new(0.3, Color3.fromRGB(255, 190, 60)),
-		ColorSequenceKeypoint.new(1,   Color3.fromRGB(220, 80, 20)),
-	})
-	flash.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0,   0),
-		NumberSequenceKeypoint.new(0.6, 0.4),
-		NumberSequenceKeypoint.new(1,   1),
-	})
-	flash.Parent = muzzle
-	flash:Emit(10)
-	local smoke = Instance.new("ParticleEmitter")
-	smoke.Texture      = "rbxasset://textures/particles/smoke_main.dds"
-	smoke.LightEmission = 0
-	smoke.LightInfluence = 1
-	smoke.Rate         = 0
-	smoke.Rotation     = NumberRange.new(0, 360)
-	smoke.RotSpeed     = NumberRange.new(-30, 30)
-	smoke.Lifetime     = NumberRange.new(0.18, 0.35)
-	smoke.Speed        = NumberRange.new(1.5, 4)
-	smoke.SpreadAngle  = Vector2.new(25, 25)
-	smoke.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0,   0.08),
-		NumberSequenceKeypoint.new(0.5, 0.22),
-		NumberSequenceKeypoint.new(1,   0.32),
-	})
-	smoke.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(210, 200, 180)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(140, 130, 120)),
-	})
-	smoke.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0,   0.5),
-		NumberSequenceKeypoint.new(0.5, 0.75),
-		NumberSequenceKeypoint.new(1,   1),
-	})
-	smoke.Parent = muzzle
-	smoke:Emit(5)
-	local sparks = Instance.new("ParticleEmitter")
-	sparks.Texture      = "rbxasset://textures/particles/sparkles_main.dds"
-	sparks.LightEmission = 1
-	sparks.LightInfluence = 0
-	sparks.Rate         = 0
-	sparks.Lifetime     = NumberRange.new(0.05, 0.14)
-	sparks.Speed        = NumberRange.new(8, 22)
-	sparks.SpreadAngle  = Vector2.new(35, 35)
-	sparks.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.10),
-		NumberSequenceKeypoint.new(1, 0),
-	})
-	sparks.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 160)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 100, 20)),
-	})
-	sparks.Parent = muzzle
-	sparks:Emit(8)
-	flash.Name, smoke.Name, sparks.Name = "TLN_Flash", "TLN_Smoke", "TLN_Sparks" -- reused from now on
-	pulseFlashLight(muzzle)
-end
 -- On the Sanctuary range's firing line (RangeService sets InRange) guns are live
 -- and reloads are free; the magazines go back to what they held on the way in.
 local function onRange()
@@ -885,15 +791,20 @@ local function playPump(item)
 		pumpTrack.TimePosition = 0
 		pumpTrack:Play(0.03, 1, 1)
 	end
+	if _G.OnGunAction then _G.OnGunAction(item, pumpTrack and pumpTrack.Length > 0.1 and pumpTrack.Length or 0.45) end
+end
+local function weaponIsLong(item)
+	return item.twoHanded == true or ({ M4 = true, SMG = true, HuntingRifle = true, Shotgun = true, Type20 = true, ASVAL = true, M95 = true, Gustaf = true })[item.id] == true
 end
 local function reloadWeapon()
+	if Holster.busy() then return end -- the gun is not in the hands yet
 	if isWeaponActionBlocked() then return end
 	if isReloading then return end
 	local item = getEquippedItem()
 	if not item then return end
 	syncWeaponDataFromRegistry(item)
 	ensureAmmoFields(item)
-	if item.currentAmmo >= item.magazineSize then return end
+	if item.currentAmmo >= fullLoad(item) then return end
 
 	if not item.ammoId or item.ammoId == "" then
 		return
@@ -908,6 +819,10 @@ local function reloadWeapon()
 	_G.IS_ADS = false
 	reloadSessionSlot = equippedSlot
 	safeStop(aimTrack, 0.12)
+	local dry = item.currentAmmo <= 0
+	if item.shellReload == true and _G.OnReloadBegin then
+		_G.OnReloadBegin(item, startReloadTrack and startReloadTrack.Length > 0.05 and startReloadTrack.Length or 0.3, dry, startReloadTrack)
+	end
 
 	if startReloadTrack then
 		startReloadTrack:Stop(0)
@@ -933,7 +848,8 @@ local function reloadWeapon()
 			ammoSlot, ammoItem = findAmmoStack(item.ammoId)
 			if not ammoItem and not onRange() then break end
 			playReloadStep(item)
-			task.wait(item.reloadTime)
+			if _G.OnRoundLoad then _G.OnRoundLoad(item, item.reloadTime * (_G.RELOAD_SHARE or 1) * (_G.ARM_HURT and 1.3 or 1)) end
+			task.wait(item.reloadTime * (_G.RELOAD_SHARE or 1) * (_G.ARM_HURT and 1.3 or 1))
 			if not isReloading or isWeaponActionBlocked() then break end
 			item = getEquippedItem()
 			if not item then break end
@@ -949,6 +865,7 @@ local function reloadWeapon()
 		isReloading = false
 		_G.IS_RELOADING = false
 		reloadSessionSlot = nil
+		if _G.OnReloadFinish then _G.OnReloadFinish(item) end
 		updateHudFromEquipped()
 		if _G.RefreshInventoryUI then _G.RefreshInventoryUI() end
 
@@ -963,13 +880,23 @@ local function reloadWeapon()
 			playOneShot(equippedHandle or player:WaitForChild("PlayerGui"), item.endReloadSoundId, 0.65)
 		end
 
-		if item and item.pumpAction == true then
-			playPump(item)
+		if item and item.pumpAction == true and dry then
+			playPump(item) -- only an empty gun needs a round pumped in
 		end
 		return
 	end
+	-- the clip is stretched to the gun's own reload time (it used to run at its own speed, so the hand was
+	-- still at the belt when the SMG was ready). With a round still chambered you are done once the new
+	-- magazine is in; an empty gun also has to be racked.
 	playReloadStep(item)
-	task.wait(item.reloadTime)
+	local whole = item.reloadTime * (_G.RELOAD_SHARE or 1) * (_G.ARM_HURT and 1.3 or 1)
+	if reloadTrack and reloadTrack.Length > 0.1 then reloadTrack:AdjustSpeed(reloadTrack.Length / whole) end
+	if _G.OnReloadBegin then _G.OnReloadBegin(item, whole, dry, reloadTrack) end
+	local marks = _G.GUN_RELOAD_MARKS and ((item.id == "HuntingRifle" or item.id == "M95") and _G.GUN_RELOAD_MARKS.bolt or _G.GUN_RELOAD_MARKS.pistol)
+	local wait = whole
+	if not dry and chambers(item) then wait = whole * ((weaponIsLong(item) and 0.585 or (marks and marks.seat or 0.55)) + 0.07) end
+	task.wait(wait)
+	if not dry and wait < whole and reloadTrack and reloadToken == myToken then reloadTrack:Stop(0.25) end
 	item = getEquippedItem()
 	if not item or not isReloading or reloadToken ~= myToken or isWeaponActionBlocked() then isReloading = false; _G.IS_RELOADING = false; return end
 	local free = onRange()
@@ -981,13 +908,14 @@ local function reloadWeapon()
 		updateHudFromEquipped()
 		return
 	end
-	local need  = math.max(0, item.magazineSize - item.currentAmmo)
+	local need  = math.max(0, fullLoad(item) - item.currentAmmo)
 	local moved = free and need or math.min(need, ammoItem.quantity)
 	item.currentAmmo += moved
 	if not free then consumeAmmoFromSlot(ammoSlot, moved) end
 	isReloading = false
 	_G.IS_RELOADING = false
 	reloadSessionSlot = nil
+	if _G.OnReloadFinish then _G.OnReloadFinish(item) end
 	updateHudFromEquipped()
 	if _G.RefreshInventoryUI then _G.RefreshInventoryUI() end
 
@@ -1004,6 +932,7 @@ local function reloadWeapon()
 end
 local autoAimActive = false
 _G.CancelReload = function()
+	if isReloading and _G.OnReloadStop then _G.OnReloadStop() end
 	isReloading = false
 	reloadToken = reloadToken + 1
 	_G.IS_RELOADING = false
@@ -1052,6 +981,7 @@ end
 -- for a hipfire shot: IS_AIMING (pose) but not IS_ADS (camera / accuracy).
 local function startAim(ads)
 	if isWeaponActionBlocked() then return end
+	if Holster.busy() then return end
 	_G.IS_AIMING = true
 	if ads then _G.IS_ADS = true end
 	_G.IS_SPRINTING = false
@@ -1102,13 +1032,14 @@ local SPREAD_CLASS = {
 	rifle   = { hip = 4.5, ads = 0.4,  bloom = 0.45, cap = 2.5, zoom = 1.45 },
 	shotgun = { hip = 2.0, ads = 0.6,  bloom = 1.0,  cap = 2.0, zoom = 1.15 },
 	sniper  = { hip = 7.0, ads = 0.0,  bloom = 2.5,  cap = 4.0, zoom = 3.5 },
+	heavy   = { hip = 3.4, ads = 1.7,  bloom = 0.10, cap = 2.0, zoom = 1.2 },
 }
 local BLOOM_RECOVER = 7 -- degrees per second
 local bloom = 0
 -- Camera recoil by class (Dec 11 2026): the share of the registry kick that moves the VIEW; the gun
 -- model takes the rest (WeaponJuice). Full auto used to throw the view ~5 deg a shot and climb ~9 deg
 -- a second on the M4. ADS and crouching steady it further (see shoot).
-local CAM_RECOIL = { pistol = 0.6, smg = 0.24, rifle = 0.26, shotgun = 0.5, sniper = 0.55 }
+local CAM_RECOIL = { pistol = 0.6, smg = 0.24, rifle = 0.26, shotgun = 0.5, sniper = 0.55, heavy = 0.12 }
 -- sideways drift over a string of shots: a short pattern you can learn and pull against (x recoilYawMax)
 local YAW_PATTERN = { 0.35, 0.55, 0.3, -0.15, -0.45, -0.35, 0.05, 0.4 }
 local recoilShot, lastRecoilAt = 0, 0
@@ -1126,14 +1057,17 @@ end
 local function currentSpreadDeg(item)
 	local c = SPREAD_CLASS[weaponClass(item)]
 	local ads = _G.IS_ADS == true
-	local s = ads and (tonumber(item.adsSpread) or c.ads) or (tonumber(item.hipSpread) or c.hip)
+	local up = ads and math.clamp(tonumber(_G.ADS_ALPHA) or 1, 0, 1) or 0 -- how far the sights are up
+	local s = (tonumber(item.hipSpread) or c.hip) * (1 - up) + (tonumber(item.adsSpread) or c.ads) * up
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum and hum.MoveDirection.Magnitude > 0.1 then s *= ads and 1.3 or 1.5 end
+	if hum and hum.MoveDirection.Magnitude > 0.1 then s *= 1.5 - 0.2 * up end
 	if _G.IS_CROUCHING == true then s *= 0.75 end
 	-- (Dec 11 2026) a single-shot gun's own spread is part of the cone the crosshair shows (the server
 	-- used to add it on top, unseen)
 	if (tonumber(item.pellets) or 1) <= 1 then s += tonumber(item.spread) or 0 end
+	local mods = Attach.mods(player, item.weaponId or item.id)
+	if mods then s *= mods.hip + (mods.ads - mods.hip) * up end
 	return s + bloom
 end
 local function coneDirection(dir, deg)
@@ -1151,8 +1085,17 @@ RunService.Heartbeat:Connect(function(dt)
 	local item = equippedSlot and getEquippedItem()
 	if item then
 		_G.WEAPON_SPREAD_DEG = currentSpreadDeg(item)
-		_G.ADS_ZOOM = tonumber(item.adsZoom) or SPREAD_CLASS[weaponClass(item)].zoom
-		_G.WEAPON_SCOPE = item.scope == true
+		local wid = item.weaponId or item.id
+		local scoped, reticle, zoom = Attach.sight(player, wid, item)
+		local mods = Attach.mods(player, wid)
+		_G.ADS_ZOOM = tonumber(zoom) or tonumber(item.adsZoom) or SPREAD_CLASS[weaponClass(item)].zoom
+		_G.WEAPON_SCOPE, _G.WEAPON_RETICLE = scoped == true, reticle
+		local on = scoped ~= true and Attach.gun(wid) and Attach.fitted(Attach.setFor(player, wid), "sight") or nil
+		-- a sight without a tube: first person, through the glass (SightView). In the WAR a bare gun too, through its iron sights
+		local first = workspace:GetAttribute("MatchMode") == "War" or not _G.TLN_SETTINGS or _G.TLN_SETTINGS.AimFirst ~= false
+		if not first then on = nil elseif not on and scoped ~= true and _G.TLN_IRON and _G.TLN_IRON[wid] then on = "IRON" end
+		_G.WEAPON_SIGHT = on
+		_G.WEAPON_ADSWALK = (item.perk and item.perk.freeMove) and 2 or (mods and mods.adsWalk or 1)
 		-- still holding right mouse after a reload / melee / sprint: back into ADS
 		if not _G.IS_ADS and not isReloading and not isWeaponActionBlocked()
 			and _G.INVENTORY_OPEN ~= true and _G.CURSOR_UNLOCKED ~= true
@@ -1163,7 +1106,7 @@ RunService.Heartbeat:Connect(function(dt)
 	else
 		_G.WEAPON_SPREAD_DEG = nil
 		_G.ADS_ZOOM = 1
-		_G.WEAPON_SCOPE = false
+		_G.WEAPON_SCOPE, _G.WEAPON_SIGHT = false, nil
 		_G.IS_ADS = false
 	end
 end)
@@ -1192,7 +1135,67 @@ player:GetAttributeChangedSignal("InRange"):Connect(onRangeChanged)
 player:GetAttributeChangedSignal("InGame"):Connect(onRangeChanged)
 task.defer(onRangeChanged)
 
+-- a round that meets something on our screen: draw the hit and the body's jolt at once. The server decides
+-- the damage as before; its echo of the same hit is skipped (HitEffectClient, HitReactions).
+local Body = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("BodyHealth"))
+local function hitPower(damage, pellets) return math.clamp(0.45 + Body.feel(damage, pellets) * 0.036, 0.5, 2.1) end
+local function predictHit(item, hit, dir)
+	if not hit or (tonumber(item.pellets) or 1) > 1 or not _G.TLN_PredictImpact then return end
+	local part = hit.Instance
+	if not part or part:GetAttribute("SpellShootable") then return end
+	local model = part:FindFirstAncestorOfClass("Model")
+	local hum = model and model:FindFirstChildOfClass("Humanoid")
+	local body = hum ~= nil and not part:GetAttribute("BulletShield")
+	if body and (hum.Health <= 0 or model:GetAttribute("Ally") == true or Players:GetPlayerFromCharacter(model)) then return end
+	if body and player:GetAttribute("InGame") ~= true and not onRange() then return end
+	local head = part.Name == "Head" or (part.Name == "Handle" and part.Position.Y > hit.Position.Y - 1 and model:FindFirstChild("Head") and (part.Position - model.Head.Position).Magnitude < 1.5)
+	local power = hitPower(item.damage, item.pellets)
+	_G.TLN_PredictImpact({ position = hit.Position, normal = hit.Normal, hitPart = part, isHumanoid = body, dir = dir, power = power, zone = head and "head" or nil,
+		skinId = tostring(player:GetAttribute("WeaponSkin_" .. tostring(item.weaponId or item.id)) or "Standard") })
+	if body and _G.TLN_PredictHit then _G.TLN_PredictHit(part, hit.Position, dir, power * (head and 1.2 or 1)) end
+end
+
+-- (Dec 23 2026) the minigun: the barrels have to be up to speed before the first round goes. Pulling the trigger or
+-- aiming spins them; a heavy gun also slows you down (RECameraController reads _G.GUN_SLOW). BULLET STORM skips the wait
+-- and the ammunition.
+_G.GUN_SPIN = 0
+local function storming(item)
+	return item ~= nil and item.spinUp ~= nil and (tonumber(player:GetAttribute("StormUntil")) or 0) > workspace:GetServerTimeNow()
+end
+local spinSound, spinShown = nil, 0
+RunService.Heartbeat:Connect(function(dt)
+	local item = equippedSlot and getEquippedItem() or nil
+	local up = item and tonumber(item.spinUp)
+	local slow = item and tonumber(item.heavy) or nil
+	if slow and (_G.GUN_SPIN or 0) > 0.3 then slow *= 0.82 end
+	if _G.GUN_SLOW ~= slow then _G.GUN_SLOW = slow end
+	local want = up and not isReloading and not isWeaponActionBlocked() and (isHoldingFire or _G.IS_ADS == true) and ((item.currentAmmo or 0) > 0 or storming(item))
+	local spin = _G.GUN_SPIN or 0
+	if not up then spin = 0
+	elseif storming(item) then spin = 1
+	elseif want then spin = math.min(1, spin + dt / up)
+	else spin = math.max(0, spin - dt / 1.1) end
+	_G.GUN_SPIN = spin
+	-- the motor, rising with it
+	if spin > 0.02 and equippedHandle and equippedHandle.Parent and item and item.spinSoundId then
+		if not spinSound or spinSound.Parent ~= equippedHandle then
+			if spinSound then spinSound:Destroy() end
+			spinSound = Instance.new("Sound")
+			spinSound.Name, spinSound.SoundId, spinSound.Looped, spinSound.Volume = "BarrelMotor", item.spinSoundId, true, 0
+			spinSound.Parent = equippedHandle
+			spinSound:Play()
+		end
+		spinSound.Volume = 0.28 * spin
+		spinSound.PlaybackSpeed = 0.55 + 0.75 * spin
+	elseif spinSound then
+		spinSound:Destroy()
+		spinSound = nil
+	end
+end)
+
+local queuedShot = 0 -- os.clock() of a shot that is waiting for the gun to come up / be ready
 local function shoot()
+	if Holster.busy() then return end
 	-- The Sanctuary is a safe zone: no firing (the server ignores those shots,
 	-- so they only wasted ammo), except on the range's firing line.
 	if player:GetAttribute("InGame") ~= true and not onRange() then
@@ -1206,16 +1209,41 @@ local function shoot()
 		stopAim()
 		return
 	end
-	if isReloading then return end
+	if queuedShot > os.clock() then return end -- on its way up already
+	if isReloading then
+		-- feeding rounds in one by one: the trigger stops you there and the gun comes up (Dec 23 2026)
+		local it = getEquippedItem()
+		if it and it.shellReload == true and it.currentAmmo > 0 and _G.CancelReload then
+			_G.CancelReload()
+			queuedShot = os.clock() + 0.22
+			startAim()
+			autoAimActive = true
+		end
+		return
+	end
 	if _G.INVENTORY_OPEN == true or _G.FORCE_MOUSE_DEFAULT == true then return end
-	if _G.IS_SPRINTING == true then return end
+	if _G.IS_SPRINTING == true then
+		-- out of a run: the gun has to come up first (this press used to do nothing at all)
+		if queuedShot == 0 then
+			queuedShot = os.clock() + (_G.GUN_FEEL and _G.GUN_FEEL.raise or 0.2)
+			if not _G.IS_AIMING then autoAimActive = true end
+			startAim()
+		end
+		return
+	end
 	local item = getEquippedItem()
 	if not item then return end
 	local now = os.clock()
 	local fireRate = math.max(0.1, tonumber(item.fireRate) or 3)
 	local cooldown = 1 / fireRate
-	if now - lastShotAt < cooldown then return end
-	if item.currentAmmo <= 0 then
+	if now - lastShotAt < cooldown then
+		-- a press a moment too early still counts
+		if not isHoldingFire and cooldown - (now - lastShotAt) < 0.16 then queuedShot = lastShotAt + cooldown end
+		return
+	end
+	queuedShot = 0
+	if item.spinUp and (_G.GUN_SPIN or 0) < 1 and item.currentAmmo > 0 and not storming(item) then return end -- not up to speed yet
+	if item.currentAmmo <= 0 and not storming(item) then
 		local isAuto = (item.fireMode or "semi") == "auto"
 		if not isAuto or not blankPlayedThisPress then
 			blankPlayedThisPress = true
@@ -1236,7 +1264,7 @@ local function shoot()
 	else
 		lastShotAt = now
 	end
-	item.currentAmmo -= 1
+	if not storming(item) then item.currentAmmo -= 1 end
 	local camera = workspace.CurrentCamera
 	if not camera then return end
 	local muzzle = getOrCreateMuzzle()
@@ -1268,9 +1296,11 @@ local function shoot()
 		hitPart        = clientHit and clientHit.Instance or nil,
 		hitPos         = clientHit and clientHit.Position or nil,
 	})
-	emitMuzzleFlash()
-	playOneShot(equippedHandle or player:WaitForChild("PlayerGui"), item.fireSoundId, 0.9)
+	playOneShot(equippedHandle or player:WaitForChild("PlayerGui"), item.fireSoundId, tonumber(item.fireVolume) or 0.9)
+	if item.cycleSoundId then playOneShot(equippedHandle, item.cycleSoundId, 0.3) end -- the bolt is louder than the shot
 	if _G.OnWeaponShot then _G.OnWeaponShot() end
+	if _G.OnGunShot then _G.OnGunShot(item) end -- WeaponJuice: flash, recoil, brass, slide
+	predictHit(item, clientHit, dir) -- what it hits shows now, not a round trip later
 	local shotTrack = shootAimTrack
 	if shotTrack then
 		shotTrack:Stop(0)
@@ -1287,14 +1317,22 @@ local function shoot()
 			end)
 		end
 	end
+	if _G.TriggerCameraShake and (cls == SPREAD_CLASS.shotgun or cls == SPREAD_CLASS.sniper or (tonumber(item.recoilPitch) or 0) >= 18) then
+		_G.TriggerCameraShake(0.22, 0.14)
+	end
 	if _G.AddCameraRecoil then
 		local rPitch   = tonumber(item.recoilPitch)   or 0.55
 		local rYawMax  = tonumber(item.recoilYawMax)  or 0.45
 		local rRollMax = tonumber(item.recoilRollMax) or 0.12
 		local rBack    = tonumber(item.recoilBack)    or 0.03
 		local camK = CAM_RECOIL[weaponClass(item)] or 0.6
-		if _G.IS_ADS == true then camK *= 0.7 end
-		if _G.IS_CROUCHING == true then camK *= 0.85 end
+		if _G.ARM_HURT then camK /= _G.ARM_HURT end -- a broken arm (BodyHud)
+		local mods = Attach.mods(player, item.weaponId or item.id)
+		if _G.IS_ADS == true then camK *= 0.7 * (item.perk and item.perk.adsRecoil or 1) end
+		if _G.IS_CROUCHING == true then camK *= 0.85 * (mods and mods.crouchKick or 1) end
+		if mods then camK *= mods.kick rYawMax *= mods.yaw end
+		if _G.SIGHT_VIEW == true and _G.SIGHT_KICK then _G.SIGHT_KICK(math.clamp(rPitch / 12, 0.4, 1.6)) end
+		if _G.SCOPE_VIEW == true and _G.SCOPE_KICK then _G.SCOPE_KICK(math.clamp(rPitch / 16, 0.25, 1.4)) end
 		recoilShot = (now - lastRecoilAt < 0.45) and recoilShot + 1 or 1
 		lastRecoilAt = now
 		local drift = YAW_PATTERN[(recoilShot - 1) % #YAW_PATTERN + 1] + (math.random() - 0.5) * 0.5
@@ -1336,6 +1374,12 @@ local function shoot()
 		end)
 	end
 end
+RunService.Heartbeat:Connect(function()
+	if queuedShot > 0 and os.clock() >= queuedShot then
+		queuedShot = 0
+		if equippedSlot and not isReloading and not isWeaponActionBlocked() and _G.IS_SPRINTING ~= true then shoot() end
+	end
+end)
 local NUMBER_KEYS = {
 	[Enum.KeyCode.One]   = 1,
 	[Enum.KeyCode.Two]   = 2,
@@ -1472,3 +1516,18 @@ player.CharacterAdded:Connect(function()
 	clearHUD()
 end)
 -- ─────────────────────────────────────────────────────────────────────────
+-- (real weapons 5) Dec 24 2026
+
+-- (reload share) Dec 25 2026
+
+-- (holster 1) Dec 25 2026
+
+-- (body 1) Dec 25 2026
+
+-- (pace 1) Dec 25 2026
+
+-- (sight 1) Dec 25 2026
+
+-- (aim 1) Dec 25 2026
+
+-- (feel 1) Dec 26 2026

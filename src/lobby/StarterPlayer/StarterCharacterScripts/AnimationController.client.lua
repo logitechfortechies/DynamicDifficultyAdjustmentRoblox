@@ -270,8 +270,8 @@ local function playAction(name)
 	end)
 end
 
-_G.PlayHealAnim   = function() playAction("heal")   end
-_G.PlayPickupAnim = function() playAction("pickup") end
+_G.PlayHealAnim   = function() if not _G.HandWork then playAction("heal") end end -- HandWork does both with real hands
+_G.PlayPickupAnim = function() if not _G.HandWork then playAction("pickup") end end
 
 -- (Dec 14 2026) direction from where the body is actually going, not from the W/A/S/D keys:
 -- with a key held during a menu, a grab, a kick, a Heat Action (WalkSpeed 0) or against a
@@ -461,6 +461,8 @@ local lastCrouch    = false
 local lastSprinting = false
 local lastInjured   = false
 local strideRate    = 1
+local runningNow    = false
+local turnDir, turnUntil = nil, 0
 
 RunService.Heartbeat:Connect(function(dt)
 	if not humanoid or not humanoid.Parent then return end
@@ -473,7 +475,37 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local dir       = getMoveDir()
+	-- (Dec 23 2026) speeds build up now (MoveCore): the sprint clip waits until the body is really
+	-- running, otherwise the first half second is a sprint in slow motion
 	local sprinting = _G.IS_SPRINTING == true and _G.IS_AIMING ~= true
+	do
+		local r = character:FindFirstChild("HumanoidRootPart")
+		local v = r and r.AssemblyLinearVelocity or Vector3.zero
+		local spd = math.sqrt(v.X * v.X + v.Z * v.Z)
+		if sprinting then
+			runningNow = spd > (runningNow and 13.2 or 14.4)
+		else
+			runningNow = runningNow and spd > 15 and dir ~= "idle" and _G.IS_AIMING ~= true and _G.IS_CROUCHING ~= true
+		end
+		sprinting = runningNow
+	end
+	-- standing still while the body is turned (aiming round, squaring up): step round with it
+	local turning = nil
+	if dir == "idle" and not humanoid.Sit and humanoid.FloorMaterial ~= Enum.Material.Air then
+		local rate = _G.BODY_TURN_RATE or 0
+		if math.abs(rate) > (turnDir and 0.5 or 1.3) or (turnDir and os.clock() < turnUntil) then
+			if math.abs(rate) > 0.5 then
+				turnDir = rate > 0 and "left" or "right"
+				turnUntil = os.clock() + 0.16
+			end
+			turning = math.abs(rate)
+			dir = turnDir
+		else
+			turnDir = nil
+		end
+	else
+		turnDir = nil
+	end
 	local injured   = _G.IS_INJURED == true
 	local crouching = _G.IS_CROUCHING == true
 
@@ -501,12 +533,15 @@ RunService.Heartbeat:Connect(function(dt)
 			local root = character:FindFirstChild("HumanoidRootPart")
 			local v = root and root.AssemblyLinearVelocity or Vector3.zero
 			local want = math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / base, 0.15, 1.8)
+			if turning then want = math.clamp(turning / 5, 0.45, 1.25) end
 			strideRate = strideRate + (want - strideRate) * math.min(dt * 10, 1)
 			currentTrack:AdjustSpeed(strideRate)
 		end
 	else
 		strideRate = 1
 	end
+	-- where in the stride the legs are, for the camera's steps (RECameraController)
+	_G.STRIDE_PHASE = (dir ~= "idle" and not turning) and LocoBlend.phase(currentTrack) or nil
 end)
 
 humanoid.Died:Connect(function()

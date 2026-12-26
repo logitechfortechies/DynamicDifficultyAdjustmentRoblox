@@ -23,7 +23,7 @@ K.ACTIONS = {
 	{ id = "Interact",   group = "ACTIONS",  label = "Interact · kick · revive",     key = "E" },
 	-- (Dec 11 2026, Alex) Q is the weapon key now (WeaponWheel: tap = next weapon, hold = the wheel);
 	-- Quick heal moved to H and Spell slot 3 from H to CapsLock
-	{ id = "WeaponCycle", group = "COMBAT", label = "Weapons (tap: next · hold: wheel)", key = "Q" },
+	{ id = "WeaponCycle", group = "COMBAT", label = "Weapons and gear (tap: next · hold: wheel)", key = "Q" },
 	{ id = "Heal",       group = "ACTIONS",  label = "Quick heal",                   key = "H" },
 	{ id = "Reload",     group = "ACTIONS",  label = "Reload",                       key = "R" },
 	{ id = "Melee",      group = "COMBAT",   label = "Quick melee (hold: heavy)",    key = "X" },
@@ -31,13 +31,14 @@ K.ACTIONS = {
 	{ id = "Punch",      group = "COMBAT",   label = "Punch",                        key = "J" },
 	{ id = "Parry",      group = "COMBAT",   label = "Parry",                        key = "F" },
 	{ id = "Grab",       group = "COMBAT",   label = "Grab / throw",                 key = "G" },
-	{ id = "HeatAction", group = "COMBAT",   label = "Heat Action",                  key = "T" },
+	{ id = "Ability",    group = "COMBAT",   label = "Weapon ability",               key = "Backquote" },
 	{ id = "Spell1",     group = "SPELLS",   label = "Spell slot 1",                 key = "B" },
 	{ id = "Spell2",     group = "SPELLS",   label = "Spell slot 2",                 key = "N" },
 	{ id = "Spell3",     group = "SPELLS",   label = "Spell slot 3",                 key = "CapsLock" },
 	{ id = "Ultimate",   group = "SPELLS",   label = "Ultimate (or hold MMB)",       key = "Y" },
+	{ id = "SpellBar",   group = "SPELLS",   label = "Show / hide the spell bar",    key = "O" },
 	{ id = "Shouts",     group = "SQUAD",    label = "Shout wheel (hold)",           key = "V", alt = { "O" } },
-	{ id = "AirSupport", group = "SQUAD",    label = "Call air support",             key = "U" },
+	{ id = "AirSupport", group = "SQUAD",    label = "Call air support",             key = "Zero" },
 	{ id = "Inventory",  group = "MENUS",    label = "Inventory",                    key = "Tab" },
 	{ id = "Map",        group = "MENUS",    label = "Map",                          key = "M" },
 	{ id = "OpsHub",     group = "MENUS",    label = "Ops Hub (Sanctuary)",          key = "P" },
@@ -46,7 +47,7 @@ K.ACTIONS = {
 }
 K.GROUPS = { "MOVEMENT", "ACTIONS", "COMBAT", "SPELLS", "SQUAD", "MENUS" }
 -- shown in Settings, not changeable
-K.FIXED = "LMB shoot / attack  ·  RMB aim / shove  ·  MMB ultimate  ·  1-8 weapons  ·  WASD move  ·  F1 settings  ·  ESC close"
+K.FIXED = "LMB shoot / attack  ·  RMB aim / shove  ·  MMB ultimate  ·  1-8 weapons  ·  WASD move  ·  F1 settings  ·  TAB back"
 
 -- gamepad buttons that always work for an action
 local PAD = { Vault = { "ButtonA" }, Shouts = { "DPadDown" } }
@@ -196,3 +197,11 @@ function K.fmt(s)
 end
 
 return K
+
+-- (road 1) Dec 24 2026: the Highway's notes and endings
+
+-- (nations 1) Dec 25 2026
+
+-- (no heat 1) Dec 26 2026
+
+-- (gear 1) Dec 26 2026

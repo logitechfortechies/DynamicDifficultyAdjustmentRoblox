@@ -291,12 +291,27 @@ local function useItem(slotIdx)
     end
     lastHealUseAt = now
 
-    useEvent:FireServer(item)
-
-    item.quantity -= 1
-    if item.quantity <= 0 then _G.INVENTORY[slotIdx] = nil end
-    refreshInventoryUI()
-    if _G.RefreshInventoryUI then _G.RefreshInventoryUI() end
+    -- (Dec 23 2026) the wound is dressed first (HandWork), the item is used up when that is done: a shot, a run
+    -- or a hand round your throat stops it and costs nothing
+    local id = item.id
+    local function used()
+        local slot = _G.INVENTORY[slotIdx]
+        if not slot or slot.id ~= id then
+            slotIdx = nil
+            for i = 1, GRID_SLOTS() do
+                if _G.INVENTORY[i] and _G.INVENTORY[i].id == id then slotIdx = i break end
+            end
+            slot = slotIdx and _G.INVENTORY[slotIdx]
+        end
+        if not slot or humanoid.Health <= 0 or humanoid.Health >= humanoid.MaxHealth then return end
+        useEvent:FireServer(slot)
+        slot.quantity -= 1
+        if slot.quantity <= 0 then _G.INVENTORY[slotIdx] = nil end
+        refreshInventoryUI()
+        if _G.RefreshInventoryUI then _G.RefreshInventoryUI() end
+    end
+    if _G.HandHeal then return _G.HandHeal(item, used) end
+    used()
     return true
 end
 _G.UseSelectedItem = useItem
@@ -377,7 +392,11 @@ pickupEvent.OnClientEvent:Connect(function(payload)
         end)
     end
 
-    playOneShotSound(PICKUP_SOUND_ID, PICKUP_SOUND_VOLUME)
+    if _G.HandWork then
+        task.delay(0.2, playOneShotSound, PICKUP_SOUND_ID, PICKUP_SOUND_VOLUME * 0.7) -- when the hand has it
+    else
+        playOneShotSound(PICKUP_SOUND_ID, PICKUP_SOUND_VOLUME)
+    end
     if _G.PlayPickupAnim then _G.PlayPickupAnim() end
     refreshInventoryUI()
 end)

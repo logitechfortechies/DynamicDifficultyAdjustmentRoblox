@@ -13,7 +13,7 @@ Catalog.CATEGORY_META = {
 	WeaponSkins      = { title = "WEAPON SKINS",      sub = "HIGH-POLY 3D CUSTOM FIREARM MODELS UNBOXED IN RELIQUARY CASES",        attr = "Cosmetic_WeaponSkin" },
 	SpellSkins       = { title = "SPELL SKINS",       sub = "CUSTOM ARCANE VFX & SFX FINISHES UNBOXED IN ONMYO GRIMOIRE CASES",       attr = "Cosmetic_SpellSkin" },
 	FlashlightLenses = { title = "FLASHLIGHT LENSES", sub = "TACTICAL BEAM FILTERS VISIBLE TO YOUR WHOLE SQUAD",                      attr = "Cosmetic_Flashlight" },
-	SurvivorTitles   = { title = "SURVIVOR TITLES",   sub = "DISPLAYED ON YOUR SANCTUARY PROFILE & SQUAD TAG",                        attr = "Cosmetic_Title" },
+	SurvivorTitles   = { title = "SURVIVOR TITLES",   sub = "STANDS BEFORE YOUR NAME IN THE CHAT",                        attr = "Cosmetic_Title" },
 }
 
 -- Elemental VFX & SFX signatures for Mythic, Covert, Classified & signature Restricted weapon skins
@@ -85,6 +85,9 @@ Catalog.WEAPONS = {
 	{ id = "USP",          name = "USP .45",       baseModel = "TLN_USP" },
 	{ id = "Handgun",      name = "Marakov",       baseModel = "TLN_Marakov" },
 	{ id = "Judge",        name = "Engraved .410", baseModel = "TLN_Judge" },
+	{ id = "ASVAL",        name = "AS VAL",        baseModel = "TLN_ASVAL", admin = true },
+	{ id = "Minigun",      name = "Minigun",       baseModel = "TLN_Minigun", admin = true },
+	{ id = "Katana",       name = "Katana",        baseModel = nil, melee = true, admin = true },
 	-- (Dec 19 2026) melee weapons take skins too: MeleeServer shows the equipped skin model (HorrorGame.WeaponSkins)
 	{ id = "CombatKnife",  name = "Combat Knife",  baseModel = nil, melee = true },
 	{ id = "FireAxe",      name = "Fire Axe",      baseModel = nil, melee = true },
@@ -112,7 +115,7 @@ Catalog.ITEMS = {
 		-- MIL-SPEC (BLUE)
 		{
 			id = "WS_Marakov_NightOps",
-			name = "JGSDF Night Ops",
+			name = "SDF Night Ops",
 			weapon = "Handgun",
 			model = "WS_Marakov_NightOps",
 			rarity = "MilSpec",
@@ -351,7 +354,7 @@ Catalog.ITEMS = {
 			spell = nil,
 			rarity = nil,
 			price = 0,
-			desc = "Original Shimokawa Onmyodo visual & audio manifestation.",
+			desc = "Original Yomikawa Onmyodo visual & audio manifestation.",
 			swatch = Color3.fromRGB(130, 138, 152),
 		},
 		-- MIL-SPEC (BLUE)
@@ -887,7 +890,7 @@ Catalog.ITEMS = {
 			id = "Tungsten",
 			name = "Amber Tungsten",
 			price = 800,
-			desc = "Cuts cleanly through heavy Shimokawa rain and fog.",
+			desc = "Cuts cleanly through heavy Yomikawa rain and fog.",
 			swatch = Color3.fromRGB(255, 196, 118),
 			color = Color3.fromRGB(255, 196, 118),
 		},
@@ -917,64 +920,19 @@ Catalog.ITEMS = {
 		},
 	},
 	SurvivorTitles = {
-		{
-			id = "Default",
-			name = "Rank Title (Default)",
-			price = 0,
-			label = "",
-			desc = "Displays your standard progression rank title.",
-			swatch = Color3.fromRGB(150, 145, 138),
-		},
-		{
-			id = "WardWalker",
-			name = "Ward Walker",
-			price = 1200,
-			label = "WARD WALKER",
-			desc = "For survivors who know every alley in Hoshizora.",
-			swatch = Color3.fromRGB(190, 185, 175),
-		},
-		{
-			id = "ShrineGuardian",
-			name = "Shrine Guardian",
-			price = 3000,
-			label = "SHRINE GUARDIAN",
-			desc = "Keeper of the Sanctuary hillside and purification rites.",
-			swatch = Color3.fromRGB(218, 165, 76),
-		},
-		{
-			id = "DemonParrier",
-			name = "Demon Parrier",
-			price = 6000,
-			label = "DEMON PARRIER",
-			desc = "Faces Kegare blades head-on without flinching.",
-			swatch = Color3.fromRGB(215, 75, 68),
-		},
-		{
-			id = "ShogunSlayer",
-			name = "Shogun Slayer",
-			price = 10000,
-			label = "SHOGUN SLAYER",
-			freeAttr = "UnlockedTitle_ShogunSlayer",
-			desc = "Free upon defeating Kurogane no Oni at the Castle Well, or claimable with Yen.",
-			swatch = Color3.fromRGB(220, 42, 42),
-		},
-		{
-			id = "TenguSlayer",
-			name = "Storm Breaker",
-			price = 12000,
-			label = "STORM BREAKER",
-			freeAttr = "UnlockedTitle_TenguSlayer",
-			desc = "Free upon vanquishing Yomi no Daitengu at Sakura Park Storm Altar, or claimable with Yen.",
-			swatch = Color3.fromRGB(88, 228, 255),
-		},
-		{
-			id = "LastNoobian",
-			name = "The Last Noobian",
-			price = 25000,
-			label = "THE LAST NOOBIAN",
-			desc = "Ultimate prestige mark of a true Shimokawa veteran.",
-			swatch = Color3.fromRGB(245, 204, 92),
-		},
+		{ id = "Default", name = "Rank title", price = 0, label = "", desc = "The title of your rank. It changes when you rank up.", swatch = Color3.fromRGB(200, 190, 170) },
+		{ id = "SakuraOfficer", name = "Sakura Officer", price = 0, label = "SAKURA OFFICER", freeAttr = "Pass_VIP", locked = "Comes with the Sakura Officer pass.",
+			desc = "The army salutes you. Comes with the Sakura Officer pass.", swatch = Color3.fromRGB(235, 186, 72) },
+		{ id = "FederationMarine", name = "Federation Marine", price = 0, label = "FEDERATION MARINE", freeAttr = "Pass_Marine", locked = "Comes with the Federation Marine pass.",
+			desc = "First ashore. Comes with the Federation Marine pass.", swatch = Color3.fromRGB(88, 146, 236) },
+		{ id = "Comrade", name = "Comrade", price = 0, label = "COMRADE", freeAttr = "UnlockedTitle_Comrade", locked = "Reach the COMRADE ending on the Highway.",
+			desc = "You put your gun down and drove on together. Reach the COMRADE ending on the Highway.", swatch = Color3.fromRGB(226, 40, 40) },
+		{ id = "WardWalker", name = "Ward Walker", price = 1200, label = "WARD WALKER", desc = "You know every street in the ward.", swatch = Color3.fromRGB(172, 182, 190) },
+		{ id = "ShrineGuardian", name = "Shrine Guardian", price = 3000, label = "SHRINE GUARDIAN", desc = "You keep the shrine on the hill clean and quiet.", swatch = Color3.fromRGB(126, 186, 142) },
+		{ id = "DemonParrier", name = "Demon Parrier", price = 6000, label = "DEMON PARRIER", desc = "You look at the blade and do not step back.", swatch = Color3.fromRGB(176, 136, 218) },
+		{ id = "ShogunSlayer", name = "Shogun Slayer", price = 10000, label = "SHOGUN SLAYER", freeAttr = "UnlockedTitle_ShogunSlayer", desc = "Free when you beat Kurogane no Oni.", swatch = Color3.fromRGB(230, 118, 62) },
+		{ id = "TenguSlayer", name = "Storm Breaker", price = 12000, label = "STORM BREAKER", freeAttr = "UnlockedTitle_TenguSlayer", desc = "Free when you beat Yomi no Daitengu.", swatch = Color3.fromRGB(120, 206, 226) },
+		{ id = "LastNoobian", name = "The Last Noobian", price = 25000, label = "THE LAST NOOBIAN", desc = "There is only one. Or so they say.", swatch = Color3.fromRGB(244, 238, 222) },
 	},
 }
 
@@ -1075,4 +1033,10 @@ function Catalog.flashlightColor(id)
 	return item and item.color or Color3.fromRGB(255, 244, 224)
 end
 
+require(script.Parent:WaitForChild("SkinSet")).cosmetics(Catalog) -- new weapons, skins and names
+
 return Catalog
+
+-- (real weapons 3) Dec 24 2026
+
+-- (titles 1) Dec 24 2026: titles in the chat

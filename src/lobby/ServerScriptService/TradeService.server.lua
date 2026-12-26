@@ -39,6 +39,68 @@ local MAX_SLOTS      = 6
 local COUNTDOWN_SECS = 4.0
 local INVITE_TTL     = 45
 
+-- (Dec 23 2026) ArmsTrade: admin weapons change hands here. Category "Weapons", kept in the stash or the bag, not in the
+-- cosmetics profile. Taken from the giver first and only then given, all in one go.
+local ItemRegistry    = require(Modules:WaitForChild("ItemRegistry"))
+local ServerInventory = require(Modules:WaitForChild("ServerInventory"))
+local ArmsTrade = {}
+function ArmsTrade.ok(id)
+	local reg = type(id) == "string" and ItemRegistry.get(id)
+	return type(reg) == "table" and reg.admin == true and (reg.isWeapon == true or reg.isMelee == true)
+end
+local function hook(name)
+	local h = ServerStorage:FindFirstChild("GameHooks")
+	return h and h:FindFirstChild(name)
+end
+function ArmsTrade.count(player, id)
+	local h = hook("StashCount")
+	return (h and h:Invoke(player, id) or 0) + (ServerInventory.GetTotalQuantity(player, id) or 0)
+end
+function ArmsTrade.counts(player)
+	local out = {}
+	for id, reg in pairs(ItemRegistry) do
+		if type(reg) == "table" and reg.admin == true and ArmsTrade.ok(id) then
+			local n = ArmsTrade.count(player, id)
+			if n > 0 then out[id] = n end
+		end
+	end
+	return out
+end
+function ArmsTrade.split(items)
+	local arms, rest = {}, {}
+	for _, it in ipairs(items) do table.insert(it.category == "Weapons" and arms or rest, it) end
+	return arms, rest
+end
+function ArmsTrade.has(player, arms)
+	for _, it in ipairs(arms) do
+		if not ArmsTrade.ok(it.id) or ArmsTrade.count(player, it.id) < it.qty then return false end
+	end
+	return true
+end
+function ArmsTrade.move(from, to, arms)
+	local take, give, changed = hook("StashTake"), hook("StashGive"), hook("InventoryChanged")
+	if not take or not give then return end
+	for _, it in ipairs(arms) do
+		for _ = 1, it.qty do
+			local got = take:Invoke(from, it.id, 1) == true
+			if not got and (ServerInventory.GetTotalQuantity(from, it.id) or 0) > 0 then
+				ServerInventory.RemoveById(from, it.id, 1)
+				if changed then changed:Fire(from) end
+				got = true
+			end
+			if got and give:Invoke(to, it.id, 1) ~= true then give:Invoke(from, it.id, 1) end
+		end
+	end
+end
+local function snapshotOf(player, snap)
+	snap = snap or (_G.TLN_GetCosmeticSnapshot and _G.TLN_GetCosmeticSnapshot(player)) or nil
+	if type(snap) ~= "table" then return snap end
+	snap = table.clone(snap)
+	snap.counts = type(snap.counts) == "table" and table.clone(snap.counts) or {}
+	snap.counts.Weapons = ArmsTrade.counts(player)
+	return snap
+end
+
 local sessions = {} -- player -> session
 local invites  = {} -- targetPlayer -> { [fromPlayer] = expiresAt }
 local cooldown = {} -- player -> lastActionClock
@@ -170,6 +232,7 @@ local function closeSession(sess, reason)
 end
 
 local function ownedCountOf(player, category, id)
+	if category == "Weapons" then return ArmsTrade.ok(id) and ArmsTrade.count(player, id) or 0 end
 	if not _G.TLN_GetCosmeticSnapshot then return 0 end
 	local snap = _G.TLN_GetCosmeticSnapshot(player)
 	if not snap or not snap.counts or not snap.counts[category] then return 0 end
@@ -224,7 +287,20 @@ local function commitTrade(sess)
 		return false, "Cosmetic service unavailable."
 	end
 
-	local okC, snapA, snapB = _G.TLN_CommitTradeCosmetics(pA, pB, sess.a.items, sess.b.items)
+	local armsA, restA = ArmsTrade.split(sess.a.items)
+	local armsB, restB = ArmsTrade.split(sess.b.items)
+	if not ArmsTrade.has(pA, armsA) or not ArmsTrade.has(pB, armsB) then
+		sess.committing = nil
+		resetLocks(sess)
+		pushSession(sess)
+		return false, "One of the weapons is not there any more."
+	end
+	local okC, snapA, snapB = _G.TLN_CommitTradeCosmetics(pA, pB, restA, restB)
+	if okC then
+		ArmsTrade.move(pA, pB, armsA)
+		ArmsTrade.move(pB, pA, armsB)
+		snapA, snapB = snapshotOf(pA, snapA), snapshotOf(pB, snapB)
+	end
 	if not okC then
 		sess.committing = nil
 		resetLocks(sess)
@@ -296,7 +372,7 @@ tradeRemote.OnServerInvoke = function(player, action, arg1, arg2)
 			session = serializeSessionFor(sessions[player], player),
 			invites = getPendingInvitesList(player),
 			players = getOnlinePlayersList(player),
-			cosmetics = _G.TLN_GetCosmeticSnapshot and _G.TLN_GetCosmeticSnapshot(player) or nil,
+			cosmetics = snapshotOf(player),
 		}
 	end
 
@@ -383,14 +459,14 @@ tradeRemote.OnServerInvoke = function(player, action, arg1, arg2)
 	if action == "addItem" then
 		local cat = tostring(arg1 or "")
 		local id = tostring(arg2 or "")
-		if cat ~= "WeaponSkins" and cat ~= "SpellSkins" and cat ~= "SpellScrolls" then
+		if cat ~= "WeaponSkins" and cat ~= "SpellSkins" and cat ~= "SpellScrolls" and not (cat == "Weapons" and ArmsTrade.ok(id)) then
 			return { ok = false, msg = "That item cannot be traded." }
 		end
 		if id == "Standard" or id == "Default" then
 			return { ok = false, msg = "Default finishes cannot be traded." }
 		end
 		local lookupCat = (cat == "SpellScrolls") and "SpellUnlocks" or cat
-		if not CosmeticCatalog.get(lookupCat, id) then
+		if cat ~= "Weapons" and not CosmeticCatalog.get(lookupCat, id) then
 			return { ok = false, msg = "Unknown item." }
 		end
 		local owned = ownedCountOf(player, cat, id)

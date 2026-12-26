@@ -96,6 +96,26 @@ function H.juice(n)
 	task.wait(0.6)
 	return string.format("maxKick=%.3f settled=%.4f brass=%d welds=%s", maxBack, m.C1.Position.Magnitude, brass, table.concat(welds, ","))
 end
+function H.g(...)
+	local o = {}
+	for _, k in ipairs({ ... }) do
+		local v = _G
+		for w in tostring(k):gmatch("[^%.]+") do v = type(v) == "table" and v[w] or nil end
+		o[#o + 1] = k .. "=" .. (type(v) == "number" and string.format("%.3f", v) or tostring(v))
+	end
+	return table.concat(o, " ")
+end
+function H.call(k, ...) local r = _G[k](...) return tostring(r) end
+-- how a value moves: read every frame for some seconds
+function H.watch(k, secs)
+	local o, t0, last = {}, os.clock(), nil
+	while os.clock() - t0 < secs do
+		local v = tostring(H.g(k))
+		if v ~= last then o[#o + 1] = string.format("%.3f:%s", os.clock() - t0, v:match("=(.*)")) last = v end
+		game:GetService("RunService").RenderStepped:Wait()
+	end
+	return table.concat(o, " ")
+end
 cmd.OnInvoke = function(name, ...)
 	local h = H[name]
 	if not h then return "unknown" end
