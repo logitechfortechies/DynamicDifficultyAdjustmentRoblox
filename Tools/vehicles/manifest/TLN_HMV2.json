@@ -1,0 +1,387 @@
+{
+ "name": "TLN_HMV2",
+ "studsPerMetre": 4.0,
+ "tris": 134726,
+ "shown": 134726,
+ "objects": {
+  "TLN_HMV2_Body_Hull1": 18000,
+  "TLN_HMV2_Body_Hull2": 16672,
+  "TLN_HMV2_Body_Cabin": 13846,
+  "TLN_HMV2_Hood_Hull": 7878,
+  "TLN_HMV2_Body_Glass": 36,
+  "TLN_HMV2_DoorFL_Hull": 2880,
+  "TLN_HMV2_DoorFL_Glass": 12,
+  "TLN_HMV2_DoorFL_Cabin": 968,
+  "TLN_HMV2_DoorFR_Hull": 2880,
+  "TLN_HMV2_DoorFR_Glass": 12,
+  "TLN_HMV2_DoorFR_Cabin": 968,
+  "TLN_HMV2_DoorRL_Hull": 2858,
+  "TLN_HMV2_DoorRL_Glass": 12,
+  "TLN_HMV2_DoorRL_Cabin": 968,
+  "TLN_HMV2_DoorRR_Hull": 2858,
+  "TLN_HMV2_DoorRR_Glass": 12,
+  "TLN_HMV2_DoorRR_Cabin": 968,
+  "TLN_HMV2_TurretYaw_Turret": 16192,
+  "TLN_HMV2_TurretYaw_Glass": 72,
+  "TLN_HMV2_TurretGun_Turret": 15174,
+  "TLN_HMV2_WheelFL_Run": 6292,
+  "TLN_HMV2_WheelFR_Run": 6292,
+  "TLN_HMV2_WheelRL_Run": 6292,
+  "TLN_HMV2_WheelRR_Run": 6292,
+  "TLN_HMV2_Body_Run": 6292
+ },
+ "parts": {
+  "Hood": {
+   "pivot": [
+    0.0,
+    5.2,
+    -3.28
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "hood",
+   "angle": 0
+  },
+  "TurretYaw": {
+   "pivot": [
+    0.0,
+    7.84,
+    2.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    -0.0,
+    8.88,
+    -0.64
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "WheelFL": {
+   "pivot": [
+    -3.52,
+    1.86,
+    -6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "WheelFR": {
+   "pivot": [
+    3.52,
+    1.86,
+    -6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "WheelRL": {
+   "pivot": [
+    -3.52,
+    1.86,
+    6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "WheelRR": {
+   "pivot": [
+    3.52,
+    1.86,
+    6.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "radius": 1.86
+  },
+  "DoorFL": {
+   "pivot": [
+    -4.46,
+    4.8,
+    -2.78
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": 70
+  },
+  "DoorFR": {
+   "pivot": [
+    4.46,
+    4.8,
+    -2.78
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": -70
+  },
+  "DoorRL": {
+   "pivot": [
+    -4.46,
+    4.8,
+    1.06
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": 70
+  },
+  "DoorRR": {
+   "pivot": [
+    4.46,
+    4.8,
+    1.06
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "hinge",
+   "angle": -70
+  }
+ },
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    0.0,
+    9.08,
+    -5.36
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "GripL": {
+   "pos": [
+    -0.3,
+    8.96,
+    1.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "GripR": {
+   "pos": [
+    0.3,
+    8.96,
+    1.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Eye": {
+   "pos": [
+    0.0,
+    10.88,
+    2.48
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadL": {
+   "pos": [
+    -3.38,
+    3.78,
+    -9.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadR": {
+   "pos": [
+    3.38,
+    3.78,
+    -9.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "TailL": {
+   "pos": [
+    -4.02,
+    4.3,
+    10.0
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "TailR": {
+   "pos": [
+    4.02,
+    4.3,
+    10.0
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_HMV2_Hull_color.png",
+   "rough": "TLN_HMV2_Hull_rough.png",
+   "metal": "TLN_HMV2_Hull_metal.png",
+   "normal": "TLN_HMV2_Hull_normal.png",
+   "overlay": "TLN_HMV2_Hull_overlay.png"
+  },
+  "Cabin": {
+   "color": "TLN_HMV2_Cabin_color.png",
+   "rough": "TLN_HMV2_Cabin_rough.png",
+   "metal": "TLN_HMV2_Cabin_metal.png",
+   "normal": "TLN_HMV2_Cabin_normal.png",
+   "overlay": "TLN_HMV2_Cabin_overlay.png"
+  },
+  "Turret": {
+   "color": "TLN_HMV2_Turret_color.png",
+   "rough": "TLN_HMV2_Turret_rough.png",
+   "metal": "TLN_HMV2_Turret_metal.png",
+   "normal": "TLN_HMV2_Turret_normal.png",
+   "overlay": "TLN_HMV2_Turret_overlay.png"
+  },
+  "Run": {
+   "color": "TLN_HMV2_Run_color.png",
+   "rough": "TLN_HMV2_Run_rough.png",
+   "metal": "TLN_HMV2_Run_metal.png",
+   "normal": "TLN_HMV2_Run_normal.png",
+   "overlay": "TLN_HMV2_Run_overlay.png"
+  }
+ },
+ "patches": {
+  "FlagL": {
+   "part": "DoorRL",
+   "pos": [
+    -4.4968,
+    3.84,
+    2.8
+   ],
+   "normal": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "size": 1.04
+  },
+  "FlagR": {
+   "part": "DoorRR",
+   "pos": [
+    4.4968,
+    3.84,
+    2.8
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": 1.04
+  },
+  "NumL": {
+   "part": "DoorFL",
+   "pos": [
+    -4.4968,
+    3.84,
+    -1.04
+   ],
+   "normal": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "size": 1.12
+  },
+  "NumR": {
+   "part": "DoorFR",
+   "pos": [
+    4.4968,
+    3.84,
+    -1.04
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": 1.12
+  },
+  "FlagB": {
+   "part": "Body",
+   "pos": [
+    0.48,
+    3.76,
+    9.81
+   ],
+   "normal": [
+    -0.0,
+    -0.0,
+    1.0
+   ],
+   "size": 0.8
+  }
+ }
+}

@@ -1,0 +1,1 @@
+{"name": "TK_Walk", "groups": {"Kerb": 108, "PavingB": 748, "Paving": 748, "Core": 12, "Tactile": 528, "Cast": 12}, "colliders": [{"p": [0.0, 0.25, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [24.0, 1.2, 8.0]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Town\\TK_Walk.fbx"}

@@ -6,7 +6,12 @@
     "scavenge": "91437062775935",
     "pursuit": "78903420659552",
     "waystation": "87874885831031",
-    "barrier_zero": "74459890182970"
+    "barrier_zero": "74459890182970",
+    "loop_empty": "99945789304120",
+    "loop_wrong": "74787526892808",
+    "loop_rerun": "88879283216017",
+    "loop_toll": "83467592374212",
+    "loop_answer": "89027175963352"
   },
   "sfx": {
     "engine_loop": "81438820552783",
@@ -15,6 +20,30 @@
     "cargo_weld": "129780089049533",
     "fuel_pour": "101313030822596",
     "bonsho_toll": "130923209371537",
-    "extract_bell": "99156209545296"
+    "extract_bell": "99156209545296",
+    "convoy_crash": "82169902275250",
+    "ears_ringing": "72590312790863",
+    "wreck_ambience_loop": "126160162053382",
+    "empty_road_ambience_loop": "89503361252914",
+    "part_pickup": "76867951332959",
+    "part_bolt_on": "117549574928840",
+    "engine_fails_then_starts": "126553023229211",
+    "wreck_radio_loop": "102402060572101",
+    "16a_radio_note": "111632185616289",
+    "16b_radio_note": "136975743830908",
+    "16c_radio_note": "104436872368634",
+    "16d_radio_note": "138079879122641",
+    "16e_radio_note": "109672127890470",
+    "16f_radio_note": "115561596955443",
+    "tunnel_enter": "118483949090931",
+    "tape_rewind": "73472097894073",
+    "signal_on": "94364064140143",
+    "kagura_bell": "117244625664548",
+    "navi_chime": "123729952745341",
+    "navi_glitch": "73489353421705",
+    "toll_coin": "93989033747911",
+    "toll_barrier": "139019978353810",
+    "old_truck_passes": "132306037724879",
+    "dawn_loop": "83198610819159"
   }
 }

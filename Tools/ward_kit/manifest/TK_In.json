@@ -1,0 +1,1 @@
+{"name": "TK_In", "groups": {"InWall": 12, "Trim": 88, "Frame": 12, "Paper": 12, "Boards": 44}, "colliders": [{"p": [0.0, 6.0, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [12.0, 12.0, 0.7]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Town\\TK_In.fbx"}

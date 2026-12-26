@@ -1,0 +1,1 @@
+{"name": "TK_WalkCorner", "groups": {"Kerb": 52, "Paving": 52, "Tactile": 44}, "colliders": [{"p": [-0.4, 0.25, 0.4], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [7.2, 1.2, 7.2]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Town\\TK_WalkCorner.fbx"}

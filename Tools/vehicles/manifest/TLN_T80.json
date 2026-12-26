@@ -1,0 +1,737 @@
+{
+ "name": "TLN_T80",
+ "studsPerMetre": 4.0,
+ "tris": 146354,
+ "shown": 104114,
+ "objects": {
+  "TLN_T80_Body_Hull1": 18000,
+  "TLN_T80_Body_Hull2": 10742,
+  "TLN_T80_TurretYaw_Turret": 16094,
+  "TLN_T80_RoofYaw_Turret": 100,
+  "TLN_T80_RoofGun_Turret": 476,
+  "TLN_T80_TurretGun_Turret": 3902,
+  "TLN_T80_TrackLa_Run": 10560,
+  "TLN_T80_TrackLb_Run": 10560,
+  "TLN_T80_TrackLc_Run": 10560,
+  "TLN_T80_RoadL1_Run": 2076,
+  "TLN_T80_RoadL2_Run": 2076,
+  "TLN_T80_RoadL3_Run": 2076,
+  "TLN_T80_RoadL4_Run": 2076,
+  "TLN_T80_RoadL5_Run": 2076,
+  "TLN_T80_RoadL6_Run": 2076,
+  "TLN_T80_FrontL_Run": 1972,
+  "TLN_T80_RearL_Run": 1212,
+  "TLN_T80_TopsL_Run": 1200,
+  "TLN_T80_TrackRa_Run": 10560,
+  "TLN_T80_TrackRb_Run": 10560,
+  "TLN_T80_TrackRc_Run": 10560,
+  "TLN_T80_RoadR1_Run": 2076,
+  "TLN_T80_RoadR2_Run": 2076,
+  "TLN_T80_RoadR3_Run": 2076,
+  "TLN_T80_RoadR4_Run": 2076,
+  "TLN_T80_RoadR5_Run": 2076,
+  "TLN_T80_RoadR6_Run": 2076,
+  "TLN_T80_FrontR_Run": 1972,
+  "TLN_T80_RearR_Run": 1212,
+  "TLN_T80_TopsR_Run": 1200
+ },
+ "parts": {
+  "TurretYaw": {
+   "pivot": [
+    -0.0,
+    5.44,
+    -0.88
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    -0.0,
+    6.58,
+    -4.48
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "RoofYaw": {
+   "pivot": [
+    1.84,
+    8.18,
+    -0.24
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "RoofGun": {
+   "pivot": [
+    1.84,
+    9.1,
+    -1.44
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "TrackLa": {
+   "pivot": [
+    -5.84,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "L",
+   "phase": 0,
+   "pitch": 0.6394200320498541
+  },
+  "TrackLb": {
+   "pivot": [
+    -5.84,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "L",
+   "phase": 0.3333,
+   "pitch": 0.6394200320498541
+  },
+  "TrackLc": {
+   "pivot": [
+    -5.84,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "L",
+   "phase": 0.6667,
+   "pitch": 0.6394200320498541
+  },
+  "RoadL1": {
+   "pivot": [
+    -5.84,
+    1.592,
+    -9.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadL2": {
+   "pivot": [
+    -5.84,
+    1.592,
+    -6.32
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadL3": {
+   "pivot": [
+    -5.84,
+    1.592,
+    -2.56
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadL4": {
+   "pivot": [
+    -5.84,
+    1.592,
+    0.72
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadL5": {
+   "pivot": [
+    -5.84,
+    1.592,
+    4.48
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadL6": {
+   "pivot": [
+    -5.84,
+    1.592,
+    7.76
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "FrontL": {
+   "pivot": [
+    -5.84,
+    3.28,
+    -11.92
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.268
+  },
+  "RearL": {
+   "pivot": [
+    -5.84,
+    3.2,
+    11.44
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.408
+  },
+  "TrackRa": {
+   "pivot": [
+    5.84,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "R",
+   "phase": 0,
+   "pitch": 0.6394200320498541
+  },
+  "TrackRb": {
+   "pivot": [
+    5.84,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "R",
+   "phase": 0.3333,
+   "pitch": 0.6394200320498541
+  },
+  "TrackRc": {
+   "pivot": [
+    5.84,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "R",
+   "phase": 0.6667,
+   "pitch": 0.6394200320498541
+  },
+  "RoadR1": {
+   "pivot": [
+    5.84,
+    1.592,
+    -9.6
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadR2": {
+   "pivot": [
+    5.84,
+    1.592,
+    -6.32
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadR3": {
+   "pivot": [
+    5.84,
+    1.592,
+    -2.56
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadR4": {
+   "pivot": [
+    5.84,
+    1.592,
+    0.72
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadR5": {
+   "pivot": [
+    5.84,
+    1.592,
+    4.48
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "RoadR6": {
+   "pivot": [
+    5.84,
+    1.592,
+    7.76
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.34,
+   "road": true
+  },
+  "FrontR": {
+   "pivot": [
+    5.84,
+    3.28,
+    -11.92
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.268
+  },
+  "RearR": {
+   "pivot": [
+    5.84,
+    3.2,
+    11.44
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.408
+  }
+ },
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    -0.0,
+    6.58,
+    -27.32
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Coax": {
+   "pos": [
+    0.88,
+    6.82,
+    -6.68
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "RoofGun": {
+   "pos": [
+    1.84,
+    9.38,
+    -6.76
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Driver": {
+   "pos": [
+    0.0,
+    2.8,
+    -6.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Gunner": {
+   "pos": [
+    -1.84,
+    3.8,
+    -0.16
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Commander": {
+   "pos": [
+    1.84,
+    3.8,
+    -0.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Eye": {
+   "pos": [
+    -2.0,
+    7.96,
+    -3.88
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitRear": {
+   "pos": [
+    0.0,
+    0.0,
+    21.6
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "ExitL": {
+   "pos": [
+    -11.2,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitR": {
+   "pos": [
+    11.2,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadL": {
+   "pos": [
+    -4.48,
+    4.76,
+    -14.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadR": {
+   "pos": [
+    4.48,
+    4.76,
+    -14.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "TailL": {
+   "pos": [
+    -6.4,
+    4.96,
+    13.68
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "TailR": {
+   "pos": [
+    6.4,
+    4.96,
+    13.68
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "DeckL1": {
+   "pos": [
+    -3.8,
+    5.8,
+    8.8
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckL2": {
+   "pos": [
+    -3.8,
+    5.8,
+    12.2
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckR1": {
+   "pos": [
+    3.8,
+    5.8,
+    8.8
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  },
+  "DeckR2": {
+   "pos": [
+    3.8,
+    5.8,
+    12.2
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_T80_Hull_color.png",
+   "rough": "TLN_T80_Hull_rough.png",
+   "metal": "TLN_T80_Hull_metal.png",
+   "normal": "TLN_T80_Hull_normal.png",
+   "overlay": "TLN_T80_Hull_overlay.png"
+  },
+  "Turret": {
+   "color": "TLN_T80_Turret_color.png",
+   "rough": "TLN_T80_Turret_rough.png",
+   "metal": "TLN_T80_Turret_metal.png",
+   "normal": "TLN_T80_Turret_normal.png",
+   "overlay": "TLN_T80_Turret_overlay.png"
+  },
+  "Run": {
+   "color": "TLN_T80_Run_color.png",
+   "rough": "TLN_T80_Run_rough.png",
+   "metal": "TLN_T80_Run_metal.png",
+   "normal": "TLN_T80_Run_normal.png",
+   "overlay": "TLN_T80_Run_overlay.png"
+  }
+ },
+ "patches": {
+  "FlagF": {
+   "part": "Body",
+   "pos": [
+    3.12,
+    4.8803,
+    -11.4582
+   ],
+   "normal": [
+    -0.0,
+    0.95625,
+    -0.29254
+   ],
+   "size": 1.2
+  },
+  "FlagL": {
+   "part": "TurretYaw",
+   "pos": [
+    -5.2108,
+    7.1081,
+    -3.5784
+   ],
+   "normal": [
+    -0.35477,
+    0.90364,
+    -0.23994
+   ],
+   "size": 0.88
+  },
+  "FlagR": {
+   "part": "TurretYaw",
+   "pos": [
+    5.2108,
+    7.1081,
+    -3.5784
+   ],
+   "normal": [
+    0.35477,
+    0.90364,
+    -0.23994
+   ],
+   "size": 0.88
+  },
+  "NumL": {
+   "part": "TurretYaw",
+   "pos": [
+    -5.7723,
+    6.3,
+    2.0635
+   ],
+   "normal": [
+    -0.89879,
+    -0.0,
+    0.43837
+   ],
+   "size": 1.12
+  },
+  "NumR": {
+   "part": "TurretYaw",
+   "pos": [
+    5.7723,
+    6.3,
+    2.0635
+   ],
+   "normal": [
+    0.89879,
+    0.0,
+    0.43837
+   ],
+   "size": 1.12
+  }
+ }
+}

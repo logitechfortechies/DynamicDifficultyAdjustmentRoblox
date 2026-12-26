@@ -1,0 +1,1 @@
+{"name": "TK_Wall", "groups": {"Skin": 12, "InWall": 12, "Trim": 144, "Dark": 108, "Pipe": 124, "AC": 44, "Frame": 44}, "colliders": [{"p": [0.0, 6.5, 0.5], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [12.0, 13.0, 1.0]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Town\\TK_Wall.fbx"}

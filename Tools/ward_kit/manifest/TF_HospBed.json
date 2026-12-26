@@ -1,0 +1,1 @@
+{"name": "TF_HospBed", "groups": {"Steel": 44, "Mattress": 376, "Sheet": 152, "Body": 88, "Rail": 360, "Rubber": 176}, "colliders": [{"p": [0.0, 1.5, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [3.8, 3.0, 7.8]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Town\\TF_HospBed.fbx"}

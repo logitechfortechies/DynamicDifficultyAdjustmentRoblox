@@ -1,0 +1,1 @@
+{"name": "TF_ShelfDown", "groups": {"ShelfSteel": 244, "Accent": 48, "GoodsBlue": 176, "GoodsPale": 352, "GoodsRed": 44, "GoodsGreen": 44}, "colliders": [{"p": [0.0, 1.0, -0.6], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [11.0, 1.8, 5.4]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Town\\TF_ShelfDown.fbx"}

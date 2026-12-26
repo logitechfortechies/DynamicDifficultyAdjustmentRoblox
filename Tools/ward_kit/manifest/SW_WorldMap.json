@@ -1,0 +1,1 @@
+{"name": "SW_WorldMap", "groups": {"Boards": 44, "Wood": 1200, "Dark": 220, "Brass": 1796, "Steel": 4256}, "colliders": [], "anchors": [{"kind": "worldmap", "p": [0.0, 6.5, -0.17], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [17.4, 11.6, 0.1]}], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Highway\\SW_WorldMap.fbx"}

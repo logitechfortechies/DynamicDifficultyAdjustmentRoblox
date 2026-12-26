@@ -1,0 +1,1 @@
+{"name": "SW_Stretcher", "groups": {"Wood": 72, "Rail": 140, "Canvas": 448, "Mattress": 188, "Blanket": 2288, "Wound": 44, "GoodsPale": 44, "Wire": 16}, "colliders": [{"p": [0.0, 1.0, 0.0], "r": [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], "s": [2.9, 2.0, 8.6]}], "anchors": [], "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Props\\Highway\\SW_Stretcher.fbx"}
