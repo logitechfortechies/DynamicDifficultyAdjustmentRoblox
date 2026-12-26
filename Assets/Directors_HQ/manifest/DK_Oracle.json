@@ -1,0 +1,117 @@
+{
+ "id": "DK_Oracle",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_a_metal.png"
+   },
+   "parts": [
+    "Mask",
+    "Crown"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_b_metal.png"
+   },
+   "parts": [
+    "Hair"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_c_metal.png"
+   },
+   "parts": [
+    "Mirror",
+    "Suzu",
+    "Magatama"
+   ]
+  },
+  "d": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_d_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_d_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_d_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_d_metal.png"
+   },
+   "parts": [
+    "Robe"
+   ]
+  },
+  "e": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_e_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_e_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_e_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Oracle_e_metal.png"
+   },
+   "parts": [
+    "Chihaya"
+   ]
+  }
+ },
+ "parts": {
+  "Mask": {
+   "group": "a",
+   "tris": 16252
+  },
+  "Crown": {
+   "group": "a",
+   "tris": 15891
+  },
+  "Crown_2": {
+   "group": "a",
+   "tris": 5304
+  },
+  "Hair": {
+   "group": "b",
+   "tris": 18702
+  },
+  "Hair_2": {
+   "group": "b",
+   "tris": 6424
+  },
+  "Mirror": {
+   "group": "c",
+   "tris": 16704
+  },
+  "Suzu": {
+   "group": "c",
+   "tris": 11826
+  },
+  "Magatama": {
+   "group": "c",
+   "tris": 6024
+  },
+  "Robe": {
+   "group": "d",
+   "tris": 18902
+  },
+  "Robe_2": {
+   "group": "d",
+   "tris": 7202
+  },
+  "Chihaya": {
+   "group": "e",
+   "tris": 17058
+  },
+  "Chihaya_2": {
+   "group": "e",
+   "tris": 15364
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\fbx\\DK_Oracle.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\preview\\DK_Oracle.png",
+ "total_tris": 155653
+}

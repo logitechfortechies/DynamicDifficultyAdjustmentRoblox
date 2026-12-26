@@ -1,0 +1,127 @@
+{
+ "id": "DK_Signal",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_a_metal.png"
+   },
+   "parts": [
+    "TV",
+    "Screen"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_b_metal.png"
+   },
+   "parts": [
+    "Mask",
+    "Jaw"
+   ]
+  },
+  "c": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_c_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_c_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_c_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_c_metal.png"
+   },
+   "parts": [
+    "Rack",
+    "Reel",
+    "Lantern"
+   ]
+  },
+  "d": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_d_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_d_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_d_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_d_metal.png"
+   },
+   "parts": [
+    "Coat"
+   ]
+  },
+  "e": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_e_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_e_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_e_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\tex\\DK_Signal_e_metal.png"
+   },
+   "parts": [
+    "Arms",
+    "Ropes"
+   ]
+  }
+ },
+ "parts": {
+  "TV": {
+   "group": "a",
+   "tris": 18850
+  },
+  "TV_2": {
+   "group": "a",
+   "tris": 7292
+  },
+  "Screen": {
+   "group": "a",
+   "tris": 568
+  },
+  "Mask": {
+   "group": "b",
+   "tris": 17986
+  },
+  "Mask_2": {
+   "group": "b",
+   "tris": 10734
+  },
+  "Jaw": {
+   "group": "b",
+   "tris": 7914
+  },
+  "Rack": {
+   "group": "c",
+   "tris": 5996
+  },
+  "Reel": {
+   "group": "c",
+   "tris": 3592
+  },
+  "Lantern": {
+   "group": "c",
+   "tris": 7372
+  },
+  "Coat": {
+   "group": "d",
+   "tris": 18310
+  },
+  "Coat_2": {
+   "group": "d",
+   "tris": 1440
+  },
+  "Arms": {
+   "group": "e",
+   "tris": 18616
+  },
+  "Arms_2": {
+   "group": "e",
+   "tris": 3816
+  },
+  "Ropes": {
+   "group": "e",
+   "tris": 18430
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\fbx\\DK_Signal.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Directors_HQ\\preview\\DK_Signal.png",
+ "total_tris": 140916
+}
