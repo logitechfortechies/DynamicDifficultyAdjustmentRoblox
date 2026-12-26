@@ -1,14 +1,22 @@
 # The Last Noobian
 
-Co-op survival horror for Roblox, set in a haunted Japan. The game measures how well each squad plays and adjusts its difficulty live.
+Co-op survival horror on Roblox, set in a Japan at war. First the armies came. Then the dead got up. The game measures how well each squad plays and changes its difficulty live.
 
-![The 30 spell cards](Assets/Shop/Spell_Cards/sheet_spell_cards.jpg)
+**[Play on Roblox](https://www.roblox.com/games/1321710640)**
 
-## Places
+![The vehicle hall in the lobby](docs/media/vehicle_hall.jpg)
 
-\- **The Last Noobian** (lobby): shops, armory, shrine, gacha, trading and a combat simulation  
-\- **Shimokawa Ward**: story raids. Loot, fight, finish objectives, extract  
-\- **Tokyo Death Highway**: endless drive in a Humvee, stopping to loot buildings and refuel
+## Modes
+
+\- **The Sanctuary** (lobby, 12 players): shops, armory, shrine, gacha, shooting range, combat simulation and a hall with every vehicle  
+\- **Shimokawa Ward**: story raids. Loot, fight, finish the job, get out  
+\- **Battle for Yomikawa**: two armies, players and AI soldiers, with tanks and helicopters  
+\- **Tokyo Death Highway** (up to 4 players): build a Humvee, keep it running, find the way out
+
+| | |
+|---|---|
+| ![Tanks in the Ward](docs/media/ward_tanks.jpg) | ![Helicopter over the town](docs/media/ward_helicopter.jpg) |
+| ![The Highway](docs/media/highway.jpg) | ![The convoy leaves the lobby](docs/media/convoy.jpg) |
 
 ## Dynamic difficulty
 
@@ -16,12 +24,31 @@ Co-op survival horror for Roblox, set in a haunted Japan. The game measures how 
 \- `AIDirector`: build up, peak, relax. Driven by squad intensity, condition and stakes  
 \- Adaptive and Fixed modes are both logged to analytics for comparison
 
-## Content
+## Vehicles
 
-\- 30 spells in 6 elements with 35 combos. Models are sculpted and baked in Blender  
-\- 8 firearms, 3 melee weapons and 19 weapon skins with full PBR textures  
-\- R6 anomalies and 2 raid bosses, R15 allies that fight, heal and take orders  
-\- Humvee with a mounted gun, player-flown gunship, destructible buildings  
+\- Tanks: Abrams, T-80BVM, T-14 Armata  
+\- Fighting vehicle: Bradley, with room for six  
+\- Trucks: Humvee, Tigr  
+\- Helicopters: Apache, Hind, Black Hawk, Hip  
+\- Every seat has a job: driver, gunner, commander, pilot, door guns  
+\- One model per vehicle, painted for six nations from a single data file
+
+![The flight line](docs/media/flight_line.jpg)
+
+## Combat
+
+\- 30 spells in 6 elements with 35 combos  
+\- Rifles, machine guns, pistols and shotguns with real sights, reloads and recoil  
+\- Crouch, lie down, lean, vault, and quick melee  
+\- Damage per body part, ragdolls and buildings that come down  
+\- Soldiers that take cover, heal, drive and follow orders
+
+![The 30 spell cards](Assets/Shop/Spell_Cards/sheet_spell_cards.jpg)
+
+## Made for this game
+
+\- Models are built in Blender with scripts in `Tools` and baked to PBR textures  
+\- Vehicles, spells, weapons and most buildings are our own models  
 \- Original Japanese soundtrack
 
 ## Folders
@@ -30,7 +57,8 @@ Co-op survival horror for Roblox, set in a haunted Japan. The game measures how 
 \- `src/lobby`, `src/ward`, `src/tokyo_death_highway`: scripts exported from each place  
 \- `Assets`: Blender models, textures, cards and icons  
 \- `Tools`: Blender builders, animation and audio tools, export script  
-\- `audio`: music and sound effects
+\- `audio`: music and sound effects  
+\- `docs/media`: screenshots
 
 ## Setup
 
