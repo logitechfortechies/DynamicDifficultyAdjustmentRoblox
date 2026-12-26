@@ -2,20 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>The Last Noobian — TOKYO DEATH HIGHWAY (東京死道) Wagakki OST</title>
+<title>The Last Noobian — TOKYO DEATH HIGHWAY (04:44 Time Loop &amp; Convoy OST)</title>
 <style>
-  :root { --bg:#08090d; --card:#12141c; --border:#2b3142; --crimson:#e03c31; --amber:#f0b44c; --jade:#4ec9a3; --text:#f2ece4; --muted:#9aa1b2; --ok:#72db9e; }
+  :root { --bg:#08090d; --card:#12141c; --border:#2b3142; --crimson:#e03c31; --amber:#f0b44c; --jade:#4ec9a3; --violet:#9b87f5; --text:#f2ece4; --muted:#9aa1b2; --ok:#72db9e; }
   body { background:radial-gradient(circle at top, #1d141c 0%, var(--bg) 65%); color:var(--text); font-family:"Segoe UI",system-ui,sans-serif; max-width:980px; margin:32px auto; padding:0 22px 54px; }
   header { border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:22px; }
-  .nav { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; font-size:12px; font-family:Consolas,monospace; }
+  .nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; font-size:12px; font-family:Consolas,monospace; }
   .nav a { color:var(--amber); text-decoration:none; border:1px solid var(--border); padding:5px 10px; border-radius:3px; background:#141722; }
   .nav a.active { background:var(--crimson); color:#fff; border-color:var(--crimson); }
-  h1 { color:var(--crimson); letter-spacing:2px; margin:0 0 6px; font-size:26px; text-transform:uppercase; }
+  h1 { color:var(--crimson); letter-spacing:2px; margin:0 0 6px; font-size:25px; text-transform:uppercase; }
   p.sub { color:var(--muted); margin:0; font-size:13.5px; line-height:1.55; }
   .stats { display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; font-family:Consolas,monospace; font-size:12px; color:var(--amber); }
+  .xfade { background:#141724; border:1px solid #353c56; border-left:4px solid var(--violet); padding:14px 16px; border-radius:4px; margin-bottom:18px; }
+  .xfade h3 { margin:0 0 6px; font-size:14px; color:var(--violet); letter-spacing:1px; text-transform:uppercase; }
+  .xfade-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px; font-family:Consolas,monospace; font-size:12px; }
+  .xfade button { background:var(--violet); color:#0b0a14; border:none; padding:6px 14px; font-weight:700; border-radius:3px; cursor:pointer; }
+  .xfade input[type=range] { flex:1; min-width:180px; accent-color:var(--violet); }
   .card { background:var(--card); border:1px solid var(--border); border-left:4px solid var(--amber); padding:16px 18px; margin-bottom:14px; border-radius:4px; box-shadow:0 6px 22px rgba(0,0,0,0.44); }
   .card[data-phase="combat"] { border-left-color:var(--crimson); }
   .card[data-phase="safe"] { border-left-color:var(--jade); }
+  .card[data-phase="loop"] { border-left-color:var(--violet); }
   .top { display:flex; align-items:flex-start; gap:14px; margin-bottom:10px; }
   .num { font-size:24px; font-weight:800; color:var(--amber); font-family:Consolas,monospace; line-height:1.1; min-width:34px; }
   .info { flex:1; }
@@ -24,31 +30,46 @@
   .badge { font-size:10.5px; font-weight:700; letter-spacing:0.9px; padding:2px 8px; border-radius:2px; font-family:Consolas,monospace; background:var(--amber); color:#14110b; }
   .badge.hot { background:var(--crimson); color:#fff; }
   .badge.safe { background:var(--jade); color:#091713; }
+  .badge.loop { background:var(--violet); color:#0c0918; }
   .jp { font-size:12.5px; color:#d8d1c7; margin-top:3px; }
   .trig { font-size:11.5px; color:var(--jade); margin-top:4px; font-family:Consolas,monospace; }
   .inst { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.45; }
   audio { width:100%; height:36px; margin-top:8px; filter:invert(0.92) hue-rotate(180deg); opacity:0.94; }
   .meta { font-size:11.5px; color:var(--ok); margin-top:7px; font-family:Consolas,monospace; }
+  .meta code { color:#d4c8ff; }
   .meta.pending { color:#e49b66; }
 </style>
 </head>
 <body>
   <header>
     <div class="nav">
-      <a href="../ost/preview.html">Edition A: RE &times; JP Fusion</a>
-      <a href="../ost_japanese/preview.html">Edition B: Pure Wagakki OST (9)</a>
-      <a href="../ost_potion/preview.html">Potion Roulette OSTs (8)</a>
-      <a class="active" href="preview.html">Tokyo Death Highway OST (5)</a>
+      <a href="../ost_japanese/preview.html">Pure Wagakki Core (9)</a>
+      <a href="../ost_wagakki_extended/preview.html">Extended Wagakki (8)</a>
+      <a href="../ost_potion_wagakki/preview.html">Kegare Cup Wagakki (6)</a>
+      <a class="active" href="preview.html">Tokyo Death Highway OST (10)</a>
+      <a href="../sfx_highway/preview.html">Highway Time Loop SFX (31)</a>
     </div>
-    <h1>Tokyo Death Highway &middot; 東京死道 (Pure Wagakki OST)</h1>
-    <p class="sub"><strong>5 seamless-looping Pure Traditional Japanese <em>Wagakki</em> tracks</strong> built exclusively for the 3rd-place Endless Convoy mode &mdash; designed to crossfade seamlessly with your existing 9 Pure Wagakki boss, extraction &amp; downed cues (zero Western instruments). Starting any track auto-pauses the others.</p>
+    <h1>Tokyo Death Highway &middot; 東京死道 (04:44 Time Loop OST)</h1>
+    <p class="sub"><strong>10 Pure Traditional Japanese <em>Wagakki</em> OST tracks</strong> (Tracks 12&ndash;16 Convoy Suite + Tracks 17&ndash;21 <strong>04:44 Time Loop Suite</strong>). Built around the <strong>Six-Note Distress Motif</strong> (<code>D5 &rarr; A4 &rarr; B4 &rarr; E5 &rarr; F#5 &rarr; D5</code>): Loop 1 holds only Note 1, Loop 2 drifts slightly slow with one wrong note, each radio part restores one note, and Track 21 reveals the complete warm melody in daylight.</p>
     <div class="stats">
-      <span>TRACKS READY: 5 / 5</span>
-      <span>TOTAL RUNTIME: 15:14</span>
-      <span>ZERO WESTERN INSTRUMENTS</span>
-      <span>ALL SEAMLESS LOOPS</span>
+      <span>TRACKS READY: 10 / 10</span>
+      <span>TOTAL RUNTIME: 23:16</span>
+      <span>ALL UPLOADED TO ROBLOX OPEN CLOUD</span>
     </div>
   </header>
+
+  <div class="xfade">
+    <h3>Live Synced Crossfade Tester: Track 17 (Empty Road) &harr; Track 18 (Something Wrong)</h3>
+    <div style="font-size:12px;color:#b8bed0;">Both tracks share exact 64 BPM / 150.00s bar framing. Play synced and drag the slider to hear Loop 1 slip into Loop 2 live.</div>
+    <div class="xfade-row">
+      <button id="xfBtn" type="button">Play Synced 17 &harr; 18</button>
+      <span>17 Empty</span>
+      <input id="xfSlider" type="range" min="0" max="100" value="0" />
+      <span>18 Wrong</span>
+      <span id="xfReadout" style="color:#72db9e;">0% Wrong</span>
+    </div>
+  </div>
+
   
         <div class="card" data-phase="drive">
           <div class="top">
@@ -59,11 +80,11 @@
                 <span class="badge">HIGHWAY CRUISE</span>
               </div>
               <div class="jp">東京死道 · 深夜高速 &mdash; Day/Dusk/Night expressway driving aboard the Armored HMV — hypnotic rolling 17-string Koto, Okedō-daiko & Shamisen road pulse</div>
-              <div class="trig">IN-GAME TRIGGER: <strong>HMV engine running & cruising along Tokyo Death Highway (0–79 km)</strong></div>
+              <div class="trig">KEY: <strong>tdh_cruise</strong> &middot; TRIGGER: <strong>HMV engine running & cruising along Tokyo Death Highway (Loops 3–5 & Classic)</strong></div>
               <div class="inst">17-String Bass Koto, 13-String Koto (Oshide), Tsugaru Shamisen (Tataki), Ō-daiko, Okedō-daiko, Shime-daiko, Chappa, Shakuhachi, Ryūteki, Shinobue, Kokyū, Hichiriki, Shō & Rain</div>
             </div>
           </div>
-          <audio controls loop preload="metadata" src="12_tdh_midnight_expressway.mp3"></audio><div class="meta">READY &middot; 3:07 (186.7s) &middot; 5.70 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 108 BPM &middot; E Hirajōshi / In-Sen</div>
+          <audio controls loop preload="metadata" src="12_tdh_midnight_expressway.mp3"></audio><div class="meta">READY &middot; 3:07 (186.67s) &middot; 5.70 MB (256 kbps MP3, Seamless Loop) &middot; 108 BPM &middot; E Hirajōshi / In-Sen &middot; <code>rbxassetid://128376511617507</code></div>
         </div>
         
         <div class="card" data-phase="scavenge">
@@ -75,11 +96,11 @@
                 <span class="badge">ROADSIDE SCAVENGE</span>
               </div>
               <div class="jp">廃コンビニ · 路肩探索 &mdash; Engine off / on-foot looting inside dead konbini, koban stations & roadside shrines — eerie 9-bar Iwato suspense</div>
-              <div class="trig">IN-GAME TRIGGER: <strong>Squad exits parked HMV to scavenge roadside POIs</strong></div>
+              <div class="trig">KEY: <strong>tdh_scavenge</strong> &middot; TRIGGER: <strong>Squad exits parked HMV to scavenge roadside POIs (Loops 3–5 & Classic)</strong></div>
               <div class="inst">13-String Koto (Oshide), 17-String Bass Koto, Biwa Sawari, Weeping Kokyū, Shō Iwato Clusters, Mokugyo, Shakuhachi, Nohkan, Kotsuzumi, Ōtsuzumi, Bonshō, Orin, Kagura-suzu & Night Wind</div>
             </div>
           </div>
-          <audio controls loop preload="metadata" src="13_tdh_dead_konbini_scavenge.mp3"></audio><div class="meta">READY &middot; 3:05 (185.1s) &middot; 5.65 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 70 BPM (9-Bar Cycle) &middot; A Iwato / Hirajōshi</div>
+          <audio controls loop preload="metadata" src="13_tdh_dead_konbini_scavenge.mp3"></audio><div class="meta">READY &middot; 3:05 (185.14s) &middot; 5.65 MB (256 kbps MP3, Seamless Loop) &middot; 70 BPM (9-Bar Cycle) &middot; A Iwato / Hirajōshi &middot; <code>rbxassetid://91437062775935</code></div>
         </div>
         
         <div class="card" data-phase="combat">
@@ -90,12 +111,12 @@
                 <span class="title">Hyakki Pursuit — Blood Moon Convoy</span>
                 <span class="badge hot">BLOOD MOON CHASE</span>
               </div>
-              <div class="jp">百鬼追走 · 紅月突破 &mdash; Nightfall & Blood Moon moving highway chase — relentless galloping Kumi-Daiko & Tsugaru Shamisen turret battle</div>
-              <div class="trig">IN-GAME TRIGGER: <strong>Nightfall / Blood Moon horde chasing the moving HMV convoy</strong></div>
+              <div class="jp">百鬼追走 · 紅月突破 &mdash; Nightfall & Blood Moon moving highway chase (Loops 6+ hunted road) — relentless galloping Kumi-Daiko & Tsugaru Shamisen</div>
+              <div class="trig">KEY: <strong>tdh_pursuit</strong> &middot; TRIGGER: <strong>Blood Moon / Loop 6+ hunted highway pursuit</strong></div>
               <div class="inst">Ō-daiko, Okedō-daiko, Shime-daiko, Chappa, Kane Battle Bell, Ōtsuzumi, Accelerating Hyōshigi, Dora Gong, 17-String Bass Koto, Tsugaru Shamisen (Tataki), 13-String Koto, Biwa, Shinobue, Ryūteki, Hichiriki, Shō & Nohkan</div>
             </div>
           </div>
-          <audio controls loop preload="metadata" src="14_tdh_bloodmoon_pursuit.mp3"></audio><div class="meta">READY &middot; 2:55 (175.1s) &middot; 5.35 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 148 BPM (Gallop) &middot; D In-Sen</div>
+          <audio controls loop preload="metadata" src="14_tdh_bloodmoon_pursuit.mp3"></audio><div class="meta">READY &middot; 2:55 (175.14s) &middot; 5.35 MB (256 kbps MP3, Seamless Loop) &middot; 148 BPM (Gallop) &middot; D In-Sen &middot; <code>rbxassetid://78903420659552</code></div>
         </div>
         
         <div class="card" data-phase="safe">
@@ -106,12 +127,12 @@
                 <span class="title">Torii Waystation — Safe Haven Hearth</span>
                 <span class="badge safe">SAFE WAYSTATION</span>
               </div>
-              <div class="jp">鳥居関所 · 安息の灯 &mdash; Inside 10 km Safe Shrine Waystations — warm relief while trading, welding armor, refueling or ringing the Extraction Bell</div>
-              <div class="trig">IN-GAME TRIGGER: <strong>Convoy pulls inside a fortified 10 km Safe Shrine Waystation</strong></div>
+              <div class="jp">鳥居関所 · 安息の灯 &mdash; Inside Safe Shrine Waystations / Rest Stops — warm relief while trading, welding armor, refueling or saving survivors</div>
+              <div class="trig">KEY: <strong>tdh_waystation</strong> &middot; TRIGGER: <strong>Rest Stop / Safe Shrine Waystation</strong></div>
               <div class="inst">Dual 13-String Koto (Oshide & Glissandos), 17-String Bass Koto, Shakuhachi, Ryūteki, Kokyū, Shō Hearth Cluster, Kotsuzumi, Shamisen, Kagura-suzu, Orin, Bonshō & Shrine Rain</div>
             </div>
           </div>
-          <audio controls loop preload="metadata" src="15_tdh_shrine_waystation.mp3"></audio><div class="meta">READY &middot; 3:00 (180.0s) &middot; 5.50 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 80 BPM &middot; G Yo / Ritsu</div>
+          <audio controls loop preload="metadata" src="15_tdh_shrine_waystation.mp3"></audio><div class="meta">READY &middot; 3:00 (180.00s) &middot; 5.50 MB (256 kbps MP3, Seamless Loop) &middot; 80 BPM &middot; G Yo / Ritsu &middot; <code>rbxassetid://87874885831031</code></div>
         </div>
         
         <div class="card" data-phase="combat">
@@ -119,22 +140,132 @@
             <span class="num">16</span>
             <div class="info">
               <div class="title-row">
-                <span class="title">Barrier Zero — 80 km Containment Bridge</span>
-                <span class="badge hot">80 KM BRIDGE CLIMAX</span>
+                <span class="title">Barrier Zero — Final Siege</span>
+                <span class="badge hot">FINAL FIGHT · BRIDGE SIEGE</span>
               </div>
-              <div class="jp">最終関門 · 80km防壁決戦 &mdash; Final 80 km Containment Bridge Siege & ∞ Yomi Overdrive — Jo-Ha-Kyū Samurai Horagai omen into 154 BPM full 20-instrument Wagakki war climax</div>
-              <div class="trig">IN-GAME TRIGGER: <strong>Lowering Barrier Zero drawbridge at 80 km (or ∞ Overdrive milestones)</strong></div>
+              <div class="jp">最終関門 · 防壁決戦 &mdash; Final Fight & Barrier Zero Containment Bridge Siege — Jo-Ha-Kyū Samurai Horagai omen into 154 BPM full 20-instrument Wagakki war climax</div>
+              <div class="trig">KEY: <strong>tdh_barrier_zero</strong> &middot; TRIGGER: <strong>Final Fight / Barrier Zero Siege</strong></div>
               <div class="inst">Samurai Horagai Conch, Giant Bonshō, Dora War Gong, Full Kodo Taiko Battery (Ō-daiko/Okedō/Shime/Chappa/Kane/Ōtsuzumi), Accelerating Hyōshigi, 17-String Bass Koto, Dual Tsugaru Shamisen & Koto, Biwa, Ryūteki, Shinobue, Hichiriki, Kokyū, Shō & Nohkan</div>
             </div>
           </div>
-          <audio controls loop preload="metadata" src="16_tdh_barrier_zero_80km.mp3"></audio><div class="meta">READY &middot; 3:07 (187.0s) &middot; 5.71 MB (256 kbps MP3, 44.1 kHz Stereo, Seamless Loop) &middot; 77 → 154 BPM (Jo-Ha-Kyū) &middot; C In-Sen</div>
+          <audio controls loop preload="metadata" src="16_tdh_barrier_zero_80km.mp3"></audio><div class="meta">READY &middot; 3:07 (187.01s) &middot; 5.71 MB (256 kbps MP3, Seamless Loop) &middot; 77 → 154 BPM (Jo-Ha-Kyū) &middot; C In-Sen &middot; <code>rbxassetid://74459890182970</code></div>
+        </div>
+        
+        <div class="card" data-phase="loop">
+          <div class="top">
+            <span class="num">17</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">04:44 Empty Road — Loop 1</span>
+                <span class="badge loop">LOOP 1 · EMPTY ROAD</span>
+              </div>
+              <div class="jp">零時四四分 · 無人の高速 &mdash; Loop 1 empty highway — almost nothing: one lone D5 koto note, far shakuhachi, vast negative space, zero drums</div>
+              <div class="trig">KEY: <strong>loop_empty</strong> &middot; TRIGGER: <strong>Loop_Number == 1 (Wake / Build / Drive)</strong></div>
+              <div class="inst">Solo 13-String Koto (Single Note D5), Far Shakuhachi, Distant D-Octave Shō, Orin Shimmer, 50 Hz Streetlamp Hum & Pre-Dawn Highway Air (Zero Drums)</div>
+            </div>
+          </div>
+          <audio controls loop preload="metadata" src="17_tdh_empty_road.mp3"></audio><div class="meta">READY &middot; 2:30 (150.00s) &middot; 4.58 MB (256 kbps MP3, Seamless Loop) &middot; 64 BPM &middot; D (Note 1 Only: D5) &middot; <code>rbxassetid://99945789304120</code></div>
+        </div>
+        
+        <div class="card" data-phase="loop">
+          <div class="top">
+            <span class="num">18</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Something Wrong — Loop 2</span>
+                <span class="badge loop">LOOP 2 · SOMETHING WRONG</span>
+              </div>
+              <div class="jp">違和感 · 遅れたテープ &mdash; Loop 2 eerie mirror of Track 17 — exact same 64 BPM & 2:30 length for live phase-locked crossfading, with one wrong note (Eb5/C#5) and slow-dragging tape wow</div>
+              <div class="trig">KEY: <strong>loop_wrong</strong> &middot; TRIGGER: <strong>Loop_Number == 2 (live crossfade against 17_tdh_empty_road)</strong></div>
+              <div class="inst">Tape-Slowed 13-String Koto (Wrong Note Bends), Far Shakuhachi, Eerie Kokyū Shadow, Flat Iwato Shō, Detuned Orin & Analog Tape Wow/Flutter (Zero Drums)</div>
+            </div>
+          </div>
+          <audio controls loop preload="metadata" src="18_tdh_something_wrong.mp3"></audio><div class="meta">READY &middot; 2:30 (150.00s) &middot; 4.58 MB (256 kbps MP3, Seamless Loop) &middot; 64 BPM (Synced to 17) &middot; D / Eb Detuned (-30¢ Tape Sag) &middot; <code>rbxassetid://74787526892808</code></div>
+        </div>
+        
+        <div class="card" data-phase="loop">
+          <div class="top">
+            <span class="num">19</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">The Rerun — Signal 121.5 Jingle</span>
+                <span class="badge loop">LOOP 3 · THE RERUN</span>
+              </div>
+              <div class="jp">再放送 · シグナル121.5 &mdash; Loop 3 — Signal 121.5's cheerful, worn-out late-night TV show jingle on Shamisen, Chappa & Hyōshigi over faded UHF broadcast tape</div>
+              <div class="trig">KEY: <strong>loop_rerun</strong> &middot; TRIGGER: <strong>Loop_Number == 3 (Signal announces the rerun, then transitions into 12/13)</strong></div>
+              <div class="inst">Tsugaru Shamisen (Tataki), Chappa Hand Cymbals, Hyōshigi Clappers, Kotsuzumi, Shinobue, 17-String Bass Koto & Vintage UHF Broadcast Tape Wow/Flutter</div>
+            </div>
+          </div>
+          <audio controls loop preload="metadata" src="19_tdh_the_rerun.mp3"></audio><div class="meta">READY &middot; 0:34 (34.29s) &middot; 1.05 MB (256 kbps MP3, Seamless Loop) &middot; 112 BPM &middot; D Yo (Worn Broadcast Tape) &middot; <code>rbxassetid://88879283216017</code></div>
+        </div>
+        
+        <div class="card" data-phase="loop">
+          <div class="top">
+            <span class="num">20</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">The Toll Keeper — Tunnel Offer</span>
+                <span class="badge loop">TUNNEL · TOLL KEEPER</span>
+              </div>
+              <div class="jp">料金所守 · 六文の取引 &mdash; Tunnel Toll Keeper trade — cold, polite dread with low cavernous Bonshō and exactly six crisp metal coin hits per round</div>
+              <div class="trig">KEY: <strong>loop_toll</strong> &middot; TRIGGER: <strong>Loop_State == 'Toll'</strong></div>
+              <div class="inst">Deep Tunnel Bonshō (D2/A1), Six Metallic Coin Hits, Sparse 13-String & 17-String Koto, Icy Shō Iwato Breath, Eerie Kokyū, Mokugyo & Stone Tunnel Draft</div>
+            </div>
+          </div>
+          <audio controls loop preload="metadata" src="20_tdh_toll_keeper.mp3"></audio><div class="meta">READY &middot; 1:20 (80.00s) &middot; 2.44 MB (256 kbps MP3, Seamless Loop) &middot; 72 BPM &middot; D Iwato / In-Sen &middot; <code>rbxassetid://83467592374212</code></div>
+        </div>
+        
+        <div class="card" data-phase="safe">
+          <div class="top">
+            <span class="num">21</span>
+            <div class="info">
+              <div class="title-row">
+                <span class="title">Answer the Call — Daylight</span>
+                <span class="badge safe">FINAL · ANSWER THE CALL</span>
+              </div>
+              <div class="jp">応答 · 夜明けの六音 &mdash; True Ending one-shot (no loop) — starts in 121.5 MHz radio static, resolves into warm morning daylight as all 6 notes (D5–A4–B4–E5–F#5–D5) play complete for the first time</div>
+              <div class="trig">KEY: <strong>loop_answer</strong> &middot; TRIGGER: <strong>Loop_State == 'Answer'</strong></div>
+              <div class="inst">VHF 121.5 Radio Static Opening, Dual 13-String Koto, 17-String Bass Koto, Shakuhachi, Ryūteki, Singing Kokyū, Radiant D-Major Shō, Kagura-suzu, Orin & Morning Breeze</div>
+            </div>
+          </div>
+          <audio controls preload="metadata" src="21_tdh_answer_the_call.mp3"></audio><div class="meta">READY &middot; 1:08 (68.00s) &middot; 2.08 MB (256 kbps MP3, One-Shot (No Loop)) &middot; 72 → 56 BPM (Warm Ritardando) &middot; D Major / Yo Sunrise (All 6 Notes Complete) &middot; <code>rbxassetid://89027175963352</code></div>
         </div>
         
 <script>
   const audios = Array.from(document.querySelectorAll('audio'));
   audios.forEach(a => a.addEventListener('play', () => {
     audios.forEach(other => { if (other !== a && !other.paused) other.pause(); });
+    if (xfActive) stopXf();
   }));
+
+  const a17 = new Audio('17_tdh_empty_road.mp3'); a17.loop = true;
+  const a18 = new Audio('18_tdh_something_wrong.mp3'); a18.loop = true;
+  let xfActive = false;
+  const xfBtn = document.getElementById('xfBtn');
+  const xfSlider = document.getElementById('xfSlider');
+  const xfReadout = document.getElementById('xfReadout');
+
+  function applyXf() {
+    const w = xfSlider.value / 100;
+    a17.volume = 1 - w;
+    a18.volume = w;
+    xfReadout.textContent = Math.round(w * 100) + '% Wrong';
+  }
+  function stopXf() {
+    xfActive = false;
+    a17.pause(); a18.pause();
+    xfBtn.textContent = 'Play Synced 17 ↔ 18';
+  }
+  xfBtn.addEventListener('click', () => {
+    if (xfActive) { stopXf(); return; }
+    audios.forEach(a => a.pause());
+    a17.currentTime = 0; a18.currentTime = 0;
+    applyXf();
+    a17.play(); a18.play();
+    xfActive = true;
+    xfBtn.textContent = 'Stop Synced Crossfade';
+  });
+  xfSlider.addEventListener('input', applyXf);
 </script>
 </body>
 </html>
