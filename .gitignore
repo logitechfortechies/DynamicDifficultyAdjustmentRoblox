@@ -78,3 +78,16 @@ Tools/npc/q_*.json
 
 # Roblox catalog thumbnails (other creators' items)
 Assets/NPC_HQ/cat/
+
+# Upload bundles, renders and copies (made from the .blend files and the places)
+Assets/Weapons_v3/glb/
+Assets/Weapons_v3/*.glb
+Assets/Weapons_v3/preview/
+Assets/Props/Vehicles/glb/
+Assets/_sync/mv/
+Backups/
+The Last Noobian Dec24.rbxl
+Tools/vehicles/*log*
+*.log
+*.err
+*.done
