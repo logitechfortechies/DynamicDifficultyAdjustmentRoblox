@@ -1,0 +1,56 @@
+{
+ "id": "TK_Road",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_a_metal.png"
+   },
+   "parts": [
+    "RamBar",
+    "Tank"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Road_b_metal.png"
+   },
+   "parts": [
+    "Snorkel",
+    "Exhaust",
+    "Rack"
+   ]
+  }
+ },
+ "parts": {
+  "RamBar": {
+   "group": "a",
+   "tris": 10632
+  },
+  "Tank": {
+   "group": "a",
+   "tris": 9010
+  },
+  "Snorkel": {
+   "group": "b",
+   "tris": 4520
+  },
+  "Exhaust": {
+   "group": "b",
+   "tris": 8332
+  },
+  "Rack": {
+   "group": "b",
+   "tris": 6412
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\fbx\\TK_Road.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\preview\\TK_Road.png",
+ "total_tris": 38906
+}

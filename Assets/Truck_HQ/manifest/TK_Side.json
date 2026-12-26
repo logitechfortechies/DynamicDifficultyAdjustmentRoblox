@@ -1,0 +1,46 @@
+{
+ "id": "TK_Side",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_a_metal.png"
+   },
+   "parts": [
+    "ArmorWood"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Side_b_metal.png"
+   },
+   "parts": [
+    "ArmorSteel",
+    "Slats"
+   ]
+  }
+ },
+ "parts": {
+  "ArmorWood": {
+   "group": "a",
+   "tris": 13428
+  },
+  "ArmorSteel": {
+   "group": "b",
+   "tris": 15260
+  },
+  "Slats": {
+   "group": "b",
+   "tris": 3240
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\fbx\\TK_Side.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\preview\\TK_Side.png",
+ "total_tris": 31928
+}

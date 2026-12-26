@@ -1,0 +1,41 @@
+{
+ "id": "TK_Ward",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_a_metal.png"
+   },
+   "parts": [
+    "ArmorLacquer"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\tex\\TK_Ward_b_metal.png"
+   },
+   "parts": [
+    "RamSpiked"
+   ]
+  }
+ },
+ "parts": {
+  "ArmorLacquer": {
+   "group": "a",
+   "tris": 17510
+  },
+  "RamSpiked": {
+   "group": "b",
+   "tris": 14796
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\fbx\\TK_Ward.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Truck_HQ\\preview\\TK_Ward.png",
+ "total_tris": 32306
+}
