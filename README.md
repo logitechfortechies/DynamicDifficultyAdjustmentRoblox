@@ -107,6 +107,17 @@ Two armies and the dead between them. Players on both sides, AI soldiers fill th
 | ![Attack on the main street](docs/media/war_street.jpg) | ![Holding the line](docs/media/war_line.jpg) |
 | ![Choose your side](docs/media/choose_side.jpg) | ![Choose your class](docs/media/choose_class.jpg) |
 
+Seven classes, with a limit for each side. The Heavy has a launcher with two shells, and a tank needs three hits. The Crewman calls trucks and tanks, and Command has real guns and a gunship.
+
+| | |
+|---|---|
+| ![The guns behind the start](docs/media/war_howitzers.jpg) | ![The shells come down](docs/media/war_barrage.jpg) |
+| ![The gunship arrives](docs/media/war_gunship.jpg) | ![An enemy marked with binoculars](docs/media/war_marked.jpg) |
+
+\- Hold the binoculars on enemies for 3 seconds, and your side sees their outline through walls  
+\- The more you mark at once, the shorter it lasts  
+\- The nation classes you pick in the lobby carry the same gear on the Highway and in the Ward
+
 ### Yomikawa Ward
 
 Story raids for 1 to 4 players. Loot, fight, finish the job, and get out before the time is up. What you carry is lost if you die.
