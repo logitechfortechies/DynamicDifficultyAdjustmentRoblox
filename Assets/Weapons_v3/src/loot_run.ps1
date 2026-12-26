@@ -1,0 +1,1 @@
+(Get-Process -Id $PID).PriorityClass='BelowNormal'; Set-Location 'C:\Users\ACER\Documents\TheLastNoobian\Assets\Weapons_v3\src'; & 'D:\SteamLibrary\steamapps\common\Blender\blender.exe' -b --factory-startup --python bg3.py -- loot3 finish 2048 right34 *> ..\preview\loot3f.log; 'DONE' | Set-Content ..\preview\loot3f.txt

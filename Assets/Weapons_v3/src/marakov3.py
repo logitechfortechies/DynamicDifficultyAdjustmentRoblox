@@ -6,6 +6,7 @@
 import bpy, math
 from mathutils import Matrix
 CNAME = "Marakov"
+TEXT = "TLN  PM  9x18"
 
 
 def build(G, finish=False, bake=True, size=2048, sub="Weapons_v3"):
@@ -36,7 +37,7 @@ def build(G, finish=False, bake=True, size=2048, sub="Weapons_v3"):
         for sx in (1, -1): serr.append(prism("t", c, o, 0.012, x=sx * 0.083))
     cut(s, join(serr))
     cut(s, box("t", c, (0.022, 0.5, 0.008), (0, -0.60, 0.602)))
-    tx = E.text_mesh(g, "t", c, "TLN  PM  9x18", 0.030, 0.012)
+    tx = E.text_mesh(g, "t", c, TEXT, 0.030, 0.012)
     tx.matrix_world = Matrix(((0, 0, 1, 0.083), (1, 0, 0, -0.52), (0, 1, 0, 0.432), (0, 0, 0, 1)))
     cut(s, tx)
     rs = prism("SlideRearSight", c, rpoly([(0.275, 0.598), (0.275, 0.648, 0.006), (0.205, 0.648, 0.006), (0.185, 0.598)]), 0.078, mat=BL, bev=0.003)

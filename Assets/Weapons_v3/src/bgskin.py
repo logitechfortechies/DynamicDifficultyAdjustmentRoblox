@@ -29,7 +29,7 @@ def uv_check(cname, fbx_name):
     for o in imported:
         if o.type != 'MESH': continue
         nm = o.name.split(".")[0]
-        if nm.endswith(("_Handle", "_End")): continue
+        if nm.endswith(("_Handle", "_End")) or "_At" in nm: continue
         s = mine.get(nm)
         if s is None: out[nm] = "missing in skin"; ok = False; continue
         a, b = o.data, s.data

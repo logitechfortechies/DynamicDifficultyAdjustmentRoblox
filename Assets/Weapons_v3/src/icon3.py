@@ -9,7 +9,13 @@ cname, out = argv[0], argv[1]
 samples = int(argv[2]) if len(argv) > 2 else 64
 sc = bpy.context.scene
 coll = bpy.data.collections[cname]
-objs = [o for o in coll.all_objects if o.type == 'MESH' and not o.name.endswith(("Handle", "End"))]
+def hid(n):
+    g = n.split("_", 1)[-1]
+    return n.endswith(("Handle", "End")) or g.startswith(("At", "Eye_", "Tip_", "MagExt"))
+import os
+ONLY = [x for x in os.environ.get('ICON_ONLY', '').split(',') if x]
+objs = [o for o in coll.all_objects if o.type == 'MESH' and not hid(o.name) and (not ONLY or any(o.name.endswith('_' + x) for x in ONLY))]
+print('ICON_PARTS', [o.name for o in objs])
 for o in sc.objects:
     o.hide_render = o not in objs
 # bounds

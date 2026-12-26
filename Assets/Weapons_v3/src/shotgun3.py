@@ -6,6 +6,7 @@
 import bpy, math
 from mathutils import Matrix
 CNAME = "PumpShotgun"
+TEXT = "TLN  MODEL 12  -  12 GA"
 
 
 def build(G, finish=False, bake=True, size=2048, sub="Weapons_v3"):
@@ -28,7 +29,7 @@ def build(G, finish=False, bake=True, size=2048, sub="Weapons_v3"):
     cut(rc, B("t", (0.10, 7.00, 0.06), 3.90, 0.62))
     # shallow lowered panel on the left flank, framed by a raised border, with the model engraved in it
     cut(rc, S("t", [(0.8, -0.10, 0.10), (6.9, -0.10, 0.10), (6.9, -1.25, 0.10), (0.8, -1.25, 0.10)], 0.06, x=0.55))
-    tx = E.text_mesh(G, "t", c, "TLN  MODEL 12  -  12 GA", u(0.16), u(0.05))
+    tx = E.text_mesh(G, "t", c, TEXT, u(0.16), u(0.05))
     tx.matrix_world = Matrix(((0, 0, 1, u(0.53)), (1, 0, 0, Y(3.85)), (0, 1, 0, Zc(-0.68)), (0, 0, 0, 1)))
     cut(rc, tx)
     B("RcvLifter", (0.70, 2.6, 0.12), 5.75, -1.45, mat="polished", bev=0.002)

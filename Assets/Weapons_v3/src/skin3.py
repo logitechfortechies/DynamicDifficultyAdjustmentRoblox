@@ -107,54 +107,126 @@ F = {
     "hn_rosegold_plain": dict(base=(0.84, 0.54, 0.46), wear=(0.98, 0.82, 0.74), metal=1, rough=0.18, scratch=0.2),
     "hn_satin": dict(base=(0.62, 0.60, 0.62), wear=(0.84, 0.82, 0.84), metal=1, rough=0.28, scratch=0.3),
     "hn_white_poly": dict(base=(0.86, 0.84, 0.84), wear=(0.60, 0.56, 0.56), metal=0, rough=0.50, stipple=0.4, edge=0.4),
+    # ===== Dec 24 2026: two skins for every new weapon, named after Japanese folklore =====
+    # Kamaitachi (PM-9): wind-grey cerakote with sickle cuts through to bright steel
+    "km_wind": dict(base=(0.23, 0.27, 0.27), wear=(0.50, 0.51, 0.52), metal=0, rough=0.50, edge=0.8, scratch=0.3, patch=0.4,
+                    pat=dict(t="flow", size=1.0, line=0.10, b=(0.52, 0.53, 0.55), b2=(0.05, 0.06, 0.065), mb=1, rb=0.28, hb=-0.6)),
+    "km_dark": dict(base=(0.045, 0.055, 0.058), wear=(0.24, 0.26, 0.27), metal=0, rough=0.62, stipple=0.5, edge=0.6),
+    # Tanuki (PM-9): burnt bronze and persimmon wood
+    "tn_bronze": dict(base=(0.26, 0.155, 0.075), wear=(0.62, 0.45, 0.28), metal=1, rough=0.42, scratch=0.45, patch=0.6, mottle=0.5),
+    "tn_brown": dict(base=(0.060, 0.036, 0.022), wear=(0.20, 0.14, 0.09), metal=0, rough=0.62, stipple=0.5, edge=0.6),
+    "tn_persimmon": dict(base=(0.30, 0.105, 0.028), wear=(0.46, 0.24, 0.12), metal=0, rough=0.34, grain=1.0, edge=0.5, mottle=0.5),
+    # Karasu Tengu (SFP9): crow-black steel with a blue feather sheen, crimson cord grip
+    "kr_feather": dict(base=(0.012, 0.016, 0.034), wear=(0.36, 0.38, 0.46), metal=1, rough=0.26, scratch=0.3, patch=0.2,
+                       pat=dict(t="scales", size=0.50, line=0.06, b=(0.006, 0.007, 0.012), b2=(0.030, 0.052, 0.13), mb=1, rb=0.46, hb=-0.5)),
+    "kr_black": dict(base=(0.014, 0.014, 0.018), wear=(0.09, 0.09, 0.11), metal=0, rough=0.62, stipple=0.5, edge=0.5),
+    "kr_crimson": dict(base=(0.20, 0.014, 0.014), wear=(0.34, 0.08, 0.07), metal=0, rough=0.70, stipple=1.0, edge=0.4),
+    # Hagoromo (SFP9): the feather robe - warm white with a thin gold drift
+    "hg_robe": dict(base=(0.80, 0.77, 0.70), wear=(0.52, 0.50, 0.46), metal=0, rough=0.28, edge=0.35, patch=0.2,
+                    pat=dict(t="flow", size=1.6, line=0.09, b=(0.74, 0.53, 0.20), b2=(0.60, 0.66, 0.70), mb=1, rb=0.26, hb=0.1)),
+    "hg_gold": dict(base=(0.72, 0.52, 0.20), wear=(0.94, 0.80, 0.50), metal=1, rough=0.26, scratch=0.25),
+    "hg_sand": dict(base=(0.42, 0.36, 0.27), wear=(0.60, 0.54, 0.44), metal=0, rough=0.66, stipple=0.6, edge=0.4),
+    # Kintsugi (Miroku): black urushi mended with gold seams
+    "kt_urushi": dict(base=(0.012, 0.010, 0.010), wear=(0.14, 0.05, 0.03), metal=0, rough=0.14, edge=0.35, scratch=0.2,
+                      pat=dict(t="bolts", size=1.5, line=0.035, b=(0.82, 0.58, 0.20), mb=1, rb=0.24, hb=0.35)),
+    "kt_iron": dict(base=(0.050, 0.046, 0.044), wear=(0.40, 0.36, 0.30), metal=1, rough=0.40, scratch=0.4, mottle=0.5,
+                    pat=dict(t="bolts", size=1.2, line=0.030, b=(0.82, 0.58, 0.20), mb=1, rb=0.24, hb=0.3)),
+    "kt_gold": dict(base=(0.80, 0.57, 0.20), wear=(0.98, 0.84, 0.54), metal=1, rough=0.22, scratch=0.2),
+    # Tsuchigumo (Miroku): the earth spider - web engraving in dark steel, clay-brown wood
+    "tg_web": dict(base=(0.16, 0.155, 0.15), wear=(0.52, 0.51, 0.50), metal=1, rough=0.34, scratch=0.35, patch=0.4,
+                   pat=dict(t="crackle", size=0.95, line=0.030, b=(0.018, 0.016, 0.015), mb=1, rb=0.6, hb=-0.9)),
+    "tg_clay": dict(base=(0.115, 0.066, 0.040), wear=(0.30, 0.20, 0.13), metal=0, rough=0.56, grain=1.0, edge=0.7, mottle=0.8, patch=0.8),
+    # Yamabiko (M1500): the mountain echo - forest camouflage in four flat tones
+    "yb_camo": dict(base=(0.09, 0.10, 0.05), wear=(0.24, 0.24, 0.19), metal=0, rough=0.62, edge=0.7, scratch=0.3, patch=0.5,
+                    pat=dict(t="blotch", size=1.0, cols=[(0.030, 0.034, 0.020), (0.085, 0.105, 0.048), (0.155, 0.110, 0.060), (0.215, 0.215, 0.120)])),
+    "yb_steel": dict(base=(0.050, 0.054, 0.042), wear=(0.32, 0.33, 0.30), metal=1, rough=0.58, scratch=0.4, patch=0.6),
+    # Okuri-okami (M1500): the wolf that walks you home - storm grey and bone
+    "ok_wolf": dict(base=(0.20, 0.205, 0.215), wear=(0.44, 0.44, 0.45), metal=0, rough=0.56, edge=0.7, scratch=0.3, patch=0.5,
+                    pat=dict(t="splinter", size=1.3, cols=[(0.055, 0.057, 0.062), (0.17, 0.175, 0.185), (0.33, 0.325, 0.31), (0.50, 0.48, 0.44)])),
+    "ok_steel": dict(base=(0.11, 0.115, 0.125), wear=(0.52, 0.53, 0.55), metal=1, rough=0.36, scratch=0.45, patch=0.4),
+    # Homeland (Type 20): the JSDF field pattern
+    "jd_camo": dict(base=(0.10, 0.12, 0.06), wear=(0.26, 0.26, 0.21), metal=0, rough=0.60, edge=0.8, scratch=0.35, patch=0.5,
+                    pat=dict(t="blotch", size=0.62, cols=[(0.022, 0.024, 0.017), (0.105, 0.130, 0.055), (0.125, 0.075, 0.036), (0.270, 0.255, 0.150)])),
+    "jd_od": dict(base=(0.062, 0.072, 0.036), wear=(0.24, 0.25, 0.19), metal=0, rough=0.62, edge=0.8, stipple=0.4, patch=0.5),
+    # Shuten-doji (Type 20): sake-red lacquer over black iron
+    "sd_red": dict(base=(0.230, 0.016, 0.012), wear=(0.055, 0.028, 0.024), metal=0, rough=0.20, edge=0.9, scratch=0.4, patch=0.7, mottle=0.4),
+    "sd_iron": dict(base=(0.026, 0.022, 0.021), wear=(0.32, 0.27, 0.23), metal=1, rough=0.50, scratch=0.5, patch=0.8, mottle=0.6),
+    # Kappa (shovel): river-green enamel, wet slate
+    "kp_green": dict(base=(0.018, 0.115, 0.075), wear=(0.26, 0.33, 0.30), metal=0, rough=0.22, edge=0.9, scratch=0.5, patch=0.9, mottle=0.5,
+                     pat=dict(t="scales", size=0.62, line=0.06, b=(0.006, 0.040, 0.028), b2=(0.045, 0.19, 0.12), mb=0, rb=0.34, hb=-0.5)),
+    "kp_slate": dict(base=(0.050, 0.060, 0.062), wear=(0.24, 0.27, 0.27), metal=0, rough=0.50, grain=0.8, edge=0.5),
+    # Daikoku (shovel): the luck god's mallet - brass, black lacquer, red cord
+    "dk_brass": dict(base=(0.55, 0.39, 0.14), wear=(0.86, 0.71, 0.42), metal=1, rough=0.30, scratch=0.5, patch=0.5, mottle=0.35),
+    "dk_lacquer": dict(base=(0.014, 0.011, 0.010), wear=(0.26, 0.07, 0.04), metal=0, rough=0.13, edge=0.5),
+    "dk_cord": dict(base=(0.24, 0.018, 0.016), wear=(0.40, 0.08, 0.06), metal=0, rough=0.85, weave=1.0, edge=0.3),
+    # ----- the owner's weapons
+    # Yomotsu (AS VAL): bone and ash from the land of the dead
+    "ym_bone": dict(base=(0.52, 0.47, 0.38), wear=(0.30, 0.26, 0.20), metal=0, rough=0.52, edge=0.6, mottle=0.5, patch=0.6,
+                    pat=dict(t="crackle", size=0.8, line=0.022, b=(0.10, 0.075, 0.050), mb=0, rb=0.7, hb=-0.7)),
+    "ym_ash": dict(base=(0.050, 0.048, 0.050), wear=(0.30, 0.29, 0.28), metal=1, rough=0.56, scratch=0.4, mottle=0.6, patch=0.7),
+    # Kagura (AS VAL): shrine white and vermilion
+    "kg2_white": dict(base=(0.78, 0.76, 0.71), wear=(0.40, 0.39, 0.37), metal=0, rough=0.34, edge=0.5, scratch=0.25, patch=0.3),
+    "kg2_verm": dict(base=(0.46, 0.050, 0.022), wear=(0.13, 0.045, 0.030), metal=0, rough=0.24, edge=0.7, scratch=0.3, patch=0.4),
+    # Raitaro (minigun): thunder drums - copper, night blue, gold bolts
+    "rt_copper": dict(base=(0.48, 0.21, 0.105), wear=(0.84, 0.54, 0.38), metal=1, rough=0.34, scratch=0.45, mottle=0.5, patch=0.5),
+    "rt_night": dict(base=(0.014, 0.022, 0.060), wear=(0.32, 0.34, 0.42), metal=0, rough=0.30, edge=0.8, scratch=0.3,
+                     pat=dict(t="bolts", size=1.6, line=0.032, b=(0.78, 0.56, 0.20), mb=1, rb=0.26, hb=0.2)),
+    # Gashadokuro (minigun): the great skeleton - cracked bone and rust-black iron
+    "gd_bone": dict(base=(0.56, 0.51, 0.42), wear=(0.26, 0.22, 0.17), metal=0, rough=0.55, edge=0.7, mottle=0.6, patch=0.8,
+                    pat=dict(t="crackle", size=1.0, line=0.024, b=(0.070, 0.050, 0.035), mb=0, rb=0.75, hb=-0.8)),
+    "gd_iron": dict(base=(0.045, 0.034, 0.028), wear=(0.30, 0.22, 0.16), metal=1, rough=0.62, scratch=0.5, mottle=0.9, patch=1.0),
+    # Muramasa (katana): smoked blade, blood-red cord, black guard
+    "mm_smoke": dict(base=(0.060, 0.056, 0.060), wear=(0.40, 0.39, 0.41), metal=1, rough=0.24, scratch=0.2, grain=0.2, edge=0.5),
+    "mm_edge": dict(base=(0.50, 0.44, 0.44), wear=(0.80, 0.77, 0.77), metal=1, rough=0.24, scratch=0.2, edge=0.5),
+    "mm_red": dict(base=(0.19, 0.012, 0.012), wear=(0.32, 0.06, 0.05), metal=0, rough=0.86, weave=1.0, edge=0.4),
+    # Kusanagi (katana): the grass-cutter - old bronze gone green, pale ray skin, white cord
+    "ks_bronze": dict(base=(0.33, 0.25, 0.12), wear=(0.68, 0.55, 0.32), metal=1, rough=0.34, scratch=0.25, mottle=0.4, edge=0.6,
+                      pat=dict(t="blotch", size=1.1, soft=True, cols=[(0.34, 0.25, 0.12), (0.30, 0.24, 0.13), (0.17, 0.25, 0.18), (0.10, 0.27, 0.21)])),
+    "ks_edge": dict(base=(0.66, 0.56, 0.36), wear=(0.90, 0.82, 0.62), metal=1, rough=0.24, scratch=0.2, edge=0.5),
+    "ks_patina": dict(base=(0.085, 0.20, 0.155), wear=(0.46, 0.36, 0.20), metal=1, rough=0.56, mottle=0.7, edge=0.9, patch=1.0),
+    "ks_white": dict(base=(0.60, 0.57, 0.49), wear=(0.42, 0.40, 0.35), metal=0, rough=0.86, weave=1.0, edge=0.3),
 }
 
 # ---------------------------------------------------------------- skins: v3 builder + finish swaps
 # map: the builder's original finish -> skin finish. Finishes not listed keep the factory look.
 SKINS = {
-    "WS_Marakov_NightOps": dict(mod="marakov3", map={
-        "blued_deep": "no_splinter", "steel": "no_splinter", "bakelite_red": "no_grip", "brass": "no_black", "copper": "no_black", "polished": "no_black"}),
-    "WS_SMG_Hazard": dict(mod="smg3", map={
-        "cerakote_grey": "hz_stripes", "cerakote_fde": "hz_stripes", "polymer_blk": "hz_black", "anodized_blk": "hz_black"}),
-    "WS_Judge_SakuraBrass": dict(mod="judge3", map={
-        "nitride": "sb_brass", "steel": "sb_brass", "polished": "sb_brass_plain", "rosewood": "sb_cherry"}),
-    "WS_Rifle_CedarStalker": dict(mod="rifle3", map={
-        "walnut_fig": "cs_cedar", "blued_deep": "cs_parker", "anodized_blk": "cs_od", "tin_gold": "cs_parker", "ebony": "cs_od"}),
-    "WS_USP_Printstream": dict(mod="usp3", map={
-        "satin": "ps_pearl", "polymer_blk": "ps_pearl", "tin_gold": "ps_black", "nitride": "ps_black"}),
-    "WS_Shotgun_Damascus": dict(mod="shotgun3", map={
-        "blued_deep": "dm_damascus", "steel": "dm_damascus", "polished": "dm_dark", "walnut_fig": "dm_ebony", "tin_gold": "dm_dark"}),
-    "WS_M4_KitsuneAzure": dict(mod="m4v3", map={
-        "anodized": "ka_porcelain", "anodized_blk": "ka_porcelain", "cerakote_grey": "ka_indigo", "polymer_tan": "ka_indigo",
-        "cerakote_fde": "ka_indigo", "polymer_mag": "ka_navy", "polymer_blk": "ka_navy", "polymer": "ka_navy"}),
-    "WS_Magnum_Raijin": dict(mod="magnum3", map={
-        "satin": "rj_cobalt", "blued": "rj_copper", "polished": "rj_copper", "paint_red": "rj_copper", "rubber_hogue": "rj_grip"}),
-    "WS_SMG_YomiCrimson": dict(mod="smg3", map={
-        "cerakote_grey": "yc_obsidian", "cerakote_fde": "yc_obsidian", "polymer_blk": "yc_obsidian", "anodized_blk": "yc_obsidian",
-        "nitride": "yc_steel", "steel": "yc_steel", "grip_stipple": "yc_black", "rubber": "yc_black"}),
-    "WS_Rifle_HisameFrost": dict(mod="rifle3", map={
-        "walnut_fig": "hf_frost", "blued_deep": "hf_sapphire", "anodized_blk": "hf_ice", "ebony": "hf_ice", "tin_gold": "hf_stainless"}),
-    "WS_Shotgun_Kagutsuchi": dict(mod="shotgun3", map={
-        "walnut_fig": "kg_scales", "blued_deep": "kg_bronze", "steel": "kg_bronze", "polished": "kg_bronze_plain",
-        "tin_gold": "kg_bronze_plain", "polymer_blk": "kg_black"}),
-    "WS_M4_OniShogun": dict(mod="m4v3", map={
-        "anodized": "os_vermilion", "anodized_blk": "os_vermilion", "cerakote_grey": "os_urushi", "polymer_tan": "os_urushi",
-        "cerakote_fde": "os_urushi", "polymer_mag": "os_urushi", "polymer_blk": "os_urushi", "polymer": "os_urushi",
-        "parker": "os_nitride", "polished": "os_gold"}),
-    "WS_Magnum_Amaterasu": dict(mod="magnum3", map={
-        "satin": "am_gold", "blued": "am_gold", "polished": "am_gold_plain", "paint_red": "am_gold_plain", "rubber_hogue": "am_pearl"}),
-    "WS_M4_Futsunushi": dict(mod="m4v3", map={
-        "anodized": "fu_whitegold", "anodized_blk": "fu_whitegold", "cerakote_grey": "fu_jade", "polymer_mag": "fu_jade",
-        "polymer_tan": "fu_porcelain", "cerakote_fde": "fu_porcelain", "polymer_blk": "fu_porcelain", "polymer": "fu_porcelain",
-        "parker": "fu_whitegold_plain", "polished": "fu_whitegold_plain"}),
-    # ??? tier (0.5%)
-    "WS_M4_Tenku": dict(mod="m4v3", map={
-        "anodized": "tk_white", "anodized_blk": "tk_white", "cerakote_grey": "tk_sky", "polymer_mag": "tk_sky",
-        "polymer_tan": "tk_white_poly", "cerakote_fde": "tk_white_poly", "polymer_blk": "tk_gunmetal", "polymer": "tk_gunmetal",
-        "parker": "tk_gunmetal", "nitride": "tk_gunmetal"}),
-    "WS_Shotgun_Hanafubuki": dict(mod="shotgun3", map={
-        "walnut_fig": "hn_pearl", "blued_deep": "hn_rosegold", "steel": "hn_satin", "polished": "hn_rosegold_plain",
-        "tin_gold": "hn_rosegold_plain", "polymer_blk": "hn_white_poly"}),
+    # ---- the skins players already have, on the Dec 24 2026 models
+    "WS_Marakov_NightOps": dict(mod="makarov", map={"jp_slide": "no_splinter", "jp_bright": "no_black", "jp_brown": "no_grip", "jp_brass": "no_black"}),
+    "WS_SMG_Hazard": dict(mod="pm9", map={"jp_park": "hz_stripes", "jp_wood": "hz_stripes", "jp_poly": "hz_black", "grip_stipple": "hz_black"}),
+    "WS_SMG_YomiCrimson": dict(mod="pm9", map={"jp_park": "yc_obsidian", "jp_wood": "yc_obsidian", "jp_poly": "yc_obsidian", "jp_steel": "yc_steel", "grip_stipple": "yc_black"}),
+    "WS_Judge_SakuraBrass": dict(mod="miroku", map={"jp_raw": "sb_brass", "jp_bright": "sb_brass_plain", "jp_wood": "sb_cherry"}),
+    "WS_Rifle_CedarStalker": dict(mod="m1500", map={"jp_od": "cs_cedar", "jp_steel": "cs_parker", "jp_alu": "cs_od"}),
+    "WS_Rifle_HisameFrost": dict(mod="m1500", map={"jp_od": "hf_frost", "jp_steel": "hf_sapphire", "jp_alu": "hf_ice", "jp_bright": "hf_stainless"}),
+    "WS_USP_Printstream": dict(mod="sfp9", map={"jp_slide": "ps_pearl", "jp_poly": "ps_pearl", "jp_steel": "ps_black", "grip_stipple": "ps_black"}),
+    "WS_Shotgun_Damascus": dict(mod="m870", map={"jp_steel": "dm_damascus", "jp_bright": "dm_dark", "jp_wood": "dm_ebony"}),
+    "WS_Shotgun_Kagutsuchi": dict(mod="m870", map={"jp_wood": "kg_scales", "jp_steel": "kg_bronze", "jp_bright": "kg_bronze_plain", "jp_poly": "kg_black"}),
+    "WS_Shotgun_Hanafubuki": dict(mod="m870", map={"jp_wood": "hn_pearl", "jp_steel": "hn_rosegold", "jp_bright": "hn_rosegold_plain", "jp_poly": "hn_white_poly"}),
+    "WS_M4_KitsuneAzure": dict(mod="m4a1", map={"jp_alu": "ka_porcelain", "jp_poly": "ka_indigo", "jp_park": "ka_navy", "grip_stipple": "ka_navy"}),
+    "WS_M4_OniShogun": dict(mod="m4a1", map={"jp_alu": "os_vermilion", "jp_poly": "os_urushi", "jp_park": "os_urushi", "jp_steel": "os_nitride", "jp_bright": "os_gold"}),
+    "WS_M4_Futsunushi": dict(mod="m4a1", map={"jp_alu": "fu_whitegold", "jp_poly": "fu_porcelain", "jp_park": "fu_jade", "grip_stipple": "fu_jade", "jp_steel": "fu_whitegold_plain", "jp_bright": "fu_whitegold_plain"}),
+    "WS_M4_Tenku": dict(mod="m4a1", map={"jp_alu": "tk_white", "jp_poly": "tk_white_poly", "jp_park": "tk_sky", "jp_steel": "tk_gunmetal", "grip_stipple": "tk_sky"}),
+    "WS_Magnum_Raijin": dict(mod="m29", map={"jp_slide": "rj_cobalt", "jp_steel": "rj_copper", "jp_bright": "rj_copper", "jp_red": "rj_copper", "jp_wood": "rj_grip"}),
+    "WS_Magnum_Amaterasu": dict(mod="m29", map={"jp_slide": "am_gold", "jp_steel": "am_gold", "jp_bright": "am_gold_plain", "jp_red": "am_gold_plain", "jp_wood": "am_pearl"}),
+    # ---- two new ones for every new weapon
+    "WS_PM9_Kamaitachi": dict(mod="pm9", map={"jp_park": "km_wind", "jp_poly": "km_dark", "jp_wood": "km_dark", "grip_stipple": "km_dark"}),
+    "WS_PM9_Tanuki": dict(mod="pm9", map={"jp_park": "tn_bronze", "jp_poly": "tn_brown", "jp_wood": "tn_persimmon", "grip_stipple": "tn_brown"}),
+    "WS_SFP9_Karasu": dict(mod="sfp9", map={"jp_slide": "kr_feather", "jp_poly": "kr_black", "grip_stipple": "kr_crimson"}),
+    "WS_SFP9_Hagoromo": dict(mod="sfp9", map={"jp_slide": "hg_robe", "jp_poly": "hg_sand", "jp_steel": "hg_gold", "jp_bright": "hg_gold", "grip_stipple": "hg_sand"}),
+    "WS_Miroku_Kintsugi": dict(mod="miroku", map={"jp_wood": "kt_urushi", "jp_raw": "kt_iron", "jp_bright": "kt_gold"}),
+    "WS_Miroku_Tsuchigumo": dict(mod="miroku", map={"jp_wood": "tg_clay", "jp_raw": "tg_web", "jp_steel": "tg_web"}),
+    "WS_M1500_Yamabiko": dict(mod="m1500", map={"jp_od": "yb_camo", "jp_steel": "yb_steel", "jp_alu": "yb_steel"}),
+    "WS_M1500_Okuri": dict(mod="m1500", map={"jp_od": "ok_wolf", "jp_steel": "ok_steel", "jp_alu": "ok_steel"}),
+    "WS_Type20_Homeland": dict(mod="type20", map={"jp_alu": "jd_camo", "jp_poly": "jd_camo", "jp_polyg": "jd_od", "grip_stipple": "jd_od"}),
+    "WS_Type20_Shuten": dict(mod="type20", map={"jp_alu": "sd_red", "jp_poly": "sd_iron", "jp_polyg": "sd_red", "jp_steel": "sd_iron"}),
+    "WS_Shovel_Kappa": dict(mod="shovel", map={"jp_od": "kp_green", "jp_oak": "kp_slate", "jp_canvas": "kp_slate"}),
+    "WS_Shovel_Daikoku": dict(mod="shovel", map={"jp_od": "dk_brass", "jp_oak": "dk_lacquer", "jp_canvas": "dk_cord", "jp_steel": "dk_lacquer"}),
+    # ---- the owner's weapons
+    "WS_ASVAL_Yomotsu": dict(mod="val3", map={"polymer_blk": "ym_bone", "grip_stipple": "ym_bone", "plum": "ym_bone", "nitride": "ym_ash", "anodized_blk": "ym_ash", "silencer": "ym_ash"}),
+    "WS_ASVAL_Kagura": dict(mod="val3", map={"polymer_blk": "kg2_white", "silencer": "kg2_white", "plum": "kg2_verm", "grip_stipple": "kg2_verm", "wrap_khaki": "kg2_verm"}),
+    "WS_Minigun_Raitaro": dict(mod="minigun3", map={"heat": "rt_copper", "paint_box": "rt_night", "cerakote_grey": "rt_night", "anodized_blk": "rt_night", "nitride": "rt_night"}),
+    "WS_Minigun_Gashadokuro": dict(mod="minigun3", map={"paint_box": "gd_bone", "cerakote_grey": "gd_bone", "heat": "gd_iron", "anodized_blk": "gd_iron", "nitride": "gd_iron"}),
+    "WS_Katana_Muramasa": dict(mod="katana3", map={"blade_ji": "mm_smoke", "blade_ha": "mm_edge", "ito_black": "mm_red", "cord_red": "mm_red"}),
+    "WS_Katana_Kusanagi": dict(mod="katana3", map={"blade_ji": "ks_bronze", "blade_ha": "ks_edge", "iron_guard": "ks_patina", "ito_black": "ks_white", "cord_red": "ks_patina"}),
 }
 
 
