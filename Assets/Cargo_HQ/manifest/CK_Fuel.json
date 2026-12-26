@@ -1,0 +1,31 @@
+{
+ "id": "CK_Fuel",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Fuel_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Fuel_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Fuel_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Fuel_a_metal.png"
+   },
+   "parts": [
+    "GasCan",
+    "SpiritCan"
+   ]
+  }
+ },
+ "parts": {
+  "GasCan": {
+   "group": "a",
+   "tris": 15246
+  },
+  "SpiritCan": {
+   "group": "a",
+   "tris": 17652
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\fbx\\CK_Fuel.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\preview\\CK_Fuel.png",
+ "total_tris": 32898
+}

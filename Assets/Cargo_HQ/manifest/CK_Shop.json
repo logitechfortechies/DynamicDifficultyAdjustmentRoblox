@@ -1,0 +1,31 @@
+{
+ "id": "CK_Shop",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Shop_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Shop_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Shop_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Shop_a_metal.png"
+   },
+   "parts": [
+    "Battery",
+    "JackStand"
+   ]
+  }
+ },
+ "parts": {
+  "Battery": {
+   "group": "a",
+   "tris": 10876
+  },
+  "JackStand": {
+   "group": "a",
+   "tris": 2708
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\fbx\\CK_Shop.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\preview\\CK_Shop.png",
+ "total_tris": 13584
+}

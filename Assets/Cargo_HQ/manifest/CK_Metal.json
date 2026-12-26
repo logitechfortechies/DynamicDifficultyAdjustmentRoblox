@@ -1,0 +1,50 @@
+{
+ "id": "CK_Metal",
+ "groups": {
+  "a": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_a_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_a_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_a_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_a_metal.png"
+   },
+   "parts": [
+    "RepairKit",
+    "ArmorPlate"
+   ]
+  },
+  "b": {
+   "tex": {
+    "color": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_b_color.png",
+    "normal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_b_normal.png",
+    "rough": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_b_rough.png",
+    "metal": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\tex\\CK_Metal_b_metal.png"
+   },
+   "parts": [
+    "Relic"
+   ]
+  }
+ },
+ "parts": {
+  "RepairKit": {
+   "group": "a",
+   "tris": 14880
+  },
+  "ArmorPlate": {
+   "group": "a",
+   "tris": 14616
+  },
+  "Relic": {
+   "group": "b",
+   "tris": 18032
+  },
+  "Relic_2": {
+   "group": "b",
+   "tris": 4032
+  }
+ },
+ "scale": 1.0,
+ "fbx": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\fbx\\CK_Metal.fbx",
+ "preview": "C:\\Users\\ACER\\Documents\\TheLastNoobian\\Assets\\Cargo_HQ\\preview\\CK_Metal.png",
+ "total_tris": 51560
+}
