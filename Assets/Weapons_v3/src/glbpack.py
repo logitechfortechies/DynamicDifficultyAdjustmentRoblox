@@ -32,6 +32,20 @@ def material(name, base):
     return m
 
 
+def halve(o, most=19000):
+    """(Jan 2 2027) a mesh over Roblox's 20 000 triangles goes in as two pieces along its longest side: <name> and <name>B. Same maps, nothing to see."""
+    import bmesh
+    me = o.data; n = sum(len(f.vertices) - 2 for f in me.polygons)
+    if n <= most: return
+    c = np.array([f.center[:] for f in me.polygons]); ax = int(np.argmax(c.max(0) - c.min(0)))
+    w = np.array([len(f.vertices) - 2 for f in me.polygons]); od = np.argsort(c[:, ax], kind="stable"); first = np.zeros(len(w), bool); first[od[np.cumsum(w[od]) <= n / 2]] = True
+    q = o.copy(); q.data = me.copy(); q.name = o.name + "B"; bpy.context.scene.collection.objects.link(q)
+    for ob, drop in ((o, ~first), (q, first)):
+        bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[k] for k in np.nonzero(drop)[0]], context='FACES'); bm.to_mesh(ob.data); bm.free(); ob.data.update()
+    print("HALVED", o.name, n, [sum(len(f.vertices) - 2 for f in x.data.polygons) for x in (o, q)])
+
+
 info = {}
 for i, it in enumerate(items):
     p = it.split(":")
@@ -44,6 +58,7 @@ for i, it in enumerate(items):
             o.data.transform((Matrix.Identity(4) if p[0] == "sol" else Matrix.Rotation(math.pi, 4, 'Z')) @ mw); o.data.materials.clear(); o.data.materials.append(mat)
             o.name = nm + "__" + o.name.split(".")[0].split("_", 1)[-1]; o.location = (0, 0, 0)
             o.data.transform(Matrix.Translation((i * 40.0, 0, 0)))
+            halve(o)
         for o in new:
             if o.type != 'MESH': bpy.data.objects.remove(o, do_unlink=True)
         info[nm] = len(ms)
