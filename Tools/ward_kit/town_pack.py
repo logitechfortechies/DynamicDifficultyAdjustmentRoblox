@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, "town_kit.py"), encoding="utf-8").read().split('if __name__ == "__main__":')[0], "town_kit.py", "exec"), globals())
 WK["PIECES"] = PIECES
 P2 = [n for n in PIECES if n.startswith("TK_") and n not in ("TK_Stump", "TK_StairM")]; cut = P2.index("TK_RoadA")
-PACKS = {"TOWN_M": ["TK_StairM"], "TOWN_A": P2[:cut], "TOWN_B": P2[cut:], "TOWN_F": [n for n in PIECES if n.startswith("TF_")], "TOWN_C": ["TC_Turret", "TC_Wall", "TC_Gate"], "TOWN_K": ["TC_Keep"], "TOWN_KB": ["TC_Base"], "TOWN_D": [n for n in PIECES if n.startswith("TD_")] + ["TK_Stump"], "TOWN_S": [n for n in PIECES if n.startswith("TS_")]}
+PACKS = {"TOWN_SW": ["TK_Boat", "TK_PlaneNose", "TK_PlaneTail", "TK_PlaneWing"], "TOWN_GL": ["TK_RimWin", "TK_RimWinB", "TK_RimShop", "TK_RimBalcony", "TK_RimDoor", "TK_Shards"], "TOWN_ST": ["TK_Stair", "TK_StairM", "TK_RoofBox"], "TOWN_M": ["TK_StairM"], "TOWN_A": P2[:cut], "TOWN_B": P2[cut:], "TOWN_F": [n for n in PIECES if n.startswith("TF_")], "TOWN_C": ["TC_Turret", "TC_Wall", "TC_Gate"], "TOWN_K": ["TC_Keep"], "TOWN_KB": ["TC_Base"], "TOWN_D": [n for n in PIECES if n.startswith("TD_")] + ["TK_Stump"], "TOWN_S": [n for n in PIECES if n.startswith("TS_")]}
 want = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(PACKS)
 for pk in want:
     WK["clear_scene"](); objs = []; first = True; data = {}

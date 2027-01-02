@@ -320,10 +320,10 @@ PIECES.update(TK_Wall=w_plain, TK_Win=w_win, TK_WinB=w_win2, TK_Balcony=w_balcon
     TK_Floor=lambda: fl("TK_Floor", "FloorTile", 13), TK_Roof=lambda: fl("TK_Roof", "Concrete", 13), TK_FloorHole=fl_hole, TK_Stair=stair, TK_StairM=lambda: stair(True), TK_Parapet=para, TK_RoofBox=lambda: roofkit(0), TK_RoofGear=lambda: roofkit(1),
     TK_In=lambda: inner("TK_In", 18, False), TK_InDoor=lambda: inner("TK_InDoor", 19, True), TK_InHole=inner_hole,
     TK_RubbleL=lambda: mound("TK_RubbleL", 61, 48, 36, 9.0, 11), TK_RubbleS=lambda: mound("TK_RubbleS", 62, 26, 22, 5.5, 6), TK_Crater=crater, TK_Chunks=chunks)
-for _p in ("town_part2.py", "town_castle.py", "town_part3.py", "town_part4.py"):
+for _p in ("town_part2.py", "town_castle.py", "town_part3.py", "town_part4.py", "town_part6.py", "town_part7.py", "town_part8.py"):
     _q = os.path.join(HERE, _p)
     if os.path.exists(_q): exec(compile(open(_q, encoding="utf-8").read(), _p, "exec"), globals())
-V = {"TC_Keep": [("_e", (1.0, -0.5, 0.05), 1.0, []), ("_n", (-0.7, 0.8, 0.5), 1.0, [])], "TK_HoleA": [("_in", (0.5, 1.0, 0.35), 1.15, [])], "TK_Win": [("_in", (0.5, 1.0, 0.35), 1.15, [])], "TK_Stair": [("_b", (0.6, 0.9, 0.5), 1.1, [])]}
+V = {"TK_Boat": [("_b", (0.9, 1.0, 0.5), 0.8, []), ("_s", (-1, 0.1, 0.12), 0.8, [])], "TK_PlaneNose": [("_b", (0.5, 1.0, 0.3), 0.75, [])], "TK_PlaneTail": [("_b", (-0.2, -1.0, 0.25), 0.75, [])], "TC_Keep": [("_e", (1.0, -0.5, 0.05), 1.0, []), ("_n", (-0.7, 0.8, 0.5), 1.0, [])], "TK_HoleA": [("_in", (0.5, 1.0, 0.35), 1.15, [])], "TK_Win": [("_in", (0.5, 1.0, 0.35), 1.15, [])], "TK_Stair": [("_b", (0.6, 0.9, 0.5), 1.1, [])]}
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["all"]
     build(PIECES, list(PIECES) if a == ["all"] else a, V)
