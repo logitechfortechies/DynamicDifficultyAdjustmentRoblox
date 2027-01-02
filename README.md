@@ -107,11 +107,11 @@ Two armies and the dead between them. Players on both sides, AI soldiers fill th
 | ![Attack on the main street](docs/media/war_street.jpg) | ![Holding the line](docs/media/war_line.jpg) |
 | ![Choose your side](docs/media/choose_side.jpg) | ![Choose your class](docs/media/choose_class.jpg) |
 
-Seven classes, with a limit for each side. The Heavy has a launcher with two shells, and a tank needs three hits. The Crewman calls trucks and tanks, and Command has real guns and a gunship.
+Seven classes, with a limit for each side. The Heavy has a launcher with two shells, and a tank needs three hits. The Crewman calls trucks and tanks, and Command has rocket trucks and a gunship.
 
 | | |
 |---|---|
-| ![The guns behind the start](docs/media/war_howitzers.jpg) | ![The shells come down](docs/media/war_barrage.jpg) |
+| ![Rocket trucks, ready to fire](docs/media/rocket_trucks.jpg) | ![The shells come down](docs/media/war_barrage.jpg) |
 | ![The gunship arrives](docs/media/war_gunship.jpg) | ![An enemy marked with binoculars](docs/media/war_marked.jpg) |
 
 \- Hold the binoculars on enemies for 3 seconds, and your side sees their outline through walls  
@@ -121,6 +121,22 @@ Seven classes, with a limit for each side. The Heavy has a launcher with two she
 ### Yomikawa Ward
 
 Story raids for 1 to 4 players. Loot, fight, finish the job, and get out before the time is up. What you carry is lost if you die.
+
+### The Last Boat
+
+The swarm is in the town. For one night the Pact and the Coalition stand on the same side. Up to 12 players and their soldiers hold four places, one after the other, until a boat comes.
+
+| | |
+|---|---|
+| ![Both armies leave together](docs/media/boat_start.jpg) | ![Holding the hospital yard](docs/media/boat_hospital.jpg) |
+
+![The last stand on the pier](docs/media/boat_pier.jpg)
+
+\- Stay at the place and its bar fills. When too many of the dead get in, it slows down. When nobody is there, it stops  
+\- Up to 50 of them at once. They climb walls and drop from roofs  
+\- No aircraft: 121.5 took them all. The wrecks are still in the streets  
+\- Command calls no fire tonight, but every soldier follows his orders  
+\- The boat waits 45 seconds, and not one more
 
 ### Tokoyo Death Highway
 
@@ -147,8 +163,9 @@ For 1 to 4 players. Find the parts, build a Humvee, keep it running and look for
 
 ## Vehicles
 
-\- Tanks: Abrams, T-80BVM, T-14 Armata  
-\- Fighting vehicle: Bradley  
+\- Tanks: Abrams, Leopard 2, T-80BVM, T-90, T-14 Armata  
+\- Fighting vehicles: Bradley, LAV-25, AAV7, BMPT, BTR-80  
+\- Rocket trucks: HIMARS, Grad  
 \- Trucks: Humvee, Tigr  
 \- Helicopters: Apache, Hind, Black Hawk, Hip  
 \- Every seat has a job: driver, gunner, commander, pilot, door guns  
