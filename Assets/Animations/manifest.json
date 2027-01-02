@@ -1,4 +1,16 @@
 {
- "Player/Salute": "Player__Salute.rbxm",
- "Player/Talk Gesture": "Player__Talk Gesture.rbxm"
+ "Zombie/Claw Idle": "Zombie__Claw Idle.rbxm",
+ "Zombie/Claw Slam": "Zombie__Claw Slam.rbxm",
+ "Zombie/Claw Slash L": "Zombie__Claw Slash L.rbxm",
+ "Zombie/Claw Slash R": "Zombie__Claw Slash R.rbxm",
+ "Zombie/Claw Walk": "Zombie__Claw Walk.rbxm",
+ "Zombie/Claw Walk Back": "Zombie__Claw Walk Back.rbxm",
+ "Zombie/Mukuro Crouch": "Zombie__Mukuro Crouch.rbxm",
+ "Zombie/Mukuro Gallop": "Zombie__Mukuro Gallop.rbxm",
+ "Zombie/Mukuro Pounce": "Zombie__Mukuro Pounce.rbxm",
+ "Zombie/Mukuro Prowl": "Zombie__Mukuro Prowl.rbxm",
+ "Zombie/Swarm Climb": "Zombie__Swarm Climb.rbxm",
+ "Zombie/Swarm Fall": "Zombie__Swarm Fall.rbxm",
+ "Zombie/Swarm Run": "Zombie__Swarm Run.rbxm",
+ "Zombie/Swarm Run 2": "Zombie__Swarm Run 2.rbxm"
 }
