@@ -1,0 +1,369 @@
+{
+ "name": "TLN_Grad",
+ "studsPerMetre": 4.0,
+ "tris": 80294,
+ "shown": 80294,
+ "objects": {
+  "TLN_Grad_Body_Hull1": 18000,
+  "TLN_Grad_Body_Hull2": 8900,
+  "TLN_Grad_TurretYaw_Turret": 1276,
+  "TLN_Grad_TurretGun_Turret": 8872,
+  "TLN_Grad_RoadL1_Run": 6178,
+  "TLN_Grad_RoadL2_Run": 6178,
+  "TLN_Grad_RoadL3_Run": 6178,
+  "TLN_Grad_RoadR1_Run": 6178,
+  "TLN_Grad_RoadR2_Run": 6178,
+  "TLN_Grad_RoadR3_Run": 6178,
+  "TLN_Grad_Body_Run": 6178
+ },
+ "parts": {
+  "TurretYaw": {
+   "pivot": [
+    -0.0,
+    5.52,
+    6.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    -0.0,
+    7.68,
+    7.2
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "RoadL1": {
+   "pivot": [
+    -3.94,
+    2.32,
+    -10.2
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true,
+   "steer": 1.0
+  },
+  "RoadL2": {
+   "pivot": [
+    -3.94,
+    2.32,
+    4.72
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  },
+  "RoadL3": {
+   "pivot": [
+    -3.94,
+    2.32,
+    10.08
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  },
+  "RoadR1": {
+   "pivot": [
+    3.94,
+    2.32,
+    -10.2
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true,
+   "steer": 1.0
+  },
+  "RoadR2": {
+   "pivot": [
+    3.94,
+    2.32,
+    4.72
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  },
+  "RoadR3": {
+   "pivot": [
+    3.94,
+    2.32,
+    10.08
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  }
+ },
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    -0.0,
+    8.96,
+    -0.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Coax": {
+   "pos": [
+    -0.0,
+    8.96,
+    -0.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Driver": {
+   "pos": [
+    -1.84,
+    5.2,
+    -5.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Gunner": {
+   "pos": [
+    2.0,
+    3.8,
+    6.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Commander": {
+   "pos": [
+    2.0,
+    4.0,
+    9.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Eye": {
+   "pos": [
+    0.0,
+    10.0,
+    -7.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitRear": {
+   "pos": [
+    0.0,
+    0.0,
+    20.8
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "ExitL": {
+   "pos": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitR": {
+   "pos": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadL": {
+   "pos": [
+    -3.44,
+    5.2,
+    -14.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadR": {
+   "pos": [
+    3.44,
+    5.2,
+    -14.08
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "TailL": {
+   "pos": [
+    -3.68,
+    3.92,
+    14.32
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "TailR": {
+   "pos": [
+    3.68,
+    3.92,
+    14.32
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "DeckL1": {
+   "pos": [
+    -2.8,
+    5.8,
+    1.2
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckL2": {
+   "pos": [
+    -2.8,
+    5.8,
+    4.4
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckR1": {
+   "pos": [
+    2.8,
+    5.8,
+    1.2
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  },
+  "DeckR2": {
+   "pos": [
+    2.8,
+    5.8,
+    4.4
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_Grad_Hull_color.png",
+   "rough": "TLN_Grad_Hull_rough.png",
+   "metal": "TLN_Grad_Hull_metal.png",
+   "normal": "TLN_Grad_Hull_normal.png",
+   "overlay": "TLN_Grad_Hull_overlay.png"
+  },
+  "Turret": {
+   "color": "TLN_Grad_Turret_color.png",
+   "rough": "TLN_Grad_Turret_rough.png",
+   "metal": "TLN_Grad_Turret_metal.png",
+   "normal": "TLN_Grad_Turret_normal.png",
+   "overlay": "TLN_Grad_Turret_overlay.png"
+  },
+  "Run": {
+   "color": "TLN_Grad_Run_color.png",
+   "rough": "TLN_Grad_Run_rough.png",
+   "metal": "TLN_Grad_Run_metal.png",
+   "normal": "TLN_Grad_Run_normal.png",
+   "overlay": "TLN_Grad_Run_overlay.png"
+  }
+ },
+ "patches": {}
+}

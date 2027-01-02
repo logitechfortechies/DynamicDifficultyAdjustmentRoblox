@@ -1,0 +1,227 @@
+{
+ "name": "TLN_MiG29",
+ "studsPerMetre": 4.0,
+ "tris": 107154,
+ "shown": 107154,
+ "objects": {
+  "TLN_MiG29_Body_Hull1": 18000,
+  "TLN_MiG29_Body_Hull2": 18000,
+  "TLN_MiG29_Body_Hull3": 18000,
+  "TLN_MiG29_Body_Hull4": 18000,
+  "TLN_MiG29_Body_Hull5": 18000,
+  "TLN_MiG29_Body_Hull6": 3510,
+  "TLN_MiG29_Body_Cabin": 2512,
+  "TLN_MiG29_Body_Glass": 472,
+  "TLN_MiG29_Missile1_Hull": 720,
+  "TLN_MiG29_Missile2_Hull": 720,
+  "TLN_MiG29_Missile3_Hull": 720,
+  "TLN_MiG29_Missile4_Hull": 720,
+  "TLN_MiG29_Gear_Hull": 7780
+ },
+ "parts": {
+  "Gear": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "gear"
+  },
+  "Missile1": {
+   "pivot": [
+    -10.8,
+    6.96,
+    7.8
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile2": {
+   "pivot": [
+    10.8,
+    6.96,
+    7.8
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile3": {
+   "pivot": [
+    -15.8,
+    6.96,
+    11.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile4": {
+   "pivot": [
+    15.8,
+    6.96,
+    11.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  }
+ },
+ "anchors": {
+  "Gun": {
+   "pos": [
+    -3.6,
+    9.76,
+    -18.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Pilot": {
+   "pos": [
+    0.0,
+    10.24,
+    -17.12
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Jet1": {
+   "pos": [
+    -3.92,
+    7.64,
+    32.4
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "ExitL": {
+   "pos": [
+    -10.4,
+    0.0,
+    -17.12
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitR": {
+   "pos": [
+    10.4,
+    0.0,
+    -17.12
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Jet2": {
+   "pos": [
+    3.92,
+    7.64,
+    32.4
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "Rail1": {
+   "pos": [
+    -10.8,
+    6.96,
+    2.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail2": {
+   "pos": [
+    10.8,
+    6.96,
+    2.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail3": {
+   "pos": [
+    -15.8,
+    6.96,
+    5.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail4": {
+   "pos": [
+    15.8,
+    6.96,
+    5.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_MiG29_Hull_color.png",
+   "rough": "TLN_MiG29_Hull_rough.png",
+   "metal": "TLN_MiG29_Hull_metal.png",
+   "normal": "TLN_MiG29_Hull_normal.png",
+   "overlay": "TLN_MiG29_Hull_overlay.png"
+  },
+  "Cabin": {
+   "color": "TLN_MiG29_Cabin_color.png",
+   "rough": "TLN_MiG29_Cabin_rough.png",
+   "metal": "TLN_MiG29_Cabin_metal.png",
+   "normal": "TLN_MiG29_Cabin_normal.png",
+   "overlay": "TLN_MiG29_Cabin_overlay.png"
+  }
+ },
+ "patches": {}
+}

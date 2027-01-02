@@ -1,0 +1,369 @@
+{
+ "name": "TLN_HIMARS",
+ "studsPerMetre": 4.0,
+ "tris": 79984,
+ "shown": 79984,
+ "objects": {
+  "TLN_HIMARS_Body_Hull1": 18000,
+  "TLN_HIMARS_Body_Hull2": 8130,
+  "TLN_HIMARS_TurretYaw_Turret": 1352,
+  "TLN_HIMARS_TurretGun_Turret": 8724,
+  "TLN_HIMARS_RoadL1_Run": 6254,
+  "TLN_HIMARS_RoadL2_Run": 6254,
+  "TLN_HIMARS_RoadL3_Run": 6254,
+  "TLN_HIMARS_RoadR1_Run": 6254,
+  "TLN_HIMARS_RoadR2_Run": 6254,
+  "TLN_HIMARS_RoadR3_Run": 6254,
+  "TLN_HIMARS_Body_Run": 6254
+ },
+ "parts": {
+  "TurretYaw": {
+   "pivot": [
+    -0.0,
+    5.6,
+    6.48
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    -0.0,
+    7.92,
+    11.12
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "RoadL1": {
+   "pivot": [
+    -3.94,
+    2.32,
+    -9.68
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true,
+   "steer": 1.0
+  },
+  "RoadL2": {
+   "pivot": [
+    -3.94,
+    2.32,
+    4.8
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  },
+  "RoadL3": {
+   "pivot": [
+    -3.94,
+    2.32,
+    10.08
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  },
+  "RoadR1": {
+   "pivot": [
+    3.94,
+    2.32,
+    -9.68
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true,
+   "steer": 1.0
+  },
+  "RoadR2": {
+   "pivot": [
+    3.94,
+    2.32,
+    4.8
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  },
+  "RoadR3": {
+   "pivot": [
+    3.94,
+    2.32,
+    10.08
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 2.32,
+   "road": true
+  }
+ },
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    -0.0,
+    8.4,
+    -2.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Coax": {
+   "pos": [
+    -0.0,
+    8.4,
+    -2.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Driver": {
+   "pos": [
+    -2.0,
+    5.2,
+    -8.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Gunner": {
+   "pos": [
+    2.0,
+    3.8,
+    7.28
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Commander": {
+   "pos": [
+    2.0,
+    4.0,
+    9.68
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Eye": {
+   "pos": [
+    0.0,
+    10.8,
+    -10.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitRear": {
+   "pos": [
+    0.0,
+    0.0,
+    20.8
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "ExitL": {
+   "pos": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitR": {
+   "pos": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadL": {
+   "pos": [
+    -3.68,
+    4.4,
+    -14.72
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadR": {
+   "pos": [
+    3.68,
+    4.4,
+    -14.72
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "TailL": {
+   "pos": [
+    -3.92,
+    4.0,
+    13.92
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "TailR": {
+   "pos": [
+    3.92,
+    4.0,
+    13.92
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "DeckL1": {
+   "pos": [
+    -2.8,
+    6.0,
+    0.8
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckL2": {
+   "pos": [
+    -2.8,
+    6.0,
+    4.0
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckR1": {
+   "pos": [
+    2.8,
+    6.0,
+    0.8
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  },
+  "DeckR2": {
+   "pos": [
+    2.8,
+    6.0,
+    4.0
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_HIMARS_Hull_color.png",
+   "rough": "TLN_HIMARS_Hull_rough.png",
+   "metal": "TLN_HIMARS_Hull_metal.png",
+   "normal": "TLN_HIMARS_Hull_normal.png",
+   "overlay": "TLN_HIMARS_Hull_overlay.png"
+  },
+  "Turret": {
+   "color": "TLN_HIMARS_Turret_color.png",
+   "rough": "TLN_HIMARS_Turret_rough.png",
+   "metal": "TLN_HIMARS_Turret_metal.png",
+   "normal": "TLN_HIMARS_Turret_normal.png",
+   "overlay": "TLN_HIMARS_Turret_overlay.png"
+  },
+  "Run": {
+   "color": "TLN_HIMARS_Run_color.png",
+   "rough": "TLN_HIMARS_Run_rough.png",
+   "metal": "TLN_HIMARS_Run_metal.png",
+   "normal": "TLN_HIMARS_Run_normal.png",
+   "overlay": "TLN_HIMARS_Run_overlay.png"
+  }
+ },
+ "patches": {}
+}

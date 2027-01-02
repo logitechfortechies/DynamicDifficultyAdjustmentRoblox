@@ -1,0 +1,638 @@
+{
+ "name": "TLN_BMPT",
+ "studsPerMetre": 4.0,
+ "tris": 140400,
+ "shown": 94800,
+ "objects": {
+  "TLN_BMPT_Body_Hull1": 18000,
+  "TLN_BMPT_Body_Hull2": 5008,
+  "TLN_BMPT_TurretYaw_Turret": 8668,
+  "TLN_BMPT_TurretGun_Turret": 4028,
+  "TLN_BMPT_TrackLa_Run": 11400,
+  "TLN_BMPT_TrackLb_Run": 11400,
+  "TLN_BMPT_TrackLc_Run": 11400,
+  "TLN_BMPT_RoadL1_Run": 2316,
+  "TLN_BMPT_RoadL2_Run": 2316,
+  "TLN_BMPT_RoadL3_Run": 2316,
+  "TLN_BMPT_RoadL4_Run": 2316,
+  "TLN_BMPT_RoadL5_Run": 2316,
+  "TLN_BMPT_RoadL6_Run": 2316,
+  "TLN_BMPT_FrontL_Run": 1996,
+  "TLN_BMPT_RearL_Run": 1356,
+  "TLN_BMPT_TopsL_Run": 900,
+  "TLN_BMPT_TrackRa_Run": 11400,
+  "TLN_BMPT_TrackRb_Run": 11400,
+  "TLN_BMPT_TrackRc_Run": 11400,
+  "TLN_BMPT_RoadR1_Run": 2316,
+  "TLN_BMPT_RoadR2_Run": 2316,
+  "TLN_BMPT_RoadR3_Run": 2316,
+  "TLN_BMPT_RoadR4_Run": 2316,
+  "TLN_BMPT_RoadR5_Run": 2316,
+  "TLN_BMPT_RoadR6_Run": 2316,
+  "TLN_BMPT_FrontR_Run": 1996,
+  "TLN_BMPT_RearR_Run": 1356,
+  "TLN_BMPT_TopsR_Run": 900
+ },
+ "parts": {
+  "TurretYaw": {
+   "pivot": [
+    -0.0,
+    6.28,
+    -1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    -0.0,
+    9.4,
+    -1.12
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "TrackLa": {
+   "pivot": [
+    -6.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "L",
+   "phase": 0,
+   "pitch": 0.6017652108620181
+  },
+  "TrackLb": {
+   "pivot": [
+    -6.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "L",
+   "phase": 0.3333,
+   "pitch": 0.6017652108620181
+  },
+  "TrackLc": {
+   "pivot": [
+    -6.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "L",
+   "phase": 0.6667,
+   "pitch": 0.6017652108620181
+  },
+  "RoadL1": {
+   "pivot": [
+    -6.0,
+    1.752,
+    -9.36
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadL2": {
+   "pivot": [
+    -6.0,
+    1.752,
+    -5.92
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadL3": {
+   "pivot": [
+    -6.0,
+    1.752,
+    -2.48
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadL4": {
+   "pivot": [
+    -6.0,
+    1.752,
+    0.96
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadL5": {
+   "pivot": [
+    -6.0,
+    1.752,
+    4.4
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadL6": {
+   "pivot": [
+    -6.0,
+    1.752,
+    7.84
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "FrontL": {
+   "pivot": [
+    -6.0,
+    3.2,
+    -12.24
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.228
+  },
+  "RearL": {
+   "pivot": [
+    -6.0,
+    3.2,
+    11.68
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.428
+  },
+  "TrackRa": {
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "R",
+   "phase": 0,
+   "pitch": 0.6017652108620181
+  },
+  "TrackRb": {
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "R",
+   "phase": 0.3333,
+   "pitch": 0.6017652108620181
+  },
+  "TrackRc": {
+   "pivot": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "track",
+   "side": "R",
+   "phase": 0.6667,
+   "pitch": 0.6017652108620181
+  },
+  "RoadR1": {
+   "pivot": [
+    6.0,
+    1.752,
+    -9.36
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadR2": {
+   "pivot": [
+    6.0,
+    1.752,
+    -5.92
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadR3": {
+   "pivot": [
+    6.0,
+    1.752,
+    -2.48
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadR4": {
+   "pivot": [
+    6.0,
+    1.752,
+    0.96
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadR5": {
+   "pivot": [
+    6.0,
+    1.752,
+    4.4
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "RoadR6": {
+   "pivot": [
+    6.0,
+    1.752,
+    7.84
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.5,
+   "road": true
+  },
+  "FrontR": {
+   "pivot": [
+    6.0,
+    3.2,
+    -12.24
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.228
+  },
+  "RearR": {
+   "pivot": [
+    6.0,
+    3.2,
+    11.68
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "roller",
+   "radius": 1.428
+  }
+ },
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    -0.0,
+    9.4,
+    -12.48
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Coax": {
+   "pos": [
+    -0.0,
+    9.96,
+    -5.12
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Driver": {
+   "pos": [
+    0.0,
+    2.88,
+    -6.24
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Gunner": {
+   "pos": [
+    2.0,
+    3.8,
+    -0.4
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Commander": {
+   "pos": [
+    2.0,
+    4.0,
+    2.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Eye": {
+   "pos": [
+    2.48,
+    8.56,
+    -4.24
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitRear": {
+   "pos": [
+    0.0,
+    0.0,
+    23.2
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "ExitL": {
+   "pos": [
+    -11.8,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitR": {
+   "pos": [
+    11.8,
+    0.0,
+    0.0
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadL": {
+   "pos": [
+    -5.2,
+    5.04,
+    -13.64
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "HeadR": {
+   "pos": [
+    5.2,
+    5.04,
+    -13.64
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "TailL": {
+   "pos": [
+    -6.56,
+    5.04,
+    14.0
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "TailR": {
+   "pos": [
+    6.56,
+    5.04,
+    14.0
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "DeckL1": {
+   "pos": [
+    -4.0,
+    6.12,
+    7.8
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckL2": {
+   "pos": [
+    -4.0,
+    6.12,
+    11.2
+   ],
+   "look": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "DeckR1": {
+   "pos": [
+    4.0,
+    6.12,
+    7.8
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  },
+  "DeckR2": {
+   "pos": [
+    4.0,
+    6.12,
+    11.2
+   ],
+   "look": [
+    1,
+    0,
+    0
+   ]
+  },
+  "Missile": {
+   "pos": [
+    -3.6,
+    10.2,
+    -6.64
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_BMPT_Hull_color.png",
+   "rough": "TLN_BMPT_Hull_rough.png",
+   "metal": "TLN_BMPT_Hull_metal.png",
+   "normal": "TLN_BMPT_Hull_normal.png",
+   "overlay": "TLN_BMPT_Hull_overlay.png"
+  },
+  "Turret": {
+   "color": "TLN_BMPT_Turret_color.png",
+   "rough": "TLN_BMPT_Turret_rough.png",
+   "metal": "TLN_BMPT_Turret_metal.png",
+   "normal": "TLN_BMPT_Turret_normal.png",
+   "overlay": "TLN_BMPT_Turret_overlay.png"
+  },
+  "Run": {
+   "color": "TLN_BMPT_Run_color.png",
+   "rough": "TLN_BMPT_Run_rough.png",
+   "metal": "TLN_BMPT_Run_metal.png",
+   "normal": "TLN_BMPT_Run_normal.png",
+   "overlay": "TLN_BMPT_Run_overlay.png"
+  }
+ },
+ "patches": {}
+}

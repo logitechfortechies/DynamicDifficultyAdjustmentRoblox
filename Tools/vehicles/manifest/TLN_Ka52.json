@@ -1,0 +1,339 @@
+{
+ "name": "TLN_Ka52",
+ "studsPerMetre": 4.0,
+ "tris": 91710,
+ "shown": 91710,
+ "objects": {
+  "TLN_Ka52_Body_Hull1": 18000,
+  "TLN_Ka52_Body_Hull2": 18000,
+  "TLN_Ka52_Body_Hull3": 17534,
+  "TLN_Ka52_Body_Glass": 216,
+  "TLN_Ka52_Body_Arms": 10544,
+  "TLN_Ka52_Missile5_Arms": 218,
+  "TLN_Ka52_Missile6_Arms": 218,
+  "TLN_Ka52_Missile7_Arms": 218,
+  "TLN_Ka52_Missile8_Arms": 218,
+  "TLN_Ka52_Missile1_Arms": 218,
+  "TLN_Ka52_Missile2_Arms": 218,
+  "TLN_Ka52_Missile3_Arms": 218,
+  "TLN_Ka52_Missile4_Arms": 218,
+  "TLN_Ka52_Body_Cabin": 3860,
+  "TLN_Ka52_TurretYaw_Arms": 184,
+  "TLN_Ka52_TurretGun_Arms": 502,
+  "TLN_Ka52_RotorMain_Rotor": 10454,
+  "TLN_Ka52_RotorTail_Rotor": 10672
+ },
+ "parts": {
+  "RotorMain": {
+   "pivot": [
+    0.0,
+    15.44,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "spin",
+   "radius": 29.0
+  },
+  "RotorTail": {
+   "pivot": [
+    0.0,
+    20.16,
+    0.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "kind": "spin",
+   "radius": 29.0
+  },
+  "TurretYaw": {
+   "pivot": [
+    4.08,
+    4.4,
+    -4.4
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "yaw"
+  },
+  "TurretGun": {
+   "pivot": [
+    4.4,
+    3.92,
+    -4.4
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "kind": "pitch"
+  },
+  "Missile1": {
+   "pivot": [
+    -9.56,
+    4.08,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile2": {
+   "pivot": [
+    -10.84,
+    4.08,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile3": {
+   "pivot": [
+    -9.56,
+    4.8,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile4": {
+   "pivot": [
+    -10.84,
+    4.8,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile5": {
+   "pivot": [
+    9.56,
+    4.08,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile6": {
+   "pivot": [
+    10.84,
+    4.08,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile7": {
+   "pivot": [
+    9.56,
+    4.8,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile8": {
+   "pivot": [
+    10.84,
+    4.8,
+    1.2
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  }
+ },
+ "anchors": {
+  "Muzzle": {
+   "pos": [
+    4.4,
+    3.92,
+    -14.48
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rocket1": {
+   "pos": [
+    -6.48,
+    4.52,
+    -2.32
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rocket2": {
+   "pos": [
+    6.48,
+    4.52,
+    -2.32
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Pilot": {
+   "pos": [
+    1.44,
+    5.92,
+    -13.04
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Gunner": {
+   "pos": [
+    -1.44,
+    5.92,
+    -13.04
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Eye": {
+   "pos": [
+    0.0,
+    3.0,
+    -21.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "NavPort": {
+   "pos": [
+    -13.52,
+    6.4,
+    -2.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "NavStbd": {
+   "pos": [
+    13.52,
+    6.4,
+    -2.8
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "TailLight": {
+   "pos": [
+    0.0,
+    13.36,
+    35.88
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "HeadL": {
+   "pos": [
+    0.0,
+    2.4,
+    -12.0
+   ],
+   "look": [
+    0,
+    -0.7,
+    -0.7
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_Ka52_Hull_color.png",
+   "rough": "TLN_Ka52_Hull_rough.png",
+   "metal": "TLN_Ka52_Hull_metal.png",
+   "normal": "TLN_Ka52_Hull_normal.png",
+   "overlay": "TLN_Ka52_Hull_overlay.png"
+  },
+  "Arms": {
+   "color": "TLN_Ka52_Arms_color.png",
+   "rough": "TLN_Ka52_Arms_rough.png",
+   "metal": "TLN_Ka52_Arms_metal.png",
+   "normal": "TLN_Ka52_Arms_normal.png",
+   "overlay": "TLN_Ka52_Arms_overlay.png"
+  },
+  "Cabin": {
+   "color": "TLN_Ka52_Cabin_color.png",
+   "rough": "TLN_Ka52_Cabin_rough.png",
+   "metal": "TLN_Ka52_Cabin_metal.png",
+   "normal": "TLN_Ka52_Cabin_normal.png",
+   "overlay": "TLN_Ka52_Cabin_overlay.png"
+  },
+  "Rotor": {
+   "color": "TLN_Ka52_Rotor_color.png",
+   "rough": "TLN_Ka52_Rotor_rough.png",
+   "metal": "TLN_Ka52_Rotor_metal.png",
+   "normal": "TLN_Ka52_Rotor_normal.png",
+   "overlay": "TLN_Ka52_Rotor_overlay.png"
+  }
+ },
+ "patches": {}
+}

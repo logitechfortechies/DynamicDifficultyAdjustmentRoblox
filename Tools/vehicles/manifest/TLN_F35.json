@@ -1,0 +1,215 @@
+{
+ "name": "TLN_F35",
+ "studsPerMetre": 4.0,
+ "tris": 114304,
+ "shown": 114304,
+ "objects": {
+  "TLN_F35_Body_Hull1": 18000,
+  "TLN_F35_Body_Hull2": 18000,
+  "TLN_F35_Body_Hull3": 18000,
+  "TLN_F35_Body_Hull4": 18000,
+  "TLN_F35_Body_Hull5": 18000,
+  "TLN_F35_Body_Hull6": 10736,
+  "TLN_F35_Body_Cabin": 2512,
+  "TLN_F35_Body_Glass": 472,
+  "TLN_F35_Missile1_Hull": 720,
+  "TLN_F35_Missile2_Hull": 720,
+  "TLN_F35_Missile3_Hull": 720,
+  "TLN_F35_Missile4_Hull": 720,
+  "TLN_F35_Gear_Hull": 7704
+ },
+ "parts": {
+  "Gear": {
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "gear"
+  },
+  "Missile1": {
+   "pivot": [
+    -11.0,
+    6.96,
+    5.4
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile2": {
+   "pivot": [
+    11.0,
+    6.96,
+    5.4
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile3": {
+   "pivot": [
+    -15.8,
+    6.96,
+    8.8
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  },
+  "Missile4": {
+   "pivot": [
+    15.8,
+    6.96,
+    8.8
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "kind": "missile"
+  }
+ },
+ "anchors": {
+  "Gun": {
+   "pos": [
+    0.0,
+    4.8,
+    -12.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Pilot": {
+   "pos": [
+    0.0,
+    10.0,
+    -16.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Jet1": {
+   "pos": [
+    0.0,
+    8.52,
+    31.2
+   ],
+   "look": [
+    0,
+    0,
+    1
+   ]
+  },
+  "ExitL": {
+   "pos": [
+    -10.4,
+    0.0,
+    -16.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "ExitR": {
+   "pos": [
+    10.4,
+    0.0,
+    -16.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail1": {
+   "pos": [
+    -11.0,
+    6.96,
+    0.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail2": {
+   "pos": [
+    11.0,
+    6.96,
+    0.2
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail3": {
+   "pos": [
+    -15.8,
+    6.96,
+    3.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "Rail4": {
+   "pos": [
+    15.8,
+    6.96,
+    3.6
+   ],
+   "look": [
+    0,
+    0,
+    -1
+   ]
+  }
+ },
+ "sets": {
+  "Hull": {
+   "color": "TLN_F35_Hull_color.png",
+   "rough": "TLN_F35_Hull_rough.png",
+   "metal": "TLN_F35_Hull_metal.png",
+   "normal": "TLN_F35_Hull_normal.png",
+   "overlay": "TLN_F35_Hull_overlay.png"
+  },
+  "Cabin": {
+   "color": "TLN_F35_Cabin_color.png",
+   "rough": "TLN_F35_Cabin_rough.png",
+   "metal": "TLN_F35_Cabin_metal.png",
+   "normal": "TLN_F35_Cabin_normal.png",
+   "overlay": "TLN_F35_Cabin_overlay.png"
+  }
+ },
+ "patches": {}
+}
