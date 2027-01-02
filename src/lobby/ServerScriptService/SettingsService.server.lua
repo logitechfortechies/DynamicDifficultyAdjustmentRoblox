@@ -13,6 +13,7 @@ remote.Name = "SettingsRemote"; remote.Parent = remotes
 -- key = expected type, plus numeric range
 local SCHEMA = {
 	MasterVolume    = { "number", 0, 100 },
+	MusicVolume     = { "number", 0, 100 },
 	MuteNarrator    = { "boolean" },
 	NarratorMode    = { "number", 0, 2 },
 	FOV             = { "number", 40, 110 },
@@ -93,3 +94,5 @@ print("[SettingsService] Active (RE Unified + Performance Suite).")
 -- (road 1) Dec 24 2026: the Highway's notes and endings
 
 -- (aim 1) Dec 25 2026
+
+-- (music 1) Jan 2 2027

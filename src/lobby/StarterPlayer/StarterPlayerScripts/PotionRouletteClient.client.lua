@@ -2666,7 +2666,7 @@ local function spawnBooth()
 			local numL = Instance.new("TextLabel")
 			numL.Name = "Num"; numL.BackgroundTransparency = 1; numL.Active = false
 			numL.Size = UDim2.new(1, 0, 0.72, 0)
-			numL.Font = Enum.Font.Oswald; numL.TextScaled = true
+			numL.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold); numL.TextScaled = true
 			numL.TextXAlignment = Enum.TextXAlignment.Center
 			numL.TextColor3 = Color3.fromRGB(255, 244, 206)
 			numL.TextStrokeTransparency = 0.05; numL.TextStrokeColor3 = Color3.fromRGB(16, 10, 18)

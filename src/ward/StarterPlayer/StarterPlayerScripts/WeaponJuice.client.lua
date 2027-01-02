@@ -490,7 +490,7 @@ _G.OnReloadBegin = function(item, dur, empty, track)
 	endReload()
 	reload = { at = os.clock(), dur = math.max(0.2, dur or 1), empty = empty == true, track = track, did = {}, marks = (item and item.shellReload ~= true) and RELOAD[classId] or nil }
 	if classId == "launcher" then
-		cylOutWant = 1
+		cylOutWant = 0 -- (HandWork opens it)
 	elseif classId == "breakopen" then
 		cylOutWant = 1
 		local bk = info.welds.Break
@@ -556,3 +556,5 @@ if RunService:IsStudio() then
 end
 
 -- (real weapons 5) Dec 24 2026
+
+-- (shell 1) Jan 1 2027

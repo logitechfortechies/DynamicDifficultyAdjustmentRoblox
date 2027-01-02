@@ -390,6 +390,7 @@ if IS_MATCH then
 		pcall(function() api:Invoke("DamageHull", -math.min(max - hp, 60)) end)
 	end
 end
+_G.TLN_ClassUse = IS_MATCH and USE or nil -- (SoldierMind: smoke by order)
 local ACT = {}
 function ACT.focus(p)
 	p:SetAttribute("FocusUntil", now() + 12)
@@ -555,7 +556,7 @@ shoutRemote.OnServerEvent:Connect(function(p, kind, id, aim)
 		local pos = (s.mark == "aim" and aim) or r0.Position
 		broadcast(p, { uid = p.UserId, kind = "shout", id = id, pos = pos })
 		-- allies within earshot answer (AllyService, Nov 28 2026)
-		local at = (id == "Point" or id == "Ride") and aim or nil
+		local at = (id == "Point" or id == "Ride" or s.aim) and aim or nil
 		local ok, heard = false, false
 		if _G.TLN_SoldierHearShout then ok, heard = pcall(_G.TLN_SoldierHearShout, p, id, at) if not ok then warn("[RosterService] soldiers: " .. tostring(heard)) end end
 		if not (ok and heard == true) and _G.TLN_AllyHearShout then local ok2, err = pcall(_G.TLN_AllyHearShout, p, id, at) if not ok2 then warn("[RosterService] allies: " .. tostring(err)) end end
@@ -813,3 +814,5 @@ print("[RosterService] Active (ward) - roles, perks, field issue, shouts")
 -- (no heat 1) Dec 26 2026
 
 -- (kit 1) Dec 26 2026
+
+-- (orders 2) Jan 1 2027

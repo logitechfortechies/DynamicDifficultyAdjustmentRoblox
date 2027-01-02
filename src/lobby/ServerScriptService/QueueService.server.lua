@@ -107,15 +107,17 @@ local function publish(pad)
 end
 
 -- (ops 1) a truck is a Highway truck until somebody deploys to the WAR with it; empty again, it is a Highway truck again
-local function setPadMode(pad, mode)
+local War = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("WarConfig"))
+local function setPadMode(pad, mode, war) -- war = the mode of the war (WarConfig.MODES)
 	local def = PlaceConfig.MODES[mode]
-	if not def or pad.mode == mode then return end
-	pad.mode, pad.def = mode, def
+	if not def or (pad.mode == mode and pad.war == war) then return end
+	pad.mode, pad.def, pad.war = mode, def, war
+	pad.model:SetAttribute("War", war)
 	pad.model:SetAttribute("Mode", mode)
 	local sub = pad.model:FindFirstChild("Sub", true)
 	if sub and sub:IsA("TextLabel") then
 		pad.sub = pad.sub or sub.Text
-		sub.Text = mode == pad.base and pad.sub or "War  \u{00B7}  Yomikawa Ward  \u{00B7}  four seats"
+		sub.Text = mode == pad.base and pad.sub or ("War  \u{00B7}  %s  \u{00B7}  four seats"):format((War.mode(war) or War.MODES[1]).name:lower():gsub("^%l", string.upper))
 	end
 end
 
@@ -146,7 +148,7 @@ local function depart(pad)
 		if p.Parent and p:GetAttribute("Mode") == "Lobby" then table.insert(still, p) end
 	end
 	local ok, message = false, "Nobody is left in the squad."
-	if #still > 0 then ok, message = Travel.toMatch(still, pad.mode, ch and { chapter = ch } or nil) end
+	if #still > 0 then ok, message = Travel.toMatch(still, pad.mode, ch and { chapter = ch } or pad.war and { war = pad.war } or nil) end
 	if ok then
 		print(("[QueueService] %d player(s) left for %s"):format(#still, pad.mode))
 		-- they're on their way; the convoy is out of sight by now
@@ -286,10 +288,10 @@ if not hubDeploy then
 end
 local lastDeploy = {}
 -- three trucks: a friend's truck first, then one that is already filling up, then the first empty one
-local function pickPad(player, mode)
+local function pickPad(player, mode, war)
 	local best, score
 	for _, pad in pairs(pads) do
-		local fits = pad.mode == mode or (mode == "War" and pad.truck and pad.mode == pad.base and #pad.members == 0) -- any empty truck can go to the war
+		local fits = pad.mode == mode and (mode ~= "War" or pad.war == war or #pad.members == 0) or (mode == "War" and pad.truck and pad.mode == pad.base and #pad.members == 0) -- any empty truck can go to the war
 		if fits and pad.state ~= "Departing" and pad.state ~= "Locked" and #pad.members < pad.def.squadMax then
 			local s = (#pad.members > 0 and 10 or 0) - (tonumber(pad.model:GetAttribute("Truck")) or 1)
 			for _, p in ipairs(pad.members) do
@@ -301,7 +303,7 @@ local function pickPad(player, mode)
 	end
 	return best
 end
-hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
+hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum, war)
 	if type(mode) ~= "string" then return end
 	-- while you wait in the box: "__go" leaves as soon as everyone in it has said so, "__leave" steps out
 	if mode == "__go" or mode == "__leave" then
@@ -337,9 +339,10 @@ hubDeploy.OnServerEvent:Connect(function(player, mode, chapterNum)
 	if mode == "Campaign" then
 		player:SetAttribute("SelectedChapter", ch)
 	end
-	local chosen = pickPad(player, mode)
+	war = mode == "War" and (War.mode(war) or War.mode(War.DEFAULT)).id or nil
+	local chosen = pickPad(player, mode, war)
 	for _, pad in ipairs(chosen and { chosen } or {}) do
-		if pad.mode ~= mode then pad.holdMode = os.clock() + 8 setPadMode(pad, mode) end
+		if pad.mode ~= mode or pad.war ~= war then pad.holdMode = os.clock() + 8 setPadMode(pad, mode, war) end
 		if pad.truck and _G.TLN_BoardTruck then
 			_G.TLN_BoardTruck(player, pad.model)
 			return
@@ -369,3 +372,5 @@ print("[QueueService] Active - " .. #padsFolder:GetChildren() .. " pads")
 -- (trucks 1) Dec 24 2026
 
 -- (engine 1) Dec 26 2026
+
+-- (modes 1) Dec 26 2026

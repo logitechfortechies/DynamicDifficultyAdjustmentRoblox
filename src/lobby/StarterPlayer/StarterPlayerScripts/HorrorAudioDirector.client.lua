@@ -139,10 +139,13 @@ local container = Instance.new("Folder")
 container.Name = "TLN_HorrorAudio"
 container.Parent = SoundService
 
+-- (Jan 2 2027) the music has a group of its own under the master: Settings > Music
 local function getMasterGroup()
 	local g = SoundService:FindFirstChild("TLN_Master")
-	if g and g:IsA("SoundGroup") then return g end
-	return nil
+	if not (g and g:IsA("SoundGroup")) then return nil end
+	local m = g:FindFirstChild("TLN_Music")
+	if not m then m = Instance.new("SoundGroup") m.Name = "TLN_Music" m.Parent = g end
+	return m
 end
 
 local tracks = {}
@@ -179,11 +182,27 @@ for key, def in pairs(TRACK_DEFS) do
 	tracks[key] = entry
 end
 
+-- (Jan 2 2027) playlists: jazz in the lobby, festival at the cases, the town, and every army its own music in the War
+local Ost = require(HG:WaitForChild("Modules"):WaitForChild("Ost"))
+local lists = {}
+if isLobby then
+	lists.lobby = Ost.player(container, getMasterGroup(), 0.34, "List_lobby")
+	lists.gacha = Ost.player(container, getMasterGroup(), 0.36, "List_gacha")
+	lists.lobby:set(Ost.LIST.lobby, true)
+	lists.gacha:set(Ost.LIST.gacha, true)
+else
+	lists.ward = Ost.player(container, getMasterGroup(), 0.32, "List_ward")
+	lists.ward:set(Ost.LIST.ward, true)
+	lists.war = Ost.player(container, getMasterGroup(), 0.42, "List_war")
+	lists.war.rate = 0.7
+	workspace:GetAttributeChangedSignal("War_Battle"):Connect(function() lists.war:skip() end)
+end
 SoundService.ChildAdded:Connect(function(child)
 	if child.Name == "TLN_Master" and child:IsA("SoundGroup") then
 		for _, t in pairs(tracks) do
-			t.sound.SoundGroup = child
+			t.sound.SoundGroup = getMasterGroup()
 		end
+		for _, p in pairs(lists) do p.sound.SoundGroup = getMasterGroup() end
 	end
 end)
 
@@ -374,7 +393,23 @@ _G.SetCustomOST = function(key, assetId, volume)
 	return true, "Updated " .. tostring(key)
 end
 
+local function titleUp() -- the title screen keeps the shrine piece
+	local g = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("MainMenuGui")
+	return g ~= nil and g.Enabled and _G.MENU_OPEN == true and _G.HUB_OPEN ~= true
+end
+local function warMusic(radioDuck) -- loud at the class screen, at the end of a battle and in its last minutes, soft while you fight
+	local list = Ost.WAR[player:GetAttribute("WarArmy") or ""] or Ost.WAR.Sakura
+	lists.war:set(list)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local left = (tonumber(workspace:GetAttribute("War_EndsAt")) or math.huge) - workspace:GetServerTimeNow()
+	local want = 0.4
+	if workspace:GetAttribute("War_State") == "over" then want = 1
+	elseif _G.OVERLAY_OPEN == true or not hum or not player:GetAttribute("WarSpawnedAt") then want = 0.9
+	elseif left < (workspace:GetAttribute("War_Kind") == "assault" and 60 or 120) then want = 0.85 end
+	lists.war.want = want * radioDuck
+end
 local function zeroAll()
+	for _, p in pairs(lists) do p.want = 0 end
 	for _, t in pairs(tracks) do
 		t.target = 0
 		t.targetSpeed = t.baseSpeed
@@ -393,16 +428,21 @@ local function setTargets(state, insideInt, blackout, combatIntensity)
 			return
 		end
 		if state == "GACHA" and tracks.gacha then
-			tracks.gacha.target = tracks.gacha.base * radioDuck
+			lists.gacha.want = radioDuck
 			if tracks.wind then tracks.wind.target = tracks.wind.base * 0.25 * radioDuck end
 		else
-			if tracks.sanctuary then tracks.sanctuary.target = tracks.sanctuary.base * duck end
+			if titleUp() then tracks.sanctuary.target = tracks.sanctuary.base * radioDuck else lists.lobby.want = duck end
 			if tracks.wind then tracks.wind.target = tracks.wind.base * duck end
 		end
 		return
 	end
 
 	zeroAll()
+	if workspace:GetAttribute("MatchMode") == "War" and state ~= "DOWNED" then
+		warMusic(radioDuck)
+		tracks.wind.target = tracks.wind.base * 0.5 * duck
+		return
+	end
 	local claustro = insideInt or blackout
 
 	if state == "DOWNED" then
@@ -431,7 +471,7 @@ local function setTargets(state, insideInt, blackout, combatIntensity)
 		tracks.combat.target     = tracks.combat.base * ci * duck
 	else -- EXPLORE
 		tracks.wind.target       = tracks.wind.base * (insideInt and 0.30 or 1.0) * duck
-		tracks.explore.target    = tracks.explore.base * (claustro and 0.45 or 1.0) * duck
+		lists.ward.want          = (claustro and 0.45 or 1.0) * duck
 		tracks.interior.target   = claustro and (tracks.interior.base * duck) or 0
 	end
 end
@@ -525,6 +565,7 @@ RunService.Heartbeat:Connect(function(dt)
 		setTargets(state, insideInt, blackout, combatIntensity)
 	end
 
+	for _, p in pairs(lists) do p:step(dt, p.want or 0) end
 	local slowAlpha = math.clamp(dt * 1.8, 0, 1)
 	local fastAlpha = math.clamp(dt * 4.2, 0, 1)
 	for _, t in pairs(tracks) do
@@ -546,3 +587,5 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 end)
+
+-- (music 1) Jan 2 2027

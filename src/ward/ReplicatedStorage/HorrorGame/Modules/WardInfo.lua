@@ -31,6 +31,7 @@ WardInfo.Shop = {
 		{ key = "magnum",   id = "Ammo44",         qty = 3,  price = 420 },
 		{ key = "ammo50",   id = "Ammo50",         qty = 5,  price = 950 }, -- the big guns
 		{ key = "round84",  id = "Round84",        qty = 1,  price = 1300 },
+		{ key = "rocket7",  id = "RocketPG7",      qty = 1,  price = 1300 },
 		{ key = "ammo308",  id = "Ammo308",        qty = 5,  price = 380 },
 		{ key = "powder",   id = "GunPowder",      qty = 2,  price = 120 },
 		{ key = "scrap",    id = "Scrap",          qty = 2,  price = 90 },
@@ -48,6 +49,7 @@ WardInfo.Shop = {
 		{ key = "m4",       id = "M4",             qty = 1,  price = 3200 },
 		{ key = "m95",      id = "M95",            qty = 1,  price = 14800 },
 		{ key = "gustaf",   id = "Gustaf",         qty = 1,  price = 17500 },
+		{ key = "rpg7",     id = "RPG7",           qty = 1,  price = 17500 },
 		{ key = "type20",   id = "Type20",         qty = 1,  price = 3400 },
 		{ key = "stv215",   id = "STV215",         qty = 1,  price = 3700 },
 		{ key = "qbz191",   id = "QBZ191",         qty = 1,  price = 3800 },
@@ -98,3 +100,5 @@ return WardInfo
 -- (rifles 1) Dec 25 2026
 
 -- (guns 2) Dec 25 2026
+
+-- (guns 5) Jan 2 2027

@@ -194,14 +194,29 @@ local function groundAt(pos)
 	end
 	return nil
 end
+local warCaster -- a battle: the spells stand on the side of whoever cast them
+local function warSide() return workspace:GetAttribute("MatchMode") == "War" and (warCaster and warCaster:GetAttribute("WarSide") or 0) or nil end
+local function friends() -- the players a spell can mend
+	local s, t = warSide(), {}
+	for _, q in ipairs(Players:GetPlayers()) do if not s or q:GetAttribute("WarSide") == s then t[#t + 1] = q end end
+	return t
+end
 local function enemies()
 	local list = {}
+	local mine = warSide()
+	if mine then
+		for _, q in ipairs(Players:GetPlayers()) do
+			local c = mine ~= 0 and q:GetAttribute("WarSide") and q:GetAttribute("WarSide") ~= mine and q:GetAttribute("InGame") == true and q.Character
+			local h, r = c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+			if h and r and h.Health > 0 then table.insert(list, { c, h, r }) end
+		end
+	end
 	local f = workspace:FindFirstChild("Enemies")
 	if not f then return list end
 	for _, e in ipairs(f:GetChildren()) do
 		local h = e:FindFirstChildOfClass("Humanoid")
 		local r = e:FindFirstChild("HumanoidRootPart")
-		if h and r and h.Health > 0 and not e:GetAttribute("Spar") then table.insert(list, { e, h, r }) end
+		if h and r and h.Health > 0 and not e:GetAttribute("Spar") and not (mine and e:GetAttribute("Side") == mine) then table.insert(list, { e, h, r }) end
 	end
 	return list
 end
@@ -1377,7 +1392,7 @@ SPELL.Amaterasu = function(player, char, aimPos, sp)
 				if t[2].Health > 0 then knock(t[1], player, sp.force) end
 			end
 		end
-		for _, pl in ipairs(Players:GetPlayers()) do
+		for _, pl in ipairs(friends()) do
 			local ch = pl.Character
 			local hm = ch and ch:FindFirstChildOfClass("Humanoid")
 			local rt = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -1601,7 +1616,7 @@ task.spawn(function()
 					end
 				end
 				local heal = (lsp.heal or 4) * dt
-				for _, pl in ipairs(Players:GetPlayers()) do
+				for _, pl in ipairs(friends()) do
 					local ch = pl.Character
 					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
 					local rt = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -1668,7 +1683,7 @@ task.spawn(function()
 			elseif t >= mz.nextPulse then
 				mz.nextPulse = t + 1.4
 				fx:FireAllClients("mirrorPulse", fxPack(mz.sp, { pos = mz.pos, radius = mz.radius }))
-				for _, pl in ipairs(Players:GetPlayers()) do
+				for _, pl in ipairs(friends()) do
 					local ch = pl.Character
 					local hm = ch and ch:FindFirstChildOfClass("Humanoid")
 					local rt = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -1793,6 +1808,7 @@ local function refreshKegare(p)
 	if p and p.Parent then p:SetAttribute("Kegare", ServerInventory.GetTotalQuantity(p, S.KEGARE_ITEM) or 0) end
 end
 local function spend(p, n)
+	if S.free(p) then return true end
 	if ServerInventory.GetTotalQuantity(p, S.KEGARE_ITEM) < n then return false end
 	if not ServerInventory.RemoveById(p, S.KEGARE_ITEM, n) then return false end
 	hooks.InventoryChanged:Fire(p)
@@ -1835,7 +1851,7 @@ end
 
 castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if typeof(action) ~= "string" or typeof(id) ~= "string" then return end
-	if workspace:GetAttribute("MatchMode") == "War" then return end -- sealed
+	if workspace:GetAttribute("MatchMode") == "War" then if not S.owner(p) then return end warCaster = p end -- sealed
 	local sp = S.SPELLS[id]
 	if not sp or not (id == S.ULTIMATE or table.find(S.loadout(p), id)) then return end
 	local tnow = os.clock()
@@ -1858,7 +1874,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if t < r - 0.15 then return end
 	local lv = S.level(p, id)
 	if lv <= 0 then
-		deny(p, sp.gachaOnly and ("%s is Gacha-locked. Unbox it in the Onmyo Grimoire Case!"):format(sp.name) or ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name))
+		deny(p, sp.admin and (sp.name .. " is an admin spell.") or sp.gachaOnly and ("%s is Gacha-locked. Unbox it in the Onmyo Grimoire Case!"):format(sp.name) or ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name))
 		return
 	end
 	local st = attachSpellSkinToStats(p, id, S.stats(id, lv))
@@ -1887,7 +1903,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if hold <= 0.03 then go() return end
 	task.delay(hold, function()
 		if p.Parent and canCast(p) == char then go() return end
-		if st.kegare and not IN_LOBBY then -- grabbed or knocked down in the middle of it: the talisman is not lost
+		if st.kegare and not IN_LOBBY and not S.free(p) then -- grabbed or knocked down in the middle of it: the talisman is not lost
 			ServerInventory.AddItem(p, S.KEGARE_ITEM, math.max(1, math.floor(st.kegare + 0.5)))
 			hooks.InventoryChanged:Fire(p)
 			refreshKegare(p)
@@ -1905,3 +1921,7 @@ print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.OR
 -- (war 1) Dec 25 2026
 
 -- (solid 1) Dec 25 2026
+
+-- (admin spells 1) Jan 2 2027
+
+-- (owner 1) Jan 2 2027

@@ -43,7 +43,7 @@ local IS_ROAD      = not IS_LOBBY and require(Modules.PlaceConfig).matchMode() =
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
 local GOTHAM = "rbxasset://fonts/families/RobotoCondensed.json"
-local function oswald(w) return Font.new(OSWALD, w or Enum.FontWeight.Medium) end
+local function oswald(w) return Font.new(OSWALD, Enum.FontWeight.Bold) end
 local function gotham(w) return Font.new(GOTHAM, w or Enum.FontWeight.Regular) end
 
 -- the shared palette (MenuKit.C)
@@ -210,7 +210,7 @@ local KeyCapUI = require(Modules:WaitForChild("KeyCapUI"))
 local tabBar = frame(root, { Name = "Tabs", Position = UDim2.fromOffset(150, 50), Size = UDim2.fromOffset(1300, 60), BackgroundTransparency = 1 })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 44), SortOrder = Enum.SortOrder.LayoutOrder, Parent = tabBar })
 local TABS = IS_LOBBY and { "items", "armory", "craft", "files", "settings" } or { "items", "armory", "craft", "map", "files", "settings" }
-local TAB_LABEL = { map = "MAP", items = "ITEMS", armory = "ARMORY", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
+local TAB_LABEL = { map = "MAP", items = "INVENTORY", armory = "ARMORY", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
 local tabButtons = {}
 local prevBtn = KeyCapUI.make(tabBar, "Q", 32, { button = true })
 prevBtn.LayoutOrder = 0
@@ -980,3 +980,5 @@ applyView()
 -- (road 1) Dec 24 2026: the Highway's notes and endings
 
 -- (menu 2) Dec 25 2026
+
+-- (names 1) Jan 1 2027

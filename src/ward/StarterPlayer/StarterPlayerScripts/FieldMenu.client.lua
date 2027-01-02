@@ -43,7 +43,7 @@ local IS_ROAD      = not IS_LOBBY and require(Modules.PlaceConfig).matchMode() =
 
 local OSWALD = "rbxasset://fonts/families/Oswald.json"
 local GOTHAM = "rbxasset://fonts/families/RobotoCondensed.json"
-local function oswald(w) return Font.new(OSWALD, w or Enum.FontWeight.Medium) end
+local function oswald(w) return Font.new(OSWALD, Enum.FontWeight.Bold) end
 local function gotham(w) return Font.new(GOTHAM, w or Enum.FontWeight.Regular) end
 
 -- the shared palette (MenuKit.C)
@@ -210,7 +210,7 @@ local KeyCapUI = require(Modules:WaitForChild("KeyCapUI"))
 local tabBar = frame(root, { Name = "Tabs", Position = UDim2.fromOffset(150, 50), Size = UDim2.fromOffset(1300, 60), BackgroundTransparency = 1 })
 new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 44), SortOrder = Enum.SortOrder.LayoutOrder, Parent = tabBar })
 local TABS = IS_LOBBY and { "items", "armory", "craft", "files", "settings" } or { "items", "armory", "craft", "map", "files", "settings" }
-local TAB_LABEL = { map = "MAP", items = "ITEMS", armory = "ARMORY", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
+local TAB_LABEL = { map = "MAP", items = "INVENTORY", armory = "ARMORY", craft = "CRAFTING", files = "FILES", settings = "SETTINGS" }
 local tabButtons = {}
 local prevBtn = KeyCapUI.make(tabBar, "Q", 32, { button = true })
 prevBtn.LayoutOrder = 0
@@ -512,17 +512,22 @@ local function refreshMarkers()
 	local war = workspace:GetAttribute("MatchMode") == "War" -- (ops 1)
 	if war then
 		local me = player:GetAttribute("WarSide") or 1
-		local assault = workspace:GetAttribute("War_Battle") == "AssaultSakura"
+		local assault = workspace:GetAttribute("War_Kind") == "assault"
+		local tickets = workspace:GetAttribute("War_Kind") == "invasion"
 		local left = math.max(0, (workspace:GetAttribute("War_EndsAt") or 0) - now())
-		statusNames[1].Text, statusNames[2].Text, statusNames[3].Text = assault and "ATTACKERS LEFT" or "YOUR ARMY", assault and "PLACE" or "THE ENEMY", "TIME LEFT"
-		stRound.Text = tostring(workspace:GetAttribute(assault and "War_Tickets" or "War_Score" .. me) or 0)
-		stThreat.Text = assault and ("%d OF 4"):format(workspace:GetAttribute("War_Line") or 1) or tostring(workspace:GetAttribute("War_Score" .. (3 - me)) or 0)
+		statusNames[1].Text, statusNames[2].Text, statusNames[3].Text = assault and "ATTACKERS LEFT" or tickets and "YOUR TICKETS" or "YOUR ARMY", assault and "PLACE" or tickets and "THEIR TICKETS" or "THE ENEMY", "TIME LEFT"
+		stRound.Text = tostring(workspace:GetAttribute(assault and "War_Tickets" or (tickets and "War_Left" or "War_Score") .. me) or 0)
+		stThreat.Text = assault and ("%d OF 4"):format(workspace:GetAttribute("War_Line") or 1) or tostring(workspace:GetAttribute((tickets and "War_Left" or "War_Score") .. (3 - me)) or 0)
 		stEvac.Text = mmss(left)
 		stRound.TextColor3, stThreat.TextColor3, stEvac.TextColor3 = BONE, BONE, BONE
+		if workspace:GetAttribute("War_Kind") == "swarm" then
+			statusNames[1].Text, statusNames[2].Text, statusNames[3].Text = "LIVES", "KILLED", "PLACE"
+			stRound.Text, stThreat.Text, stEvac.Text = tostring(workspace:GetAttribute("War_SwarmLives") or 0), tostring(workspace:GetAttribute("War_SwarmKills") or 0), ("%d OF 4"):format(workspace:GetAttribute("War_SwarmStage") or 1)
+		end
 		legend.Visible = false
 		for _, e in pairs(evacPins) do e.pin.Visible = false end
 		local wm = workspace:FindFirstChild("WarMap")
-		for i, k in ipairs(assault and { "Line1", "Line2", "Line3", "Line4" } or { "A", "B", "C" }) do
+		for i, k in ipairs(assault and { "Line1", "Line2", "Line3", "Line4" } or workspace:GetAttribute("War_Kind") == "swarm" and {} or { "A", "B", "C" }) do
 			local w = wm and wm:FindFirstChild(k)
 			if w then
 				local key = "war" .. k
@@ -980,3 +985,9 @@ applyView()
 -- (road 1) Dec 24 2026: the Highway's notes and endings
 
 -- (menu 2) Dec 25 2026
+
+-- (modes 1) Dec 26 2026
+
+-- (names 1) Jan 1 2027
+
+-- (swarm 1) Jan 2 2027

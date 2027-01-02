@@ -212,8 +212,24 @@ local function saveProfile(player)
 	end)
 end
 
+local Exclusives = require(game:GetService("ReplicatedStorage"):WaitForChild("HorrorGame"):WaitForChild("Modules"):WaitForChild("Exclusives"))
+local function ownFinishes(player) -- the finish of a gun that is yours alone; nobody else keeps one
+	local prof = profiles[player]
+	if not prof then return end
+	local changed = false
+	for skin, gun in pairs(Exclusives.SKINS) do
+		local may = Exclusives.may(player, gun)
+		if (prof.owned.WeaponSkins[skin] == true) ~= may then
+			prof.owned.WeaponSkins[skin] = may or nil
+			if may then prof.weaponEquipped[gun] = skin elseif prof.weaponEquipped[gun] == skin then prof.weaponEquipped[gun] = nil end
+			prof.dirty, changed = true, true
+		end
+	end
+	if changed then publish(player) end
+end
 local function onPlayerAdded(player)
 	loadProfile(player)
+	ownFinishes(player)
 	player.CharacterAdded:Connect(function()
 		task.delay(0.35, function()
 			if player.Parent then applyFlashlightTint(player) end
@@ -308,7 +324,7 @@ remote.OnServerInvoke = function(player, action, category, itemId)
 			return { ok = false, msg = cat == "SpellScrolls" and "No scroll available to sell." or "Only duplicate copies (x2+) can be sold for Yen.", data = serialize(prof) }
 		end
 		buying[player] = true
-		local yenGain = LootboxCatalog.salvageValue(meta.rarity)
+		local yenGain = LootboxCatalog.salvageValue(meta.worth or meta.rarity)
 		local nextCount = have - 1
 		if nextCount <= 0 then prof.counts[cat][id] = nil else prof.counts[cat][id] = nextCount end
 		addYen(player, yenGain)
@@ -534,6 +550,8 @@ _G.TLN_CommitTradeCosmetics = function(pA, pB, itemsA, itemsB)
 			local qty = math.floor(tonumber(entry.qty) or 1)
 			if not agg[cat] or qty < 1 or qty > 99 then return nil, "Invalid tradable item." end
 			if id == "Standard" or id == "Default" then return nil, "Default finishes cannot be traded." end
+			if Exclusives.SKINS[id] then return nil, "That one is yours alone." end
+			if cat == "SpellScrolls" and Exclusives.SPELLS[id:match("^SPELL_(%w+)") or ""] then return nil, "Admin spells can't be traded." end
 			local lookupCat = (cat == "SpellScrolls") and "SpellUnlocks" or cat
 			if not Catalog.get(lookupCat, id) then return nil, "Unknown trade item: " .. id end
 			agg[cat][id] = (agg[cat][id] or 0) + qty
@@ -653,3 +671,7 @@ end
 print("[CosmeticService] Active.")
 
 -- (titles 1) Dec 24 2026: titles in the chat
+
+-- (exclusive 1) Jan 1 2027
+
+-- (admin spells 1) Jan 2 2027

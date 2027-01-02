@@ -36,7 +36,7 @@ function EnemyAnimator.new(model, config)
 	}, EnemyAnimator)
 
 	local NON_LOOPED = {
-		attack=true, stagger=true, death=true,
+		attack=true, attack2=true, attack3=true, stagger=true, death=true,
 		hit1=true, hit2=true, hit3=true, getUp=true,
 		grabStart=true, grabEnd=true,
 	}
@@ -60,7 +60,7 @@ function EnemyAnimator:load(name, id, looped)
 	local track = self.animator:LoadAnimation(anim)
 	track.Looped = looped == true
 	track.Priority = (name == "idle") and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Movement
-	if name == "attack" or name == "stagger" or name == "death"
+	if name == "attack" or name == "attack2" or name == "attack3" or name == "stagger" or name == "death"
 			or name == "hit1" or name == "hit2" or name == "hit3" or name == "getUp"
 			or name == "grabStart" or name == "grabLoop" or name == "grabEnd" then
 		track.Priority = Enum.AnimationPriority.Action3
@@ -92,10 +92,15 @@ function EnemyAnimator:play(name, fade, speed)
 end
 
 function EnemyAnimator:playAction(name, fade)
+	if name == "attack" and self.tracks.attack2 then -- (blocks 1) never twice the same blow
+		local n
+		repeat n = ({ "attack", "attack2", "attack3" })[math.random(3)] until self.tracks[n] and n ~= self._blow
+		self._blow = n name = n
+	end
 	local track = self.tracks[name]
 	if not track then return nil end
 	local actionTracks = {
-		"attack", "stagger", "death", "hit1", "hit2", "hit3",
+		"attack", "attack2", "attack3", "stagger", "death", "hit1", "hit2", "hit3",
 		"getUp", "grabStart", "grabLoop", "grabEnd",
 	}
 	for _, actionName in ipairs(actionTracks) do
@@ -170,3 +175,5 @@ function EnemyAnimator:stopAll()
 end
 
 return EnemyAnimator
+
+-- (blocks 1) Jan 2 2027

@@ -9,6 +9,7 @@
 --   * no fuel (EngineStalled) or a wrecked hull: the engine is dead, but it still rolls, steers and brakes.
 -- (Dec 26 2026) tracks too: a vehicle with the attribute Tracked (VehicleData) steers by running its tracks at different speeds. It turns on
 -- the spot, digs its nose in when it brakes, rocks when the big gun fires (VehicleDrive.kick) and does not care about mud.
+-- (Jan 1 2027) and eight or six wheels (attribute Wheeled): the same hull on springs, but it has to roll to turn. Tyres shot through: it limps.
 -- VehicleDrive.info(model)                         -> the truck's record (wheels, state), or nil while it streams in
 -- VehicleDrive.step(c, dt, throttle, steer, hand)  -> one step; c.rpm, c.gear, c.slip, c.speed, c.braking are left on it
 -- VehicleDrive.guess(speed, tier)                  -> gear, rpm for somebody else's truck (sound and dials)
@@ -37,7 +38,8 @@ function D.info(m)
 	if not ch or not toVeh then return nil end
 	local Tune = tuneOf(m)
 	local tracked = m:GetAttribute("Tracked") == true
-	c = { model = m, ch = ch, toVeh = toVeh, tune = Tune, tracked = tracked, data = Data.of(m), wheels = {}, rollers = {}, tracks = {}, doors = {}, steer = 0, gear = 1, rpm = Tune.IDLE, shift = 0, slip = 0, speed = 0, braking = false }
+	local wheeled = m:GetAttribute("Wheeled") == true
+	c = { model = m, ch = ch, toVeh = toVeh, tune = Tune, tracked = tracked, wheeled = wheeled, data = Data.of(m), wheels = {}, rollers = {}, tracks = {}, doors = {}, steer = 0, gear = 1, rpm = Tune.IDLE, shift = 0, slip = 0, speed = 0, braking = false }
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Exclude
 	rp.FilterDescendantsInstances = { m }
@@ -53,7 +55,7 @@ function D.info(m)
 					front = pm:GetAttribute("Front") == true, axis = pm:GetAttribute("Axis") or Vector3.new(-1, 0, 0), spin = 0, dy = 0 })
 			elseif kind == "roller" then
 				local p = (toVeh:Inverse() * mo.C0).Position
-				local w = { motor = mo, x = p.X, z = p.Z, y = p.Y, r = pm:GetAttribute("Radius") or 1.3, axis = pm:GetAttribute("Axis") or Vector3.new(-1, 0, 0), spin = 0, dy = 0, side = p.X < 0 and "L" or "R", road = pm:GetAttribute("Road") == true }
+				local w = { motor = mo, x = p.X, z = p.Z, y = p.Y, r = pm:GetAttribute("Radius") or 1.3, axis = pm:GetAttribute("Axis") or Vector3.new(-1, 0, 0), spin = 0, dy = 0, side = p.X < 0 and "L" or "R", road = pm:GetAttribute("Road") == true, turn = pm:GetAttribute("Steer") }
 				table.insert(c.rollers, w)
 				if w.road then table.insert(c.wheels, w) end -- the road wheels carry it
 			elseif kind == "ramp" then
@@ -73,11 +75,12 @@ function D.info(m)
 			end
 		end
 	end
+	if wheeled then for _, sd in ipairs({ "L", "R" }) do local x = 0 for _, w in ipairs(c.wheels) do if w.side == sd then x = w.x end end c.tracks[sd] = { side = sd, x = x, pitch = 1, run = 0, show = 1, mesh = {} } end end
 	c.seat = m:FindFirstChild("Seats") and m.Seats:FindFirstChild("DriveSeat")
 	if #c.wheels < 4 then return nil end
 	if tracked then -- it may still be streaming in: all of it or nothing
 		if #c.rollers < (m:GetAttribute("Rollers") or 0) then return nil end
-		for _, sd in ipairs({ "L", "R" }) do local t = c.tracks[sd] if not t or not (t.mesh[1] and t.mesh[2] and t.mesh[3]) then return nil end end
+		for _, sd in ipairs({ "L", "R" }) do local t = c.tracks[sd] if not t or not wheeled and not (t.mesh[1] and t.mesh[2] and t.mesh[3]) then return nil end end
 	end
 	cache[m] = c
 	return c
@@ -324,6 +327,7 @@ end
 stepTracked = function(c, dt, thr, steer, hand)
 	local Tune, ch = c.tune, c.ch
 	local mass, g = ch.AssemblyMass, workspace.Gravity
+	if mass == math.huge then return end -- parked (anchored): nothing to push yet
 	local frame = ch.CFrame * c.toVeh
 	local up, fwd, right = frame.UpVector, frame.LookVector, frame.RightVector
 	local vel = ch.AssemblyLinearVelocity
@@ -371,7 +375,7 @@ stepTracked = function(c, dt, thr, steer, hand)
 		road = av * ratio * Tune.RPM_PER_SPEED
 	end
 	-- turning costs the engine as much as pulling away: it growls when it swings round on the spot
-	local turning = math.abs(steer)
+	local turning = c.wheeled and 0 or math.abs(steer)
 	local flare = math.max(gas, turning * 0.8) * math.max(0, 1500 - road) * 0.9
 	local target = dead and 0 or math.max(Tune.IDLE, road + flare)
 	if c.shift > 0 then target *= 0.84 end
@@ -382,14 +386,20 @@ stepTracked = function(c, dt, thr, steer, hand)
 		if reverse then push = av < Tune.MAX_REVERSE and -push or 0 end
 		if broken(c, "Engine") then push *= av < 14 and 0.4 or 0.05 end -- it limps home
 	end
+	c.steer += math.clamp(steer - c.steer, -3.2 * dt, 3.2 * dt)
 	local thrown = broken(c, "TrackL") or broken(c, "TrackR") -- a track lies on the road: it goes nowhere, it can only swing round a little
-	if thrown then push = 0 end
+	if thrown then if c.wheeled then push *= av < 12 and 0.55 or 0.05 else push = 0 end end -- (on eight wheels two flat ones are not the end)
 	c.push = push ~= 0 and push or (turning > 0.1 and not dead) and 0.01 or 0
 	local up_ = down / n
 	-- steering: how fast the hull should come round, and no faster than the tracks can drag it
 	local want = dead and 0 or -steer * Tune.TURN / (1 + (av / Tune.TURN_FADE) ^ 1.5) * math.clamp(grip * 1.1, 0.4, 1)
+	if c.wheeled then -- the front wheels have to roll before anything turns
+		local lock = math.min(av * Tune.LOCK, Tune.TURN)
+		want = dead and 0 or -steer * (v < -0.5 and -1 or 1) * lock / (1 + (av / Tune.TURN_FADE) ^ 2) * math.clamp(grip * 1.1, 0.35, 1)
+		if av < 1.5 then want = 0 end
+	end
 	if hand then want *= 0.25 end
-	if thrown then want *= 0.22 end
+	if thrown then want *= c.wheeled and 0.7 or 0.22 end
 	local spin = ch.AssemblyAngularVelocity
 	local yaw = spin:Dot(up)
 	local tilt = spin - up * yaw
@@ -402,7 +412,7 @@ stepTracked = function(c, dt, thr, steer, hand)
 	local slow = Tune.ROLL_DRAG + extra + Tune.AIR_DRAG * v * v + math.abs(yaw) * av * 0.22
 	if gas == 0 and not dead then slow += Tune.ENGINE_BRAKE * ratio * math.min(1, av / 6) end
 	local stopping = hand and Tune.HANDBRAKE or brake * Tune.BRAKE
-	if thrown then stopping = math.max(stopping, 24) end
+	if thrown and not c.wheeled then stopping = math.max(stopping, 24) end
 	if thr == 0 and av < 5 then stopping = math.max(stopping, 16) end -- it stands where it stops
 	local hold = Tune.TYRE * grip
 	local vlat = vel:Dot(right)

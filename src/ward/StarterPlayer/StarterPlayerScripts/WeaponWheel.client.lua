@@ -251,6 +251,7 @@ local prevForce = nil
 local KIND = { gun = "WEAPON", melee = "MELEE", fists = "UNARMED", tool = "CLASS", grenade = "GEAR", heal = "GEAR" }
 -- a small standing picture of a thing (InspectModels), for what has no drawn icon
 local GESTURE = { focus = 9, rally = 1 }
+local FLAT = { ATMine = true }
 local function thing(holder, id)
 	local m
 	if id == "SK_Ofuda" then m = RS:FindFirstChild("SpellAssets") or HG:FindFirstChild("SpellAssets") else m = HG:FindFirstChild("InspectModels") end
@@ -269,10 +270,12 @@ local function thing(holder, id)
 	local aspect = s.Y.Offset > 0 and s.X.Offset / s.Y.Offset or 2
 	local wide = math.max(size.X, size.Z) * 1.05
 	local half = math.max(size.Y * 1.25, wide / math.max(aspect, 0.5)) * 0.5
+	if FLAT[id] then side, half = Vector3.new(0.3, 0.85, 1), wide * 0.4 end -- what lies on the ground: seen from above
 	cam.CFrame = CFrame.lookAt(cf.Position + side.Unit * (half / math.tan(math.rad(10)) + size.Magnitude * 0.3), cf.Position)
 	vf.CurrentCamera = cam
 	return true
 end
+local VTOP = require(Modules:WaitForChild("VehicleData")).TOP
 local THING = { treat = "Medkit", smoke = "Grenade", humvee = "FieldRadio", ifv = "FieldRadio", tank = "FieldRadio", purify = "SK_Ofuda", blessing = "SK_Ofuda" }
 
 local function buildSlots()
@@ -286,6 +289,18 @@ local function buildSlots()
 			draw = function(holder, big)
 				if e.kind == "fists" then WheelKit.gesture(holder, 9) return end
 				if e.u and GESTURE[e.u.id] then WheelKit.gesture(holder, GESTURE[e.u.id]) return end
+				local top = e.u and e.u.veh and VTOP[e.u.veh]
+				if top then
+					local S = math.max(holder.Size.X.Offset, holder.Size.Y.Offset, 40) * 1.5 * (top.zoom and 1.25 or 1)
+					for k, part in ipairs({ top.hull, top.turret or false }) do
+						if part then
+							local off = k == 2 and top.pivot and Vector2.new(top.pivot[2], -top.pivot[1]) * (S / (top.span or 54 / (top.zoom or 1))) or Vector2.zero
+							MenuKit.new("ImageLabel", { BackgroundTransparency = 1, Image = top.image or VTOP.image, ImageRectSize = Vector2.new(VTOP.cell, VTOP.cell), ImageRectOffset = Vector2.new(part[1], part[2]) * VTOP.cell, AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.new(0.5, off.X, 0.5, off.Y), Size = UDim2.fromOffset(S, S), Rotation = -90, ZIndex = holder.ZIndex + k, Parent = holder })
+						end
+					end
+					return
+				end
 				if e.key and thing(holder, e.u and THING[e.u.id] or e.item) then return end
 				local img = MenuKit.new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = holder.ZIndex + 1, Parent = holder })
 				local s = holder.Size
@@ -363,3 +378,5 @@ end)
 -- (calls 1) Dec 26 2026
 
 -- (calls 2) Dec 26 2026
+
+-- (steel 1) Jan 1 2027

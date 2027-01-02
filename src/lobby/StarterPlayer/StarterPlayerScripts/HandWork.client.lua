@@ -25,6 +25,7 @@ local remote = HG:WaitForChild("Remotes"):WaitForChild("HandWork", 20)
 local rnd = Random.new()
 local rad, sin, cos, clamp = math.rad, math.sin, math.cos, math.clamp
 local UP = Vector3.yAxis
+local STUDIO = RunService:IsStudio()
 
 local WORK = _G.BODY_WORK or setmetatable({}, { __mode = "k" })
 _G.BODY_WORK = WORK
@@ -384,6 +385,217 @@ KIND.fit = { hold = 1.6, both = true, lock = true, loop = "wrench", cargo = true
 	o.twist = rad(4) * sin(c.t * 7.5) * g
 end }
 
+-- (Jan 1 2027) the Carl Gustaf: down from the shoulder across the chest, the back swings open, the empty case slides out, a new shell from the
+-- pouch goes in, the back shuts, up again. The gun you hold is hidden for that time; a copy of it is moved, so the parts can come apart
+local TUBE, BACK = Vector3.new(0, 0.6, 1.45), Vector3.zAxis -- where the tube ends behind the Handle, and which way is out
+local function smooth(k, a, b) k = clamp((k - a) / (b - a), 0, 1) return k * k * (3 - 2 * k) end
+local function tubeOf(char)
+	for _, m in ipairs(char:GetChildren()) do
+		if m:IsA("Model") and m:FindFirstChild("AtHinge") and m:FindFirstChild("Handle") and m:GetAttribute("Stowed") ~= true then return m end
+	end
+end
+local function apart(job, gun) -- the copy, in three pieces: the gun, its back, the shell
+	local home = gun.Handle
+	local box = Instance.new("Model")
+	box.Name = "HandTube"
+	local list = {}
+	for _, d in ipairs(gun:GetDescendants()) do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local p = d:Clone()
+			for _, x in ipairs(p:GetDescendants()) do if x:IsA("JointInstance") or x:IsA("WeldConstraint") or x:IsA("Constraint") or x:IsA("LuaSourceContainer") then x:Destroy() end end
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.LocalTransparencyModifier = true, false, false, false, 0
+			p.Parent = box
+			list[#list + 1] = { p, home.CFrame:ToObjectSpace(d.CFrame), d.Name, d }
+		end
+	end
+	box.Parent = workspace.CurrentCamera
+	local hinge = home.CFrame:PointToObjectSpace(gun.AtHinge.Position)
+	job.tube = { gun = gun, home = home, box = box, list = list, hinge = hinge, rest = home.CFrame }
+	job.clean = function()
+		box:Destroy()
+		for _, e in ipairs(list) do if e[4].Parent then e[4].LocalTransparencyModifier = 0 end end
+	end
+	return job.tube
+end
+KIND.shell84 = { hold = 4.2, f = function(c, o)
+	local job, k = c.job, c.k
+	local q = job.tube
+	if not q then
+		local gun = tubeOf(c.job.char)
+		if not gun then return end
+		q = apart(job, gun)
+	end
+	if not q.gun.Parent or (job.own and c.t > 0.25 and _G.IS_RELOADING ~= true) then job.over = 0 return end
+	-- from the shoulder to the chest and back: muzzle to the right, the open end in front of the left shoulder
+	local across = c.cf * CFrame.new(1.02, -0.12, -1.72) * CFrame.Angles(0, rad(-74), 0) * CFrame.Angles(rad(-7), 0, rad(-6))
+	local down = smooth(k, 0, 0.13) - smooth(k, 0.87, 1)
+	local H = q.home.CFrame:Lerp(across, down)
+	local open = smooth(k, 0.17, 0.27) - smooth(k, 0.74, 0.83)
+	local hinge = CFrame.new(q.hinge)
+	local swing = hinge * CFrame.Angles(0, rad(-104) * open, 0) * hinge:Inverse()
+	-- the shell: the empty one slides out and falls, the new one comes out of the pouch and is pushed home
+	local pouch = c.cf * CFrame.new(-1.15, -1.0, 0.35)
+	local out = smooth(k, 0.26, 0.33)
+	local take, line, push = smooth(k, 0.36, 0.42), smooth(k, 0.42, 0.56), smooth(k, 0.57, 0.71)
+	local shellZ = 2.62 - (2.62 - 0.30) * push
+	local shell
+	if k < 0.33 then shell = H * CFrame.new(0, 0.6, 0.30 + 1.5 * out)
+	else
+		local inHand = pouch * CFrame.Angles(rad(70), 0, 0)
+		shell = inHand:Lerp(H * CFrame.new(0, 0.6, shellZ), line)
+	end
+	local parts, cfs = {}, {}
+	for _, e in ipairs(q.list) do
+		local cf = e[3] == "Shell" and shell or e[3] == "Break" and H * swing * e[2] or H * e[2]
+		parts[#parts + 1], cfs[#cfs + 1] = e[1], cf
+		if e[3] == "Shell" then e[1].LocalTransparencyModifier = (k > 0.33 and k < 0.385) and 1 or 0 end
+		if e[4].Parent then e[4].LocalTransparencyModifier = 1 end
+	end
+	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	if k > 0.33 and not q.dropped then -- the empty case
+		q.dropped = true
+		for _, e in ipairs(q.list) do
+			if e[3] == "Shell" then
+				local p = e[1]:Clone()
+				p.LocalTransparencyModifier, p.Anchored, p.CanCollide, p.CFrame = 0, false, true, H * CFrame.new(0, 0.6, 1.85)
+				p.Parent = workspace:FindFirstChild("DestructionFX") or workspace.CurrentCamera
+				p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = H:VectorToWorldSpace(BACK) * 5 + UP * 1.5, Vector3.new(2, 1, 3)
+				Debris:AddItem(p, 7)
+			end
+		end
+	end
+	-- the hands: the right one stays on the grip, the left one does the work
+	o.r = H * Vector3.new(0.02, -0.12, 0.1)
+	local latch = H * swing * Vector3.new(-0.1, 1.02, 1.9)
+	local fore = H * Vector3.new(0, 0.05, -1.0)
+	if k < 0.10 then o.l = fore
+	elseif k < 0.30 then o.l = latch
+	elseif k < 0.40 then o.l = pouch.Position
+	elseif k < 0.58 then o.l = shell * Vector3.new(-0.1, -0.16, 0.25)
+	elseif k < 0.735 then o.l = shell * Vector3.new(0, 0, 0.92)
+	elseif k < 0.86 then o.l = latch
+	else o.l = fore end
+	o.look = H * (TUBE + BACK * 0.3)
+	o.lean, o.drop, o.twist = rad(7) * down, -0.1 * down, rad(-6) * down
+	o.fast = true
+	for _, s in ipairs({ { 0.16, "lever" }, { 0.38, "cloth" }, { 0.69, "press" }, { 0.81, "lever" } }) do
+		if k >= s[1] and not q[s[1]] then q[s[1]] = true sound(s[2], H * TUBE, c.job.char) end
+	end
+end }
+
+-- (Jan 2 2027) the RPG-7: the tube goes under the right arm with the muzzle up in front of you, the left hand pulls a rocket off the back, puts its
+-- tail into the muzzle and pushes it home; a turn, and up again
+local function rocketGun(char)
+	for _, m in ipairs(char:GetChildren()) do
+		if m:IsA("Model") and m:GetAttribute("GunKit") == "RPG7" and m:FindFirstChild("Handle") and m:FindFirstChild("Shell") and m:GetAttribute("Stowed") ~= true then return m end
+	end
+end
+KIND.rocket7 = { hold = 4.2, f = function(c, o)
+	local job, k = c.job, c.k
+	local q = job.tube
+	if not q then
+		local gun = rocketGun(c.job.char)
+		if not gun then return end
+		local box, list, home = Instance.new("Model"), {}, gun.Handle
+		box.Name = "HandTube"
+		for _, d in ipairs(gun:GetDescendants()) do
+			if d:IsA("BasePart") and (d.Transparency < 1 or d.Name == "Shell") then
+				local p = d:Clone()
+				for _, x in ipairs(p:GetDescendants()) do if not x:IsA("SurfaceAppearance") then x:Destroy() end end
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.LocalTransparencyModifier = true, false, false, false, 0
+				if d.Name == "Shell" then p.Transparency = 0 end
+				p.Parent = box
+				list[#list + 1] = { p, home.CFrame:ToObjectSpace(d.CFrame), d.Name, d }
+			end
+		end
+		box.Parent = workspace.CurrentCamera
+		q = { gun = gun, home = home, box = box, list = list }
+		for _, e in ipairs(list) do if e[3] == "Shell" then q.rest = e[2] end end
+		job.tube = q
+		job.clean = function()
+			box:Destroy()
+			for _, e in ipairs(list) do if e[4].Parent then e[4].LocalTransparencyModifier = 0 end end
+		end
+	end
+	if not q.gun.Parent or (job.own and c.t > 0.25 and _G.IS_RELOADING ~= true) then job.over = 0 return end
+	local under = c.cf * CFrame.new(0.62, -0.50, 0.30) * CFrame.Angles(0, rad(30), 0) * CFrame.Angles(rad(22), 0, rad(4))
+	local down = smooth(k, 0, 0.14) - smooth(k, 0.86, 1)
+	local H = q.home.CFrame:Lerp(under, down)
+	local line, push = smooth(k, 0.33, 0.55), smooth(k, 0.57, 0.74)
+	local far = 1.55 * (1 - push)
+	local back = c.cf * CFrame.new(-0.85, 0.65, 0.85) * CFrame.Angles(rad(78), 0, 0) * q.rest.Rotation
+	local front = H * CFrame.new(0, 0, -far) * q.rest * CFrame.Angles(0, 0, rad(40) * (1 - smooth(k, 0.75, 0.80)))
+	local rocket = back:Lerp(front, line)
+	local parts, cfs = {}, {}
+	for _, e in ipairs(q.list) do
+		parts[#parts + 1], cfs[#cfs + 1] = e[1], e[3] == "Shell" and rocket or H * e[2]
+		if e[3] == "Shell" then
+			e[1].LocalTransparencyModifier = k < 0.27 and 1 or 0
+			if k > 0.74 and c.job.char:GetAttribute("RocketOut") then c.job.char:SetAttribute("RocketOut", nil) end
+		end
+		if e[4].Parent then e[4].LocalTransparencyModifier = 1 end
+	end
+	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	o.r = H * Vector3.new(0.02, -0.12, 0.1)
+	local fore = H * Vector3.new(0, 0.30, -0.9)
+	local held = (H * CFrame.new(0, 0, -far)) * Vector3.new(-0.06, q.rest.Y - 0.16, q.rest.Z + 0.45)
+	local behind = back.Position
+	if k < 0.12 then o.l = fore
+	elseif k < 0.33 then o.l = behind
+	elseif k < 0.82 then o.l = behind:Lerp(held, line)
+	else o.l = fore end
+	o.look = H * Vector3.new(0, 0.4, -1.8)
+	o.lean, o.drop, o.twist = rad(6) * down, -0.08 * down, rad(5) * down
+	o.fast = true
+	for _, s in ipairs({ { 0.13, "cloth" }, { 0.28, "cloth" }, { 0.72, "press" }, { 0.79, "lever" } }) do
+		if k >= s[1] and not q[s[1]] then q[s[1]] = true sound(s[2], H * Vector3.new(0, 0.4, -1.4), c.job.char) end
+	end
+end }
+
+-- (Jan 2 2027) the 40 mm launcher under a rifle: the left hand takes a round out of the pouch, brings it in front of the tube and pushes it in
+KIND.round40 = { hold = 1.35, f = function(c, o)
+	local job, k = c.job, c.k
+	local q = job.round
+	if not q then
+		local gun, seat
+		for _, m in ipairs(job.char:GetChildren()) do
+			local r = m:IsA("Model") and m:GetAttribute("Stowed") ~= true and m:FindFirstChild("Handle") and (m:FindFirstChild("Round") or m:FindFirstChild("GPL"))
+			if r then gun, seat = m, r break end
+		end
+		local vf = game:GetService("ReplicatedStorage").HorrorGame:FindFirstChild("Vehicles")
+		local src = vf and vf:FindFirstChild("TLN_VOG25")
+		if not gun or not src then job.over = 0 return end
+		local p = src:Clone()
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.LocalTransparencyModifier = true, false, false, false, 1
+		p.Parent = workspace.CurrentCamera
+		q = { gun = gun, seat = seat, own = seat.Name == "Round" and seat or nil, p = p, turn = src:GetAttribute("Turn") or CFrame.identity }
+		job.round = q
+		job.clean = function()
+			p:Destroy()
+			if q.own and q.own.Parent then q.own.LocalTransparencyModifier = 0 end
+		end
+	end
+	if not q.gun.Parent or not q.seat.Parent then job.over = 0 return end
+	local h = q.gun.Handle.CFrame
+	local fwd = h.LookVector
+	local tip = q.gun:FindFirstChild("AttTip")
+	local home = q.own and q.own.CFrame or CFrame.new((tip and tip.Position or q.seat.Position) - fwd * 0.34) * h.Rotation * q.turn
+	local pouch = c.cf * CFrame.new(-0.85, -0.90, -0.20)
+	local cf = (pouch * CFrame.Angles(rad(55), 0, 0) * q.turn):Lerp(home + fwd * 0.85, smooth(k, 0.32, 0.60)):Lerp(home, smooth(k, 0.63, 0.78))
+	q.p.CFrame = cf
+	q.p.LocalTransparencyModifier = (k < 0.27 or k > 0.80) and 1 or 0
+	if q.own then q.own.LocalTransparencyModifier = k < 0.80 and 1 or 0 end
+	local fg = q.gun:FindFirstChild("Foregrip") or q.gun:FindFirstChild("Handguard")
+	local rest = fg and fg.Position or h * Vector3.new(0, 0, -1)
+	if k < 0.28 then o.l = rest:Lerp(pouch.Position, smooth(k, 0, 0.24))
+	elseif k < 0.82 then o.l = cf.Position + fwd * 0.14
+	else o.l = (home.Position + fwd * 0.3):Lerp(rest, smooth(k, 0.82, 1)) end
+	o.fast = true
+	for _, s in ipairs({ { 0.24, "cloth" }, { 0.76, "press" } }) do
+		if k >= s[1] and not q[s[1]] then q[s[1]] = true sound(s[2], cf.Position, job.char) end
+	end
+end }
+
 ---------------------------------------------------------------------------- which job a prompt is
 local SKIP = { HarvestPrompt = true, EnterPrompt = true, SeatPrompt = true, DriverPrompt = true, GunnerPrompt = true, BoardPrompt = true, VehiclePrompt = true, DrivePrompt = true }
 local WORDS = { -- first match wins (on the action text, lower case)
@@ -460,6 +672,7 @@ local function dropItem(job)
 		for _, d in ipairs(job.real) do d.LocalTransparencyModifier = 0 end
 	end
 	if job.held then job.held:Destroy() job.held = nil end
+	if job.clean then pcall(job.clean) job.clean = nil end
 end
 local function finish(job)
 	if job.dead then return end
@@ -619,6 +832,7 @@ RunService.RenderStepped:Connect(function()
 		end
 		local tw = t
 		local k = clamp(t / job.dur, 0, 1)
+		if STUDIO and workspace:GetAttribute("QA_Hand") then k = workspace:GetAttribute("QA_Hand") job.t0 = now - math.min(t, job.dur * 0.5) end
 		local o = job.o
 		o.r, o.l, o.look, o.twist, o.fast, o.prop = nil, nil, nil, 0, nil, nil
 		local c = { cf = cf, pos = cf.Position, to = to, side = to:Cross(UP), T = job.T, t = tw, k = k, dur = job.dur, free = job.free, job = job, head = char:FindFirstChild("Head") }
@@ -905,3 +1119,11 @@ end
 -- (gear 1) Dec 26 2026
 
 -- (stance 1) Dec 26 2026
+
+-- (shell 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (guns 5b) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027

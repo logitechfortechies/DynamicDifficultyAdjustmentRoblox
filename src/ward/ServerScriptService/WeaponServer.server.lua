@@ -254,7 +254,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 
 	-- the player's gunsmith tune-ups (WeaponUpgrades) on top of the stock stats
 	local tuned  = WeaponUpgrades.forPlayer(player, payload.weaponId, stats)
-	local range  = math.clamp(tonumber(stats.range)  or DEFAULT_RANGE, 20, 600)
+	local range  = math.clamp(tonumber(stats.range)  or DEFAULT_RANGE, 20, 1200)
 	local damage = math.clamp(tonumber(tuned.damage) or 45, 1, 1000)
 	if _G.TLN_War then damage, range = _G.TLN_War.gun(payload.weaponId, damage, range) end -- the same numbers for both sides
 	local ragdollForce = math.clamp(tonumber(stats.ragdollForce) or 18, 0, 200)
@@ -304,7 +304,7 @@ fireWeaponEvent.OnServerEvent:Connect(function(player, payload)
 
 	-- Only shots that actually go off make noise (feeds the horde meter).
 	if _G.ReportEnemyNoise and stats.silent ~= true then
-		_G.ReportEnemyNoise(origin, math.clamp(range * 0.45, 55, 160) * (mods and mods.noise or 1))
+		_G.ReportEnemyNoise(origin, math.clamp((tonumber(stats.loud) or range) * 0.45, 55, 160) * (mods and mods.noise or 1))
 	end
 
 	local eyePos = root.CFrame * (Stance.HEAD[Stance.of(char)] + Vector3.new(Stance.lean(char) * Stance.LEAN, 0, 0)) -- where the head is: standing, on a knee, on the belly
@@ -564,3 +564,5 @@ end)
 -- (stance 1) Dec 26 2026
 
 -- (lean 1) Dec 26 2026
+
+-- (reach 1) Jan 1 2027

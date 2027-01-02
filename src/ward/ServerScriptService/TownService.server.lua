@@ -9,6 +9,8 @@ local HG = game:GetService("ReplicatedStorage").HorrorGame
 if not HG:FindFirstChild("TownFx") then
 	local f = Instance.new("Folder")
 	f.Name = "TownFx"
-	for _, n in ipairs({ "TK_Chunks", "TK_Crater" }) do local m = game:GetService("ServerStorage").TownTemplates[n]:Clone() m.Parent = f end
+	for _, n in ipairs({ "TK_Chunks", "TK_Crater", "TK_Shards" }) do local m = game:GetService("ServerStorage").TownTemplates[n]:Clone() m.Parent = f end
 	f.Parent = HG
 end
+
+-- (everything breaks 1) Jan 2 2027

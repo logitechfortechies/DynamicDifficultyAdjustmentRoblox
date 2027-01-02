@@ -27,7 +27,7 @@ F.ORDER = { "melee", "item", "pistol", "smg", "rifle", "shotgun", "sniper", "lmg
 local GUN = {
 	Handgun = "pistol", USP = "pistol", Magnum44 = "pistol",
 	SMG = "smg", PP19 = "smg",
-	M4 = "rifle", Type20 = "rifle", AK12 = "rifle", QBZ191 = "rifle", STV215 = "rifle", ASVAL = "rifle",
+	M4 = "rifle", SIG552 = "rifle", M16 = "rifle", RPG7 = "launcher", Type20 = "rifle", AK12 = "rifle", AK12M = "rifle", QBZ191 = "rifle", STV215 = "rifle", ASVAL = "rifle", VSS = "rifle",
 	Shotgun = "shotgun", Judge = "shotgun",
 	HuntingRifle = "sniper", M95 = "sniper", SVD = "sniper",
 	M249 = "lmg", PKP = "lmg", Minigun = "minigun", Gustaf = "launcher",
@@ -36,10 +36,10 @@ local GUN = {
 local RELOAD = {
 	USP = 1.45, Handgun = 1.60, Magnum44 = 0.46,
 	SMG = 2.00, PP19 = 2.20,
-	STV215 = 2.70, QBZ191 = 2.75, M4 = 2.80, Type20 = 2.80, ASVAL = 2.85, AK12 = 2.90,
+	STV215 = 2.70, QBZ191 = 2.75, M4 = 2.80, SIG552 = 2.70, M16 = 2.85, Type20 = 2.80, ASVAL = 2.85, VSS = 2.70, AK12 = 2.90, AK12M = 3.10,
 	Shotgun = 0.62, Judge = 0.62,
 	SVD = 3.40, HuntingRifle = 3.60, M95 = 4.20,
-	M249 = 5.80, PKP = 6.20, Gustaf = 4.60, Minigun = 6.60,
+	M249 = 5.80, PKP = 6.20, Gustaf = 4.60, RPG7 = 4.40, Minigun = 6.60,
 }
 function F.sort(d)
 	if type(d) ~= "table" then return "item" end
@@ -78,3 +78,9 @@ function F.ease(x)
 	return x * x * x * (x * (x * 6 - 15) + 10)
 end
 return F
+
+-- (exclusive 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027

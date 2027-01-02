@@ -194,7 +194,7 @@ end
 -- letters of a wall, one per bay, seen from inside the plan: W wall, N window, M small windows, B balcony, D door, S shop, R shutter, . nothing
 local WALL = { W = "TK_Wall", N = "TK_Win", M = "TK_WinB", B = "TK_Balcony", D = "TK_Door", S = "TK_Shop", R = "TK_Shutter" }
 local OPEN = { D = true, S = true, B = true, ["."] = true }
-B.HP = { wall = 300, floor = 420, inner = 170, post = 700, stair = 1e9, roof = 420 }
+B.HP = { parapet = 150, sign = 220, wall = 300, floor = 420, inner = 170, post = 700, stair = 1e9, roof = 420 }
 -- what stands in the rooms: template, distance from the wall to its middle, how often
 local FURN = {
 	shop = { { "TF_Shelf", 2.9, 5 }, { "TF_ShelfDown", 3.4, 1 }, { "TF_Fridge", 2.3, 2 }, { "TF_Counter", 3.2, 1 }, { "TF_Mess", 6, 1 } },
@@ -284,7 +284,7 @@ function B.block(spec)
 			local a, b = L.front:sub(i, i), L.back:sub(i, i)
 			local pf = piece(WALL[a] or "TK_Wall", x, y, -D / 2, 0, "wall", f)
 			if a == "S" or a == "R" then dressSigns(pf, { i % 2 == 0 and { { "営業中", 0.5 }, { "OPEN", 0.5 } } or { { spec.name[1][1]:match("^[%w%s&]+") or "SHOP", 1 } }, spec.col }) end
-			piece(WALL[b] or "TK_Wall", x, y, D / 2, 180, "wall", f)
+			if not stairs[i .. "," .. nz] then piece(WALL[b] or "TK_Wall", x, y, D / 2, 180, "wall", f) end -- (Jan 2 2027) the stairs have a tower there
 			if not OPEN[a] then sset(i, 1, "front") end
 			if not OPEN[b] then sset(i, nz, "back") end
 		end
@@ -295,7 +295,7 @@ function B.block(spec)
 			if not OPEN[a] then sset(1, j, "left") end
 			if not OPEN[b] then sset(nx, j, "right") end
 		end
-		for _, c in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do piece("TK_Post", c[1] * (W / 2 - 0.6), y, c[2] * (D / 2 - 0.6), 0, "post", f) end
+		for _, c in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do if not (c[2] == 1 and stairs[(c[1] == 1 and nx or 1) .. "," .. nz]) then piece("TK_Post", c[1] * (W / 2 - 0.6), y, c[2] * (D / 2 - 0.6), 0, "post", f) end end
 		-- floors and stairs
 		for i = 1, nx do for j = 1, nz do
 			local x, z = bay(i, j)
@@ -358,8 +358,8 @@ function B.block(spec)
 	end
 	-- roof
 	local y = PAVE + 13 * nf
-	for i = 1, nx do local x = bay(i, 1) piece("TK_Parapet", x, y, -D / 2, 0) piece("TK_Parapet", x, y, D / 2, 180) end
-	for j = 1, nz do local _, z = bay(1, j) piece("TK_Parapet", -W / 2, y, z, 90) piece("TK_Parapet", W / 2, y, z, -90) end
+	for i = 1, nx do local x = bay(i, 1) piece("TK_Parapet", x, y, -D / 2, 0, "parapet", nf + 1) if not stairs[i .. "," .. nz] then piece("TK_Parapet", x, y, D / 2, 180, "parapet", nf + 1) end end -- (the tower of the stairs stands there)
+	for j = 1, nz do local _, z = bay(1, j) piece("TK_Parapet", -W / 2, y, z, 90, "parapet", nf + 1) piece("TK_Parapet", W / 2, y, z, -90, "parapet", nf + 1) end
 	for i = 1, nx do for j = 1, nz do local x, z = bay(i, j) if stairs[i .. "," .. j] then piece("TK_RoofBox", x, y, z, 0, "stair", nf + 1) elseif not spec.pad and (i + j * 2 + spec.seed) % 4 == 0 then piece("TK_RoofGear", x, y, z, r:NextInteger(0, 3) * 90, nil, nil, { prop = "furn" }) end end end
 	if spec.pad then piece("HK_Helipad", 0, y, -0.6, 0, nil, nil, { scale = 0.84 }).Name = "Helipad" end
 	-- the name over the door
@@ -511,10 +511,10 @@ function B.props()
 	end
 	task.wait()
 	-- arcade roof over the passage from the crossing to the underpass
-	for _, z in ipairs({ 41, 67 }) do put(s, "WK_Shotengai", 0, 0.3, z, 0, { scale = 1.0 }) end
+	for _, z in ipairs({ 41, 67 }) do put(s, "WK_Shotengai", 0, 0.3, z, 0, { scale = 1.0, prop = "arch" }) end
 	-- railway: legs, deck, a train that stopped and a car that came down
 	local rail = sub(t, "Railway", true)
-	for x = -252, 252, 24 do put(rail, "TK_Viaduct", x, 0, 176, 0) if (x / 24) % 2 == 0.5 then put(rail, "TK_Mast", x, 20, 176, 0) end end
+	for x = -252, 252, 24 do put(rail, "TK_Viaduct", x, 0, 176, 0) if (x / 24) % 2 == 0.5 then put(rail, "TK_Mast", x, 20, 176, 0, { prop = "pole" }) end end
 	put(rail, "TK_Train", -96, 20.9, 171, 0, { prop = "train" }) put(rail, "TK_Train", -153, 20.9, 171, 0, { prop = "train" })
 	put(rail, "TK_Train", 66, 0, 0, 0, { prop = "train", name = "FallenCar" }):PivotTo(CFrame.new(64, 9.6, 146) * CFrame.Angles(0, math.rad(98), 0) * CFrame.Angles(math.rad(7), 0, math.rad(-21)))
 	task.wait()
@@ -586,10 +586,10 @@ function B.border()
 	-- west: Sakura's gate and camp
 	dressSigns(put(e, "SW_Gate", -247, 0.2, 0, -90), { { { "YOMIKAWA  夜見川", 0.6 }, { "NORTHERN COMMAND  ·  QUARANTINE LINE", 0.4 } }, RED })
 	for _, z in ipairs({ -43, -83, -123, 43, 83, 123, 158 }) do dressSigns(put(e, "SW_Wall", -250, -0.2, z, -90)) end
-	put(e, "SW_Tower", -238, 0, -28, -90) put(e, "SW_Tower", -238, 0, 30, -90)
+	put(e, "SW_Tower", -238, 0, -28, -90, { prop = "arch" }) put(e, "SW_Tower", -238, 0, 30, -90, { prop = "arch" })
 	put(e, "SW_Barracks", -290, 0, -50, 90) put(e, "SW_Barracks", -290, 0, 48, 90) put(e, "SW_Howitzer", -318, 0, -26, -90) put(e, "SW_Shells", -304, 0, -30, 0) put(e, "SW_Flag", -268, 0, -18, 0) put(e, "SW_FlagFed", -268, 0, 18, 0)
 	-- east: the quay, containers, what is left of the ferry company
-	put(e, "ContainerStack", 246, 0.2, -112, 0) put(e, "ContainerStack", 246, 0.2, 112, 0) for _, p in ipairs({ { 240, -62, 84 }, { 244, 56, 95 }, { 232, 134, 20 } }) do put(e, "ShippingContainer", p[1], 0.2, p[2], p[3]) end
+	put(e, "ContainerStack", 246, 0.2, -112, 0, { prop = "box" }) put(e, "ContainerStack", 246, 0.2, 112, 0, { prop = "box" }) for _, p in ipairs({ { 240, -62, 84 }, { 244, 56, 95 }, { 232, 134, 20 } }) do put(e, "ShippingContainer", p[1], 0.2, p[2], p[3], { prop = "box" }) end
 	-- behind the railway: a dark row of the next district, too far to reach
 	for _, b in ipairs({ { "WK_Mansion", -190, 226, 0, "ash" }, { "WK_Office", -120, 232, 0, "slate" }, { "WK_Mansion", -40, 228, 0, "tile" }, { "WK_Walkup_B", 30, 224, 0, "clay" }, { "WK_Office", 96, 234, 0, "ash" }, { "WK_Mansion", 176, 228, 0, "bone" }, { "WK_Zakkyo_A", 226, 222, 0, "slate" }, { "WK_Walkup_B", -246, 224, 0, "bone" } }) do local m = put(e, b[1], b[2], 0, b[3], b[4], { skin = b[5], shadow = false }) for _, d in ipairs(m:GetDescendants()) do if d:IsA("BasePart") then d.CanCollide, d.CanTouch = false, false end end end
 	task.wait()
@@ -859,3 +859,5 @@ function B.all()
 	return B.game()
 end
 return B
+
+-- (everything breaks 1) Jan 2 2027

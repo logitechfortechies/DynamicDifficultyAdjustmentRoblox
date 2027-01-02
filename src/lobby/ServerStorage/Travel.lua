@@ -59,6 +59,26 @@ function Travel.toMatch(players, mode, extra)
 	if type(extra) == "table" and extra.chapter ~= nil then
 		tpData.chapter = math.clamp(math.floor(tonumber(extra.chapter) or 1), 1, 3)
 	end
+	if mode == "War" then -- (Dec 26) to a server that plays the mode you chose; none with room = a new one
+		local War = require(ReplicatedStorage.HorrorGame.Modules:WaitForChild("WarConfig"))
+		local Servers = require(game:GetService("ServerStorage"):WaitForChild("WarServers"))
+		local want = War.mode(type(extra) == "table" and extra.war or nil) or War.mode(War.DEFAULT)
+		tpData.war = want.id
+		options:SetTeleportData(tpData)
+		local at = Servers.find(want.id, #players)
+		if at then
+			options.ReservedServerAccessCode = at.code or ""
+			options.ServerInstanceId = at.job or ""
+			if teleport(def.placeId, players, options) then return true end
+			options = Instance.new("TeleportOptions")
+			options:SetTeleportData(tpData)
+		end
+		local code = Servers.reserve(def.placeId)
+		if not code then return false, "Couldn't open a battle. Try again in a moment." end
+		options.ReservedServerAccessCode = code
+		if not teleport(def.placeId, players, options) then return false, "Couldn't reach the ward. Try again in a moment." end
+		return true
+	end
 	options:SetTeleportData(tpData)
 	if def.private then
 		-- a reserved server for this squad only (Campaign): nobody else drops in
@@ -110,3 +130,5 @@ TeleportService.TeleportInitFailed:Connect(function(player, result, message)
 end)
 
 return Travel
+
+-- (modes 1) Dec 26 2026

@@ -159,6 +159,7 @@ end
 local ALWAYS = { Crawler = true, Yomigaeri = true, Enforcer = true, GanadoSprint = true, Hanayome = true }
 local NEVER = { Tank = true, Riot = true, Bloater = true, Smokeeater = true, Drowned = true }
 local function climber(self)
+	if workspace:GetAttribute("War_Kind") == "swarm" then return not NEVER[self.enemyType] end -- THE LAST BOAT: all of them
 	if self._climber == nil then self._climber = ALWAYS[self.enemyType] == true or (not NEVER[self.enemyType] and self.config.CanBeKicked ~= false and math.random() < 0.3) end
 	return self._climber
 end
@@ -223,12 +224,17 @@ local function climb(self, foot, n, y, glass)
 	lv.Parent = root
 	local ao = Instance.new("AlignOrientation")
 	ao.Mode, ao.Attachment0, ao.MaxTorque, ao.Responsiveness = Enum.OrientationAlignmentMode.OneAttachment, att, 1e6, 22
-	ao.CFrame = CFrame.lookAt(Vector3.zero, Vector3.yAxis, n) -- belly to the wall, head up
+	local own = self.animator and self.animator.tracks and self.animator.tracks.climb -- "Swarm Climb": made for a body that stands against the wall
+	ao.CFrame = own and CFrame.lookAt(Vector3.zero, -n) or CFrame.lookAt(Vector3.zero, Vector3.yAxis, n) -- belly to the wall, head up
 	ao.Parent = root
 	c.things = { lv, ao, att }
 	local id = LocalAnimations.get("Zombie/Crawler Crawl")
 	local an = hum:FindFirstChildOfClass("Animator")
-	if id and an then
+	if own then
+		c.track = own
+		own.Priority = Enum.AnimationPriority.Action4
+		own:Play(0.15, 1, 1.3)
+	elseif id and an then
 		local a = Instance.new("Animation")
 		a.AnimationId = id
 		c.track = an:LoadAnimation(a)
@@ -436,3 +442,5 @@ function H.update(self, now)
 	return false
 end
 return H
+
+-- (swarm 3) Jan 2 2027

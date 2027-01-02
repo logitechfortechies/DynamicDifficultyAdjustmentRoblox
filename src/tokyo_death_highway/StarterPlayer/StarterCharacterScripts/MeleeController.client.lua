@@ -122,7 +122,7 @@ local scale = Instance.new("UIScale"); scale.Parent = box
 local label = Instance.new("TextLabel")
 label.Size = UDim2.new(1, 0, 0, 22)
 label.BackgroundTransparency = 1
-label.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium)
+label.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
 label.TextSize = 16
 label.TextColor3 = Color3.fromRGB(232, 224, 210)
 label.TextStrokeTransparency = 0.5

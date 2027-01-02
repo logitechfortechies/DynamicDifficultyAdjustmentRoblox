@@ -106,24 +106,38 @@ local function applyCombat(typeName)
 	applyAnim(typeName, "grabLoop",  "Zombie Grab Loop")
 end
 
+local function applyClaws(typeName) -- three blows in turn (EnemyAnimator picks)
+	applyAnim(typeName, "attack", "Claw Slash R")
+	applyAnim(typeName, "attack2", "Claw Slash L")
+	applyAnim(typeName, "attack3", "Claw Slam")
+end
 local function setupAnimations()
 	-- Ganado (normal zombie) – movement
-	applyAnim("Ganado", "idle", "Zombie Idle 1")
-	applyAnim("Ganado", "walkFwd", "Zombie Walk 1")
-	applyAnim("Ganado", "walkBack", "Zombie Walk 2")
+	applyAnim("Ganado", "idle", "Claw Idle") -- (blocks 1) clips for arms with claws: SwarmClips
+	applyAnim("Ganado", "walkFwd", "Claw Walk")
+	applyAnim("Ganado", "walkBack", "Claw Walk Back")
 	applyAnim("Ganado", "strafeL", "Zombie Walk 3")
 	applyAnim("Ganado", "strafeR", "Zombie Walk 4")
-	applyAnim("Ganado", "run", "Zombie Walk 1")
+	applyAnim("Ganado", "run", "Swarm Run")
 	applyCombat("Ganado")
+	applyClaws("Ganado")
 
 	-- GanadoSprint (runner zombie)
 	applyAnim("GanadoSprint", "idle", "Runner Idle")
-	applyAnim("GanadoSprint", "run", "Runner Run")
-	applyAnim("GanadoSprint", "walkFwd", "Zombie Walk 1")
-	applyAnim("GanadoSprint", "walkBack", "Zombie Walk 2")
+	applyAnim("GanadoSprint", "run", "Swarm Run")
+	for _, n in ipairs({ "Ganado", "GanadoSprint", "Mukuro", "MukuroQuad" }) do if EnemyConfig.Types[n] then applyAnim(n, "climb", "Swarm Climb") applyAnim(n, "fall", "Swarm Fall") end end -- (SwarmMode)
+	applyAnim("GanadoSprint", "walkFwd", "Claw Walk")
+	applyAnim("GanadoSprint", "walkBack", "Claw Walk Back")
 	applyAnim("GanadoSprint", "strafeL", "Zombie Walk 3")
 	applyAnim("GanadoSprint", "strafeR", "Zombie Walk 4")
 	applyCombat("GanadoSprint")
+	applyClaws("GanadoSprint")
+	if EnemyConfig.Types.Mukuro then
+		for slot, clip in pairs({ idle = "Claw Idle", walkFwd = "Claw Walk", walkBack = "Claw Walk Back", strafeL = "Zombie Walk 3", strafeR = "Zombie Walk 4", run = "Swarm Run 2" }) do applyAnim("Mukuro", slot, clip) end
+		applyCombat("Mukuro") applyClaws("Mukuro")
+		for slot, clip in pairs({ idle = "Mukuro Crouch", walkFwd = "Mukuro Prowl", walkBack = "Mukuro Prowl", strafeL = "Mukuro Prowl", strafeR = "Mukuro Prowl", run = "Mukuro Gallop" }) do applyAnim("MukuroQuad", slot, clip) end
+		applyCombat("MukuroQuad") applyAnim("MukuroQuad", "attack", "Mukuro Pounce")
+	end
 
 	-- Tank (heavy zombie)
 	applyAnim("Tank", "idle", "Shambler Idle")
@@ -136,13 +150,14 @@ local function setupAnimations()
 
 	-- the special anomalies (extra clips built by ServerStorage.AnomalyClips)
 	local function ganadoSet(typeName)
-		applyAnim(typeName, "idle", "Zombie Idle 1")
-		applyAnim(typeName, "walkFwd", "Zombie Walk 1")
-		applyAnim(typeName, "walkBack", "Zombie Walk 2")
+		applyAnim(typeName, "idle", "Claw Idle")
+		applyAnim(typeName, "walkFwd", "Claw Walk")
+		applyAnim(typeName, "walkBack", "Claw Walk Back")
 		applyAnim(typeName, "strafeL", "Zombie Walk 3")
 		applyAnim(typeName, "strafeR", "Zombie Walk 4")
-		applyAnim(typeName, "run", "Zombie Walk 1")
+		applyAnim(typeName, "run", "Swarm Run")
 		applyCombat(typeName)
+		applyClaws(typeName)
 	end
 	ganadoSet("Screamer")
 	applyAnim("Screamer", "shriek", "Screamer Shriek")
@@ -204,6 +219,12 @@ local ZOMBIE_WEIGHTS = {
 	{ name = "Anom_Riot",        weight = 1, perRound = 1 / 4, minRound = 2, heavy = true },
 	{ name = "Anom_Hazmat",      weight = 1, perRound = 1 / 4, minRound = 3, heavy = true },
 	{ name = "Anom_Firefighter", weight = 1, perRound = 1 / 5, minRound = 3, heavy = true },
+	{ name = "Anom_Miko", weight = 2 },
+	{ name = "Anom_Monk", weight = 2 },
+	{ name = "Anom_Mukuro1", weight = 3, perRound = 1 / 3 },
+	{ name = "Anom_Mukuro2", weight = 2, perRound = 1 / 3 },
+	{ name = "Anom_Mukuro3", weight = 2, perRound = 1 / 3, minRound = 1 },
+	{ name = "Anom_Mukuro4", weight = 1, perRound = 1 / 4, minRound = 2 },
 	{ name = "Anom_Bride",       weight = 1, perRound = 1 / 5, minRound = 4, heavy = true },
 }
 
@@ -253,9 +274,8 @@ local function kegareBorn(model)
 					if sa then
 						sa.Color = Color3.fromRGB(255, 120, 110)
 					else
-						p.Color = Color3.fromRGB(120, 14, 16)
-						p.Material = Enum.Material.SmoothPlastic
-						p.Reflectance = 0.25
+						p.Color = Color3.fromRGB(255, 70, 20) -- risen: hotter than the red of the others
+						p.Material = Enum.Material.Neon
 					end
 				elseif p.Name:find("_Skin$") then
 					p.Color = p.Color:Lerp(Color3.fromRGB(60, 48, 62), 0.45)
@@ -327,9 +347,9 @@ local function spawnZombieAtPosition(position, round, opts)
 		or (templateName == "RunnerZombie1" and "GanadoSprint")
 		or (templateName == "TankZombie1" and "Tank") or "Ganado"
 	if opts.horde and EnemyConfig.Types.Horde then
-		cfgName = "Horde"
+		cfgName = EnemyConfig.Types.HordeQuad and EnemyConfig.Types[typeValue and typeValue.Value or ""] == EnemyConfig.Types.MukuroQuad and "HordeQuad" or "Horde"
 		local tv = model:FindFirstChild("Type") or Instance.new("StringValue")
-		tv.Name = "Type"; tv.Value = "Horde"; tv.Parent = model
+		tv.Name = "Type"; tv.Value = cfgName; tv.Parent = model
 		model:SetAttribute("Horde", true)
 		for _, d in ipairs(model:GetDescendants()) do
 			if d:IsA("BasePart") then d.CollisionGroup = "Horde" end
@@ -500,6 +520,7 @@ local function ensureHordeType()
 	h.RepathInterval = 1.0; h.DirectMoveDistance = 30
 	h.GrabChance = 0; h.StaggerTime = 1.1
 	EnemyConfig.Types.Horde = h
+	if EnemyConfig.Types.MukuroQuad then local q = table.clone(h) q.Animations, q.RunSpeed, q.MaxHealth, q.AttackRange = EnemyConfig.Types.MukuroQuad.Animations, 23, 45, 5.8 EnemyConfig.Types.HordeQuad = q end
 end
 
 pcall(function()
@@ -670,6 +691,9 @@ local function startHorde(origin, size, reason)
 	end)
 end
 _G.TLN_StartHorde = startHorde -- for testing
+-- (Jan 2 2027) THE LAST BOAT brings its own: SwarmMode says who, where and how many
+_G.TLN_SpawnZombie = function(at, round, opts) ensureHordeType() return spawnZombieAtPosition(at, round, opts) end
+_G.TLN_HordeTemplate = hordeTemplate
 
 -- Admin/QA hook: spawn one specific anomaly template at a position
 -- (the ;finalboss admin command raises brutes, spitters and screamers this way).
@@ -718,6 +742,7 @@ local function runThreatDirector()
 		task.wait(0.5)
 		-- Studio QA: workspace attribute QA_NoSpawns pauses ambient spawns and hordes
 		if isStudio and workspace:GetAttribute("QA_NoSpawns") == true then continue end
+		if workspace:GetAttribute("War_Kind") == "swarm" then pressure = 4 continue end
 		local inGame = playersInGame()
 		if inGame == 0 then
 			if active then resetWard(); active = false end
@@ -909,6 +934,7 @@ RunService.Heartbeat:Connect(function(dt)
 			updateCounters[model] = (updateCounters[model] or 0) + 1
 			if updateCounters[model] >= 3 then
 				updateCounters[model] = 0
+				if model:GetAttribute("Climb") then continue end -- on a wall: SwarmMode moves it
 				local ok, err = pcall(function() brain:update(dt) end)
 				if not ok then
 					-- A zombie whose AI errors would otherwise stand frozen and still
@@ -987,3 +1013,7 @@ print("[ZombieRoundDirector] Active.")
 -- (war steady) Dec 25 2026
 
 -- (war report) Dec 25 2026
+
+-- (blocks 1) Jan 2 2027
+
+-- (swarm 1) Jan 2 2027

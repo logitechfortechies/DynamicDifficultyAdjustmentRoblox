@@ -3,6 +3,11 @@
 --   _G.TLN_VehicleHurt(model, damage, attacker, kind, from)   kind: bullet | hmg | cannon | shell | missile | blast (VehicleData armour)
 --     -> true when it did something. Tanks take less from the front and more from behind; your own side cannot hurt you in a war.
 --   _G.TLN_ArmVehicle(model)   gives it its health (attributes WarHP / WarMaxHP: the engineer's repair tool uses the same ones)
+-- (Jan 1 2027, DIRECTIVE ZERO) penetration: a round that says what it can do (info = { pen | heat, normal, dir }) is measured against the plate it
+--   meets (ArmourData). In: it breaks what lies on its way and hurts who sits there (nobody dies of it). Blocked or bounced: next to nothing.
+--   Armour kit: Kit_HF, Kit_HL ... true while the tiles on that side are whole. APS: how many missiles it can still shoot down, APSOn = awake until, APSNext = when the
+--   next charge is ready. _G.TLN_Intercept(pos, step, from, by) -> true: the APS of a vehicle got it. _G.TLN_VehicleRefit(model): all of it new.
+--   The shooter reads the result under his crosshair (remote MountedGunFx, { word, good }), the crew too ({ crew, word }).
 -- At zero it burns out: whoever sits in it is thrown out hurt, a T-80 loses its turret, and the black hull stands there as cover for a while.
 local Players, RS, SS = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 local Debris = game:GetService("Debris")
@@ -11,6 +16,16 @@ local Modules = HG:WaitForChild("Modules")
 if not require(Modules:WaitForChild("PlaceConfig")).isMatch() then return end
 local Data = require(Modules:WaitForChild("VehicleData"))
 local War = Modules:FindFirstChild("WarConfig") and require(Modules.WarConfig)
+local A = require(Modules:WaitForChild("ArmourData"))
+local function gunFx() return HG:WaitForChild("Remotes"):FindFirstChild("MountedGunFx") end
+local function tell(p, t) local r = gunFx() if r and typeof(p) == "Instance" and p:IsA("Player") then r:FireClient(p, t) end end
+local function tellCrew(m, word, bad)
+	for _, s in ipairs(m:FindFirstChild("Seats") and m.Seats:GetChildren() or {}) do
+		local o = (s:IsA("Seat") or s:IsA("VehicleSeat")) and s.Occupant
+		local p = o and Players:GetPlayerFromCharacter(o.Parent)
+		if p then tell(p, { crew = true, word = word, good = not bad }) end
+	end
+end
 local vehicles = workspace:WaitForChild("Vehicles", 60)
 if not vehicles then return end
 local WRECK = 45 -- seconds a burnt hull stays
@@ -27,6 +42,10 @@ local function arm(m)
 	if not hp then return end
 	m:SetAttribute("WarHP", hp)
 	m:SetAttribute("WarMaxHP", hp)
+	if A.has(m) then
+		if A.guard(m) then m:SetAttribute("APS", A.APS.charges) end
+		for _, k in ipairs(A.SECTORS) do m:SetAttribute("Kit_" .. k, true) end
+	end
 	watch(m)
 end
 _G.TLN_ArmVehicle = arm
@@ -62,7 +81,7 @@ local function wreck(m, attacker)
 	m:SetAttribute("Wreck", true)
 	m:SetAttribute("WarHP", nil)
 	m:SetAttribute("Driver", nil)
-	for _, a in ipairs({ "Mod_Tail", "Mod_Engine", "Mod_TrackL", "Mod_TrackR", "Mod_Turret", "Mod_Gun", "Fire", "RepairFrom", "RepairAt" }) do m:SetAttribute(a, nil) end
+	for _, a in ipairs({ "Mod_Tail", "Mod_Engine", "Mod_TrackL", "Mod_TrackR", "Mod_Turret", "Mod_Gun", "Fire", "RepairFrom", "RepairAt", "APS", "APSOn", "APSNext", "Kit_HF", "Kit_HL", "Kit_HR", "Kit_TF", "Kit_TL", "Kit_TR" }) do m:SetAttribute(a, nil) end
 	local ch = m:FindFirstChild("Chassis")
 	local old = ch and ch:FindFirstChild("ModSmoke")
 	if old then old:Destroy() end
@@ -83,6 +102,7 @@ local function wreck(m, attacker)
 				if attacker and char then
 					char:SetAttribute("LastHitBy", attacker.UserId)
 					char:SetAttribute("LastHitStamp", os.clock())
+					if attacker.credit then attacker:credit(char) end
 				end
 				task.delay(0.1, function() if h.Parent then h:TakeDamage(s:GetAttribute("Closed") and 80 or 45) end end)
 			end
@@ -181,6 +201,7 @@ function _G.TLN_CrewRepair(m, p, on)
 	if fixing[m] or m:GetAttribute("Wreck") then return false end
 	local need = m:GetAttribute("Fire") == true
 	for _, n in ipairs(MODS) do if (m:GetAttribute("Mod_" .. n) or 1) < 1 then need = true end end
+	if A.has(m) then for _, k in ipairs(A.SECTORS) do if not m:GetAttribute("Kit_" .. k) then need = true end end end
 	local hp, max = m:GetAttribute("WarHP") or 0, m:GetAttribute("WarMaxHP") or d.hp
 	if not need and hp >= max * 0.5 then return false, "NOTHING TO REPAIR" end
 	local ch = m:FindFirstChild("Chassis")
@@ -209,6 +230,7 @@ task.spawn(function()
 					fixing[m] = nil
 					m:SetAttribute("RepairFrom", nil) m:SetAttribute("RepairAt", nil)
 					for _, n in ipairs(MODS) do local v = m:GetAttribute("Mod_" .. n) if v then setMod(m, d, n, math.max(v, 0.65)) end end
+					if A.has(m) then local k = 0 for _, n in ipairs(A.SECTORS) do if k < 2 and not m:GetAttribute("Kit_" .. n) then k += 1 m:SetAttribute("Kit_" .. n, true) end end end -- two sets of tiles out of the box on the back
 					local hp, max = m:GetAttribute("WarHP"), m:GetAttribute("WarMaxHP")
 					if hp and max and hp < max * 0.5 then m:SetAttribute("WarHP", math.min(math.floor(max * 0.5), hp + math.floor(max * 0.12))) end
 				end
@@ -237,12 +259,61 @@ watch = function(m)
 		if d and hp and last and max and hp > last + max * 0.1 then
 			for _, n in ipairs(MODS) do local v = m:GetAttribute("Mod_" .. n) if v then setMod(m, d, n, v + (hp - last) / max * 1.6) end end
 			if m:GetAttribute("Fire") then setFire(m, d, false) end
+			if A.has(m) then for _, n in ipairs(A.SECTORS) do if not m:GetAttribute("Kit_" .. n) then m:SetAttribute("Kit_" .. n, true) break end end end
 		end
 		last = hp
 	end)
 end
 
-function _G.TLN_VehicleHurt(m, damage, attacker, kind, from, pos, part)
+---------------------------------------------------------------------------- what lies behind the plate
+local DEEP = { bullet = 2, hmg = 3, cannon = 6, shell = 12, missile = 11 }
+local HARM = { bullet = 4, hmg = 7, cannon = 14, shell = 62, missile = 70 } -- to somebody who sits in the way
+local function inside(m, d, pos, dir, kind, by)
+	local hit = {}
+	local frame = frameOf(m)
+	local deep = DEEP[kind] or 6
+	local ammo, r = A.store(m, d)
+	ammo = ammo and ammo.Position
+	for k = 1, deep do
+		local q = pos + dir * k
+		local l = frame:PointToObjectSpace(q)
+		if l.Z * engineAt(d) > d.half.Z * 0.42 and l.Y < 7 then hit.engine = true end
+		if ammo and (q - ammo).Magnitude < r then hit.ammo = true end
+	end
+	for _, s in ipairs(m.Seats:GetChildren()) do
+		local o = (s:IsA("Seat") or s:IsA("VehicleSeat")) and s:GetAttribute("Closed") and s.Occupant
+		if o and o.Health > 0 then
+			local v = s.Position + Vector3.new(0, 1.4, 0) - pos
+			local along = math.clamp(v:Dot(dir), 0, deep)
+			if (v - dir * along).Magnitude < 2.5 then
+				hit.crew = true
+				hit.men = hit.men or {}
+				hit.men[#hit.men + 1] = s.Name
+				local harm = math.min((HARM[kind] or 10) * (0.8 + math.random() * 0.4), o.Health - 15) -- hurt, never dead: the vehicle is what has to be beaten
+				if harm > 0 then
+					local ff = o.Parent and o.Parent:FindFirstChild("ArmourShield")
+					if ff then ff.Parent = nil end
+					o:TakeDamage(harm)
+					if ff then ff.Parent = o.Parent end
+				end
+			end
+		end
+	end
+	return hit
+end
+local WORDS = { Engine = "ENGINE BROKEN", TrackL = "TRACK BROKEN", TrackR = "TRACK BROKEN", Turret = "TURRET BROKEN", Gun = "GUN BROKEN" }
+local lastWord, lastView = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local function result(by, kind, t, m) -- a fast gun says it three times a second, not ten
+	if typeof(by) ~= "Instance" then return end
+	local n = os.clock()
+	local w = lastWord[by]
+	if (kind == "hmg" or kind == "cannon" or kind == "bullet") and w and w.word == t.word and n - w.at < 0.35 then return end
+	lastWord[by] = { word = t.word, at = n }
+	t.name = Data.any(m) and Data.any(m).name or nil
+	tell(by, t)
+end
+
+function _G.TLN_VehicleHurt(m, damage, attacker, kind, from, pos, part, info)
 	local hp = tonumber(m:GetAttribute("WarHP"))
 	if not hp or (damage or 0) <= 0 then return false end
 	if _G.TLN_War and attacker then
@@ -251,21 +322,71 @@ function _G.TLN_VehicleHurt(m, damage, attacker, kind, from, pos, part)
 	end
 	local d = Data.of(m)
 	local air = not d and Data.air(m) or nil
-	local f = (d or air) and (d or air).armour[kind or "blast"] or ({ bullet = 0.12, hmg = 0.5, cannon = 1, shell = 1.4, missile = 1.4, blast = 1 })[kind or "blast"] or 1
-	if d and typeof(from) == "Vector3" then
-		local l = frameOf(m):PointToObjectSpace(from)
-		local side = math.abs(l.X) / d.half.X > math.abs(l.Z) / d.half.Z
-		f *= side and d.facing.side or l.Z < 0 and d.facing.front or d.facing.rear
-	end
-	if f <= 0 then return false end
-	if m:GetAttribute("GodHull") then return true end -- the truck of the Highway: nothing breaks it
-	hp -= damage * f
-	if d and typeof(pos) == "Vector3" and hp > 0 then hurtPart(m, d, damage * f, kind, attacker, pos, part) end
-	if air and part and hp > 0 then -- the engines on top, the tail rotor at the end of the boom
-		local n = part.Name == "Engine" and "Engine" or (part.Name == "Boom" or part.Name == "Fin") and "Tail"
-		if n then
-			local v = math.clamp((m:GetAttribute("Mod_" .. n) or 1) - damage * f / (air.hp * 0.3), 0, 1)
-			m:SetAttribute("Mod_" .. n, v < 0.02 and 0 or v)
+	local max = m:GetAttribute("WarMaxHP") or d and d.hp or 1
+	local r = d and info and typeof(pos) == "Vector3" and A.look(m, part, pos, info.normal, info.dir, info) or nil
+	local f, word, good
+	local view -- the picture the gunner gets (HitView): where it came in, how far it went, what it met
+	local before = r and { Engine = m:GetAttribute("Mod_Engine"), TrackL = m:GetAttribute("Mod_TrackL"), TrackR = m:GetAttribute("Mod_TrackR"), Turret = m:GetAttribute("Mod_Turret"), Gun = m:GetAttribute("Mod_Gun") }
+	if r then
+		if m:GetAttribute("GodHull") then return true end
+		local key = r.sector and "Kit_" .. r.sector
+		local tiles = key and m:GetAttribute(key) and (info.heat or info.pen or 0) >= A.KIT.from
+		local v = A.force(info, m, r) * (1 - A.ROLL + math.random() * A.ROLL * 2)
+		local through = not r.bounce and v > r.mm
+		if tiles then -- the tiles on that side go off, once
+			m:SetAttribute(key, nil)
+			local fx = gunFx()
+			if fx then fx:FireAllClients({ kit = pos, n = info.normal }) end
+		end
+		if through then
+			f = (A.KIND[kind] or 1) * (A.ZONE[r.zone] or 1) * (tiles and A.KIT.harm or 1)
+			word, good = tiles and "THROUGH THE ARMOUR KIT" or r.name and r.name .. " PENETRATED" or "PENETRATED", true
+		else
+			f = info.held or A.HELD[kind] or 0
+			word = r.bounce and "BOUNCED OFF" or tiles and "ARMOUR KIT HELD" or "BLOCKED"
+		end
+		hp -= damage * f
+		m:SetAttribute("LastHurt", workspace:GetServerTimeNow())
+		if typeof(attacker) == "Instance" and attacker:IsA("Player") and kind ~= "bullet" then
+			local ch = m:FindFirstChild("Chassis")
+			if ch then view = { m = m, at = ch.CFrame:PointToObjectSpace(pos), dir = ch.CFrame:VectorToObjectSpace(info.dir), n = ch.CFrame:VectorToObjectSpace(info.normal), through = through, bounce = r.bounce == true, mm = math.floor(r.mm + 0.5), force = math.floor(v + 0.5), heat = info.heat ~= nil, kind = kind, place = r.name or r.zone, deep = DEEP[kind] or 6, kit = tiles or nil } end
+		end
+		if hp > 0 then
+			if through then
+				local hit = inside(m, d, pos, info.dir, kind, attacker)
+				if view then view.engine, view.ammo, view.men = hit.engine, hit.ammo, hit.men end
+				hurtPart(m, d, damage * f * 1.1, kind, attacker, pos, part)
+				if hit.engine and (m:GetAttribute("Mod_Engine") or 1) > 0 then
+					local q = (m:GetAttribute("Mod_Engine") or 1) - damage * f / (max * SHARE.Engine)
+					setMod(m, d, "Engine", q)
+					if q <= 0.02 and (kind == "shell" or kind == "missile" or kind == "cannon") and math.random() < 0.45 then setFire(m, d, true, attacker) end
+				end
+				if hit.ammo and math.random() < (kind == "cannon" and 0.03 or kind == "hmg" and 0 or 0.3) then
+					word = "AMMUNITION HIT"
+					hp -= max * 0.2
+					setFire(m, d, true, attacker)
+				elseif hit.crew and (kind == "shell" or kind == "missile") then word = "CREW HIT" end
+			elseif kind == "shell" or kind == "missile" then hurtPart(m, d, damage * 0.3, kind, attacker, pos, part) end -- what sits outside does not like it: the tracks, the gun
+			for n, w in pairs(WORDS) do if (m:GetAttribute("Mod_" .. n) or 1) <= 0 and (before[n] or 1) > 0 then word, good = w, true end end
+		end
+	else
+		f = (d or air) and (d or air).armour[kind or "blast"] or ({ bullet = 0.12, hmg = 0.5, cannon = 1, shell = 1.4, missile = 1.4, blast = 1 })[kind or "blast"] or 1
+		if d and typeof(from) == "Vector3" then
+			local l = frameOf(m):PointToObjectSpace(from)
+			local side = math.abs(l.X) / d.half.X > math.abs(l.Z) / d.half.Z
+			f *= side and d.facing.side or l.Z < 0 and d.facing.front or d.facing.rear
+		end
+		if f <= 0 then return false end
+		if m:GetAttribute("GodHull") then return true end -- the truck of the Highway: nothing breaks it
+		hp -= damage * f
+		if d and typeof(pos) == "Vector3" and hp > 0 then hurtPart(m, d, damage * f, kind, attacker, pos, part) end
+		if info and (kind == "shell" or kind == "missile" or kind == "cannon") then word, good = "HIT", true end
+		if air and part and hp > 0 then -- the engines on top, the tail rotor at the end of the boom
+			local n = part.Name == "Engine" and "Engine" or (part.Name == "Boom" or part.Name == "Fin") and "Tail"
+			if n then
+				local v = math.clamp((m:GetAttribute("Mod_" .. n) or 1) - damage * f / (air.hp * 0.3), 0, 1)
+				m:SetAttribute("Mod_" .. n, v < 0.02 and 0 or v)
+			end
 		end
 	end
 	m:SetAttribute("WarHP", math.max(0, math.floor(hp)))
@@ -274,9 +395,112 @@ function _G.TLN_VehicleHurt(m, damage, attacker, kind, from, pos, part)
 		local driver = m:GetAttribute("Driver")
 		wreck(m, attacker)
 		if _G.TLN_War and _G.TLN_War.vehicleKill then pcall(_G.TLN_War.vehicleKill, attacker, m, driver) end
+		word, good = "DESTROYED", true
 	end
+	if view then
+		view.word, view.good, view.dead = word, good == true, hp <= 0 or nil
+		local o = lastView[attacker]
+		if not o or o.m ~= m or o.word ~= word or os.clock() - o.at > 0.14 or kind == "shell" or kind == "missile" then
+			lastView[attacker] = { m = m, word = word, at = os.clock() }
+			tell(attacker, { view = view })
+		end
+	end
+	if word then
+		result(attacker, kind, { word = word, good = good == true, v = nil }, m)
+		if r and (kind == "shell" or kind == "missile") and hp > 0 then tellCrew(m, good and "WE ARE HIT" or "THE ARMOUR HELD", good) end
+	end
+	return f > 0, word
+end
+
+---------------------------------------------------------------------------- APS: a button. Awake for a few seconds it shoots the missile down before it arrives
+-- APS = what is left in the launchers, APSOn = awake until then, APSNext = loaded again then (all server time)
+local stamp = function() return workspace:GetServerTimeNow() end
+local function crewed(m) for _, s in ipairs(m:FindFirstChild("Seats") and m.Seats:GetChildren() or {}) do if (s:IsA("Seat") or s:IsA("VehicleSeat")) and s.Occupant then return true end end return false end
+local function human(m) for _, s in ipairs(m:FindFirstChild("Seats") and m.Seats:GetChildren() or {}) do local o = (s:IsA("Seat") or s:IsA("VehicleSeat")) and s.Occupant if o and Players:GetPlayerFromCharacter(o.Parent) then return true end end return false end
+local function asleep(m, fired) -- back to loading
+	m:SetAttribute("APSOn", nil)
+	m:SetAttribute("APSNext", stamp() + (fired and A.APS.wait or A.APS.empty))
+end
+function _G.TLN_APS(m) -- the button (VehicleService), or the crew of soldiers
+	if not A.guard(m) or m:GetAttribute("Wreck") or not m:GetAttribute("WarHP") or m:GetAttribute("APSOn") or m:GetAttribute("APSNext") or (m:GetAttribute("APS") or 0) < 1 then return false end
+	local till = stamp() + A.APS.on
+	m:SetAttribute("APSOn", till)
+	local fx = gunFx()
+	if fx then fx:FireAllClients({ apsOn = m, t = A.APS.on }) end
+	task.delay(A.APS.on, function() if m.Parent and m:GetAttribute("APSOn") == till then asleep(m, (m:GetAttribute("APS") or 0) < A.APS.charges) end end)
 	return true
 end
+local warned = setmetatable({}, { __mode = "k" }) -- vehicle -> who shot -> when
+local function warn(m, by, far, speed)
+	local w = warned[m]
+	if not w then w = {} warned[m] = w end
+	local key = by or "?"
+	if os.clock() - (w[key] or -9) < 2.5 then return end
+	w[key] = os.clock()
+	for _, s in ipairs(m.Seats:GetChildren()) do
+		local o = (s:IsA("Seat") or s:IsA("VehicleSeat")) and s.Occupant
+		local p = o and Players:GetPlayerFromCharacter(o.Parent)
+		if p then tell(p, { missile = m }) end
+	end
+	if A.guard(m) and not human(m) and crewed(m) and math.random() < 0.6 then -- soldiers need a moment, and do not always see it
+		task.delay(0.35 + math.random() * 0.5, function() if m.Parent then _G.TLN_APS(m) end end)
+	end
+end
+function _G.TLN_Intercept(pos, step, from, by)
+	local way = step.Magnitude > 0.01 and step.Unit
+	if not way then return false end
+	for _, m in ipairs(vehicles:GetChildren()) do
+		local ch = m:FindFirstChild("Chassis")
+		local to = ch and m:GetAttribute("WarHP") and not m:GetAttribute("Wreck") and ch.Position - pos
+		if to and to.Magnitude < A.APS.warn and to:Dot(way) > 0 then
+			local side = m:GetAttribute("WarSide")
+			local foe = by == nil or (side ~= nil and by:GetAttribute("WarSide") ~= side) or (side == nil and not by:IsA("Player"))
+			if foe then
+				local off = (to - way * to:Dot(way)).Magnitude
+				if off < 20 then warn(m, by) end
+				local n = m:GetAttribute("APS")
+				if n and n > 0 and m:GetAttribute("APSOn") and to.Magnitude < 75 + step.Magnitude and (ch.Position - from).Magnitude > A.APS.blind + 12 then
+					local d = Data.of(m)
+					local cf = frameOf(m) * CFrame.new(0, 4.5, 0)
+					local hx, hz = d and d.half.X or 7, d and d.half.Z or 14
+					local len = step.Magnitude
+					for k = 0, math.ceil(len / 6) do -- a fast one covers a lot of ground in one frame
+						local q = pos + step * math.min(1, k * 6 / math.max(len, 0.01))
+						local l = cf:PointToObjectSpace(q)
+						local near = Vector3.new(math.clamp(l.X, -hx, hx), math.clamp(l.Y, -4.5, 4.5), math.clamp(l.Z, -hz, hz))
+						if (l - near).Magnitude < A.APS.reach and crewed(m) then
+							m:SetAttribute("APS", n - 1)
+							if n <= 1 then asleep(m, true) end
+							local fx = gunFx()
+							if fx then fx:FireAllClients({ aps = q, on = m, dir = way }) end
+							if by then tell(by, { word = "SHOT DOWN BY ITS APS", name = d and d.name }) end
+							tellCrew(m, "APS STOPPED IT")
+							return true, q
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+function _G.TLN_VehicleRefit(m)
+	if not A.has(m) or m:GetAttribute("Wreck") or not m:GetAttribute("WarHP") then return false end
+	local took = false
+	for _, k in ipairs(A.SECTORS) do if not m:GetAttribute("Kit_" .. k) then m:SetAttribute("Kit_" .. k, true) took = true break end end -- one side at a time
+	if A.guard(m) and (m:GetAttribute("APS") or 0) < A.APS.charges then m:SetAttribute("APS", A.APS.charges) m:SetAttribute("APSNext", nil) took = true end
+	return took
+end
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local t = workspace:GetServerTimeNow()
+		for _, m in ipairs(vehicles:GetChildren()) do
+			local at = m:GetAttribute("APSNext")
+			if at and t >= at then m:SetAttribute("APS", A.APS.charges) m:SetAttribute("APSNext", nil) end
+		end
+	end
+end)
 
 -- a blast near vehicles (DestructionService in the story, ClassActions in a war). skip = { model = true }-ish list of those the round already hurt
 _G.TLN_BlastVehicles = function(pos, radius, damage, attacker, skip)

@@ -256,6 +256,8 @@ end
 
 _G.TLN_GunSafe = function() setFiring(false) end
 local Keybinds = require(Modules:WaitForChild("Keybinds"))
+local Steel = require(Modules:WaitForChild("ArmourData"))
+local THROUGH, MAYBE = Color3.fromRGB(122, 196, 92), C.AMBER -- the ring over an enemy: goes through, may go through, red = it will not
 local function buildCard(mt)
 	if card then card:Destroy() card = nil end
 	if VData.any(mt.model) then return end -- VehicleCrew shows it
@@ -325,7 +327,7 @@ UIS.InputBegan:Connect(function(input, gp)
 		if _G.INVENTORY_OPEN or _G.MENU_OPEN or _G.OVERLAY_OPEN or _G.CURSOR_UNLOCKED then return end
 		setFiring(true)
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
-		if _G.INVENTORY_OPEN or _G.MENU_OPEN or _G.OVERLAY_OPEN or _G.CURSOR_UNLOCKED then return end
+		if _G.INVENTORY_OPEN or _G.MENU_OPEN or _G.OVERLAY_OPEN or _G.CURSOR_UNLOCKED or mine.mt.data.kind == "lob" then return end -- (rockets: RocketClient)
 		setZoom(true)
 	elseif not gp and not VData.any(mine.model) then -- (VehicleCrew has the keys of a vehicle with a crew)
 		local n = ({ [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3 })[input.KeyCode]
@@ -402,6 +404,7 @@ local function stepMine(dt)
 	end
 	if not mine then return end
 	local mt, d = mine.mt, weapon(mine.mt)
+	if d.kind == "lob" then ring.Visible, dot.Visible = false, false return end -- the server turns the tubes to the place you chose
 	local ty, tp = desiredAim(mine.model, mt)
 	local dy = wrap(ty - aimYaw)
 	-- a turret is heavy: it gathers way and comes to rest, it does not snap
@@ -454,13 +457,14 @@ local function stepMine(dt)
 			local f = baseFrame(mt) * CFrame.new(mt.yawPivot) * CFrame.Angles(0, R(mt.yaw + mt.centre), 0) * CFrame.new(mt.pitchOff) * CFrame.Angles(R(mt.pitch), 0, 0)
 			local from = mz.WorldPosition
 			local hit, at
+			local way = f.LookVector
 			if d.kind == "shell" or d.kind == "cannon" then -- along the way the round will really take
 				local p, v = from, f.LookVector * d.speed
 				for _ = 1, 26 do
 					local nv = v - Vector3.new(0, Data.DROP * 0.05, 0)
 					local go = (v + nv) / 2 * 0.05
 					hit = workspace:Raycast(p, go, rp)
-					if hit then at = hit.Position break end
+					if hit then at, way = hit.Position, go.Unit break end
 					p, v = p + go, nv
 				end
 				at = at or p
@@ -473,7 +477,16 @@ local function stepMine(dt)
 			ring.Position = UDim2.fromOffset(p.X, p.Y)
 			local off = (Vector2.new(p.X, p.Y) - cam.ViewportSize / 2).Magnitude
 			local loaded = not d.mag or t_ >= ready
-			ringS.Color = not loaded and C.DIM or off < 14 and C.AMBER or (C.BONE or C.TEXT)
+			local col
+			local box = hit and hit.Instance.Parent
+			local foe = box and box.Name == "Colliders" and box.Parent
+			if foe and foe.Parent == vehicles and (d.pen or d.heat) and Steel.has(foe) and not foe:GetAttribute("Wreck") and (foe:GetAttribute("WarSide") == nil or foe:GetAttribute("WarSide") ~= player:GetAttribute("WarSide")) then
+				local r = Steel.look(foe, hit.Instance, hit.Position, hit.Normal, way, d)
+				local k = r and Steel.chance(r, d, foe)
+				col = k == 1 and THROUGH or k == 0 and MAYBE or k == -1 and C.RED or nil
+			end
+			dot.BackgroundColor3 = col or C.BONE or C.TEXT
+			ringS.Color = not loaded and C.DIM or col or off < 14 and C.AMBER or (C.BONE or C.TEXT)
 			ring.Size = UDim2.fromOffset(loaded and 30 or 22, loaded and 30 or 22)
 		end
 		if measured and os.clock() - measured > 25 then zero, measured = ZERO, nil end
@@ -493,7 +506,7 @@ RunService.RenderStepped:Connect(function(dt)
 		if ms and not m:GetAttribute("Wreck") and (vehFrame(m).Position - cam).Magnitude < 600 then
 			for name, mt in pairs(ms) do
 				weapon(mt)
-				if not (mine and mine.mt == mt) then
+				if not (mine and mine.mt == mt) or mt.data.kind == "lob" then
 					local a = m:GetAttribute("Aim_" .. name)
 					if typeof(a) == "Vector2" then
 						local k = math.min(1, dt * 12)
@@ -759,7 +772,7 @@ fxRemote.OnClientEvent:Connect(function(d)
 		local was = mt.data
 		mt.gun_, mt.data = d.g or mt.gun_, W
 		shotSound(mt, mz.WorldPosition)
-		if W.kind == "shell" then bigShot(mt, W, d.fly.Unit)
+		if W.kind == "shell" or W.kind == "lob" and not W.rocket then bigShot(mt, W, d.fly.Unit)
 		else
 			local kit = flashKit(mt)
 			local fl, sm, li = mz:FindFirstChild("Flash"), mz:FindFirstChild("Smoke"), mz:FindFirstChild("FlashLight")
@@ -773,10 +786,10 @@ fxRemote.OnClientEvent:Connect(function(d)
 		local tr = Instance.new("Part")
 		quiet(tr)
 		tr.Material, tr.Color, tr.Size = Enum.Material.Neon, W.kind == "shell" and Color3.fromRGB(255, 176, 96) or Color3.fromRGB(255, 196, 110), W.kind == "shell" and Vector3.new(0.3, 0.3, 9) or Vector3.new(0.16, 0.16, 6)
-		if W.rocket then
-			tr.Material, tr.Color, tr.Size = Enum.Material.Metal, Color3.fromRGB(62, 64, 54), Vector3.new(0.32, 0.32, 5)
+		if W.rocket or d.drop then
+			tr.Material, tr.Color, tr.Size = Enum.Material.Metal, Color3.fromRGB(62, 64, 54), d.drop and not W.rocket and Vector3.new(0.75, 0.75, 9) or Vector3.new(0.32, 0.32, 5)
 			local a = Instance.new("Attachment")
-			a.Position, a.Orientation, a.Parent = Vector3.new(0, 0, 2.6), Vector3.new(0, 180, 0), tr
+			a.Position, a.Orientation, a.Parent = Vector3.new(0, 0, tr.Size.Z / 2 + 0.1), Vector3.new(0, 180, 0), tr
 			for _, k in ipairs({ { "fire_main", Color3.fromRGB(255, 208, 140), 0.9, 0.09, 0.8, 120 }, { "smoke_main", Color3.fromRGB(196, 194, 188), 1.1, 0.9, 0, 70 } }) do
 				local e = Instance.new("ParticleEmitter")
 				e.Texture, e.Color, e.LightEmission, e.LightInfluence = "rbxasset://textures/particles/" .. k[1] .. ".dds", ColorSequence.new(k[2]), k[5], 1 - k[5]
@@ -793,21 +806,21 @@ fxRemote.OnClientEvent:Connect(function(d)
 		local con
 		con = RunService.RenderStepped:Connect(function(dt)
 			dt = math.min(dt, 0.1)
-			local nv = v - Vector3.new(0, Data.DROP * dt, 0)
+			local nv = v - Vector3.new(0, (d.drop or Data.DROP) * dt, 0)
 			local go = (v + nv) / 2 * dt
 			local hit = workspace:Raycast(p, go, ex)
 			tr.CFrame = CFrame.lookAt(p, p + go) * CFrame.new(0, 0, -tr.Size.Z / 2)
 			p, v = p + go, nv
-			if hit or os.clock() - t0 > (W.rocket and 3 or 2.2) or not tr.Parent then
+			if hit or os.clock() - t0 > (d.life or W.rocket and 3 or 2.2) or not tr.Parent then
 				con:Disconnect()
-				if W.rocket and tr.Parent then -- the smoke stays in the air
+				if (W.rocket or d.drop) and tr.Parent then -- the smoke stays in the air
 					tr.Transparency, tr.Anchored = 1, true
 					for _, e in ipairs(tr:GetDescendants()) do if e:IsA("ParticleEmitter") then e.Enabled = false end end
 					Debris:AddItem(tr, 1)
 				else tr:Destroy() end
 			end
 		end)
-		Debris:AddItem(tr, W.rocket and 4.2 or 2.4)
+		Debris:AddItem(tr, d.life and d.life + 1.4 or W.rocket and 4.2 or 2.4)
 		return
 	end
 	if d.shell or d.launch then

@@ -1857,7 +1857,7 @@ castRemote.OnServerEvent:Connect(function(p, action, id, aimPos)
 	if t < r - 0.15 then return end
 	local lv = S.level(p, id)
 	if lv <= 0 then
-		deny(p, sp.gachaOnly and ("%s is Gacha-locked. Unbox it in the Onmyo Grimoire Case!"):format(sp.name) or ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name))
+		deny(p, sp.admin and (sp.name .. " is an admin spell.") or sp.gachaOnly and ("%s is Gacha-locked. Unbox it in the Onmyo Grimoire Case!"):format(sp.name) or ("%s is sealed. Unseal it at the Purify Shrine."):format(sp.name))
 		return
 	end
 	local st = attachSpellSkinToStats(p, id, S.stats(id, lv))
@@ -1902,3 +1902,5 @@ end)
 print("[SpellService] Active - " .. #S.ORDER .. " spells (" .. table.concat(S.ORDER, ", ") .. "), loadout per player" .. (IN_LOBBY and ", sparring ring only" or ""))
 
 -- (solid 1) Dec 25 2026
+
+-- (admin spells 1) Jan 2 2027

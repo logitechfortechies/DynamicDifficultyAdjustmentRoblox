@@ -46,7 +46,7 @@ local ServerInventory = require(Modules:WaitForChild("ServerInventory"))
 local ArmsTrade = {}
 function ArmsTrade.ok(id)
 	local reg = type(id) == "string" and ItemRegistry.get(id)
-	return type(reg) == "table" and reg.admin == true and (reg.isWeapon == true or reg.isMelee == true)
+	return type(reg) == "table" and reg.admin == true and reg.exclusive ~= true and (reg.isWeapon == true or reg.isMelee == true)
 end
 local function hook(name)
 	local h = ServerStorage:FindFirstChild("GameHooks")
@@ -466,6 +466,7 @@ tradeRemote.OnServerInvoke = function(player, action, arg1, arg2)
 			return { ok = false, msg = "Default finishes cannot be traded." }
 		end
 		local lookupCat = (cat == "SpellScrolls") and "SpellUnlocks" or cat
+		if cat == "SpellScrolls" and (CosmeticCatalog.get(lookupCat, id) or {}).rarity == "Admin" then return { ok = false, msg = "Admin spells can't be traded." } end
 		if cat ~= "Weapons" and not CosmeticCatalog.get(lookupCat, id) then
 			return { ok = false, msg = "Unknown item." }
 		end
@@ -576,3 +577,6 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 print("[TradeService] Active - Sanctuary Player-to-Player Skin, Spell Scroll & Yen Trading ready.")
+-- (exclusive 1) Jan 1 2027
+
+-- (admin spells 1) Jan 2 2027

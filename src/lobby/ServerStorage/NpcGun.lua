@@ -15,7 +15,7 @@ function N.dress(gun, weaponId, model)
 	gun:SetAttribute("NpcGun", weaponId)
 	gun:SetAttribute("WeaponId", weaponId)
 	if okA and Attach then
-		local ok, err = pcall(Attach.dress, gun, weaponId, {}) -- (also takes out the hidden long magazine)
+		local ok, err = pcall(Attach.dress, gun, weaponId, Attach.GUNS[weaponId] and Attach.GUNS[weaponId].start and (Attach.GUNS[weaponId].start.SUPR or Attach.GUNS[weaponId].start.SUPP) and Attach.parse(weaponId, nil) or {}) -- bare, but (Jan 1 2027) a gun with subsonic rounds has its silencer (also takes out the hidden long magazine)
 		if not ok then warn("[NpcGun] " .. tostring(weaponId) .. ": " .. tostring(err)) end
 	end
 	CS:AddTag(model, "NpcGun")
@@ -45,3 +45,5 @@ function N.reloadClip(track, seconds)
 	if track.Length > 0.1 then track:AdjustSpeed(math.clamp(track.Length / seconds, 0.5, 2)) end
 end
 return N
+
+-- (silencer 1) Jan 1 2027

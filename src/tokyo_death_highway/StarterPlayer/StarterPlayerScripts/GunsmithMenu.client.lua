@@ -1,9 +1,8 @@
-if workspace:GetAttribute("MatchMode") == "Endless" or game.PlaceId == 85800212472359 then return end
--- GunsmithMenu = the CRAFTING TABLE (Dec 24 2026; it was the tune-up bench). Opened by the bench's prompt (Gunsmith attribute).
---   PARTS  the gun lies in the middle, turning. Pick a place on it (sight, muzzle, grip, laser, magazine), pick a part:
---          make it, fit it, take it off, upgrade it. You see it on the gun before you pay. (AttachRequest, WeaponAttachments)
---   TUNE   the four stats, as before (UpgradeRequest, WeaponUpgrades)
---   MAKE   whole weapons from yen and Scrap (AttachRequest "craft", WeaponRealism.CRAFT)
+-- GunsmithMenu = WEAPON PARTS and the crafting table (Dec 24 2026; parts are free since Jan 1 2027).
+--   PARTS  the gun lies in the middle, turning. Pick a place on it (sight, muzzle, grip, laser, magazine) and click a part: it is on the gun. Click it again
+--          and it is off. Everything is free and works everywhere, in the middle of a raid too: _G.OpenParts(weaponId, whenClosed) (AttachRequest)
+--   TUNE   the four stats, only at the bench (UpgradeRequest, WeaponUpgrades)
+--   MAKE   whole weapons from yen and Scrap, only at the bench (AttachRequest "craft", WeaponRealism.CRAFT)
 -- The server checks and does everything; this only asks.
 local Players, RunService, UIS = game:GetService("Players"), game:GetService("RunService"), game:GetService("UserInputService")
 local ReplicatedStorage, PPS = game:GetService("ReplicatedStorage"), game:GetService("ProximityPromptService")
@@ -54,7 +53,10 @@ end
 -- screen ------------------------------------------------------------------------------
 local gui, root = MenuKit.screen("GunsmithMenu", 38)
 local backdrop = frame(gui, { Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.1, ZIndex = 1 })
-MenuKit.title(root, "Crafting table", "Make parts. Fit them. Make weapons.")
+local PARTS_TITLE = { "Weapon parts", "Everything is free. Click a part to put it on." }
+local tHold = { frame(root, { Name = "TitleParts", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }), frame(root, { Name = "TitleBench", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }) }
+MenuKit.title(tHold[1], PARTS_TITLE[1], PARTS_TITLE[2])
+MenuKit.title(tHold[2], "Crafting table", "Fit parts for free. Tune a gun. Make weapons.")
 local wallet = text(root, "", { font = MenuKit.oswald(Enum.FontWeight.Medium), size = 40, color = C.AMBER, sz = UDim2.fromOffset(500, 48), pos = UDim2.fromOffset(1770, 66), anchor = Vector2.new(1, 0), x = RIGHT, z = 3 })
 local scrapT = text(root, "", { font = MenuKit.gotham(Enum.FontWeight.Bold), size = 14, color = C.DIM, sz = UDim2.fromOffset(600, 18), pos = UDim2.fromOffset(1770, 118), anchor = Vector2.new(1, 0), x = RIGHT, z = 3 })
 local function panel(x, y, w, h)
@@ -64,6 +66,7 @@ local function panel(x, y, w, h)
 end
 local TABS = { { "PARTS", "Parts" }, { "TUNE", "Tune" }, { "MAKE", "Make weapons" } }
 local tab, sel, pick, busy, open_ = 1, { 1, 1, 1 }, { 1, 1, 1 }, false, false
+local anywhere, whenClosed = false, nil -- opened without the bench: only the parts
 local tabBtns = {}
 local refresh, act, close, setTab
 for i, t in ipairs(TABS) do
@@ -137,6 +140,7 @@ for i, s in ipairs(Attach.SLOTS) do
 end
 
 local function money(yen, scrap, haveYen, haveScrap)
+	if scrap <= 0 then return ('<font color="%s">%s %s</font>'):format(haveYen >= yen and "#CEAE74" or "#C2453A", SYM, fmt(yen)) end
 	return ('<font color="%s">%s %s</font><font color="#74767A">  +  </font><font color="%s">%d Scrap</font>'):format(haveYen >= yen and "#CEAE74" or "#C2453A", SYM, fmt(yen), haveScrap >= scrap and "#E8E0D2" or "#C2453A", scrap)
 end
 local function pct(v) return ("%d%%"):format(math.floor(math.abs(1 - v) * 100 + 0.5)) end
@@ -227,20 +231,20 @@ end
 
 function refresh()
 	local yen, scrap = tonumber(player:GetAttribute("Yen")) or 0, carried("Scrap")
-	wallet.Text = SYM .. " " .. fmt(yen)
-	scrapT.Text = ("SCRAP CARRIED: %d"):format(scrap)
+	wallet.Text = tab == 1 and "" or SYM .. " " .. fmt(yen)
+	scrapT.Text = tab ~= 3 and "" or ("SCRAP CARRIED: %d"):format(scrap)
 	for i, t in ipairs(tabBtns) do MenuKit.row(t.b, t.st, i == tab) end
 	local w = current()
 	for i, r in ipairs(wrows) do
 		MenuKit.row(r.b, r.st, i == sel[tab])
 		local here = carried(r.w.id) > 0
-		r.note.Text = tab == 3 and (SYM .. " " .. fmt(r.w.craft.yen) .. "  +  " .. r.w.craft.scrap .. " SCRAP") or (here and "ON YOU" or "NOT CARRIED")
+		r.note.Text = tab == 1 and (here and "ON YOU" or "") or tab == 3 and (SYM .. " " .. fmt(r.w.craft.yen) .. "  +  " .. r.w.craft.scrap .. " SCRAP") or (here and "ON YOU" or "NOT CARRIED")
 		r.note.TextColor3 = (tab == 3 and yen >= r.w.craft.yen and scrap >= r.w.craft.scrap or tab ~= 3 and here) and C.AMBER or C.DIM
 	end
 	if not w then return end
 	local here = carried(w.id) > 0
 	gName.Text = w.reg.name or w.id
-	gNote.Text = tab == 3 and "" or (here and "ON THE TABLE" or "BRING IT TO THE TABLE")
+	gNote.Text = tab ~= 2 and "" or (here and "ON THE TABLE" or "BRING IT TO THE TABLE")
 	gNote.TextColor3 = here and C.AMBER or C.RED
 	gPerk.Text = w.reg.perk and ('<font color="#CEAE74">' .. w.reg.perk.name .. "</font>   " .. w.reg.perk.line) or ""
 	local set = Attach.setFor(player, w.id)
@@ -262,7 +266,7 @@ function refresh()
 			s.b.Active = any
 			s.part.Text = any and (part and Attach.PARTS[part].name or "Empty") or "-"
 			s.part.TextColor3 = part and C.BONE or C.DIM
-			s.lv.Text = part and ("LEVEL " .. lv) or ""
+			s.lv.Text = ""
 		end
 		local slot = Attach.SLOTS[pick[1]]
 		sideHead.Text = slot.name
@@ -273,35 +277,24 @@ function refresh()
 				n += 1
 				local r, have = sideRow(n), set[part]
 				r.part = part
-				if not selPart then selPart = part end
-				MenuKit.row(r.b, r.st, selPart == part)
+				if not selPart or not Attach.PARTS[selPart] or Attach.PARTS[selPart].slot ~= slot.key then selPart = part end
+				r.b.Size = UDim2.new(1, -8, 0, 100)
+				MenuKit.row(r.b, r.st, have.on)
 				r.name.Text, r.line.Text = p.name, p.line
-				local nextLv = have and have.level + 1 or 1
-				local cy, cs = Attach.cost(part, nextLv)
-				r.lv.Text = have and (have.on and "FITTED  " or "") .. "LV " .. have.level or ""
-				local a = effect(part, have and have.level or 1, w.id)
-				r.fx.Text = (have and cy) and (a .. '<font color="#CEAE74">   \u{2192}   ' .. effect(part, nextLv, w.id) .. "</font>") or a
-				r.cost.Text = cy and money(cy, cs, yen, scrap) or '<font color="#CEAE74">BEST IT GETS</font>'
-				MenuKit.setLabel(r.go, have and "UPGRADE" or "MAKE")
-				r.go.Visible = cy ~= nil
-				MenuKit.setEnabled(r.go, here and cy ~= nil and yen >= cy and scrap >= cs)
-				r.fit.Visible = have ~= nil
-				MenuKit.setLabel(r.fit, have and have.on and "TAKE OFF" or "FIT")
-				MenuKit.setEnabled(r.fit, here and have ~= nil)
-				r.press = function() selPart = part preview = part MenuKit.sound(MenuKit.SND.click, 0.2) refresh() end
-				r.hover = function() preview = part refresh() end
-				r.doGo = function()
-					selPart, preview = part, nil
-					ask(function() return attachRequest:InvokeServer(have and "upgrade" or "make", w.id, part) end, have and (p.name .. " is now level " .. nextLv .. ".") or (p.name .. " made and fitted."))
-				end
+				r.lv.Text = have.on and "ON THE GUN" or ""
+				r.fx.Text, r.cost.Text = effect(part, have.level, w.id), ""
+				r.go.Visible, r.fit.Visible = false, false
+				r.hover = function() selPart, preview = part, part refresh() end
+				r.doGo = nil
 				r.doFit = function()
 					selPart, preview = part, nil
-					ask(function() return attachRequest:InvokeServer(have.on and "off" or "fit", w.id, part) end, have.on and (p.name .. " taken off.") or (p.name .. " fitted."), "rbxassetid://9113104176")
+					ask(function() return attachRequest:InvokeServer(have.on and "off" or "fit", w.id, part) end, have.on and (p.name .. " is off.") or (p.name .. " is on."), "rbxassetid://9113104176")
 				end
+				r.press = r.doFit
 			end
 		end
 		if n == 0 then sideHead.Text = "NOTHING FITS THIS GUN" end
-		if preview and g then -- try it on before you pay
+		if preview and g and Attach.fits(w.id, preview) then -- how it would look
 			showSet = {}
 			for k, e in pairs(set) do showSet[k] = { level = e.level, on = e.on and Attach.PARTS[k].slot ~= Attach.PARTS[preview].slot } end
 			showSet[preview] = { level = set[preview] and set[preview].level or 1, on = true }
@@ -318,6 +311,7 @@ function refresh()
 				local r, have = sideRow(n), levels[s.key]
 				local i = n
 				MenuKit.row(r.b, r.st, pick[2] == i)
+				r.b.Size = UDim2.new(1, -8, 0, 148)
 				r.name.Text, r.lv.Text = s.name, have >= max and "MAX" or ("LV %d / %d"):format(have, max)
 				r.line.Text = ""
 				local cy, cs = WeaponUpgrades.cost(w.id, s.key, have + 1)
@@ -343,6 +337,7 @@ function refresh()
 		sideHead.Text = "MAKE IT"
 		local r, c = sideRow(1), w.craft
 		MenuKit.row(r.b, r.st, true)
+		r.b.Size = UDim2.new(1, -8, 0, 148)
 		r.name.Text, r.lv.Text = w.reg.name or w.id, here and "YOU HAVE ONE" or ""
 		r.line.Text = w.reg.isMelee and "Melee" or "Gun"
 		r.fx.Text = w.reg.isMelee and ("Light %d   Heavy %d"):format(w.reg.meleeLight or 0, w.reg.meleeHeavy or 0)
@@ -356,7 +351,7 @@ function refresh()
 	end
 	show(w.id, w.reg.isWeapon and g and showSet or nil, w.id .. "|" .. key .. "|" .. tostring(player:GetAttribute("WeaponSkin_" .. w.id)))
 	if os.clock() > statusUntil then
-		status.Text = tab ~= 3 and not here and "You can only work on a gun you're carrying." or (scrap == 0 and "Scrap comes from the raids. Carry it back here." or "")
+		status.Text = tab == 1 and "Everyone sees the parts on your gun." or tab == 2 and not here and "You can only tune a gun you're carrying." or (tab == 3 and scrap == 0 and "Scrap comes from the raids. Carry it back here." or "")
 		status.TextColor3 = C.DIM
 	end
 end
@@ -364,8 +359,7 @@ function act()
 	if tab == 1 then
 		for _, r in ipairs(rows) do
 			if r.b.Visible and r.part == selPart then
-				local have = Attach.setFor(player, current().id)[selPart]
-				if have and not have.on then r.doFit() elseif r.go.Visible then r.doGo() end
+				r.doFit()
 				return
 			end
 		end
@@ -374,7 +368,7 @@ function act()
 		if r and r.b.Visible and r.go.Visible then r.doGo() end
 	end
 end
-MenuKit.footer(root, { { "Q/E", "Page" }, { "W/S", "Weapon" }, { "A/D", "Place" }, { "Enter", "Make / fit", function() act() end } }, function() close() end)
+MenuKit.footer(root, { { "W/S", "Weapon" }, { "A/D", "Place" }, { "Enter", "Put on / take off", function() act() end } }, function() close() end)
 
 -- open / close ---------------------------------------------------------------------------------
 local bench = nil
@@ -384,25 +378,44 @@ function close()
 	gui.Enabled = false
 	MenuKit.blur("GunsmithMenu", false)
 	MenuKit.popFocus("GunsmithMenu")
+	local back = whenClosed
+	whenClosed = nil
+	if back then task.defer(back) end
 end
 local openedAt = 0
-local function open(part)
+local function open(part, id)
 	if _G.FIELD_MENU_OPEN then return end
 	openedAt = os.clock()
 	if open_ or not MenuKit.canOpen() then return end
 	bench, open_ = part, true
+	anywhere = part == nil
+	tHold[1].Visible, tHold[2].Visible = anywhere, not anywhere
+	for _, t in ipairs(tabBtns) do t.b.Visible = not anywhere end
+	tab = 1
+	table.sort(GUNS, function(a, b) -- what you carry comes first
+		local x, y = carried(a.id) > 0, carried(b.id) > 0
+		if x ~= y then return x end
+		return a.price < b.price
+	end)
 	MenuKit.pushFocus("GunsmithMenu")
 	MenuKit.blur("GunsmithMenu", true)
 	gui.Enabled = true
 	backdrop.BackgroundTransparency = 1
 	tween(backdrop, 0.25, { BackgroundTransparency = 0.1 })
-	for i, w in ipairs(GUNS) do if carried(w.id) > 0 then sel[1], sel[2] = i, i break end end
+	for i, w in ipairs(GUNS) do if (id and w.id == id) or (not id and carried(w.id) > 0) then sel[1], sel[2] = i, i break end end
 	statusUntil, shownKey, selPart, preview = 0, nil, nil, nil
 	buildList()
 	refresh()
 	MenuKit.sound(MenuKit.SND.click, 0.3)
 end
 _G.OpenGunsmith = open
+-- from the armory, the bag, the class screen: wherever you are
+_G.OpenParts = function(id, back)
+	if open_ then return end
+	open(nil, id)
+	whenClosed = open_ and back or nil
+	return open_
+end
 PPS.PromptTriggered:Connect(function(prompt) if prompt:GetAttribute("Gunsmith") == true then open(prompt.Parent) end end)
 
 UIS.InputBegan:Connect(function(input)
@@ -410,8 +423,8 @@ UIS.InputBegan:Connect(function(input)
 	local k, K = input.KeyCode, Enum.KeyCode
 	local _, l = current()
 	if MenuKit.isBack(k) then close()
-	elseif k == K.Q or k == K.ButtonL1 then setTab(tab - 1)
-	elseif k == K.E or k == K.ButtonR1 then setTab(tab + 1)
+	elseif not anywhere and (k == K.Q or k == K.ButtonL1) then setTab(tab - 1)
+	elseif not anywhere and (k == K.E or k == K.ButtonR1) then setTab(tab + 1)
 	elseif k == K.W or k == K.Up or k == K.DPadUp then sel[tab] = (sel[tab] - 2) % #l + 1 selPart, preview = nil, nil MenuKit.sound(MenuKit.SND.hover, 0.15) refresh()
 	elseif k == K.S or k == K.Down or k == K.DPadDown then sel[tab] = sel[tab] % #l + 1 selPart, preview = nil, nil MenuKit.sound(MenuKit.SND.hover, 0.15) refresh()
 	elseif k == K.A or k == K.Left or k == K.DPadLeft or k == K.D or k == K.Right or k == K.DPadRight then
@@ -444,7 +457,7 @@ RunService.RenderStepped:Connect(function(dt)
 	acc += dt
 	if acc < 0.2 then return end
 	acc = 0
-	if _G.MENU_OPEN or player:GetAttribute("InGame") == true then close() return end
+	if _G.MENU_OPEN or (not anywhere and player:GetAttribute("InGame") == true) or not MenuKit.canOpen() then close() return end
 	refresh()
 	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if bench and hrp and bench:IsA("BasePart") and (hrp.Position - bench.Position).Magnitude > RANGE + 4 then close() end
@@ -453,3 +466,5 @@ local died = remotes:FindFirstChild("PlayerDied")
 if died then died.OnClientEvent:Connect(function() close() end) end
 
 -- (rifles 1) Dec 25 2026
+
+-- (no scrap 1) Jan 2 2027

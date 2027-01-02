@@ -86,7 +86,7 @@ local function damageNumber(pos, amount, kind)
 	bb.Size = UDim2.fromOffset(120, 40); bb.StudsOffset = Vector3.new(0, 0, 0); bb.Parent = part
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 1
-	lbl.FontFace = Font.new(OSWALD, kind == "hit" and Enum.FontWeight.Medium or Enum.FontWeight.Bold)
+	lbl.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
 	lbl.TextSize = kind == "kill" and 30 or kind == "crit" and 26 or 20
 	lbl.TextColor3 = kind == "kill" and C.KILL or kind == "crit" and C.CRIT or C.HIT
 	lbl.TextStrokeTransparency = 0.35; lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
@@ -120,7 +120,7 @@ comboNum.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold); comboNum.TextColor3 
 comboNum.TextStrokeTransparency = 0.25; comboNum.TextTransparency = 1; comboNum.TextStrokeTransparency = 1; comboNum.Parent = comboFrame
 local comboWord = Instance.new("TextLabel")
 comboWord.Position = UDim2.fromOffset(0, 54); comboWord.Size = UDim2.new(1, 0, 0, 22); comboWord.BackgroundTransparency = 1
-comboWord.TextScaled = true; comboWord.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium); comboWord.TextColor3 = C.CRIT
+comboWord.TextScaled = true; comboWord.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold); comboWord.TextColor3 = C.CRIT
 comboWord.TextStrokeTransparency = 1; comboWord.TextTransparency = 1; comboWord.Text = "COMBO"; comboWord.Parent = comboFrame
 
 local combo, comboLast, comboToken = 0, 0, 0
@@ -178,7 +178,7 @@ line.AnchorPoint = Vector2.new(0.5, 0); line.Position = UDim2.new(0.5, 0, 0, 60)
 line.BorderSizePixel = 0; line.BackgroundColor3 = C.CRIT; line.Parent = card
 local detail = Instance.new("TextLabel")
 detail.Position = UDim2.new(0, 0, 0, 66); detail.Size = UDim2.new(1, 0, 0, 26); detail.BackgroundTransparency = 1; detail.TextScaled = true
-detail.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium); detail.TextColor3 = C.DIM; detail.TextStrokeTransparency = 0.5; detail.Parent = card
+detail.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold); detail.TextColor3 = C.DIM; detail.TextStrokeTransparency = 0.5; detail.Parent = card
 local bonusLbl = Instance.new("TextLabel")
 bonusLbl.Position = UDim2.new(0, 0, 0, 92); bonusLbl.Size = UDim2.new(1, 0, 0, 28); bonusLbl.BackgroundTransparency = 1; bonusLbl.TextScaled = true
 bonusLbl.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold); bonusLbl.TextColor3 = C.CRIT; bonusLbl.TextStrokeTransparency = 0.4; bonusLbl.Parent = card

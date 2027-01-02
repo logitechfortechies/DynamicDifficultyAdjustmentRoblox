@@ -20,7 +20,13 @@ local SIZE, CX, CY = 0.88, 960, 500
 local HALF, MIDX, MIDY = Vector2.new(0.5, 0.5), Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
 
 K.GESTURES2 = "rbxassetid://105875197069911" -- (Dec 25) 10 quiet, 11 fall back, 12 get in: a row of three
+K.ORDERS = "rbxassetid://130962728358516" -- (Jan 1 2027) 13 attack, 14 defend, 15 cover fire, 16 grenade, 17 smoke, 18 tank, 19 spread, 20 out, 21 gun, 22 drive, 23 regroup: four in a row
 function K.gesture(holder, index, color) -- one of the drawn pictures
+	if index > 12 then
+		local i = index - 13
+		return MK.new("ImageLabel", { Name = "Gesture", BackgroundTransparency = 1, Image = K.ORDERS, ImageRectSize = Vector2.new(256, 256), ImageRectOffset = Vector2.new(i % 4 * 256, i // 4 * 256),
+			ImageColor3 = color or C.BONE, AnchorPoint = HALF, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Fit, ZIndex = holder.ZIndex + 1, Parent = holder })
+	end
 	local two = index > 9
 	return MK.new("ImageLabel", { Name = "Gesture", BackgroundTransparency = 1, Image = two and K.GESTURES2 or K.GESTURES, ImageRectSize = Vector2.new(256, 256), ImageRectOffset = Vector2.new((index - 1) % 3 * 256, two and 0 or (index - 1) // 3 * 256),
 		ImageColor3 = color or C.BONE, AnchorPoint = HALF, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Fit, ZIndex = holder.ZIndex + 1, Parent = holder })
@@ -157,3 +163,5 @@ function K.new(name, order, o)
 	return w
 end
 return K
+
+-- (orders 2) Jan 1 2027

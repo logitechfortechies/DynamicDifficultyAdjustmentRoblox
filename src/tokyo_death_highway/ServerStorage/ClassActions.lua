@@ -51,6 +51,7 @@ return function(ctx)
 		return nil
 	end
 	for _, b in ipairs(War.BUILD) do showBuild(b) end
+	local Eng = require(SS:WaitForChild("EngineerKit"))(ctx, fxFolder) -- the turret and the mine
 	local USE = {}
 	-- nobody sees who stands in it (EnemyBrain and SoldierBrain read SmokeUntil)
 	function USE.smoke(p, at)
@@ -97,7 +98,7 @@ return function(ctx)
 						if kind == "ammo" and q and i % 4 == 0 then
 							for _, e in ipairs(ctx.ammo(q)) do
 								local lack = e[2] - (ServerInventory.GetTotalQuantity(q, e[1]) or 0)
-								if lack > 0 and not War.NO_REFILL[e[1]] then ServerInventory.AddItem(q, e[1], math.min(lack, math.ceil(e[2] / 3))) end
+								if lack > 0 and not War.NO_REFILL[e[1]] and not e[1]:find("^Rocket") then ServerInventory.AddItem(q, e[1], math.min(lack, math.ceil(e[2] / 3))) end
 							end
 							hooks.InventoryChanged:Fire(q)
 						end
@@ -160,11 +161,11 @@ return function(ctx)
 	end
 	-- the engineer: barriers and walls, and what is broken
 	local builds = {} -- player -> { model, ... }
-	function USE.build(p, at, root, what, yaw)
+	function USE.build(p, at, root, what, yaw, turret)
 		local def
 		for _, b in ipairs(War.BUILD) do if b.id == what then def = b end end
 		local tpl = def and showBuild(def)
-		if not tpl then return "NOTHING TO BUILD WITH" end
+		if not tpl or (def.turret and turret ~= true) then return "NOTHING TO BUILD WITH" end
 		local pos, hit = floorAt(at)
 		if (pos - root.Position).Magnitude > 17 or not hit or hit.Normal.Y < 0.86 then return "NOT HERE" end
 		local m = tpl:Clone()
@@ -185,19 +186,68 @@ return function(ctx)
 		m:SetAttribute("WarMaxHP", def.hp)
 		m:SetAttribute("WarSide", ctx.side(p))
 		m.Parent = fxFolder
+		if def.turret then Eng.sentry(p, m, def) end
 		if ctx.buildTime then Debris:AddItem(m, ctx.buildTime) end
+		if def.turret then return end -- (it does not count as one of the four)
 		builds[p] = builds[p] or {}
 		table.insert(builds[p], m)
 		for i = #builds[p], 1, -1 do if not builds[p][i].Parent then table.remove(builds[p], i) end end
 		while #builds[p] > War.BUILD_MAX do table.remove(builds[p], 1):Destroy() end
 	end
+	-- a turret of a place (Invasion): owner = Configuration, near = the place, to = where the enemy comes from. Looks for a free spot with a clear view
+	function USE._guard(owner, near, to)
+		local def
+		for _, b in ipairs(War.BUILD) do if b.turret then def = b end end
+		local tpl = def and showBuild(def)
+		if not tpl then return nil end
+		local ov = OverlapParams.new()
+		ov.FilterType, ov.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { fxFolder, workspace:FindFirstChild("Enemies"), workspace:FindFirstChild("Vehicles") }
+		local d = (to - near) * Vector3.new(1, 0, 1)
+		local base = math.deg(math.atan2(-d.X, -d.Z))
+		local best, bs
+		for ring = 1, 3 do for i = 0, 11 do
+			local spot, hit = floorAt(near + CFrame.Angles(0, math.rad(i * 30), 0):VectorToWorldSpace(Vector3.new(0, 0, -(4 + ring * 5))))
+			if hit and hit.Normal.Y > 0.9 and math.abs(spot.Y - near.Y) < 3 and #workspace:GetPartBoundsInBox(CFrame.new(spot + Vector3.new(0, 2.6, 0)), Vector3.new(4.5, 4, 4.5), ov) == 0 then
+				for _, a in ipairs({ -60, -30, 0, 30, 60 }) do
+					local look, free = CFrame.new(spot + Vector3.new(0, 3.4, 0)) * CFrame.Angles(0, math.rad(base + a), 0), 0
+					for _, k in ipairs({ -30, -12, 0, 12, 30 }) do
+						local w = workspace:Raycast(look.Position, (look * CFrame.Angles(0, math.rad(k), 0)).LookVector * 110)
+						free += w and w.Distance or 110
+					end
+					local s = free - math.abs(a) * 1.2 - ring * 8
+					if not bs or s > bs then best, bs = { spot, base + a }, s end
+				end
+			end
+		end end
+		if not best then return nil end
+		local m = tpl:Clone()
+		m.Name = "WarBuild"
+		m:PivotTo(CFrame.new(best[1]) * CFrame.Angles(0, math.rad(best[2]), 0))
+		local bcf, size = m:GetBoundingBox()
+		m:PivotTo(m:GetPivot() + Vector3.new(0, best[1].Y - (bcf.Position.Y - size.Y / 2) - 0.05, 0))
+		for _, x in ipairs(m:GetDescendants()) do if x:IsA("BasePart") then x.Anchored = true end end
+		m:SetAttribute("WarHP", def.hp)
+		m:SetAttribute("WarMaxHP", def.hp)
+		m:SetAttribute("WarSide", owner:GetAttribute("WarSide"))
+		m.Parent = fxFolder
+		Eng.sentry(owner, m, def)
+		return m
+	end
+	function USE.turret(p, at, root, _, yaw) return USE.build(p, at, root, "sentry", yaw, true) end
 	function USE.repair(p, _, root, what)
 		local m = typeof(what) == "Instance" and what:IsA("Model") and what
 		local hp, max = m and tonumber(m:GetAttribute("WarHP")), m and tonumber(m:GetAttribute("WarMaxHP"))
 		if not hp or not max or not m.Parent then return "NOTHING TO REPAIR" end
 		if (m:GetPivot().Position - root.Position).Magnitude > 24 then return "TOO FAR" end
-		if hp >= max then return "IT IS WHOLE" end
+		local r, rm = tonumber(m:GetAttribute("Rounds")), tonumber(m:GetAttribute("MaxRounds"))
+		if hp >= max and not (r and rm and r < rm) then return "IT IS WHOLE" end
 		m:SetAttribute("WarHP", math.min(max, hp + max * 0.28))
+		if r and rm then m:SetAttribute("Rounds", math.min(rm, r + math.ceil(rm / 3))) end -- the turret gets a new belt
+	end
+	function USE.mine(p, at, root)
+		local pos, hit = floorAt(at)
+		if (pos - root.Position).Magnitude > 12 or not hit or hit.Normal.Y < 0.8 then return "NOT HERE" end
+		return Eng.mine(p, pos)
 	end
 	-- blasts hurt vehicles and what was built (DestructionService calls this)
 	USE._blast = function(pos, radius, damage, attacker)
@@ -218,7 +268,7 @@ return function(ctx)
 				if hp <= 0 then
 					m:SetAttribute("WarHP", nil)
 					local c = bcf.Position
-					if m.Name == "WarBuild" then m:Destroy()
+					if m.Name == "WarBuild" or m.Name == "WarMine" then m:Destroy()
 					else -- a vehicle goes up: whoever sits in it gets out hurt
 						for _, s in ipairs(m:GetDescendants()) do
 							if (s:IsA("Seat") or s:IsA("VehicleSeat")) and s.Occupant then local h = s.Occupant s:Sit(nil) h.Sit = false task.defer(function() h:TakeDamage(75) end) end
@@ -258,7 +308,7 @@ return function(ctx)
 			local a, r = math.random() * math.pi * 2, math.sqrt(math.random()) * 26
 			local to = fromSky(at + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r))
 			local far = at + back * 1100 + Vector3.new((i % 2) * 40, 30, 0)
-			local s = { gun = g, from = g and g:GetPivot() * MUZZLE or CFrame.lookAt(far, far - back + Vector3.new(0, 0.7, 0)), t = t0 + (i - 1) * 0.62 + math.random() * 0.2, to = to, flight = 2.8 }
+			local s = { gun = g, rocket = g ~= nil and g:GetAttribute("Rocket") == true or nil, from = g and g:GetPivot() * (g:GetAttribute("Muzzle") or MUZZLE) or CFrame.lookAt(far, far - back + Vector3.new(0, 0.7, 0)), t = t0 + (i - 1) * 0.62 + math.random() * 0.2, to = to, flight = 2.8 }
 			shots[i] = s
 			task.delay(s.t + s.flight - now(), function() if not ctx.over() then boom(to, 15, 170, p) end end)
 		end
@@ -369,7 +419,7 @@ return function(ctx)
 	USE._rides = rides
 	local function bring(p, at, root, id)
 		local army = armyOf(p)
-		local name = War.CALLS[id][War.PACT[army or ""] and 2 or 1]
+		local name = War.vehicle(id, army)
 		local d = VData.get(name) or VData.CARS[name]
 		if not d then return "NO VEHICLE HERE" end
 		local old = rides[p]
@@ -394,7 +444,11 @@ return function(ctx)
 	end
 	function USE.humvee(p, at, root) return bring(p, at, root, "humvee") end
 	function USE.ifv(p, at, root) return bring(p, at, root, "ifv") end
-	function USE.tank(p, at, root) return bring(p, at, root, "tank") end
+	for _, id in ipairs({ "tank", "carrier", "heavy", "rockets" }) do USE[id] = function(p, at, root) return bring(p, at, root, id) end end
 	USE._floor = floorAt
 	return USE
 end
+
+-- (guns 5) Jan 2 2027
+
+-- (rockets 1) Jan 2 2027

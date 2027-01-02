@@ -494,6 +494,12 @@ local function loadProfile(player)
 		end
 	end
 	if not player.Parent then return end
+	do -- (Jan 2 2027) an admin's own spell
+		local X = require(modules:WaitForChild("Exclusives"))
+		for id in pairs(X.SPELLS) do
+			if X.spell(player, id) and (prof.spells[id] or 0) < 1 then prof.spells[id], prof.dirty = 1, true end
+		end
+	end
 	prof.ready = true
 	profiles[player] = prof
 	publish(player)
@@ -1188,7 +1194,7 @@ spellRequest.OnServerInvoke = function(player, id)
 	local sp = SpellData.SPELLS[id]
 	local have = prof.spells[id] or sp.start or 0
 	if have <= 0 and sp.gachaOnly == true then
-		return false, sp.name .. " is a Gacha Spell! Unbox it in the Onmyo Grimoire Case first."
+		return false, sp.admin and (sp.name .. " is an admin spell.") or (sp.name .. " comes from the Onmyo Grimoire Case. Open it there first.")
 	end
 	local cost = SpellData.cost(id, have + 1)
 	if not cost then return false, sp.name .. " is already at full strength." end
@@ -1262,8 +1268,8 @@ spellEquip.OnServerInvoke = function(player, id, slot)
 	local sp = SpellData.SPELLS[id]
 	if not sp or sp.ultimate or slot < 1 or slot > 3 then return false, "That can't go in a slot." end
 	-- (Dec 22 2026) slots are set from the shrine or the Operations Hub's Armory, anywhere in the Sanctuary; not mid-operation
-	if player:GetAttribute("InGame") == true then return false, "Spells are slotted in the Sanctuary, before you deploy." end
-	if (prof.spells[id] or sp.start or 0) <= 0 then return false, sp.name .. " is still sealed." end
+	if player:GetAttribute("InGame") == true and not SpellData.owner(player) then return false, "Spells are slotted in the Sanctuary, before you deploy." end
+	if (prof.spells[id] or sp.start or 0) <= 0 and not SpellData.owner(player) then return false, sp.name .. " is still sealed." end
 	local lo = loadoutOf(prof)
 	local was = table.find(lo, id)
 	if was then lo[was] = lo[slot] end
@@ -1341,6 +1347,16 @@ attachRequest.OnServerInvoke = function(player, action, weaponId, part)
 	if not allow(player, "Attach", 5, 5) then return false, "Slow down." end
 	local prof = profiles[player]
 	if type(action) ~= "string" or type(weaponId) ~= "string" or not prof then return false, "Try again." end
+	-- (Jan 1 2027) parts are free: on or off, any gun, anywhere, in a raid too
+	if action == "fit" or action == "off" then
+		if type(part) ~= "string" or not Attach.fits(weaponId, part) or not ItemRegistry.get(weaponId) then return false, "That doesn't fit." end
+		prof.attach = prof.attach or {}
+		prof.attach[weaponId] = Attach.change(weaponId, prof.attach[weaponId], part, action == "fit")
+		prof.dirty = true
+		publish(player)
+		saveSoon(player)
+		return true, { weaponId = weaponId, part = part }
+	end
 	if player:GetAttribute("InGame") == true then return false, "The table is back in the Sanctuary." end
 	if not nearBench(player) then return false, "You're too far from the table." end
 	if action == "craft" then
@@ -1356,38 +1372,7 @@ attachRequest.OnServerInvoke = function(player, action, weaponId, part)
 		saveSoon(player)
 		return true, { made = weaponId }
 	end
-	if type(part) ~= "string" or not Attach.fits(weaponId, part) or not ItemRegistry.get(weaponId) then return false, "That doesn't fit." end
-	if ServerInventory.GetTotalQuantity(player, weaponId) < 1 then return false, "Bring the weapon to the table first." end
-	prof.attach = prof.attach or {}
-	local set = Attach.parse(weaponId, prof.attach[weaponId])
-	local have = set[part]
-	if action == "make" or action == "upgrade" then
-		if action == "make" and have then return false, "You already have it." end
-		if action == "upgrade" and not have then return false, "Make it first." end
-		local level = have and have.level + 1 or 1
-		local yen, scrap = Attach.cost(part, level)
-		if not yen then return false, "It can't get any better." end
-		if prof.yen < yen then return false, "Not enough yen." end
-		if ServerInventory.GetTotalQuantity(player, "Scrap") < scrap then return false, ("You need %d Scrap."):format(scrap) end
-		ServerInventory.RemoveById(player, "Scrap", scrap)
-		addYen(player, -yen)
-		set[part] = { level = level, on = have and have.on or false }
-		hooks.InventoryChanged:Fire(player)
-	elseif action == "off" then
-		if have then have.on = false end
-	elseif action ~= "fit" or not have then
-		return false, "Make it first."
-	end
-	if action == "fit" or action == "make" then -- a new part goes straight on
-		for p, e in pairs(set) do
-			if Attach.PARTS[p].slot == Attach.PARTS[part].slot then e.on = p == part end
-		end
-	end
-	prof.attach[weaponId] = Attach.encode(weaponId, set)
-	prof.dirty = true
-	publish(player)
-	saveSoon(player)
-	return true, { weaponId = weaponId, part = part, level = set[part] and set[part].level }
+	return false, "Try again."
 end
 
 upgradeRequest.OnServerInvoke = function(player, weaponId, stat)
@@ -1406,7 +1391,7 @@ upgradeRequest.OnServerInvoke = function(player, weaponId, stat)
 	if ServerInventory.GetTotalQuantity(player, "Scrap") < scrap then
 		return false, ("The work needs %d Scrap, carried to the bench."):format(scrap)
 	end
-	ServerInventory.RemoveById(player, "Scrap", scrap)
+	if scrap > 0 then ServerInventory.RemoveById(player, "Scrap", scrap) end
 	addYen(player, -yen)
 	levels[stat] = have + 1
 	prof.upgrades[weaponId] = levels
@@ -1494,3 +1479,11 @@ print(("[WardSecrets] Active - %d files, %d safes, %s"):format(#Data.Files, safe
 -- (road 1) Dec 24 2026: the Highway's notes and endings
 
 -- (titles 1) Dec 24 2026: titles in the chat
+
+-- (free parts 1) Jan 1 2027
+
+-- (no scrap 1) Jan 2 2027
+
+-- (admin spells 1) Jan 2 2027
+
+-- (owner 1) Jan 2 2027

@@ -797,7 +797,7 @@ local function pumpQueue()
 			end
 			bodyLbl.MaxVisibleGraphemes = -1
 
-			local hold = math.max(1.5, (item.dur or (isOv and 4.6 or 3.1)) - 0.9)
+			local hold = math.max(1.5, (item.dur or (#full > 90 and 4.6 or 3.1)) - 0.9)
 			hideAt = os.clock() + hold
 			local tEnd = os.clock() + hold
 			while os.clock() < tEnd and currentGen == myGen do
@@ -1142,3 +1142,5 @@ print("[OverseerClient] SIGNAL 121.5 + Live 3D Allied NPC & Raijin Gunship Comms
 -- (nations 1) Dec 25 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (hold 1) Jan 1 2027

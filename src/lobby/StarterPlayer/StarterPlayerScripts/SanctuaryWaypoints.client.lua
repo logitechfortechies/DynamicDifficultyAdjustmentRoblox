@@ -32,7 +32,7 @@ local PINS = {
 	{ name = "ARMOURER", obj = function() return lobby:FindFirstChild("Workbench") end,           col = Color3.fromRGB(165, 200, 235) },
 	{ name = "SHRINE",   obj = function() return lobby:FindFirstChild("ShrineAltar") end,         col = Color3.fromRGB(190, 125, 240) },
 	{ name = "RANGE",    obj = function() return lobby:FindFirstChild("Range") and lobby.Range:FindFirstChild("Console") end, col = Color3.fromRGB(245, 165, 70) },
-	{ name = "COMBAT SIM", obj = function() return lobby:FindFirstChild("PvPArena") and lobby.PvPArena:FindFirstChild("WarGongInteract") end, col = Color3.fromRGB(230, 85, 75) },
+	{ name = "VEHICLES", obj = function() local b = lobby:FindFirstChild("Base") local m = b and b:FindFirstChild("Museum") return m and m:FindFirstChild("Board_Bradley") end, col = Color3.fromRGB(226, 218, 200) },
 	{ name = "CONVOY",   obj = function() return lobby:FindFirstChild("QueuePads") and lobby.QueuePads:FindFirstChildWhichIsA("BasePart", true) end, col = Color3.fromRGB(120, 220, 140) },
 }
 

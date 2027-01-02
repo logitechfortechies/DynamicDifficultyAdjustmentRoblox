@@ -30,7 +30,7 @@ local scale = Instance.new("UIScale") -- the HUD canvas scales the card now (kep
 local function label(y, size, weight, color)
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.new(1, 0, 0, size + 6); t.Position = UDim2.fromOffset(0, y); t.BackgroundTransparency = 1
-	t.FontFace = Font.new(OSWALD, weight); t.TextSize = size; t.TextColor3 = color or BONE
+	t.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold); t.TextSize = size; t.TextColor3 = color or BONE
 	t.TextXAlignment = Enum.TextXAlignment.Left; t.TextStrokeTransparency = 1; t.TextWrapped = true; t.Parent = box
 	return t
 end
@@ -46,7 +46,7 @@ banner.BackgroundTransparency = 1; banner.TextScaled = true; banner.FontFace = F
 banner.TextColor3 = AMBER; banner.TextTransparency = 1; banner.TextStrokeTransparency = 1; banner.Parent = gui
 local bannerSub = Instance.new("TextLabel")
 bannerSub.AnchorPoint = Vector2.new(0.5, 0); bannerSub.Position = UDim2.fromScale(0.5, 0.395); bannerSub.Size = UDim2.fromScale(0.6, 0.03)
-bannerSub.BackgroundTransparency = 1; bannerSub.TextScaled = true; bannerSub.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium)
+bannerSub.BackgroundTransparency = 1; bannerSub.TextScaled = true; bannerSub.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold)
 bannerSub.TextColor3 = BONE; bannerSub.TextTransparency = 1; bannerSub.TextStrokeTransparency = 1; bannerSub.Parent = gui
 
 -- boss bar (top centre, under the noise meter)
@@ -79,7 +79,7 @@ diamond.Rotation = 45; diamond.BackgroundColor3 = AMBER; diamond.BorderSizePixel
 local dStroke = Instance.new("UIStroke"); dStroke.Color = Color3.new(0, 0, 0); dStroke.Thickness = 1.5; dStroke.Transparency = 0.3; dStroke.Parent = diamond
 local wpDist = Instance.new("TextLabel")
 wpDist.Position = UDim2.fromOffset(0, 24); wpDist.Size = UDim2.new(1, 0, 0, 18); wpDist.BackgroundTransparency = 1
-wpDist.FontFace = Font.new(OSWALD, Enum.FontWeight.Medium); wpDist.TextSize = 15; wpDist.TextColor3 = BONE
+wpDist.FontFace = Font.new(OSWALD, Enum.FontWeight.Bold); wpDist.TextSize = 15; wpDist.TextColor3 = BONE
 wpDist.TextStrokeTransparency = 0.35; wpDist.Parent = wp
 local arrow = Instance.new("TextLabel")
 arrow.AnchorPoint = Vector2.new(0.5, 0.5); arrow.Position = UDim2.new(0.5, 0, 0, 12); arrow.Size = UDim2.fromOffset(28, 28)

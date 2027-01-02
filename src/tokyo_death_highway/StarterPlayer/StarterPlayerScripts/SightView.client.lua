@@ -15,15 +15,20 @@ local pg = player:WaitForChild("PlayerGui")
 local SHEET = "rbxassetid://80216620065241"
 local RED, BONE = Color3.fromRGB(214, 46, 36), Color3.fromRGB(232, 224, 210)
 local SIGHT = {
-	HOLO = { rect = Vector2.new(0, 0), share = 0.80, relief = 0.82 },
-	RDS = { rect = Vector2.new(512, 0), share = 0.13, relief = 0.74 },
+	HOLO = { rect = Vector2.new(0, 0), share = 0.62, relief = 0.66, grow = 1.05 }, -- grow: the sight alone is drawn that much bigger, on its mount (Jan 2 2027: all sights as big as the scope)
+	RDS = { rect = Vector2.new(512, 0), share = 0.10, relief = 0.60, grow = 1.35, deep = 0.42 }, -- deep: a shorter tube, so you see more through it
 	IRON = { rect = Vector2.new(512, 0), relief = 0 },
+	SCOPE = { rect = Vector2.new(512, 0), relief = 0.62 }, -- (Jan 2 2027) the glass itself is ScopeView's picture; here is the gun it sits on
 }
+-- the view through a scope is narrow: the gun would look flat and huge. It is laid out as an eye with a field of SCOPE_FOV sees it, then stretched away
+-- from the camera until this camera sees the same. DIP: the barrel points a little under the glass, so nothing of it stands in the picture
+local SCOPE_FOV, DIP = math.tan(math.rad(50) / 2), math.rad(10.6) -- (every sight is laid out that way: the zoom changes the street, never the gun)
+local GLASS = { Optic = true, Lens = true, SCOPE = true, SCOPELens = true, LPVO = true, LPVOLens = true, Text = true, Rubber = true }
 -- where the eye is behind the iron sights: height over the Handle, how far back (studs). The WAR's guns; WeaponController asks for this list too
 local IRON = {
-	AK12 = { 0.776, 0.36 }, Type20 = { 0.797, 0.38 }, M4 = { 0.817, 0.39 }, QBZ191 = { 0.793, 0.38 }, STV215 = { 0.793, 0.34 },
-	M249 = { 0.737, 0.40 }, PKP = { 0.822, 0.9 }, PP19 = { 0.632, 0.35 }, SMG = { 0.725, 0.8 }, USP = { 0.575, 1.2 }, Handgun = { 0.602, 1.2 },
-	Shotgun = { 0.29, 1.0 }, Judge = { 0.42, 1.15 }, Magnum44 = { 0.80, 1.2 }, ASVAL = { 0.80, 0.4 },
+	AK12 = { 0.784, 0.36, 1.23 }, AK12M = { 0.776, 0.36 }, Type20 = { 0.797, 0.38 }, M4 = { 0.821, 0.39, 0.54 }, QBZ191 = { 0.793, 0.38 }, STV215 = { 0.801, 0.34, 1.22 },
+	M249 = { 0.737, 0.40 }, PKP = { 0.875, 0.9, 1.24 }, PP19 = { 0.632, 0.35 }, SMG = { 0.725, 0.8 }, USP = { 0.575, 1.2 }, Handgun = { 0.602, 1.2 },
+	Shotgun = { 0.29, 1.0 }, Judge = { 0.42, 1.15 }, Magnum44 = { 0.80, 1.2 }, ASVAL = { 0.80, 0.4 }, VSS = { 0.80, 0.4 }, SIG552 = { 0.762, 0.40 }, M16 = { 0.860, 0.36 },
 }
 _G.TLN_IRON = IRON
 local old = pg:FindFirstChild("SightGui")
@@ -43,9 +48,9 @@ local vm
 local function drop()
 	if vm then vm.model:Destroy() vm = nil end
 end
-local function heldGun(c, iron)
+local function heldGun(c, iron, any)
 	for _, m in ipairs(c:GetChildren()) do
-		if m:IsA("Model") and m:GetAttribute("_TLNWeaponModel") and m:GetAttribute("Stowed") ~= true and m:FindFirstChild("Handle") and (iron and IRON[m:GetAttribute("WeaponId") or ""] or not iron and m:FindFirstChild("AttEye")) then return m end
+		if m:IsA("Model") and m:GetAttribute("_TLNWeaponModel") and m:GetAttribute("Stowed") ~= true and m:FindFirstChild("Handle") and (any or iron and IRON[m:GetAttribute("WeaponId") or ""] or not iron and m:FindFirstChild("AttEye")) then return m end
 	end
 end
 local function copy(src, parent)
@@ -76,14 +81,16 @@ local function build(c, gun, kind)
 	local list = {}
 	local lens
 	for _, d in ipairs(gun:GetDescendants()) do
-		if d:IsA("BasePart") and d.Transparency < 1 and (kind == "IRON" or d.Name ~= "Sights") then -- (under another sight the iron ones are folded down)
+		local rocket = d.Name == "Shell" and gun:GetAttribute("GunKit") == "RPG7" -- comes and goes
+		if d:IsA("BasePart") and (d.Transparency < 1 or rocket) and (kind == "IRON" or d.Name ~= "Sights") and not (kind == "SCOPE" and GLASS[d.Name]) then -- (under another sight the iron ones are folded down)
 			local p = copy(d, model)
+			if rocket then p.Transparency = 0 end
 			if d.Name == "Sights" then p.Transparency = 0.34 end -- so close to the eye it is only a blur
 			if d.Name:find("Lens") then -- you look through it
 				p.Material, p.Transparency, p.Reflectance, p.Color = Enum.Material.SmoothPlastic, 0.93, 0, Color3.fromRGB(120, 140, 150)
 				if d.Name == kind .. "Lens" then lens = d end
 			end
-			list[#list + 1] = { d, p }
+			list[#list + 1] = { d, p, rocket = rocket }
 		end
 	end
 	-- the hands: a body of their own, so that sleeves and gloves show on them
@@ -124,10 +131,31 @@ local function build(c, gun, kind)
 	vm = { gun = gun, kind = kind, model = model, list = list, handle = handle, eye = nil, lens = lens, lay = lay }
 	if kind == "IRON" then
 		local e, m = IRON[gun:GetAttribute("WeaponId")], gun:FindFirstChild("AtSight") or gun:FindFirstChild("End")
-		vm.eye = Vector3.new(m and handle.CFrame:PointToObjectSpace(m.Position).X or 0, e[1], e[2])
-	else vm.eye = handle.CFrame:PointToObjectSpace(gun.AttEye.Position) end
+		vm.eye, vm.pitch = Vector3.new(m and handle.CFrame:PointToObjectSpace(m.Position).X or 0, e[1], e[2]), math.rad(e[3] or 0)
+	elseif gun:FindFirstChild("AttEye") then vm.eye = handle.CFrame:PointToObjectSpace(gun.AttEye.Position)
+	else -- a scope of its own: the middle of the tube, at its back end
+		local o, l = gun:FindFirstChild("Optic"), gun:FindFirstChild("Lens")
+		local at = l and handle.CFrame:PointToObjectSpace(l.Position) or Vector3.new(0, 0.8, 0)
+		local z = 0.2
+		if o then
+			local r, h = handle.CFrame:ToObjectSpace(o.CFrame), o.Size * 0.5
+			z = r.Z + math.abs(r.RightVector.Z) * h.X + math.abs(r.UpVector.Z) * h.Y + math.abs(r.LookVector.Z) * h.Z
+		end
+		vm.eye = Vector3.new(at.X, at.Y, z)
+	end
+	local S, mount = SIGHT[kind], gun:FindFirstChild("AttMount")
+	local grow, pv = S and S.grow or 1, mount and handle.CFrame:PointToObjectSpace(mount.Position)
+	for _, e in ipairs(list) do
+		e.size = e[2].Size
+		if grow ~= 1 and pv and (e[1].Name == kind or e[1].Name == kind .. "Lens") then
+			local d = S.deep or grow
+			e.grow, e.pv, e.size = Vector3.new(grow, grow, d), pv, e.size * Vector3.new(grow, grow, d)
+		end
+	end
+	if grow ~= 1 and pv then vm.grow, vm.pv = Vector3.new(grow, grow, S.deep or grow), pv vm.eye = pv + (vm.eye - pv) * vm.grow end
 	vm.lensRel = lens and handle.CFrame:PointToObjectSpace(lens.Position) or vm.eye
 	vm.lensH = lens and math.min(lens.Size.X, lens.Size.Y) or 0.22
+	if vm.grow and lens then vm.lensRel, vm.lensH = vm.pv + (vm.lensRel - vm.pv) * vm.grow, vm.lensH * vm.grow.X end
 end
 
 local function spr() return { x = 0, v = 0 } end
@@ -142,7 +170,7 @@ end
 _G.SIGHT_KICK = function(power)
 	power = tonumber(power) or 1
 	back.v += 2.3 * power
-	climb.v += 1.05 * power
+	climb.v += 0.9 * power
 	tilt.v += (math.random() - 0.5) * 1.7 * power
 	side.v += (math.random() - 0.5) * 0.35 * power
 end
@@ -158,19 +186,19 @@ end
 local SHOULDER = CFrame.new(0.05, -0.38, 1.15) -- the butt of the gun, seen from the eye: a kick turns the gun about it
 local lastYaw, lastPitch, lastVy = nil, nil, 0
 local function off()
-	_G.SIGHT_VIEW = nil
+	_G.SIGHT_VIEW, _G.SIGHT_AIM = nil, nil
 	if gui.Enabled then gui.Enabled = false end
 	if vm then drop() focus(false) end
 	lastYaw = nil
 end
 RunService:BindToRenderStep("SightView", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	dt = math.min(dt, 1 / 20)
-	local kind = _G.WEAPON_SIGHT or vm and vm.kind
+	local kind = _G.WEAPON_SCOPE == true and "SCOPE" or _G.WEAPON_SIGHT or vm and vm.kind
 	local S = kind and SIGHT[kind]
 	local a = tonumber(_G.EYE_ALPHA) or 0 -- how far the camera is in your eye (RECameraController), on the way up and on the way down
 	local c = player.Character
-	local on = S ~= nil and c ~= nil and a > 0.42 and _G.WEAPON_SCOPE ~= true and _G.FORCE_MOUSE_DEFAULT ~= true and _G.INVENTORY_OPEN ~= true
-	local gun = on and heldGun(c, kind == "IRON")
+	local on = S ~= nil and c ~= nil and a > 0.42 and (kind == "SCOPE" and _G.CURSOR_UNLOCKED ~= true or _G.WEAPON_SCOPE ~= true) and _G.FORCE_MOUSE_DEFAULT ~= true and _G.INVENTORY_OPEN ~= true
+	local gun = on and heldGun(c, kind == "IRON", kind == "SCOPE")
 	if not gun then off() return end
 	if not vm or vm.gun ~= gun or vm.kind ~= kind or not vm.model.Parent then
 		build(c, gun, kind)
@@ -217,7 +245,13 @@ RunService:BindToRenderStep("SightView", Enum.RenderPriority.Camera.Value + 6, f
 		* CFrame.new(math.clamp(side.x, -0.06, 0.06) + bx + 0.30 * low, math.clamp(high.x, -0.06, 0.06) + math.clamp(land.x, -0.09, 0.05) + by - 0.46 * low, -S.relief + 0.22 * low)
 		* CFrame.Angles(-0.20 * low + math.clamp(high.x, -0.05, 0.05) * 0.5, 0.16 * low - math.clamp(side.x, -0.05, 0.05) * 0.8, math.clamp(tilt.x, -0.06, 0.06) - 0.30 * low + math.sin(p) * 0.004 * walk * heft)
 		* kick
-	local T = at * CFrame.new(-vm.eye) * vm.handle.CFrame:Inverse()
+	if kind == "SCOPE" then -- it hangs on the glass: where the ring goes, the gun goes
+		local pose = _G.SCOPE_POSE or Vector3.zero
+		at = cam.CFrame
+			* CFrame.new(pose.X * 2 * SCOPE_FOV * S.relief + 0.30 * low, pose.Y * 2 * SCOPE_FOV * S.relief + math.clamp(land.x, -0.05, 0.03) - 0.46 * low, -S.relief + 0.22 * low + math.clamp(back.x, -0.03, 0.10) * 0.7)
+			* CFrame.Angles(-DIP * u - 0.20 * low, 0.16 * low, math.clamp(tilt.x, -0.06, 0.06) * 0.5 - 0.30 * low)
+	end
+	local T = at * CFrame.Angles(vm.pitch or 0, 0, 0) * CFrame.new(-vm.eye) * vm.handle.CFrame:Inverse()
 	local eyeAt = cam.CFrame.Position
 	local fore = {}
 	for name, f in pairs(FORE) do
@@ -235,23 +269,72 @@ RunService:BindToRenderStep("SightView", Enum.RenderPriority.Camera.Value + 6, f
 		end
 	end
 	local parts, cfs = {}, {}
+	local far = SCOPE_FOV / math.tan(math.rad(cam.FieldOfView) / 2)
+	local base = at * CFrame.new(-vm.eye)
 	for _, e in ipairs(vm.list) do
 		if e[1].Parent then
 			local cf = fore[e[3] or ""] and fore[e[3]] * e[4] or T * e[1].CFrame
+			if e.grow then
+				local rel = vm.handle.CFrame:ToObjectSpace(e[1].CFrame)
+				cf = base * CFrame.new(e.pv + (rel.Position - e.pv) * e.grow) * rel.Rotation
+			end
 			parts[#parts + 1], cfs[#cfs + 1] = e[2], cf
+			if e.rocket then e[2].LocalTransparencyModifier = e[1].Transparency >= 1 and 1 or 0 end
 			if e[3] then -- never a hand or a sleeve over the eye
-				local q, h = cf:PointToObjectSpace(eyeAt), e[2].Size * 0.5
+				local q, h = cf:PointToObjectSpace(eyeAt), e.size * 0.5
 				local over = math.abs(q.X) < h.X + 0.1 and math.abs(q.Y) < h.Y + 0.1 and math.abs(q.Z) < h.Z + 0.1
 				e[2].LocalTransparencyModifier = over and 1 or 0
+			end
+			if far then
+				local q = cam.CFrame:ToObjectSpace(cf)
+				local function pull(w) return Vector3.new(w.X, w.Y, w.Z * far) end
+				local x, y, z = pull(q.RightVector), pull(q.UpVector), pull(-q.LookVector)
+				local size = e.size * Vector3.new(x.Magnitude, y.Magnitude, z.Magnitude)
+				local p0 = pull(q.Position)
+				-- the longest side keeps its direction
+				if size.Z >= size.X and size.Z >= size.Y then
+					local b_ = z.Unit
+					cfs[#cfs] = cam.CFrame * CFrame.fromMatrix(p0, (y - b_ * y:Dot(b_)).Unit:Cross(b_), (y - b_ * y:Dot(b_)).Unit, b_)
+				elseif size.Y >= size.X then
+					local u_ = y.Unit
+					local r_ = (x - u_ * x:Dot(u_)).Unit
+					cfs[#cfs] = cam.CFrame * CFrame.fromMatrix(p0, r_, u_, r_:Cross(u_))
+				else
+					local r_ = x.Unit
+					local u_ = (y - r_ * y:Dot(r_)).Unit
+					cfs[#cfs] = cam.CFrame * CFrame.fromMatrix(p0, r_, u_, r_:Cross(u_))
+				end
+				if (e[2].Size - size).Magnitude > 0.004 then e[2].Size = size end
 			end
 		end
 	end
 	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	if kind == "SCOPE" then -- (the cross and where the round goes: ScopeView)
+		_G.SIGHT_AIM = nil
+		if gui.Enabled then gui.Enabled = false end
+		return
+	end
 	-- the mark, as big as this glass lets you see it
 	local lensAt = (at * CFrame.new(-vm.eye) * CFrame.new(vm.lensRel)).Position
 	local depth = math.max(0.3, (lensAt - cam.CFrame.Position):Dot(look))
-	local px = cam.ViewportSize.Y * vm.lensH / (2 * depth * math.tan(math.rad(cam.FieldOfView) / 2)) * (S.share or 0)
+	local px = cam.ViewportSize.Y * vm.lensH / (2 * depth * SCOPE_FOV) * (S.share or 0)
 	if kind == "IRON" then px = 7 end -- the tip of the front sight
+	-- (Jan 1 2027) the mark shows where the barrel points: it jumps with the kick and comes back with it, and the round goes where the mark is
+	-- (_G.SIGHT_AIM, WeaponController). The sway of walking and turning moves it only a little
+	local half = math.tan(math.rad(cam.FieldOfView) / 2)
+	local H = cam.ViewportSize.Y / 2
+	local up = math.clamp(climb.x, -0.03, 0.11) + math.clamp(high.x, -0.05, 0.05) * 0.12
+	local left = math.clamp(side.x, -0.05, 0.05) * 0.2
+	if kind == "IRON" then up, left = up * 1.2, left * 1.2 end
+	local mx, my = -math.tan(left) / SCOPE_FOV * H, -math.tan(up) / SCOPE_FOV * H -- where the picture of the gun points
+	if vm.lens then -- never beside the glass
+		local q = cam.CFrame:PointToObjectSpace(lensAt)
+		local lx, ly = q.X / math.max(0.2, -q.Z) / SCOPE_FOV * H, -q.Y / math.max(0.2, -q.Z) / SCOPE_FOV * H
+		local room = H * vm.lensH / (2 * depth * SCOPE_FOV) * 0.72
+		mx, my = math.clamp(mx, lx - room, lx + room), math.clamp(my, ly - room, ly + room)
+	end
+	mark.Position = UDim2.new(0.5, mx, 0.5, my)
+	_G.SIGHT_AIM = Vector2.new(math.atan(-my / H * half), math.atan(-mx / H * half))
 	mark.ImageRectOffset = S.rect
 	mark.ImageColor3 = kind == "IRON" and BONE or RED
 	mark.Size = UDim2.fromOffset(px, px)
@@ -259,3 +342,19 @@ RunService:BindToRenderStep("SightView", Enum.RenderPriority.Camera.Value + 6, f
 	gui.Enabled = u > 0.6
 end)
 player.CharacterRemoving:Connect(off)
+
+-- (recoil 1) Jan 1 2027
+
+-- (exclusive 1) Jan 1 2027
+
+-- (scope 1) Jan 2 2027
+
+-- (size 1) Jan 2 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (guns 5b) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027
+
+-- (iron 2) Jan 2 2027

@@ -46,7 +46,17 @@ local function pick(primary, fallback)
 	return (type(primary) == "string" and primary ~= "") and primary or fallback
 end
 
-local masterGroup = SoundService:FindFirstChild("TLN_Master")
+local masterGroup = SoundService:WaitForChild("TLN_Master", 10)
+local musicGroup = masterGroup and masterGroup:FindFirstChild("TLN_Music") -- (Jan 2 2027) Settings > Music
+if masterGroup and not musicGroup then musicGroup = Instance.new("SoundGroup") musicGroup.Name = "TLN_Music" musicGroup.Parent = masterGroup end
+local Ost = require(Modules:WaitForChild("Ost"))
+local radio = Ost.radio(musicGroup, 0.42, "TruckRadio") -- the radio of the truck: it hangs on the truck, you hear it when you stand beside it too
+local radioOn = false
+local function truckOf()
+	local v = workspace:FindFirstChild("Vehicles")
+	local m = v and v:FindFirstChild("TLN_HMV")
+	return m and (m:FindFirstChild("Chassis") or m.PrimaryPart)
+end
 local cabGroup = SoundService:FindFirstChild("TLN_HighwayWorld") or Instance.new("SoundGroup")
 cabGroup.Name = "TLN_HighwayWorld"
 cabGroup.Parent = masterGroup or SoundService
@@ -81,7 +91,7 @@ for k, def in pairs(DEFS) do
 	s.SoundId = def.id
 	s.Looped = def.looped
 	s.Volume = 0
-	s.SoundGroup = masterGroup
+	s.SoundGroup = musicGroup
 	s.Parent = folder
 	tracks[k] = { sound = s, base = def.vol, looped = def.looped, fast = def.fast == true }
 end
@@ -163,6 +173,18 @@ end
 local lastKey = nil
 RunService.RenderStepped:Connect(function(dt)
 	local activeKey = pickActiveTrack()
+	do -- the radio plays once the engine has run, and goes down when it gets serious
+		local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local riding = h ~= nil and h.SeatPart ~= nil
+		local dead = workspace:GetAttribute("HMV_Stalled") == true
+		if (tonumber(workspace:GetAttribute("HMV_Speed")) or 0) >= 8 then radioOn = true end
+		if dead then radioOn = false end
+		local calm = activeKey == "cruise" or activeKey == "scavenge"
+		local part = radioOn and truckOf() or nil
+		local list, age = Ost.road(tonumber(workspace:GetAttribute("Loop_N")) or 1)
+		radio:step(dt, part and (not calm and 0.2 or riding and 1 or 0.6) or 0, part, list, age)
+		if calm and riding and part then activeKey = "radio" end
+	end
 
 	-- Reset non-looping exact-duration cues (extraction 60s, downed 20s) when freshly triggered
 	if activeKey ~= lastKey then
@@ -210,3 +232,5 @@ RunService.RenderStepped:Connect(function(dt)
 	local targetSpiritVol = (seatedInConvoy and spiritOn and not stalled) and 0.24 or 0
 	spiritHumLoop.Volume += (targetSpiritVol - spiritHumLoop.Volume) * math.min(1, dt * 4)
 end)
+
+-- (music 1) Jan 2 2027

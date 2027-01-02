@@ -9,7 +9,10 @@ local S = {}
 local rgb = Color3.fromRGB
 local C = { BONE = rgb(232, 224, 210), SOFT = rgb(180, 176, 168), DIM = rgb(126, 126, 126), INK = rgb(6, 7, 8), RED = rgb(192, 44, 40) }
 S.C = C
-local function face(n, w) return Font.new("rbxasset://fonts/families/" .. n .. ".json", w or Enum.FontWeight.Regular) end
+local function face(n, w) -- (Jan 1 2027) the same letters as MenuKit
+	if n == "Oswald" then return Font.new("rbxasset://fonts/families/Oswald.json", w or Enum.FontWeight.Medium) end
+	return Font.new("rbxasset://fonts/families/" .. (n == "RobotoCondensed" and "RobotoCondensed" or n) .. ".json", w or Enum.FontWeight.Regular)
+end
 S.BAR = 0.1 -- height of the film bars (the title screen uses the same)
 
 function S.track(s)

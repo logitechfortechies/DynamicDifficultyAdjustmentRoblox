@@ -114,10 +114,11 @@ if ROLE == "Match" then
 		local public = game.PrivateServerId == "" and not RunService:IsStudio()
 		if public and PlaceConfig.MODES.War and PlaceConfig.MODES.War.enabled then m = "War" end -- (ops 1) whoever drops in here joins the war
 		if type(m) == "string" and PlaceConfig.MODES[m] and PlaceConfig.MODES[m].placeId == game.PlaceId
-			and (public and m == "War" or PlaceConfig.MODES[m].private and game.PrivateServerId ~= "") then
+			and (m == "War" and (public or game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0) or PlaceConfig.MODES[m].private and game.PrivateServerId ~= "") then
+			if m == "War" and data and type(data.war) == "string" then workspace:SetAttribute("War_Mode", data.war:sub(1, 20)) end -- the mode the first truck chose
 			workspace:SetAttribute(PlaceConfig.MODE_ATTRIBUTE, m)
 			MATCH_MODE = m
-			if m == "War" and type(data.battle) == "string" then workspace:SetAttribute("War_Pick", data.battle) end
+			if m == "War" and data and type(data.battle) == "string" then workspace:SetAttribute("War_Pick", data.battle) end
 			print("[LobbyService] Server mode: " .. m)
 		end
 		if MATCH_MODE == "Campaign" then
@@ -359,3 +360,5 @@ print(("[LobbyService] Active (%s place)."):format(ROLE))
 -- (war 1) Dec 25 2026
 
 -- (leave 1) Dec 26 2026
+
+-- (modes 1) Dec 26 2026

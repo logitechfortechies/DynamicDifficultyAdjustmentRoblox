@@ -277,6 +277,7 @@ local function weldCarriedToHMV(player)
 	return true
 end
 
+local rebuildVisualUpgrades
 local function consumeCarriedOnHMV(player)
 	local m = carrying[player]
 	if not m or not convHMV then return false end
@@ -327,7 +328,7 @@ end
 ---------------------------------------------------------------------------
 -- Visual Zero-Neon Armor & Plow Retrofit Plates on HMV
 ---------------------------------------------------------------------------
-local function rebuildVisualUpgrades()
+function rebuildVisualUpgrades()
 	if not convHMV or not convHMV.Parent then return end
 	local ch = convHMV:FindFirstChild("Chassis") or convHMV.PrimaryPart
 	if not ch then return end
@@ -693,3 +694,5 @@ end)
 -- (drive 1) Dec 26 2026
 
 -- (door 1) Dec 26 2026
+
+-- (armour 1) Jan 1 2027

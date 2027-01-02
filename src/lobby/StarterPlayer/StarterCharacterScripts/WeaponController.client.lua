@@ -796,7 +796,7 @@ local function playPump(item)
 	if _G.OnGunAction then _G.OnGunAction(item, pumpTrack and pumpTrack.Length > 0.1 and pumpTrack.Length or 0.45) end
 end
 local function weaponIsLong(item)
-	return item.twoHanded == true or ({ M4 = true, SMG = true, HuntingRifle = true, Shotgun = true, Type20 = true, ASVAL = true, M95 = true, Gustaf = true })[item.id] == true
+	return item.twoHanded == true or ({ M4 = true, SMG = true, HuntingRifle = true, Shotgun = true, Type20 = true, ASVAL = true, VSS = true, SIG552 = true, M16 = true, RPG7 = true, AK12M = true, M95 = true, Gustaf = true })[item.id] == true
 end
 local function reloadWeapon()
 	if Holster.busy() then return end -- the gun is not in the hands yet
@@ -891,7 +891,11 @@ local function reloadWeapon()
 	-- still at the belt when the SMG was ready). With a round still chambered you are done once the new
 	-- magazine is in; an empty gun also has to be racked.
 	playReloadStep(item)
-	local whole = item.reloadTime
+	local whole = item.reloadTime * (_G.RELOAD_SHARE or 1) * (_G.ARM_HURT and 1.3 or 1)
+	if item.launcher and _G.HandWork then
+		if reloadTrack then reloadTrack:Stop(0) end
+		_G.HandWork(item.id == "RPG7" and "rocket7" or "shell84", nil, whole)
+	end
 	if reloadTrack and reloadTrack.Length > 0.1 then reloadTrack:AdjustSpeed(reloadTrack.Length / whole) end
 	if _G.OnReloadBegin then _G.OnReloadBegin(item, whole, dry, reloadTrack) end
 	local marks = _G.GUN_RELOAD_MARKS and ((item.id == "HuntingRifle" or item.id == "M95") and _G.GUN_RELOAD_MARKS.bolt or _G.GUN_RELOAD_MARKS.pistol)
@@ -1014,7 +1018,7 @@ local function showSafeZoneHint()
 	local g = Instance.new("ScreenGui"); g.Name = "SafeZoneHint"; g.ResetOnSpawn = false; g.DisplayOrder = 40; g.Parent = pg
 	local t = Instance.new("TextLabel"); t.AnchorPoint = Vector2.new(0.5, 1); t.Position = UDim2.new(0.5, 0, 0.82, 0)
 	t.Size = UDim2.fromOffset(520, 30); t.BackgroundTransparency = 1; t.TextSize = 20
-	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t.TextColor3 = Color3.fromRGB(232, 224, 210); t.TextStrokeTransparency = 0.4
 	t.Text = "THE SANCTUARY IS A SAFE ZONE  \u{00B7}  WEAPONS STAY HOLSTERED"; t.Parent = g
 	game:GetService("TweenService"):Create(t, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.8), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
@@ -1276,7 +1280,8 @@ local function shoot()
 
 	local camPos  = camera.CFrame.Position
 	-- hipfire strays, ADS is tight (see SPREAD_CLASS); every shot blooms the cone
-	local camDir = coneDirection(camera.CFrame.LookVector, currentSpreadDeg(item))
+	local mark = _G.SIGHT_VIEW == true and _G.SIGHT_AIM or _G.SCOPE_VIEW == true and _G.SCOPE_AIM or nil -- through a sight: where its mark is, kick and all
+	local camDir = coneDirection(mark and (camera.CFrame * CFrame.Angles(mark.X, mark.Y, 0)).LookVector or camera.CFrame.LookVector, currentSpreadDeg(item))
 	-- (Dec 11 2026) the round leaves from the gun, not the camera (AimLine), toward the point under the
 	-- crosshair, so it meets cover the gun is behind. What it hits on OUR screen goes with the shot
 	-- (WeaponServer favours the shooter) and the tracer flies there (WeaponJuice: LAST_SHOT_END).
@@ -1299,7 +1304,11 @@ local function shoot()
 		hitPart        = clientHit and clientHit.Instance or nil,
 		hitPos         = clientHit and clientHit.Position or nil,
 	})
-	playOneShot(equippedHandle or player:WaitForChild("PlayerGui"), item.fireSoundId, tonumber(item.fireVolume) or 0.9)
+	do
+		local m = Attach.mods(player, item.weaponId or item.id)
+		local can = m and m.quiet and item.silent ~= true -- a silencer on it
+		playOneShot(equippedHandle or player:WaitForChild("PlayerGui"), can and "rbxassetid://9119135228" or item.fireSoundId, can and 0.6 or tonumber(item.fireVolume) or 0.9)
+	end
 	if item.cycleSoundId then playOneShot(equippedHandle, item.cycleSoundId, 0.3) end -- the bolt is louder than the shot
 	if _G.OnWeaponShot then _G.OnWeaponShot() end
 	if _G.OnGunShot then _G.OnGunShot(item) end -- WeaponJuice: flash, recoil, brass, slide
@@ -1337,8 +1346,8 @@ local function shoot()
 			camK *= ((cl == "heavy" or cl == "sniper") and Stance.KICK_HEAVY or Stance.KICK)[_G.STANCE] * (mods and mods.crouchKick or 1)
 		end
 		if mods then camK *= mods.kick rYawMax *= mods.yaw end
-		if _G.SIGHT_VIEW == true and _G.SIGHT_KICK then _G.SIGHT_KICK(math.clamp(rPitch / 12, 0.4, 1.6)) end
-		if _G.SCOPE_VIEW == true and _G.SCOPE_KICK then _G.SCOPE_KICK(math.clamp(rPitch / 16, 0.25, 1.4)) end
+		if _G.SIGHT_VIEW == true and _G.SIGHT_KICK then _G.SIGHT_KICK(math.clamp(rPitch / 12, 0.4, 1.6) * (mods and mods.kick or 1) * (item.perk and item.perk.adsRecoil or 1)) end
+		if _G.SCOPE_VIEW == true and _G.SCOPE_KICK then _G.SCOPE_KICK(math.clamp(rPitch / 16, 0.25, 1.4) * (mods and mods.kick or 1)) end
 		recoilShot = (now - lastRecoilAt < 0.45) and recoilShot + 1 or 1
 		lastRecoilAt = now
 		local drift = YAW_PATTERN[(recoilShot - 1) % #YAW_PATTERN + 1] + (math.random() - 0.5) * 0.5
@@ -1543,3 +1552,15 @@ end)
 -- (feel 1) Dec 26 2026
 
 -- (stance 1) Dec 26 2026
+
+-- (shell 1) Jan 1 2027
+
+-- (recoil 1) Jan 1 2027
+
+-- (silencer 1) Jan 1 2027
+
+-- (exclusive 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027

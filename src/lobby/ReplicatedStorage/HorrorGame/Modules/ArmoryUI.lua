@@ -13,6 +13,12 @@ local Remotes = HG:WaitForChild("Remotes")
 local MenuKit         = require(Mods:WaitForChild("MenuKit"))
 local WardInfo        = require(Mods:WaitForChild("WardInfo"))
 local CosmeticCatalog = require(Mods:WaitForChild("CosmeticCatalog"))
+local GunReg, Exclusives = require(Mods:WaitForChild("ItemRegistry")), require(Mods:WaitForChild("Exclusives"))
+local function hits(id) -- what one round does, as a number
+	local d = GunReg.get(id)
+	if not d or d.isWeapon ~= true or d.launcher or not tonumber(d.damage) then return nil end
+	return ("%d"):format(d.damage) .. ((tonumber(d.pellets) or 1) > 1 and " x" .. d.pellets or ""), d
+end
 local LootboxCatalog  = require(Mods:WaitForChild("LootboxCatalog"))
 local SpellData       = require(Mods:WaitForChild("SpellData"))
 local WeaponViewport  = require(Mods:WaitForChild("WeaponSkinViewport"))
@@ -92,7 +98,7 @@ function M.mount(parentFrame, callbacks)
 	local btnSubSpells = makeBtn(head, "SPELL SKINS", UDim2.fromOffset(1008, 22), UDim2.fromOffset(144, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4)
 	local btnSubScrolls = makeBtn(head, "SPELL SCROLLS", UDim2.fromOffset(1162, 22), UDim2.fromOffset(176, 48), Color3.fromRGB(36, 37, 41), GOLD, 4)
 	local btnSubVanity = makeBtn(head, "LENSES & TITLES", UDim2.fromOffset(1348, 22), UDim2.fromOffset(180, 48), Color3.fromRGB(36, 37, 41), C.SOFT, 4)
-	local btnGotoCases, stGotoCases = makeBtn(head, "OPEN CASES", UDim2.fromOffset(1544, 22), UDim2.fromOffset(272, 48), Color3.fromRGB(44, 46, 50), GOLD, 4)
+	local btnGotoCases, stGotoCases = makeBtn(head, "GACHA", UDim2.fromOffset(1544, 22), UDim2.fromOffset(272, 48), Color3.fromRGB(44, 46, 50), GOLD, 4)
 	stGotoCases.Color = GOLD
 	btnGotoCases.Visible = canCases
 
@@ -131,7 +137,19 @@ function M.mount(parentFrame, callbacks)
 	local stageDescL = text(stageCol, "", { size = 16, color = C.SOFT, wrap = true, y = Enum.TextYAlignment.Top, sz = UDim2.fromOffset(848, 48), pos = UDim2.fromOffset(26, 538), z = 4 })
 	local actionBtn, actionStroke = makeBtn(stageCol, "EQUIP SKIN", UDim2.fromOffset(26, 608), UDim2.fromOffset(848, 60), Color3.fromRGB(128, 24, 24), C.BONE, 5)
 	actionBtn.TextSize = 24
-	local sellSkinBtn = makeBtn(stageCol, "SELL DUPE", UDim2.fromOffset(604, 608), UDim2.fromOffset(270, 60), Color3.fromRGB(44, 46, 50), GOLD, 6)
+	-- the parts of this gun: free, from here or from the Tab menu, wherever you are
+	local partsBtn = makeBtn(stageCol, "PARTS", UDim2.fromOffset(664, 608), UDim2.fromOffset(210, 60), Color3.fromRGB(44, 46, 50), C.BONE, 6)
+	partsBtn.TextSize = 24
+	partsBtn.Activated:Connect(function()
+		if not _G.OpenParts then return end
+		MenuKit.sound(MenuKit.SND.click, 0.3)
+		local id, back = selWeaponId, nil
+		if _G.FIELD_MENU_OPEN and _G.CloseFieldMenu then _G.CloseFieldMenu() back = function() if _G.OpenFieldMenu then _G.OpenFieldMenu("armory") end end
+		elseif _G.IsLobbyHubOpen and _G.IsLobbyHubOpen() then _G.CloseLobbyHub() back = function() if _G.OpenLobbyHub then _G.OpenLobbyHub("ARMORY") end end end
+		task.wait(0.15)
+		if not _G.OpenParts(id, back) and back then back() end
+	end)
+	local sellSkinBtn = makeBtn(stageCol, "SELL DUPE", UDim2.fromOffset(430, 608), UDim2.fromOffset(224, 60), Color3.fromRGB(44, 46, 50), GOLD, 6)
 	sellSkinBtn.TextSize = 18
 	sellSkinBtn.Visible = false
 
@@ -323,7 +341,7 @@ function M.mount(parentFrame, callbacks)
 
 			text(b, rm and rm.name or "TRADITIONAL RITE", { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm and rm.color or C.DIM, sz = UDim2.fromOffset(315, 14), pos = UDim2.fromOffset(136, 14), z = 5 })
 			text(b, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 21, color = C.BONE, sz = UDim2.fromOffset(315, 26), pos = UDim2.fromOffset(136, 30), z = 5 })
-			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or "LOCKED  \u{00B7}  ONMYO GRIMOIRE CASE")
+			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or sp.admin and "LOCKED  \u{00B7}  ADMIN SPELL" or "LOCKED  \u{00B7}  ONMYO GRIMOIRE CASE")
 			local cnt = (sk.id ~= "Default") and countOf("SpellSkins", sk.id) or 0
 			if cnt >= 2 then stText = stText .. ("  \u{00B7}  \u{00D7}%d"):format(cnt) end
 			local stCol = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
@@ -349,7 +367,7 @@ function M.mount(parentFrame, callbacks)
 		spStageTitleL.Text = track((curSk and curSk.name or "Traditional Rite"):upper())
 		spStageDescL.Text = (curSk and curSk.desc) or ""
 		local spCnt = (selSpellSkinId ~= "Default") and countOf("SpellSkins", selSpellSkinId) or 0
-		spStageStatusL.Text = (isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "GRIMOIRE CASE")) .. (spCnt >= 2 and (" (\u{00D7}" .. spCnt .. ")") or "")
+		spStageStatusL.Text = (isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or sp.admin and "ADMIN SPELL" or "GRIMOIRE CASE")) .. (spCnt >= 2 and (" (\u{00D7}" .. spCnt .. ")") or "")
 		spStageStatusL.TextColor3 = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
 
 		local canSellSp = spCnt >= 2
@@ -371,7 +389,7 @@ function M.mount(parentFrame, callbacks)
 			spActionBtn.TextColor3 = C.BONE
 			spActionStroke.Color = C.GREEN
 		else
-			spActionBtn.Text = canCases and "OPEN CASES TO GET IT" or "FOUND IN CASES, BACK AT THE SANCTUARY"
+			spActionBtn.Text = canCases and "GET IT IN THE GACHA" or "FROM THE GACHA, BACK AT THE SANCTUARY"
 			spActionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			spActionBtn.TextColor3 = GOLD
 			spActionStroke.Color = GOLD
@@ -386,6 +404,7 @@ function M.mount(parentFrame, callbacks)
 
 		clear(gunScroll)
 		for idx, w in ipairs(CosmeticCatalog.WEAPONS) do
+			if not Exclusives.may(game:GetService("Players").LocalPlayer, w.id) then continue end -- somebody else's own
 			local on = w.id == selWeaponId
 			local eqId = equippedSkinFor(w.id)
 			local eqMeta = CosmeticCatalog.get("WeaponSkins", eqId)
@@ -400,6 +419,11 @@ function M.mount(parentFrame, callbacks)
 			text(b, eqId == "Standard" and "FACTORY ISSUE" or ("EQUIPPED: " .. (eqMeta and eqMeta.name:upper() or eqId)), {
 				font = GOT(Enum.FontWeight.Bold), size = 11, color = rMeta and rMeta.color or C.DIM, sz = UDim2.fromOffset(320, 16), pos = UDim2.fromOffset(18, 40), z = 5,
 			})
+			local dmg = hits(w.id)
+			if dmg then
+				text(b, dmg, { font = OSW(Enum.FontWeight.Bold), size = 30, color = C.BONE, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(110, 32), pos = UDim2.new(1, -124, 0, 6), z = 6 })
+				text(b, "DAMAGE", { font = GOT(Enum.FontWeight.Bold), size = 11, color = C.DIM, x = Enum.TextXAlignment.Right, sz = UDim2.fromOffset(110, 16), pos = UDim2.new(1, -124, 0, 40), z = 6 })
+			end
 			b.Activated:Connect(function()
 				MenuKit.sound(MenuKit.SND.click, 0.22)
 				selWeaponId = w.id
@@ -443,7 +467,7 @@ function M.mount(parentFrame, callbacks)
 
 			text(b, rm and rm.name or "FACTORY ISSUE", { font = GOT(Enum.FontWeight.Bold), size = 10, color = rm and rm.color or C.DIM, sz = UDim2.fromOffset(290, 14), pos = UDim2.fromOffset(158, 14), z = 5 })
 			text(b, sk.name:upper(), { font = OSW(Enum.FontWeight.Medium), size = 21, color = C.BONE, sz = UDim2.fromOffset(290, 26), pos = UDim2.fromOffset(158, 30), z = 5 })
-			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or "LOCKED  \u{00B7}  RELIQUARY CASE")
+			local stText = isEq and "\u{2713} EQUIPPED" or (isOwned and "OWNED  \u{00B7}  CLICK TO PREVIEW" or "LOCKED  \u{00B7}  GACHA")
 			local cnt = (sk.id ~= "Standard") and countOf("WeaponSkins", sk.id) or 0
 			if cnt >= 2 then stText = stText .. ("  \u{00B7}  \u{00D7}%d"):format(cnt) end
 			local stCol = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
@@ -466,13 +490,15 @@ function M.mount(parentFrame, callbacks)
 		stageRarL.Text = ((wMeta and wMeta.name or selWeaponId):upper()) .. "   \u{00B7}   " .. (rm and rm.name or "FACTORY STANDARD")
 		stageRarL.TextColor3 = accent
 		stageTitleL.Text = track((curSk and curSk.name or "Factory Issue"):upper())
-		stageDescL.Text = (curSk and curSk.desc) or ""
+		local dmg, reg = hits(selWeaponId)
+		stageDescL.Text = (dmg and ("Damage %s     %s shots a second     %d rounds\n"):format(dmg, ("%.1f"):format(reg.fireRate or 1):gsub("%.0$", ""), reg.magazineSize or 1) or "") .. ((curSk and curSk.desc) or "")
 		local wCnt = (selSkinId ~= "Standard") and countOf("WeaponSkins", selSkinId) or 0
-		stageStatusL.Text = (isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "CASE DROP")) .. (wCnt >= 2 and (" (\u{00D7}" .. wCnt .. ")") or "")
+		stageStatusL.Text = (isEq and "\u{2713} EQUIPPED" or (isOwned and "UNLOCKED" or "GACHA")) .. (wCnt >= 2 and (" (\u{00D7}" .. wCnt .. ")") or "")
 		stageStatusL.TextColor3 = isEq and C.GREEN or (isOwned and GOLD or C.DIM)
 
 		local canSellW = wCnt >= 2
-		actionBtn.Size = UDim2.fromOffset(canSellW and 566 or 848, 60)
+		actionBtn.Size = UDim2.fromOffset(canSellW and 394 or 628, 60)
+		partsBtn.Visible = selWeaponId ~= nil and require(script.Parent:WaitForChild("WeaponAttachments")).gun(selWeaponId) ~= nil
 		sellSkinBtn.Visible = canSellW
 		if canSellW then
 			local sal = LootboxCatalog.salvageValue(curSk and curSk.rarity)
@@ -480,7 +506,7 @@ function M.mount(parentFrame, callbacks)
 		end
 
 		if isEq then
-			actionBtn.Text = "\u{2713}  CURRENTLY EQUIPPED ON " .. ((wMeta and wMeta.name or selWeaponId):upper())
+			actionBtn.Text = "\u{2713}  ON YOUR " .. ((wMeta and wMeta.name or selWeaponId):upper())
 			actionBtn.BackgroundColor3 = Color3.fromRGB(30, 38, 33)
 			actionBtn.TextColor3 = C.GREEN
 			actionStroke.Color = C.GREEN
@@ -490,7 +516,7 @@ function M.mount(parentFrame, callbacks)
 			actionBtn.TextColor3 = C.BONE
 			actionStroke.Color = C.GREEN
 		else
-			actionBtn.Text = canCases and "OPEN CASES TO GET IT" or "FOUND IN CASES, BACK AT THE SANCTUARY"
+			actionBtn.Text = canCases and "GET IT IN THE GACHA" or "FROM THE GACHA, BACK AT THE SANCTUARY"
 			actionBtn.BackgroundColor3 = Color3.fromRGB(128, 24, 24)
 			actionBtn.TextColor3 = GOLD
 			actionStroke.Color = GOLD
@@ -646,9 +672,9 @@ function M.mount(parentFrame, callbacks)
 			local rm = LootboxCatalog.getRarity(cur.rarity)
 			local lv = SpellData.level(player, cur.spell)
 			local cnt = countOf("SpellScrolls", cur.id)
-			local sal = LootboxCatalog.salvageValue(cur.rarity)
+			local sal = LootboxCatalog.salvageValue(cur.worth or cur.rarity)
 			scStageBar.BackgroundColor3 = rm.color
-			scStageRarL.Text = rm.name .. "   \u{00B7}   TRADABLE GACHA SPELL SCROLL"
+			scStageRarL.Text = rm.name .. (cur.rarity == "Admin" and "   \u{00B7}   IN NO CASE, CAN'T BE TRADED" or "   \u{00B7}   TRADABLE GACHA SPELL SCROLL")
 			scStageRarL.TextColor3 = rm.color
 			scStageTitleL.Text = track(cur.name:upper())
 			scStageStatusL.Text = ("SCROLLS: \u{00D7}%d  \u{00B7}  SPELL LV %d"):format(cnt, lv)
@@ -802,3 +828,11 @@ end
 return M
 
 -- (titles 1) Dec 24 2026: titles in the chat
+
+-- (parts 1) Jan 1 2027
+
+-- (numbers 1) Jan 1 2027
+
+-- (gacha 1) Jan 1 2027
+
+-- (admin spells 1) Jan 2 2027

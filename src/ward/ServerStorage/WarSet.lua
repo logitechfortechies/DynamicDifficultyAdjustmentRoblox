@@ -15,10 +15,10 @@ local PLACES = {
 	guns = { { { 300, 0.28, -13, 88 }, { 300, 0.28, 13, 93 } }, { { -286, 0, -13, -92 }, { -286, 0, 13, -87 } } },
 	pier = { x = { 276, 290, 304, 318 }, z = { -48, -24, 0, 24, 48 } }, -- the Union comes from the sea: its guns stand on a mole
 	parked = { -- "ifv" / "tank" of the army on that side
-		{ side = 1, what = "ifv", 288, 0.28, 40, 76 }, { side = 1, what = "tank", 289, 0.28, -41, 98 }, { side = 1, what = "ifv", 250, 0.25, 2, 4 },
-		{ side = 2, what = "ifv", -240, 0.25, -92, -178 }, { side = 2, what = "tank", -240, 0.25, 96, -4 }, { side = 2, what = "ifv", -282, 0, 40, -80 },
+		{ side = 1, what = "ifv", 288, 0.28, 40, 76, few = true }, { side = 1, what = "tank", 289, 0.28, -41, 98, few = true }, { side = 1, what = "ifv", 250, 0.25, 2, 4 },
+		{ side = 2, what = "ifv", -240, 0.25, -92, -178 }, { side = 2, what = "tank", -240, 0.25, 96, -4 }, { side = 2, what = "ifv", -282, 0, 40, -80, few = true },
 	},
-	burnt = { { side = 1, what = "ifv", 24, 0.25, -56, 24, open = true }, { side = 2, what = "ifv", -52, 0, 140, 70 }, { side = 2, what = "tank", -112, 0.25, -82, 112 } },
+	burnt = { { side = 1, what = "ifv", 24, 0.25, -56, 24, open = true, few = true }, { side = 2, what = "ifv", -52, 0, 140, 70, few = true }, { side = 2, what = "tank", -112, 0.25, -82, 112 } },
 }
 local function turned(q) return CFrame.new(q[1], q[2], q[3]) * CFrame.Angles(0, math.rad(q[4] or 0), 0) end
 
@@ -71,7 +71,7 @@ end
 
 return function(battle, map)
 	local old = map:FindFirstChild("Set")
-	local key = battle.sides[1][1] .. ">" .. battle.sides[2][1]
+	local key = battle.sides[1][1] .. ">" .. battle.sides[2][1] 
 	if old and old:GetAttribute("Key") == key then -- the same two armies: it all stands there already
 		local guns = { {}, {} }
 		for _, m in ipairs(old:GetChildren()) do local s = m:GetAttribute("GunSide") if s then table.insert(guns[s], m) end end
@@ -97,29 +97,40 @@ return function(battle, map)
 			q.Parent = f
 		end end
 	end
-	local gun = town and town:FindFirstChild("SW_Howitzer")
-	for side, list in ipairs(PLACES.guns) do for _, q in ipairs(gun and list or {}) do
-		local m = gun:Clone()
+	-- (Jan 2 2027) the rocket trucks of each side: HIMARS for the Coalition, Grad for the Pact
+	local Rockets = require(SS:WaitForChild("RocketKit"))
+	for side, list in ipairs(PLACES.guns) do for _, q in ipairs(list) do
+		local nation = battle.sides[side][1]
+		local m = Rockets.truck(HG.Vehicles:FindFirstChild(Rockets.of(nation)), nation)
+		if not m then continue end
+		if _G.TLN_PaintVehicle then pcall(_G.TLN_PaintVehicle, m, nation) end
 		m:PivotTo(turned(q))
 		m:SetAttribute("GunSide", side)
 		m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		m.Parent = f
 		table.insert(guns[side], m)
 		local shells = town:FindFirstChild("SW_Shells")
-		if shells then local s = shells:Clone() s:PivotTo(turned(q) * CFrame.new(11, 0, 9)) s.Parent = f end
+		if false then local s = shells:Clone() s:PivotTo(turned(q) * CFrame.new(11, 0, 9)) s.Parent = f end
 	end end
 	local function put(q, burnt)
 		local nation = battle.sides[q.side][1]
-		local name = War.CALLS[q.what][War.PACT[nation] and 2 or 1]
+		local name = War.vehicle(q.what, nation)
 		local m = still(name)
+		if m then m:SetAttribute("Prop", "armor") game:GetService("CollectionService"):AddTag(m, "TownProp") end
 		if not m then return end
 		m:PivotTo(turned(q))
 		m.Parent = f
 		if burnt then burn(m, q.open and War.PACT[nation]) smokeOn(m, 6)
 		elseif _G.TLN_PaintVehicle then pcall(_G.TLN_PaintVehicle, m, nation) end
 	end
-	for _, q in ipairs(PLACES.parked) do put(q, false) end
-	for _, q in ipairs(PLACES.burnt) do put(q, true) end
+	for _, q in ipairs(PLACES.parked) do if q.few or not War.CLEAN then put(q, false) end end -- few = also with clean streets: nothing of it stands in a road
+	for _, q in ipairs(PLACES.burnt) do if q.few or not War.CLEAN then put(q, true) end end
 	f.Parent = map
 	return guns
 end
+
+-- (steel 1) Jan 1 2027
+
+-- (everything breaks 1) Jan 2 2027
+
+-- (rockets 1) Jan 2 2027

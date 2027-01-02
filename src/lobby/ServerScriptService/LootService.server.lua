@@ -304,7 +304,7 @@ hooks:WaitForChild("DropBag").Event:Connect(function(position, list, ownerName)
 	tag.MaxDistance = 120; tag.LightInfluence = 0; tag.Parent = body
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1); t.BackgroundTransparency = 1; t.TextScaled = true
-	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t.TextColor3 = Color3.fromRGB(232, 224, 210); t.TextStrokeTransparency = 0.4
 	t.Text = string.upper(bag.Name); t.Parent = tag
 

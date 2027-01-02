@@ -397,7 +397,7 @@ local function refreshSpells(yen)
 			r.lvl.Text = lv <= 0 and "SEALED" or (lv >= SpellData.MAX_LEVEL and "COMPLETE" or ("LV %d / %d"):format(lv, SpellData.MAX_LEVEL))
 			r.lvl.TextColor3 = lv <= 0 and C.DIM or (lv >= SpellData.MAX_LEVEL and C.AMBER or C.BONE)
 		end
-		r.sub.Text = (rsp.ultimate and "ULTIMATE  \u{00B7}  " or (rsp.gachaOnly and "GRIMOIRE CASE  \u{00B7}  " or "")) .. rsp.element .. "  \u{00B7}  " .. (lv > 0 and keyLabel(r.id) or (rsp.gachaOnly and "GACHA LOCKED" or "SEALED"))
+		r.sub.Text = (rsp.ultimate and "ULTIMATE  \u{00B7}  " or (rsp.admin and "ADMIN  \u{00B7}  " or rsp.gachaOnly and "GRIMOIRE CASE  \u{00B7}  " or "")) .. rsp.element .. "  \u{00B7}  " .. (lv > 0 and keyLabel(r.id) or (rsp.admin and "ADMIN ONLY" or rsp.gachaOnly and "GACHA LOCKED" or "SEALED"))
 	end
 	local r = spellRows[spellSel]
 	if not r then return end
@@ -448,7 +448,7 @@ local function refreshSpells(yen)
 	dName.Text = sp.name .. "  " .. sp.jp
 	dEffect.Text = (sp.ultimate and "ULTIMATE  \u{00B7}  " or "") .. sp.element .. " SPELL  \u{00B7}  " .. keyLabel(id)
 	dLevel.Text = (lv <= 0 and sp.gachaOnly)
-		and ((SpellData.GACHA_TIERS[sp.gachaRarity] or SpellData.GACHA_TIERS.Covert).long .. "  \u{00B7}  ONMYO GRIMOIRE CASE")
+		and ((SpellData.GACHA_TIERS[sp.gachaRarity] or SpellData.GACHA_TIERS.Covert).long .. (sp.admin and "  \u{00B7}  IN NO CASE" or "  \u{00B7}  ONMYO GRIMOIRE CASE"))
 		or (lv <= 0 and "SEALED - NOT YET LEARNED" or ("LEVEL %d OF %d"):format(lv, SpellData.MAX_LEVEL))
 	setPips(lv, SpellData.MAX_LEVEL)
 	local cur = statsLine(id, SpellData.stats(id, math.max(1, lv)))
@@ -489,14 +489,14 @@ local function refreshSpells(yen)
 		e.btn.BackgroundColor3 = on and C.ACCENT_DEEP or C.PANEL
 		e.btn.TextColor3 = (lv > 0) and C.BONE or C.FAINT
 	end
-	equipTitle.Text = sp.ultimate and ("ALWAYS READY   \u{00B7}   HOLD [" .. SpellData.ULT_LABEL .. "]") or (lv > 0 and "EQUIP TO" or (sp.gachaOnly and "UNBOX IN GRIMOIRE CASE TO EQUIP" or "UNSEAL TO EQUIP"))
+	equipTitle.Text = sp.ultimate and ("ALWAYS READY   \u{00B7}   HOLD [" .. SpellData.ULT_LABEL .. "]") or (lv > 0 and "EQUIP TO" or (sp.admin and "ADMIN ONLY" or sp.gachaOnly and "UNBOX IN GRIMOIRE CASE TO EQUIP" or "UNSEAL TO EQUIP"))
 	local cost = SpellData.cost(id, lv + 1)
 	local can = false
 	if lv <= 0 and sp.gachaOnly then
-		dSpec.Text = '<font color="#B4B0A8">Found in the Onmyo Grimoire Case. Every copy adds a level.</font>'
-		dYen.Text = SYM .. " 50,000"
+		dSpec.Text = sp.admin and '<font color="#B4B0A8">It belongs to an admin. No case holds it.</font>' or '<font color="#B4B0A8">Found in the Onmyo Grimoire Case. Every copy adds a level.</font>'
+		dYen.Text = sp.admin and "" or SYM .. " 50,000"
 		dYen.TextColor3 = C.AMBER
-		riteBtn.Text = "FOUND IN THE GRIMOIRE CASE"
+		riteBtn.Text = sp.admin and "ADMIN ONLY" or "FOUND IN THE GRIMOIRE CASE"
 		can = false
 	elseif cost then
 		local needK, needS, needY = cost.kegare or 0, cost.specimens or 0, cost.yen or 0
@@ -578,7 +578,7 @@ local function spellRite()
 	local sp = SpellData.SPELLS[id]
 	local lv = SpellData.level(player, id)
 	if lv <= 0 and sp.gachaOnly then
-		setStatus(sp.name .. " can only be unlocked from the Onmyo Grimoire Case in Reliquary Cases!", Color3.fromRGB(255, 215, 0))
+		setStatus(sp.admin and (sp.name .. " is an admin spell.") or (sp.name .. " can only be unlocked from the Onmyo Grimoire Case in Reliquary Cases!"), Color3.fromRGB(255, 215, 0))
 		MenuKit.sound(MenuKit.SND.click, 0.3, 0.7)
 		return
 	end
@@ -748,7 +748,7 @@ skinActionBtn.Activated:Connect(function()
 		return
 	end
 	if curId ~= "Default" and not ownedSpellSkins[curId] then
-		setStatus("Unbox this Spell Skin in the Onmyo Grimoire Case (Reliquary Cases)!", C.AMBER)
+		setStatus(SpellData.SPELLS[r.id].admin and "This look is for an admin spell." or "Unbox this Spell Skin in the Onmyo Grimoire Case (Reliquary Cases)!", C.AMBER)
 		MenuKit.sound(MenuKit.SND.click, 0.25, 0.7)
 		return
 	end
@@ -870,3 +870,5 @@ end)
 
 local died = HG.Remotes:FindFirstChild("PlayerDied")
 if died then died.OnClientEvent:Connect(close) end
+
+-- (admin spells 1) Jan 2 2027

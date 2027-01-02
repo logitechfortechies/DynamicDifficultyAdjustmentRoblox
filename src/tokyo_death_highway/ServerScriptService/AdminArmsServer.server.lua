@@ -15,8 +15,21 @@ local ServerInventory = require(modules:WaitForChild("ServerInventory"))
 local hooks = game:GetService("ServerStorage"):WaitForChild("GameHooks")
 if not PlaceConfig.isLobby() and not RunService:IsStudio() then return end
 
+local Exclusives = require(modules:WaitForChild("Exclusives"))
+local function listFor(player)
+	local list = player.UserId == OWNER and table.clone(GIVE) or {}
+	for gun in pairs(Exclusives.GUNS) do
+		if Exclusives.may(player, gun) then
+			table.insert(list, { gun, 1 })
+			local reg = require(modules:WaitForChild("ItemRegistry")).get(gun)
+			if player.UserId ~= OWNER and reg and reg.ammoId then table.insert(list, { reg.ammoId, 60 }) end
+		end
+	end
+	return list
+end
 local function fill(player)
-	if player.UserId ~= OWNER then return end
+	local GIVE = listFor(player)
+	if #GIVE == 0 then return end
 	local count, give = hooks:WaitForChild("StashCount", 30), hooks:WaitForChild("StashGive", 30)
 	if not count or not give then return end
 	-- a stash that isn't loaded yet refuses the gift: try again
@@ -32,3 +45,5 @@ local function fill(player)
 end
 Players.PlayerAdded:Connect(function(p) task.wait(2) fill(p) end)
 for _, p in ipairs(Players:GetPlayers()) do task.spawn(function() task.wait(2) fill(p) end) end
+
+-- (exclusive 1) Jan 1 2027

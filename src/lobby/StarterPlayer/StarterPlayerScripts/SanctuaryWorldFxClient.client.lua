@@ -98,7 +98,7 @@ local function spawnGachaBurst(targetPlayer, data)
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.fromScale(1, 1)
 	lbl.BackgroundTransparency = 1
-	lbl.Font = Enum.Font.Oswald
+	lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	lbl.TextScaled = true
 	lbl.TextColor3 = col
 	lbl.TextStrokeTransparency = 0.2

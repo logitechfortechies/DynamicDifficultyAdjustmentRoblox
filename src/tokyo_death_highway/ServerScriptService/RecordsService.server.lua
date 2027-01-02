@@ -155,7 +155,7 @@ local KIND = {
 	gunship = { "GUNSHIP", C.CYAN }, event = { "WARD", C.SOFT }, radio = { "RADIO", C.DIM },
 }
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-local OSWALD_M = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+local OSWALD_M = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local GOTHAM = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Medium)
 local GOTHAM_B = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 

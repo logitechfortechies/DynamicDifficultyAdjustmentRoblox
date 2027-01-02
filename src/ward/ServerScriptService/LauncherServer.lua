@@ -43,7 +43,7 @@ local function burn(player, char, origin, dir, perk)
 end
 
 -- into the steel of a vehicle: a share of its full health, by the side it was hit on
-local function pierce(player, part, at, from)
+local function pierce(player, part, at, from, normal, dir, warhead)
 	local f = workspace:FindFirstChild("Vehicles")
 	local v = f and part and part:IsDescendantOf(f) and part or nil
 	while v and v.Parent ~= f do v = v.Parent end
@@ -51,7 +51,12 @@ local function pierce(player, part, at, from)
 	if not max or not _G.TLN_VehicleHurt then return nil end
 	local Data = require(RS.HorrorGame.Modules:WaitForChild("VehicleData"))
 	local L, share = War.LAUNCHER, nil
+	local info
 	if v:GetAttribute("Tracked") then
+		local d_ = Data.of(v)
+		share = d_ and L.class and L.class[d_.class] or L.side
+		info = { heat = warhead or L.heat or 600, held = L.held or 0.18, normal = normal, dir = dir }
+	elseif false then
 		local ch = v:FindFirstChild("Chassis")
 		local t = ch and ch:GetAttribute("ChToVeh")
 		local l = (ch and ch.CFrame * (typeof(t) == "CFrame" and t or CFrame.new()) or v:GetPivot()):PointToObjectSpace(from)
@@ -61,7 +66,7 @@ local function pierce(player, part, at, from)
 	else share = Data.air(v) and L.air or L.light end
 	local d = Data.of(v) or Data.air(v)
 	local steel = d and d.armour and d.armour.missile or 1.4 -- (ArmourService multiplies by this)
-	_G.TLN_VehicleHurt(v, max * share / steel, player, "missile", nil, at, part)
+	_G.TLN_VehicleHurt(v, info and max * share or max * share / steel, player, "missile", from, at, part, info or { normal = normal, dir = dir })
 	return v
 end
 
@@ -76,8 +81,8 @@ function M.fire(player, char, origin, dir, stats, damage)
 		if o then table.insert(skip, o) end
 	end
 	params.FilterDescendantsInstances = skip
-	fx:FireAllClients("fire", shot, player, origin, dir, SPEED, DROP)
-	if player:GetAttribute("InGame") == true then burn(player, char, origin, dir, stats.perk or {}) end
+	fx:FireAllClients("fire", shot, typeof(player) == "Instance" and player or nil, origin, dir, SPEED, DROP, char, stats.modelName)
+	if typeof(player) == "Instance" and player:GetAttribute("InGame") == true then burn(player, char, origin, dir, stats.perk or {}) end
 	local pos, vel, t0 = origin, dir * SPEED, os.clock()
 	local conn
 	local function land(at, hit)
@@ -85,7 +90,7 @@ function M.fire(player, char, origin, dir, stats, damage)
 		fx:FireAllClients("land", shot, at)
 		if player.Parent and player:GetAttribute("InGame") ~= true then return end -- the range in the Sanctuary: a puff, no blast
 		local opts = { radius = tonumber(stats.blast) or 18, damage = damage, building = 900, hurtPlayers = 60, kind = "missile", player = player, noise = 380 }
-		local struck = hit and pierce(player, hit.Instance, at, origin)
+		local struck = hit and pierce(player, hit.Instance, at, origin, hit.Normal, vel.Unit, tonumber(stats.warhead))
 		if _G.TLN_Explode then
 			_G.TLN_BlastSkip = struck and { struck } or nil -- the shell itself has done its work on that one
 			_G.TLN_Explode(at + (hit and hit.Normal or Vector3.yAxis) * 0.6, opts)
@@ -100,6 +105,7 @@ function M.fire(player, char, origin, dir, stats, damage)
 		dt = math.min(dt, 0.1)
 		vel -= Vector3.new(0, DROP * dt, 0)
 		local step = vel * dt
+		if (pos - origin).Magnitude > 30 and _G.TLN_Intercept and _G.TLN_Intercept(pos, step, origin, player) then conn:Disconnect() fx:FireAllClients("land", shot, pos) return end -- (an APS shot it down)
 		local hit = workspace:Raycast(pos, step, params)
 		-- grass, light beams, name tags: things you can walk through don't stop it, bodies do
 		local guard = 0
@@ -122,3 +128,9 @@ end
 return M
 
 -- (armour 1) Dec 26 2026
+
+-- (npc launcher) Jan 1 2027
+
+-- (steel 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027

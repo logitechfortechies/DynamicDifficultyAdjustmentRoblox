@@ -219,6 +219,12 @@ local function startBuild(u)
 	local ch, hum, root = rig()
 	if not ch or hum.SeatPart then return end
 	building = u
+	local first
+	for i, b in ipairs(War.BUILD) do
+		if u.piece and b.id == u.piece then ghostI = i elseif not b.turret then first = first or i end
+	end
+	if not u.piece and War.BUILD[ghostI].turret then ghostI = first end
+	bk.Text = "[LMB]  PUT UP     \u{00B7}     [R]  TURN     \u{00B7}     " .. (u.piece and "" or "[WHEEL]  OTHER PIECE     \u{00B7}     ") .. "[RMB]  STOP"
 	_G.TOOL_OPEN = "build"
 	if _G.CancelWeaponActions then pcall(_G.CancelWeaponActions) end
 	if _G.HideEquippedWeapon then pcall(_G.HideEquippedWeapon) end
@@ -241,7 +247,7 @@ local function startBuild(u)
 		local at = r.Position + flat * d
 		rp.FilterDescendantsInstances = { c, ghostF, workspace:FindFirstChild("Enemies") }
 		local g = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), rp)
-		canPut = g ~= nil and g.Normal.Y > 0.86 and wait_("build") <= 0 and not g.Instance:FindFirstAncestor("WarFx") and not g.Instance:FindFirstAncestor("Vehicles")
+		canPut = g ~= nil and g.Normal.Y > 0.86 and wait_(building.id) <= 0 and not g.Instance:FindFirstAncestor("WarFx") and not g.Instance:FindFirstAncestor("Vehicles")
 		putAt = g and g.Position or at
 		ghost:PivotTo(CFrame.new(putAt) * CFrame.Angles(0, math.rad(yaw), 0))
 		local bcf, size = ghost:GetBoundingBox()
@@ -257,7 +263,7 @@ local function put()
 	_G.IS_WORKING = nil
 	local j = _G.HandWork and _G.HandWork("hammer", at + Vector3.new(0, 1.2, 0), u.sec or 1.4, { item = "Hammer" })
 	if not j then u.busy = nil return end
-	j.done = function() act("build", at, def.id, turn) u.busy = nil task.wait(0.15) stopBuild() end
+	j.done = function() act(u.id, at, def.id, turn) u.busy = nil task.wait(0.15) stopBuild() end
 	task.delay((u.sec or 1.4) + 1.5, function() u.busy = nil end)
 end
 
@@ -287,7 +293,8 @@ local function brokenAhead()
 	for _, f in ipairs({ workspace:FindFirstChild("Vehicles"), workspace:FindFirstChild("WarFx") }) do
 		for _, m in ipairs(f and f:GetChildren() or {}) do
 			local hp, max = m:GetAttribute("WarHP") or m:GetAttribute("HullHP"), m:GetAttribute("WarMaxHP") or m:GetAttribute("HullMax")
-			if hp and max and hp < max then
+			local rounds, belt = m:GetAttribute("Rounds"), m:GetAttribute("MaxRounds")
+			if hp and max and (hp < max or (rounds and belt and rounds < belt * 0.8)) then -- (the turret gets a new belt)
 				local d = (m:GetPivot().Position - root.Position).Magnitude
 				if d < 18 and (not bs or d < bs) then best, bs = m, d end
 			end
@@ -349,7 +356,11 @@ function TOOL.repair(u)
 	local j = _G.HandWork and _G.HandWork("hammer", near, u.sec, { item = u.item })
 	if j then j.done = function() act(u.id, near.Position, m) end end
 end
-function TOOL.build(u) if building then stopBuild() else startBuild(u) end end
+function TOOL.build(u)
+	local same = building and building.id == u.id
+	if building then stopBuild() end
+	if not same then startBuild(u) end
+end
 _G.TOOL_CLOSE = function() closeGlass() stopBuild() end
 _G.WAR_TOOL = function(u)
 	if not u.tool then return false end
@@ -381,7 +392,10 @@ UIS.InputChanged:Connect(function(i)
 	if i.UserInputType ~= Enum.UserInputType.MouseWheel then return end
 	local up = i.Position.Z > 0
 	if glass then zoom = math.clamp(zoom * (up and 1.35 or 1 / 1.35), spot and 2.5 or 4, 11)
-	elseif building and not building.busy then ghostI = (ghostI - 1 + (up and 1 or -1)) % #War.BUILD + 1 makeGhost() end
+	elseif building and not building.busy and not building.piece then
+		repeat ghostI = (ghostI - 1 + (up and 1 or -1)) % #War.BUILD + 1 until not War.BUILD[ghostI].turret
+		makeGhost()
+	end
 end)
 for _, a in ipairs({ "WarClass", "Role" }) do player:GetAttributeChangedSignal(a):Connect(function() closeGlass() stopBuild() end) end
 player.CharacterRemoving:Connect(function() closeGlass() stopBuild() end)

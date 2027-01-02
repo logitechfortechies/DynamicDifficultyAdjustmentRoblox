@@ -168,7 +168,8 @@ game:GetService("RunService").PreSimulation:Connect(function(dt)
 		local ch = m:FindFirstChild("Chassis")
 		if ch and not ch.Anchored and m:GetAttribute("Driver") == nil then
 			local c = Drive.info(m)
-			if c then Drive.step(c, math.min(dt, 1 / 30), 0, 0, true) end
+			local b = _G.TLN_VehicleBot and _G.TLN_VehicleBot[m] -- (VehicleBot) a soldier drives
+			if c then if b then Drive.step(c, math.min(dt, 1 / 30), b.thr, b.steer, b.hand) else Drive.step(c, math.min(dt, 1 / 30), 0, 0, true) end end
 		end
 	end
 end)
@@ -201,6 +202,10 @@ local function hitEnemy(m, state, em, speed)
 	end
 	local driverId = m:GetAttribute("Driver")
 	local driver = driverId and Players:GetPlayerByUserId(driverId)
+	if not driver and em:GetAttribute("Side") ~= nil and _G.TLN_VehicleBot and _G.TLN_VehicleBot[m] then -- a soldier at the wheel ran him over
+		local w = m.Seats:FindFirstChild("DriveSeat")
+		if w and w.Occupant then require(game:GetService("ServerStorage"):WaitForChild("VehicleBot")).who(w.Occupant.Parent):credit(em) end
+	end
 	local brain = EnemyBrain and EnemyBrain.getByModel and EnemyBrain.getByModel(em)
 	local ok = false
 	if brain and driver then ok = pcall(function() brain:knockDown(driver, dmg, 1.5 + speed / 30) end) end
@@ -493,6 +498,9 @@ crewInput = function(p, hum, seat, m, st, what, on)
 	elseif what == "smoke" then
 		if crew then smokeScreen(m, st) end
 		return true
+	elseif what == "aps" then
+		if crew and _G.TLN_APS then _G.TLN_APS(m) end
+		return true
 	elseif what == "repair" then
 		if crew and _G.TLN_CrewRepair then
 			local ok, why = _G.TLN_CrewRepair(m, p, on == true)
@@ -552,12 +560,13 @@ local function setup(m, spawnPart)
 						if p then pcall(function() ch:SetNetworkOwner(p) end) end
 					end)
 					local st = Instance.new("Sound")
-					st.SoundId = not ch.Engine.IsPlaying and START_SOUND or ""
+					local eng = ch:FindFirstChild("Engine")
+					st.SoundId = not (eng and eng.IsPlaying) and START_SOUND or ""
 					st.Volume = 0.8
 					st.Parent = ch
 					st:Play()
 					game:GetService("Debris"):AddItem(st, 4)
-					ch.Engine:Play()
+					if eng then eng:Play() end
 				end
 			elseif state.moving and state.moving[last] then -- only to another seat in here
 				last = nil
@@ -600,7 +609,7 @@ local function setup(m, spawnPart)
 				if seat == driveSeat then
 					m:SetAttribute("Driver", nil)
 					if not ch.Anchored then pcall(function() ch:SetNetworkOwner(nil) end) end
-					ch.Engine:Stop()
+					if ch:FindFirstChild("Engine") then ch.Engine:Stop() end
 					state.idleSince = os.clock()
 					m:SetAttribute("Handbrake", nil)
 					if ch.AssemblyLinearVelocity.Magnitude < 2 then ch.Anchored = true end -- parked: it stays exactly as it stands
@@ -701,7 +710,7 @@ task.spawn(function()
 			sweepParams.FilterDescendantsInstances = { enemies }
 			for m, st in pairs(live) do
 				local ch = m:FindFirstChild("Chassis")
-				if ch and m:GetAttribute("Driver") and not ch.Anchored then
+				if ch and (m:GetAttribute("Driver") or _G.TLN_VehicleBot and _G.TLN_VehicleBot[m]) and not ch.Anchored then
 					local v = ch.AssemblyLinearVelocity
 					local speed = v.Magnitude
 					-- (Dec 22) no brake stops it this fast: it hit something solid
@@ -797,7 +806,7 @@ while true do
 			if m:GetAttribute("Wreck") then continue end
 			if pos.Y < -80 then
 				m:Destroy()
-			elseif not driver and not ch.Anchored then
+			elseif not driver and not ch.Anchored and not (_G.TLN_VehicleBot and _G.TLN_VehicleBot[m]) then
 				if speed < 1.5 and os.clock() - st.idleSince > 2 then
 					ch.Anchored = true
 				elseif speed >= 1.5 then
@@ -838,7 +847,7 @@ while true do
 			else
 				st.flippedSince = nil
 			end
-			if driver then
+			if driver or not ch.Anchored and _G.TLN_VehicleBot and _G.TLN_VehicleBot[m] then
 				if accNoise >= 1.5 and _G.ReportEnemyNoise then
 					pcall(_G.ReportEnemyNoise, pos, Tune.NOISE_BASE * (m:GetAttribute("Tracked") and 2 or 1) + speed)
 				end
@@ -847,3 +856,5 @@ while true do
 	end
 	if accNoise >= 1.5 then accNoise = 0 end
 end
+
+-- (steady 1) Jan 2 2027

@@ -70,36 +70,81 @@ local function launch(origin, dir)
 	end
 end
 
-local function shell(id, origin, dir, speed, drop)
-	local gun = HG:FindFirstChild("WeaponModel") and HG.WeaponModel:FindFirstChild("TLN_Gustaf")
+-- (Jan 2 2027) the rocket of an RPG sits in front of the tube: it is gone when it has left, until the next one is pushed in (HandWork "rocket7")
+local function empty(char)
+	for _, m in ipairs(char and char:GetChildren() or {}) do
+		local s = m:IsA("Model") and m:GetAttribute("GunKit") == "RPG7" and m:FindFirstChild("Shell")
+		if s then
+			s.Transparency = 1
+			local player = Players:GetPlayerFromCharacter(char)
+			if player then char:SetAttribute("RocketOut", true) continue end
+			task.delay(6, function() if s.Parent and m:GetAttribute("Empty") ~= true then s.Transparency = 0 end end)
+		end
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(0.15)
+		for _, p in ipairs(Players:GetPlayers()) do
+			for _, m in ipairs(p.Character and p.Character:GetChildren() or {}) do
+				local r = m:IsA("Model") and m:GetAttribute("GunKit") == "AK12M" and m:FindFirstChild("Round") -- a round in the tube as long as you have one
+				if r then
+					local out = (p:GetAttribute("Grenades") or 1) <= 0
+					if (r.Transparency >= 1) ~= out then r.Transparency = out and 1 or 0 end
+				end
+				local s = m:IsA("Model") and m:GetAttribute("GunKit") == "RPG7" and m:FindFirstChild("Shell")
+				if s then
+					local out = p.Character:GetAttribute("RocketOut") == true
+					if p == Players.LocalPlayer then
+						for _, it in pairs(type(_G.INVENTORY) == "table" and _G.INVENTORY or {}) do
+							if type(it) == "table" and it.id == "RPG7" and tonumber(it.currentAmmo) then out = it.currentAmmo <= 0 end
+						end
+					end
+					if (s.Transparency >= 1) ~= out then s.Transparency = out and 1 or 0 end
+				end
+			end
+		end
+	end
+end)
+local function shell(id, origin, dir, speed, drop, char, name)
+	local gun = HG:FindFirstChild("WeaponModel") and (HG.WeaponModel:FindFirstChild(name or "TLN_Gustaf") or HG.WeaponModel:FindFirstChild("TLN_Gustaf"))
+	local rocket = name == "TLN_RPG7"
+	if rocket then empty(char) end
 	local src = gun and gun:FindFirstChild("Shell")
 	if not src then return end
 	local p = src:Clone()
 	for _, c in ipairs(p:GetChildren()) do if not c:IsA("SurfaceAppearance") then c:Destroy() end end
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency = true, false, false, false, 0
-	p.CFrame = CFrame.lookAt(origin, origin + dir)
+	-- which way round the mesh lies in its part
+	local h = gun:FindFirstChild("Handle")
+	local turn = h and h.CFrame:ToObjectSpace(src.CFrame).Rotation or CFrame.identity
+	p.CFrame = CFrame.lookAt(origin, origin + dir) * turn
 	p.Parent = workspace
 	local a = Instance.new("Attachment")
-	a.Position, a.Parent = Vector3.new(0, 0, p.Size.Z / 2), p
+	a.Position, a.Parent = turn:Inverse() * Vector3.new(0, 0, p.Size.Z / 2), p
 	local trail = emitter(a, { Texture = SMOKE, Rate = 160, Speed = NumberRange.new(0.5, 2), Lifetime = NumberRange.new(0.7, 1.5), SpreadAngle = Vector2.new(20, 20), Rotation = NumberRange.new(0, 360),
 		Size = seq(0, 0.35, 1, 1.7), Transparency = seq(0, 0.55, 1, 1), Color = ColorSequence.new(Color3.fromRGB(178, 174, 168)), LightInfluence = 1 })
+	if rocket then -- its motor burns all the way
+		emitter(a, { Texture = FIRE, Rate = 90, Speed = NumberRange.new(1, 4), Lifetime = NumberRange.new(0.05, 0.14), SpreadAngle = Vector2.new(12, 12), Rotation = NumberRange.new(0, 360),
+			Size = seq(0, 0.5, 1, 0.1), Transparency = seq(0, 0.2, 1, 1), Color = ColorSequence.new(Color3.fromRGB(255, 190, 110), Color3.fromRGB(196, 84, 34)), LightEmission = 0.35, LightInfluence = 0.4 })
+	end
 	local s = sound(p, WHOOSH, 0.5, 1.7, 240)
 	s.Looped = true
-	flying[id] = { part = p, trail = trail, at = os.clock(), o = origin, d = dir, speed = speed, drop = drop }
+	flying[id] = { part = p, trail = trail, at = os.clock(), o = origin, d = dir, speed = speed, drop = drop, turn = turn }
 end
 RunService.RenderStepped:Connect(function()
 	for id, f in pairs(flying) do
 		local t = os.clock() - f.at
 		local pos = f.o + f.d * f.speed * t - Vector3.new(0, 0.5 * f.drop * t * t, 0)
 		local v = f.d * f.speed - Vector3.new(0, f.drop * t, 0)
-		f.part.CFrame = CFrame.lookAt(pos, pos + v) * CFrame.Angles(0, 0, t * 9)
+		f.part.CFrame = CFrame.lookAt(pos, pos + v) * CFrame.Angles(0, 0, t * 9) * f.turn
 		if t > 5 then f.part:Destroy() flying[id] = nil end
 	end
 end)
-remote.OnClientEvent:Connect(function(what, id, a, b, c, speed, drop)
+remote.OnClientEvent:Connect(function(what, id, a, b, c, speed, drop, char, name)
 	if what == "fire" then
 		launch(b, c)
-		shell(id, b, c, speed, drop)
+		shell(id, b, c, speed, drop, char, name)
 	elseif what == "land" then
 		local f = flying[id]
 		if not f then return end
@@ -116,3 +161,9 @@ remote.OnClientEvent:Connect(function(what, id, a, b, c, speed, drop)
 		Debris:AddItem(f.part, 2)
 	end
 end)
+
+-- (guns 5) Jan 2 2027
+
+-- (guns 5b) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027

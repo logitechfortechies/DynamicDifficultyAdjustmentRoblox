@@ -8,7 +8,7 @@ local remote = remotes:FindFirstChild("HandWork") or Instance.new("RemoteEvent")
 remote.Name = "HandWork"
 remote.Parent = remotes
 
-local KINDS = { search = true, unlock = true, press = true, lever = true, revive = true, pour = true, wrench = true, load = true, take = true, heal = true,
+local KINDS = { shell84 = true, round40 = true, rocket7 = true, search = true, unlock = true, press = true, lever = true, revive = true, pour = true, wrench = true, load = true, take = true, heal = true,
 	inject = true, eat = true, pray = true, point = true, talk = true, bag = true, bench = true, browse = true }
 local SEE = 160
 
@@ -58,3 +58,9 @@ _G.TLN_HandWorkStop = function(model)
 end
 
 -- (gear 1) Dec 26 2026
+
+-- (shell 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027

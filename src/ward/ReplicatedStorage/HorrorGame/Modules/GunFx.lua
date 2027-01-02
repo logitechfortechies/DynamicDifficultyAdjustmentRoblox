@@ -33,7 +33,7 @@ M.CLASS = {
 	silenced = { flash = 0, smoke = 1, light = 0, wisp = 0.35, quiet = true }, -- the gas stays in the can: no flash, no light
 	minigun  = { flash = 1.05, smoke = 1, light = 1.5, wisp = 0.9 },
 }
-local CLASS_BY_ID = { Magnum44 = "revolver", Judge = "breakopen", Type20 = "rifle", M249 = "rifle", PKP = "rifle", SVD = "rifle", PP19 = "smg", AK12 = "rifle", QBZ191 = "rifle", STV215 = "rifle", M95 = "bolt", Gustaf = "launcher", Shotgun = "shotgun", HuntingRifle = "bolt", SMG = "smg", M4 = "rifle", Handgun = "pistol", USP = "pistol", ASVAL = "silenced", Minigun = "minigun" }
+local CLASS_BY_ID = { Magnum44 = "revolver", Judge = "breakopen", Type20 = "rifle", M249 = "rifle", PKP = "rifle", SVD = "rifle", PP19 = "smg", AK12 = "rifle", QBZ191 = "rifle", STV215 = "rifle", M95 = "bolt", Gustaf = "launcher", RPG7 = "launcher", SIG552 = "rifle", M16 = "rifle", Shotgun = "shotgun", HuntingRifle = "bolt", SMG = "smg", M4 = "rifle", Handgun = "pistol", USP = "pistol", ASVAL = "silenced", VSS = "silenced", Minigun = "minigun" }
 function M.classOf(id, model, item) -- (arms patch)
 	if item and item.fxClass and M.CLASS[item.fxClass] then return item.fxClass end
 	if id and CLASS_BY_ID[id] then return CLASS_BY_ID[id] end
@@ -138,6 +138,7 @@ function M.muzzle(model, class, own, fx)
 	local a = kit(model)
 	if not a then return end
 	local c = M.CLASS[class] or M.CLASS.pistol
+	if model:FindFirstChild("SUPR") or model:FindFirstChild("SUPP") then c = M.CLASS.silenced end -- a silencer on it: no flash, no light
 	local s = c.flash * rnd:NextNumber(0.85, 1.15)
 	a.Flash.Size = NumberSequence.new({ nk(0, s * 0.8), nk(1, s) })
 	a.Jet.Size = NumberSequence.new({ nk(0, s * 0.55), nk(1, s * 0.2) })
@@ -359,3 +360,9 @@ return M
 -- (rifles 1) Dec 25 2026
 
 -- (guns 2) Dec 25 2026
+
+-- (silencer 1) Jan 1 2027
+
+-- (exclusive 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027

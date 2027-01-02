@@ -653,7 +653,7 @@ local function buildAlly(tpl, post, kit, role)
 	local t1 = Instance.new("TextLabel")
 	t1.BackgroundTransparency = 1
 	t1.Size = UDim2.new(1, 0, 0.6, 0)
-	t1.Font = Enum.Font.Oswald
+	t1.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t1.TextScaled = true
 	t1.TextColor3 = Color3.fromRGB(236, 230, 216)
 	t1.TextStrokeTransparency = 0.6
@@ -1213,7 +1213,7 @@ local function run(post, tpl)
 	local function face(pos, alpha)
 		local flat = Vector3.new(pos.X, root.Position.Y, pos.Z)
 		if (flat - root.Position).Magnitude < 0.5 then return end
-		root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, flat), alpha)
+		require(game:GetService("ServerStorage").NpcTurn).to(root, flat, alpha)
 	end
 	local function broadcast(from, to, hitSomething)
 		for _, p in ipairs(nearbyPlayers(root.Position, 380)) do
@@ -1385,7 +1385,7 @@ local function run(post, tpl)
 				moveTo(homePos, d > 22 and 18 or d > 9 and 14 or 9)
 			else
 				if goal then stop() end
-				if entry.yaw then root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * CFrame.Angles(0, entry.yaw, 0), 0.12) end
+				if entry.yaw then require(game:GetService("ServerStorage").NpcTurn).look(root, CFrame.Angles(0, entry.yaw, 0).LookVector, 0.12) end
 			end
 			mode = "guard"
 			return
@@ -1401,7 +1401,7 @@ local function run(post, tpl)
 		elseif mode == "guard" then
 			if not atHome and mobile then mode = "return" return end
 			if now >= nextScan then nextScan, scanYaw = now + 3 + math.random() * 3, math.random(-45, 45) end
-			root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * home.Rotation * CFrame.Angles(0, math.rad(scanYaw), 0), 0.06)
+			require(game:GetService("ServerStorage").NpcTurn).look(root, (home.Rotation * CFrame.Angles(0, math.rad(scanYaw), 0)).LookVector, 0.12)
 			if now >= modeUntil and mobile and (roamR > 0 or patrolTo) then
 				local p
 				if patrolTo then
@@ -1412,7 +1412,7 @@ local function run(post, tpl)
 				end
 				if p and flatDist(p, root.Position) > 3 then
 					roamGoal, mode = p, "roam"
-					moveTo(p, 7, patrolTo and nil or roamR * 2 + 6)
+					moveTo(p, 7, if patrolTo then nil else roamR * 2 + 6)
 				else
 					modeUntil = now + 5
 				end
@@ -1427,7 +1427,7 @@ local function run(post, tpl)
 		elseif mode == "linger" then
 			if flatDist(root.Position, homePos) > roamR + 10 then mode = "return" return end
 			if now >= nextScan then nextScan, scanYaw = now + 2 + math.random() * 2, math.random(-70, 70) end
-			root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * lingerBase * CFrame.Angles(0, math.rad(scanYaw), 0), 0.06)
+			require(game:GetService("ServerStorage").NpcTurn).look(root, (lingerBase * CFrame.Angles(0, math.rad(scanYaw), 0)).LookVector, 0.12)
 			if now >= modeUntil then
 				if roamR > 0 and not patrolTo and math.random() < 0.4 then
 					local p = roamPoint()
@@ -2013,6 +2013,7 @@ local function run(post, tpl)
 		local spd = Vector3.new(v.X, 0, v.Z).Magnitude
 		local aimingGun = engaged and target ~= nil and armedGun
 		if hum.AutoRotate == aimingGun then hum.AutoRotate = not aimingGun end
+		if (spd > 1.2 and not aimingGun) or hum.SeatPart then require(game:GetService("ServerStorage").NpcTurn).free(root) end
 		local legT = nil
 		if spd > 1.2 then
 			setCrouch(false)
@@ -3076,3 +3077,5 @@ end
 -- (solid 1) Dec 25 2026
 
 -- (body 1) Dec 25 2026
+
+-- (turn 1) Jan 1 2027

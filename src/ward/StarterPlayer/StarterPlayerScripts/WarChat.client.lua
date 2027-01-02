@@ -15,7 +15,7 @@ local Role = require(Modules:WaitForChild("RoleData"))
 local NATIONS = Role.CLASSES or {}
 local C, OSW, W = MK.C, MK.oswald, Enum.FontWeight
 local text, frame, new = MK.text, MK.frame, MK.new
-local OURS, THEIRS = Color3.fromRGB(128, 160, 190), Color3.fromRGB(204, 62, 50)
+local OURS, THEIRS = Color3.fromRGB(64, 156, 255), Color3.fromRGB(255, 66, 46)
 local CH = { TEAM = { name = "TEAM", color = Color3.fromRGB(104, 158, 206), hold = "Write to your team" }, ALL = { name = "ALL", color = C.BONE, hold = "Write to everyone" } }
 local STAY, KEEP, MAX = 12, 60, 200 -- seconds a line stays, lines kept, letters in one message
 

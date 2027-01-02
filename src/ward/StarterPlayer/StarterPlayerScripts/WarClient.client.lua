@@ -21,7 +21,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local feedRE, fxRE, actRE = Remotes:WaitForChild("WarFeed", 60), Remotes:WaitForChild("WarFx", 60), Remotes:WaitForChild("WarAction", 60)
 if not feedRE or not fxRE or not actRE then return end
 local map = workspace:WaitForChild("WarMap", 60)
-local OURS, THEIRS, NOBODY = Color3.fromRGB(128, 160, 190), Color3.fromRGB(204, 62, 50), Color3.fromRGB(196, 190, 178)
+local OURS, THEIRS, NOBODY = Color3.fromRGB(64, 156, 255), Color3.fromRGB(255, 66, 46), Color3.fromRGB(196, 190, 178)
 local function now() return workspace:GetServerTimeNow() end
 local function mine() return player:GetAttribute("WarSide") or 1 end
 local function tone(side) return side == nil and NOBODY or side == 0 and NOBODY or side == mine() and OURS or THEIRS end
@@ -77,17 +77,10 @@ local cards = { sideCard(false), sideCard(true) }
 local job = text(root, "", { font = MK.typewriter(), size = 20, color = C.SOFT, x = CX, sz = UDim2.fromOffset(900, 26), pos = UDim2.new(0.5, 0, 0, 108), anchor = Vector2.new(0.5, 0) })
 new("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.45, Parent = job })
 
--- big line in the middle
-local banner = text(root, "", { font = OSW(W.Bold), size = 46, x = CX, sz = UDim2.fromOffset(1500, 64), pos = UDim2.new(0.5, 0, 0, 236), anchor = Vector2.new(0.5, 0.5) })
-local under = text(root, "", { font = MK.typewriter(), size = 24, color = C.SOFT, x = CX, sz = UDim2.fromOffset(1500, 30), pos = UDim2.new(0.5, 0, 0, 286), anchor = Vector2.new(0.5, 0.5) })
-for _, t in ipairs({ banner, under }) do t.Visible = false new("UIStroke", { Color = Color3.new(0, 0, 0), Transparency = 0.35, Thickness = 1.5, Parent = t }) end
-local tok = 0
+-- big line in the middle: Prompt, the same for every mode (Jan 2 2027)
+local Prompt = require(Modules:WaitForChild("Prompt"))
 local function say(a, b, col, dur)
-	tok += 1
-	local me = tok
-	banner.Text, banner.TextColor3, banner.Visible = MK.track(a), col or C.BONE, true
-	under.Text, under.Visible = b or "", b ~= nil
-	task.delay(dur or 3, function() if tok == me then banner.Visible, under.Visible = false, false end end)
+	Prompt.say(a, b, col, dur)
 end
 
 local tell = Kit.note(root)
@@ -139,8 +132,11 @@ MK.title(scr, "Choose your class", "Only for this battle. Your own gear stays ho
 local info = text(scr, "", { size = 22, color = C.SOFT, sz = UDim2.fromOffset(1500, 30), pos = UDim2.fromOffset(150, 176), z = 4, rich = true })
 info.Text = ('Hold <font color="#DCD6CA">[%s]</font> in the battle: the wheel has everything your class carries. What is <font color="#CEAE74">yellow</font> here only your class has.'):format(require(Modules:WaitForChild("Keybinds")).label("WeaponCycle"))
 local clsCards = {}
-task.spawn(function() while true do task.wait(0.4) if gui.Enabled then for _, c in pairs(clsCards) do if c.count then c.count() end end end end end)
+local function recount() if gui.Enabled then for _, c in pairs(clsCards) do if c.count then pcall(c.count) end end end end
+task.spawn(function() while true do task.wait(0.4) recount() end end)
+workspace.AttributeChanged:Connect(function(n) if n:sub(1, 9) == "War_Taken" then recount() end end)
 local Reg = require(Modules:WaitForChild("ItemRegistry"))
+local Own = require(Modules:WaitForChild("Exclusives"))
 local function gunName(id)
 	return War.item(player:GetAttribute("WarArmy"), id, Reg.get) or id
 end
@@ -151,6 +147,10 @@ local function setOpen(on)
 	if on then MK.pushFocus("WarClasses") else MK.popFocus("WarClasses") end
 	if on then for _, c in pairs(clsCards) do c.refresh() end end
 end
+local function gunDamage(key) -- "AK-12  60 damage"
+	local g = War.GUNS[gunName(key) or ""]
+	return g and ("  %d damage"):format(g.damage) or nil
+end
 for i, id in ipairs(War.CLASS_ORDER) do
 	local k = War.CLASSES[id]
 	local card = Kit.card(scr, i, 226)
@@ -158,16 +158,20 @@ for i, id in ipairs(War.CLASS_ORDER) do
 		local army = player:GetAttribute("WarArmy")
 		local t = {}
 		for _, e in ipairs(k.gear) do
-			local r = Reg.get(gunName(e[1]))
-			if r and not e[1]:find("^ammo:") and e[1] ~= "pistol" and e[1] ~= "CombatKnife" and e[1] ~= "HealthInjector" and e[1] ~= "Round84" then t[#t + 1] = (e[2] and e[2] > 1 and e[2] .. "x " or "") .. r.name end
+			local own = Own.war(player, id, e[1], War.PACT[army or ""]) -- a gun that is yours alone
+			local r = Reg.get(own or gunName(e[1]))
+			if r and not e[1]:find("^ammo:") and not (e[1] == "Grenade" and (e[2] or 1) == 1) and e[1] ~= "pistol" and e[1] ~= "CombatKnife" and e[1] ~= "HealthInjector" and e[1] ~= "Round84" then t[#t + 1] = (e[2] and e[2] > 1 and e[2] .. "x " or "") .. r.name .. (gunDamage(own or e[1]) or "") end
 		end
 		local shown = War.classFor(id, army) or k -- the tanks have the names of your own army
-		card.set({ name = k.name, line = k.line, gun = Reg.get(gunName(k.gear[1][1])), gear = k.off or table.concat(t, "   \u{00B7}   "), use = #shown.use > 0 and shown.use or k.own, acts = shown.acts, army = army, look = id, on = player:GetAttribute("WarClass") == id })
+		card.set({ name = k.name, line = shown.line or k.line, gun = Reg.get(Own.war(player, id, k.gear[1][1], War.PACT[army or ""]) or gunName(k.gear[1][1])), gear = k.off or table.concat(t, "   \u{00B7}   "), use = #shown.use > 0 and shown.use or k.own, acts = shown.acts, army = army, look = id, on = player:GetAttribute("WarClass") == id })
 		clsCards[id].count()
 	end, count = function() -- how many of your side have it
-		local n = 0
-		for _, q in ipairs(Players:GetPlayers()) do if q:GetAttribute("WarSide") == mine() and q:GetAttribute("WarClass") == id then n += 1 end end
-		clsCards[id].full = card.count(n, k.max, player:GetAttribute("WarClass") == id)
+		local n = War.maxOf(id) and workspace:GetAttribute("War_Taken" .. mine() .. "_" .. id) -- the server counts (WarService)
+		if type(n) ~= "number" then
+			n = 0
+			for _, q in ipairs(Players:GetPlayers()) do if q:GetAttribute("WarSide") == mine() and q:GetAttribute("WarClass") == id then n += 1 end end
+		end
+		clsCards[id].full = card.count(n, War.maxOf(id), player:GetAttribute("WarClass") == id)
 	end }
 	card.btn.Activated:Connect(function()
 		if k.off or clsCards[id].full then MK.sound(MK.SND.deny or MK.SND.click, 0.25) return end
@@ -183,17 +187,17 @@ do
 	clsCards._side = { refresh = function()
 		local a = player:GetAttribute("WarArmy") or ""
 		local pk = Perk.of(player)
-		side.set({ key = a, name = (War.ARMY[a] or {}).name or "", perk = pk.name or "", perkLine = pk.line or "", line = "Everyone also carries a pistol, a blade and injectors." })
+		side.set({ key = a, name = (War.ARMY[a] or {}).name or "", perk = pk.name or "", perkLine = pk.line or "", line = "Everyone also carries a pistol, a blade, a grenade and injectors." })
 	end }
 end
 local foot = text(scr, "", { font = OSW(W.Medium), size = 20, color = C.DIM, sz = UDim2.fromOffset(1600, 28), pos = UDim2.fromOffset(150, 966), z = 4 })
-foot.Text = "SPELLS ARE SEALED HERE   \u{00B7}   SAME GUN NUMBERS FOR BOTH SIDES   \u{00B7}   YOUR SKINS AND ATTACHMENTS COUNT, UPGRADES DO NOT"
+foot.Text = War.battle() and War.battle().kind == "swarm" and "SPELLS ARE SEALED HERE   \u{00B7}   BOTH ARMIES ARE ON YOUR SIDE   \u{00B7}   YOUR OWN GEAR STAYS HOME, SAFE" or "SPELLS ARE SEALED HERE   \u{00B7}   BOTH SIDES ARE EVEN   \u{00B7}   YOUR SKINS AND ATTACHMENTS COUNT, UPGRADES DO NOT"
 
 ---------------------------------------------------------------------- the side screen: who you fight for (friends can stand with you or against you)
 local sgui, sscr = MK.screen("WarSides", 59)
 sgui.Enabled = false
 frame(sgui, { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.INK, BackgroundTransparency = 0.1, ZIndex = 1 })
-MK.title(sscr, "Choose your side", "Same side as your friends, or against them. Soldiers fill the empty places.")
+MK.title(sscr, workspace:GetAttribute("War_Kind") == "swarm" and "Choose your army" or "Choose your side", workspace:GetAttribute("War_Kind") == "swarm" and "Tonight all of them stand on the same side. Soldiers fill the empty places." or "Same side as your friends, or against them. Soldiers fill the empty places.")
 local sideCards, friendOf = {}, {}
 local setSides
 local function isFriend(p)
@@ -224,7 +228,7 @@ local function pickSide(i)
 	task.wait(0.1)
 	setOpen(true)
 end
-for i = 1, 3 do
+for i = 1, 4 do
 	local b = new("TextButton", { Name = "Side" .. i, Text = "", AutoButtonColor = false, BorderSizePixel = 0, Size = UDim2.fromOffset(800, 700), Position = UDim2.fromOffset(150, 226), BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.12, ZIndex = 4, Visible = false, Parent = sscr })
 	local st = MK.stroke(b, C.BONE, 0.85, 1.5)
 	local show = Kit.soldier(b)
@@ -240,6 +244,7 @@ for i = 1, 3 do
 	local who = text(b, "", { size = 20, color = C.SOFT, sz = UDim2.fromOffset(330, 176), pos = UDim2.fromOffset(28, 446), z = 7, rich = true })
 	who.TextYAlignment, who.TextWrapped = Enum.TextYAlignment.Top, true
 	local bar = frame(b, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = C.ACCENT, ZIndex = 6 })
+	local num2 = text(b, "", { font = OSW(W.Medium), size = 22, color = C.SOFT, sz = UDim2.fromOffset(330, 28), pos = UDim2.fromOffset(28, 262), z = 7 }) -- the tickets of an Invasion
 	local bt = text(bar, "", { font = OSW(W.Bold), size = 24, x = CX, sz = UDim2.fromScale(1, 1), z = 7 })
 	local card = {}
 	sideCards[i] = card
@@ -252,13 +257,16 @@ for i = 1, 3 do
 		local w = (1620 - 20 * (#list - 1)) / #list
 		b.Size, b.Position = UDim2.fromOffset(w, 700), UDim2.fromOffset(150 + (i - 1) * (w + 20), 226)
 		local slim = w < 700
-		b.Soldier.Size = slim and UDim2.fromOffset(250, 470) or UDim2.fromOffset(360, 580)
+		local four = #list > 3
+		b.Soldier.Size = four and UDim2.fromOffset(215, 350) or slim and UDim2.fromOffset(250, 470) or UDim2.fromOffset(360, 580)
+		b.Soldier.Position = UDim2.new(1, four and 6 or -14, 1, -58)
 		local tw = slim and 250 or 400
-		pl.Size, num.Size, who.Size = UDim2.fromOffset(tw, 76), UDim2.fromOffset(tw, 40), UDim2.fromOffset(tw, 176)
+		pl.Size, num.Size, who.Size = UDim2.fromOffset(four and w - 50 or tw, 76), UDim2.fromOffset(four and w - 50 or tw, 40), UDim2.fromOffset(four and 170 or tw, 176)
 		local a, pk = War.ARMY[e.army] or {}, Perk.PERK[e.army] or {}
 		em.Image = Kit.emblem(e.army)
 		nm.Text = MK.track(a.name or e.army)
-		job1.Text = bat.kind == "assault" and (e.side == 1 and "They attack." or "They hold the town.") or "They want the town."
+		job1.Text = bat.kind == "swarm" and "With everybody, against the dead." or bat.kind ~= "hold" and (e.side == 1 and (bat.armour == 1 and "They attack, with tanks." or "They attack.") or "They hold the town.") or "They want the town."
+		num2.Text = bat.tickets and ("%d TICKETS"):format(bat.tickets[e.side]) or ""
 		pn.Text, pl.Text = pk.name or "", pk.line or ""
 		show(e.army, "Assault", Reg.get(a.rifle))
 		-- who is there
@@ -320,7 +328,7 @@ local function onChar(char)
 		dead.Visible = true
 		while dead.Visible and os.clock() - t0 < 8 do
 			deadT.Text = ("KILLED BY  <font color=\"%s\">%s</font>"):format(hex(THEIRS), tostring(player:GetAttribute("WarKiller") or "the dead"):upper():gsub("[<>&]", ""))
-			deadL.Text = ("Back in %d."):format(math.max(0, math.ceil(5.4 - (os.clock() - t0))))
+			deadL.Text = ("Back in %d."):format(math.max(0, math.ceil(5.4 - (os.clock() - t0)))) .. (att("War_Kind") == "swarm" and ("   %d lives left for all of you."):format(math.max(0, att("War_SwarmLives", 0))) or "")
 			task.wait(0.1)
 		end
 	end)
@@ -398,6 +406,7 @@ end)
 
 ---------------------------------------------------------------------- effects
 local FX = Kit.fx({ mine = mine, tell = tell })
+function FX.say(a, b, tone, sec) Prompt.say(a, b, tone, sec) end
 function FX.taken(key, side)
 	local part = map and map:FindFirstChild(key)
 	local n = (part and part:GetAttribute("Label")) or key
@@ -431,7 +440,7 @@ local function setSide(card, side)
 	local off = #list == 2 and 126 or 74
 	card.name.Position = UDim2.new(card.right and 1 or 0, (card.right and -1 or 1) * off, 0, 8)
 	card.n.Position = UDim2.new(card.right and 1 or 0, (card.right and -1 or 1) * off, 0, 30)
-	card.name.Text = #n == 2 and "UNION + DRAGON" or n[1] or ""
+	card.name.Text = #n == 2 and (list[1] .. " + " .. list[2]):upper() or n[1] or ""
 end
 local ended, tagSide, asked
 task.spawn(function()
@@ -453,14 +462,24 @@ task.spawn(function()
 			cards[1].bar.BackgroundColor3, cards[2].bar.BackgroundColor3 = OURS, THEIRS
 			local left = math.max(0, (att("War_EndsAt", 0)) - now())
 			clock.Text = ("%d:%02d"):format(left // 60, left % 60)
-			local keys = b.kind == "hold" and { "A", "B", "C" } or { "Line1", "Line2", "Line3", "Line4" }
+			local many = b.kind ~= "assault" -- three places at once
+			top.Visible, job.Visible = b.kind ~= "swarm", b.kind ~= "swarm" -- (SwarmHud)
+			local keys = b.kind == "swarm" and {} or many and { "A", "B", "C" } or { "Line1", "Line2", "Line3", "Line4" }
 			local line = att("War_Line", 1)
-			if b.kind == "hold" then
+			if b.kind == "swarm" then job.Text = ""
+			elseif b.kind == "hold" then
 				for i, s in ipairs({ L, R }) do
 					cards[i].n.Text = tostring(att("War_Score" .. s, 0))
 					cards[i].bar.Size = UDim2.new(math.clamp(att("War_Score" .. s, 0) / War.HOLD_GOAL, 0.01, 1), 0, 0, 4)
 				end
 				job.Text = "Hold the places. First to " .. War.HOLD_GOAL .. "."
+			elseif b.kind == "invasion" then
+				for i, s in ipairs({ L, R }) do
+					local v = att("War_Left" .. s, 0)
+					cards[i].n.Text = tostring(v)
+					cards[i].bar.Size = UDim2.new(math.clamp(v / b.tickets[s], 0.01, 1), 0, 0, 4)
+				end
+				job.Text = me == 1 and "Take the places. Each one you hold costs them tickets." or "Hold the places. They run out of people before you do."
 			else
 				for i, s in ipairs({ L, R }) do
 					local v = s == 1 and att("War_Tickets", 0) or (5 - line)
@@ -479,9 +498,9 @@ task.spawn(function()
 					c.f.Position = UDim2.new(0.5, (i - (#keys + 1) / 2) * 44, 0, 38)
 					local own, v = p:GetAttribute("Owner") or 0, p:GetAttribute("Value") or 0
 					local by = v < 0 and 1 or 2
-					c.t.Text = b.kind == "hold" and k or tostring(i)
+					c.t.Text = many and k or tostring(i)
 					c.fill.Size, c.fill.BackgroundColor3 = UDim2.fromScale(1, math.abs(v)), tone(by)
-					local on = b.kind == "hold" or i == line
+					local on = many or i == line
 					c.st.Color, c.st.Transparency = tone(own), on and 0 or 0.75
 					local m = marks[p] or mark(p)
 					m.bb.Enabled = on and hud.Enabled
@@ -511,7 +530,10 @@ task.spawn(function()
 			if st == "over" and ended ~= id then
 				ended = id
 				local win = att("War_Winner", 0)
-				say(win == me and "WE WON" or win == 0 and "NOBODY WON" or "WE LOST", ("%d kills   \u{00B7}   +%s yen   \u{00B7}   the next battle starts soon"):format(player:GetAttribute("WarKills") or 0, tostring(player:GetAttribute("WarPay") or 0)), win == me and C.AMBER or THEIRS, War.BREAK - 2)
+				if b.kind == "swarm" then
+					local out = player:GetAttribute("SwarmOut") == true and win == me
+					say(out and "YOU GOT OUT" or win == me and "THE BOAT LEFT WITHOUT YOU" or "NOBODY GOT OUT", ("%d killed   \u{00B7}   +%s yen   \u{00B7}   it starts again soon"):format(player:GetAttribute("WarKills") or 0, tostring(player:GetAttribute("WarPay") or 0)), out and C.AMBER or THEIRS, War.BREAK - 2)
+				else say(win == me and "WE WON" or win == 0 and "NOBODY WON" or "WE LOST", ("%d kills   \u{00B7}   +%s yen   \u{00B7}   the next battle starts soon"):format(player:GetAttribute("WarKills") or 0, tostring(player:GetAttribute("WarPay") or 0)), win == me and C.AMBER or THEIRS, War.BREAK - 2) end
 			elseif st == "live" and ended == id then ended = nil lastBattle = nil end
 		end
 		task.wait(0.15)
@@ -524,3 +546,7 @@ task.spawn(function()
 	task.wait(0.6)
 	setSides(true)
 end)
+
+-- (swarm 1) Jan 2 2027
+
+-- (swarm 2) Jan 2 2027

@@ -91,3 +91,7 @@ Tools/vehicles/*log*
 *.log
 *.err
 *.done
+
+# Second local save of the lobby, and videos over GitHub's limit
+/Last Noobian.rbxl
+Trailer/*.mp4

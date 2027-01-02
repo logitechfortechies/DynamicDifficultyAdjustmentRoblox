@@ -182,8 +182,13 @@ local function linkStairs()
 	f.Name, f.Parent = "NavLinks", workspace
 	for _, m in ipairs(town:GetDescendants()) do
 		if m:IsA("Model") and m.Name:sub(1, 8) == "TK_Stair" then
-			local cf, pts = m:GetPivot(), {}
-			for k, v in ipairs({ Vector3.new(3, 0.3, -7), Vector3.new(3, 0.4, -5), Vector3.new(3, 6.6, 3.6), Vector3.new(-3, 6.9, 3.6), Vector3.new(-3, 13.2, -5), Vector3.new(-3, 13.2, -7) }) do pts[k] = cf * v end
+			local cf, pts = m:GetPivot(), { lanes = {} } -- (Jan 2 2027) the wide stairs: two lanes side by side, so a crowd does not queue
+			for n, x in ipairs({ 1.9, 4.0 }) do
+				local lane, z = {}, n == 1 and 7.0 or 9.0
+				for k, v in ipairs({ Vector3.new(x, 0.3, -6.6), Vector3.new(x, 0.4, -3.3), Vector3.new(x, 6.6, z), Vector3.new(-x, 6.6, z), Vector3.new(-x, 13.2, -3.3), Vector3.new(-x, 13.2, -6.6) }) do lane[k] = cf * v end
+				pts.lanes[n] = lane
+			end
+			pts[1], pts[6] = cf * Vector3.new(3, 0.3, -7), cf * Vector3.new(-3, 13.2, -7)
 			local p = Instance.new("Part")
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size, p.CFrame, p.Parent = true, false, false, true, 1, Vector3.one, cf, f -- (with CanTouch off the link is dead)
 			local a, b = Instance.new("Attachment"), Instance.new("Attachment")
@@ -211,6 +216,7 @@ local function overStairs(list)
 		end
 		if pts then
 			out = out or table.move(list, 1, i - 1, 1, {})
+			pts = pts.lanes[math.random(1, 2)]
 			for k = 1, 6 do out[#out + 1] = PathWaypoint.new(pts[up and k or 7 - k], Enum.PathWaypointAction.Walk) end
 		elseif out then out[#out + 1] = w end
 	end
@@ -292,3 +298,5 @@ return NavHelper
 -- (solid 1) Dec 25 2026
 
 -- (stairs 1) Dec 25 2026
+
+-- (wide stairs 1) Jan 2 2027

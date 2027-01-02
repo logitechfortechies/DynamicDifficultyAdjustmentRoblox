@@ -54,7 +54,8 @@ function EnemyDirector.requestAttack(model)
 	if not model then return false end
 	if activeAttackers[model] then return true end
 
-	if attackerCount() >= MAX_ATTACKERS then
+	local swarm = workspace:GetAttribute("War_Kind") == "swarm" -- a swarm does not wait its turn
+	if attackerCount() >= (swarm and 14 or MAX_ATTACKERS) then
 		if not inQueue(model) then
 			surroundSet[model] = true
 			table.insert(surroundList, model)
@@ -63,7 +64,7 @@ function EnemyDirector.requestAttack(model)
 	end
 
 	local now = os.clock()
-	if now - lastAttackStart < MIN_ATTACK_GAP then
+	if now - lastAttackStart < (swarm and 0.06 or MIN_ATTACK_GAP) then
 		if not inQueue(model) then
 			surroundSet[model] = true
 			table.insert(surroundList, model)
@@ -117,3 +118,5 @@ function EnemyDirector.setMaxAttackers(count)
 end
 
 return EnemyDirector
+
+-- (swarm 1) Jan 2 2027

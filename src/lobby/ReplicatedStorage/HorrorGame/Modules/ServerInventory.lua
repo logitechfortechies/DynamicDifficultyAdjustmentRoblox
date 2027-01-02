@@ -66,6 +66,7 @@ function ServerInventory.AddItem(player, itemId, quantity)
 	if not reg then
 		return false, "unknown_item"
 	end
+	if reg.exclusive and not require(script.Parent:WaitForChild("Exclusives")).may(player, itemId) then return false, "not_yours" end
 
 	local inv = getOrCreate(player.UserId)
 	local maxSlots = ServerInventory.GetMaxSlots(player)
@@ -166,3 +167,5 @@ function ServerInventory.ClearPlayer(player)
 end
 
 return ServerInventory
+
+-- (exclusive 1) Jan 1 2027

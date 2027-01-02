@@ -33,7 +33,7 @@ local function new(class, props, parent)
 end
 local function text(parent, props)
 	local t = new("TextLabel", { BackgroundTransparency = 1, TextColor3 = BONE, TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Font.new(OSWALD, Enum.FontWeight.Medium), TextSize = 16, ZIndex = 42 }, parent)
+		FontFace = Font.new(OSWALD, Enum.FontWeight.Bold), TextSize = 16, ZIndex = 42 }, parent)
 	for k, v in pairs(props) do t[k] = v end
 	return t
 end
@@ -59,7 +59,7 @@ local stashList   = column(36, "IN YOUR STASH")
 local carriedList = column(456, "YOU'RE CARRYING")
 
 local message = text(card, { Text = "", TextColor3 = RED, TextSize = 15, Size = UDim2.fromOffset(500, 24), Position = UDim2.fromOffset(38, 470) })
-local closeBtn = new("TextButton", { Text = "CLOSE", FontFace = Font.new(OSWALD, Enum.FontWeight.Medium), TextSize = 18, TextColor3 = BONE,
+local closeBtn = new("TextButton", { Text = "CLOSE", FontFace = Font.new(OSWALD, Enum.FontWeight.Bold), TextSize = 18, TextColor3 = BONE,
 	BackgroundColor3 = Color3.fromRGB(24, 24, 24), BackgroundTransparency = 0.1, BorderSizePixel = 0, AutoButtonColor = false,
 	Size = UDim2.fromOffset(140, 38), Position = UDim2.fromOffset(704, 464), ZIndex = 42 }, card)
 new("UIStroke", { Color = BONE, Transparency = 0.7, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, closeBtn)
@@ -69,7 +69,7 @@ local function row(list, order, name, count, buttonText, onClick)
 		BorderSizePixel = 0, LayoutOrder = order, ZIndex = 42 }, list)
 	text(r, { Text = name, Size = UDim2.fromOffset(230, 34), Position = UDim2.fromOffset(12, 0), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 43 })
 	text(r, { Text = count > 1 and ("\u{00D7} " .. count) or "", TextColor3 = DIM, Size = UDim2.fromOffset(60, 34), Position = UDim2.fromOffset(244, 0), ZIndex = 43 })
-	local b = new("TextButton", { Text = buttonText, FontFace = Font.new(OSWALD, Enum.FontWeight.Medium), TextSize = 14, TextColor3 = BONE,
+	local b = new("TextButton", { Text = buttonText, FontFace = Font.new(OSWALD, Enum.FontWeight.Bold), TextSize = 14, TextColor3 = BONE,
 		BackgroundColor3 = RED, BackgroundTransparency = 0.15, BorderSizePixel = 0, AutoButtonColor = true,
 		Size = UDim2.fromOffset(76, 26), Position = UDim2.new(1, -82, 0.5, -13), ZIndex = 43 }, r)
 	b.Activated:Connect(onClick)

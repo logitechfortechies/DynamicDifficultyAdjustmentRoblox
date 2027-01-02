@@ -2,6 +2,7 @@
 -- CosmeticCatalog runs cosmetics(Catalog) and LootboxCatalog runs cases(Catalog) over their own tables, SpellData reads
 -- tiers(). Ids never change (saves, drop tables and trades use them): MilSpec is Kodama, Unknown is Ryujin.
 local S = {}
+local X = require(script.Parent:WaitForChild("Exclusives")) -- SPELLS: the admins' own
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
 -- ranks, common to rarest: spirits of Japanese folklore, in the colours of old pigments
@@ -17,6 +18,14 @@ S.ORDER = { "MilSpec", "Restricted", "Classified", "Covert", "Mythic", "Unknown"
 
 -- id, name, weapon, rank, line, swatch
 S.NEW = {
+	{ "WS_AK12M_Takemikazuchi", "Takemikazuchi", "AK12M", "Admin", "The god of thunder and swords. Violet lacquer struck with silver, folded black steel.", { 96, 58, 168 } },
+	{ "WS_AK12_Morozko", "Morozko", "AK12", "Classified", "Father Frost: ice grown over pale steel, snow on the stock.", { 150, 186, 208 } },
+	{ "WS_AK12_ZharPtitsa", "Zhar-Ptitsa", "AK12", "Covert", "The firebird. Ember-red feathers edged in gold, black lacquer.", { 176, 48, 24 } },
+	{ "WS_QBZ191_Nian", "Nian", "QBZ191", "Classified", "The beast that comes at new year: red lacquer, gold clouds, soot.", { 168, 30, 22 } },
+	{ "WS_QBZ191_Qinglong", "Qinglong", "QBZ191", "Covert", "The azure dragon. Blue-green scales edged in bronze.", { 24, 132, 138 } },
+	{ "WS_SIG552_Susanoo", "Susanoo", "SIG552", "Admin", "The god of storms. Waves cut into white steel, sea foam over black, light-blue metal.", { 150, 190, 214 } },
+	{ "WS_M16_Amaterasu", "Amaterasu", "M16", "Admin", "The goddess of the sun. Flames in orange lacquer, deep blue steel, gold.", { 214, 116, 36 } },
+	{ "WS_VSS_Tsukuyomi", "Tsukuyomi", "VSS", "Admin", "The god of the moon. Night-blue steel, black lacquer mended with silver.", { 58, 66, 104 } },
 	{ "WS_PM9_Tanuki", "Tanuki", "SMG", "MilSpec", "Burnt bronze and persimmon wood. A trickster that got old.", { 150, 98, 52 } },
 	{ "WS_PM9_Kamaitachi", "Kamaitachi", "SMG", "MilSpec", "Wind-grey paint cut to bare steel, as if by sickles.", { 134, 146, 146 } },
 	{ "WS_M1500_Yamabiko", "Yamabiko", "HuntingRifle", "MilSpec", "Mountain echo: four flat forest tones over the whole stock.", { 92, 104, 58 } },
@@ -64,6 +73,9 @@ S.OLD = {
 S.ICONS = {}
 -- SKIN_ICONS_BEGIN
 S.ICONS = {
+	WS_AK12M_Takemikazuchi = "110150540009396", WS_AK12_Morozko = "89522952924181", WS_AK12_ZharPtitsa = "110056615245666", WS_QBZ191_Nian = "78733798444384", WS_QBZ191_Qinglong = "92650099194668",
+	WS_SIG552_Susanoo = "110572733847392", WS_M16_Amaterasu = "98882160177608",
+	WS_VSS_Tsukuyomi = "138295230758326",
 	WS_ASVAL_Kagura = "107583537431462", WS_ASVAL_Yomotsu = "120786965219194", WS_Judge_SakuraBrass = "119710448577860", WS_Katana_Kusanagi = "106450621160737",
 	WS_Katana_Muramasa = "124308672867721", WS_M1500_Okuri = "88392621473343", WS_M1500_Yamabiko = "102654429001805", WS_M4_Futsunushi = "78385354354804",
 	WS_M4_KitsuneAzure = "100313014591912", WS_M4_OniShogun = "123835911244060", WS_M4_Tenku = "123568960402675", WS_Magnum_Amaterasu = "88778847267882",
@@ -90,7 +102,7 @@ end
 
 function S.cosmetics(C)
 	for _, w in ipairs(C.WEAPONS) do w.name = S.WEAPONS[w.id] or w.name end
-	for _, w in ipairs({ { id = "Type20", name = "Howa Type 20", baseModel = "TLN_Type20" }, { id = "AK12", name = "AK-12", baseModel = "TLN_AK12" }, { id = "M249", name = "M249", baseModel = "TLN_M249" }, { id = "PKP", name = "PKP Pecheneg", baseModel = "TLN_PKP" }, { id = "SVD", name = "SVD", baseModel = "TLN_SVD" }, { id = "PP19", name = "PP-19 Vityaz", baseModel = "TLN_PP19" }, { id = "QBZ191", name = "QBZ-191", baseModel = "TLN_QBZ191" }, { id = "STV215", name = "STV-215", baseModel = "TLN_STV215" }, { id = "M95", name = "Barrett M95", baseModel = "TLN_M95" }, { id = "Gustaf", name = "Carl Gustaf 84mm", baseModel = "TLN_Gustaf" }, { id = "Shovel", name = "Field Shovel", melee = true }, { id = "Kanabo", name = "Kanabo", melee = true } }) do
+	for _, w in ipairs({ { id = "AK12M", name = "AK-12M", baseModel = "TLN_AK12M", admin = true }, { id = "SIG552", name = "SIG 552", baseModel = "TLN_SIG552", admin = true }, { id = "M16", name = "M16A2", baseModel = "TLN_M16", admin = true }, { id = "RPG7", name = "RPG-7", baseModel = "TLN_RPG7" }, { id = "VSS", name = "VSS Vintorez", baseModel = "TLN_VSS", admin = true }, { id = "Type20", name = "Howa Type 20", baseModel = "TLN_Type20" }, { id = "AK12", name = "AK-12", baseModel = "TLN_AK12" }, { id = "M249", name = "M249", baseModel = "TLN_M249" }, { id = "PKP", name = "PKP Pecheneg", baseModel = "TLN_PKP" }, { id = "SVD", name = "SVD", baseModel = "TLN_SVD" }, { id = "PP19", name = "PP-19 Vityaz", baseModel = "TLN_PP19" }, { id = "QBZ191", name = "QBZ-191", baseModel = "TLN_QBZ191" }, { id = "STV215", name = "STV-215", baseModel = "TLN_STV215" }, { id = "M95", name = "Barrett M95", baseModel = "TLN_M95" }, { id = "Gustaf", name = "Carl Gustaf 84mm", baseModel = "TLN_Gustaf" }, { id = "Shovel", name = "Field Shovel", melee = true }, { id = "Kanabo", name = "Kanabo", melee = true } }) do
 		if not C.WEAPONS_BY_ID[w.id] then
 			table.insert(C.WEAPONS, w.melee and #C.WEAPONS + 1 or (w.id == "Type20" and 2 or (w.id == "AK12" or w.id == "QBZ191" or w.id == "STV215") and 3 or 6), w)
 			C.WEAPONS_BY_ID[w.id] = w
@@ -110,7 +122,7 @@ function S.cosmetics(C)
 	end
 	for _, it in ipairs(list) do if S.ICONS[it.id] then it.icon = "rbxassetid://" .. S.ICONS[it.id] end end
 	for _, cat in ipairs({ "SpellSkins", "SpellUnlocks" }) do
-		for _, it in ipairs(C.ITEMS[cat] or {}) do it.name, it.desc = cut(it.name, CUT), cut(it.desc or "", CUTD) end
+		for _, it in ipairs(C.ITEMS[cat] or {}) do it.name, it.desc = cut(it.name, CUT), cut(it.desc or "", CUTD) if cat == "SpellUnlocks" and X.SPELLS[it.spell] then it.worth, it.rarity = it.rarity, "Admin" end end
 	end
 	C.CATEGORY_META.WeaponSkins.sub = "REAL FINISHES FOR YOUR GUNS AND BLADES, FROM THE CASES"
 	C.CATEGORY_META.SpellSkins.sub = "A NEW LOOK AND SOUND FOR A SPELL, FROM THE GRIMOIRE CASE"
@@ -123,6 +135,12 @@ function S.cases(L)
 		if t then t.name, t.short, t.jp, t.line, t.color, t.bg = r.name, r.name, r.jp, r.line, r.color, r.bg end
 	end
 	for _, c in ipairs(L.CASES) do
+		for _, pool in pairs(c.pool) do -- an admin's spell, and the looks for it, are in no case
+			for i = #pool, 1, -1 do
+				local sp = pool[i]:match("^SPELL_(%w+)") or pool[i]:match("^SS_(%w-)_")
+				if sp and X.SPELLS[sp] then table.remove(pool, i) end
+			end
+		end
 		if c.category == "WeaponSkins" then
 			local n = 0
 			for rank, pool in pairs(c.pool) do
@@ -155,6 +173,11 @@ end
 local CUTS = { "^★ 0%.5%% [%u%l ]+%. ", "^%?%?%? Spell%. ", "^Covert Grimoire Spell%. " }
 function S.spells(D)
 	S.tiers(D.GACHA_TIERS)
+	D.GACHA_TIERS.Admin = { short = "ADMIN", long = "ADMIN SPELL", color = rgb(202, 63, 55) }
+	for id in pairs(X.SPELLS) do
+		local sp = D.SPELLS[id]
+		if sp then sp.admin, sp.look, sp.gachaRarity = true, sp.gachaRarity, "Admin" end -- look: the rank its cast is staged like
+	end
 	for _, sp in pairs(D.SPELLS) do
 		if type(sp.desc) == "string" then sp.desc = cut(sp.desc, CUTS) end
 	end
@@ -166,3 +189,11 @@ return S
 -- (rifles 1) Dec 25 2026
 
 -- (guns 2) Dec 25 2026
+
+-- (exclusive 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027
+
+-- (admin spells 1) Jan 2 2027

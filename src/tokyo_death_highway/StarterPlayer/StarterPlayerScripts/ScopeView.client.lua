@@ -8,11 +8,12 @@ local Players, RunService, Lighting = game:GetService("Players"), game:GetServic
 local player = Players.LocalPlayer
 local pg = player:WaitForChild("PlayerGui")
 local function id(n) return "rbxassetid://" .. n end
-local RING, SHADOW = id(123192354372903), id(125103032308656)
+local RING, SHADOW = id(114910502268231), id(119405142421317)
 local RETICLES = {
-	pso = { lines = id(100215597687598), size = 1 },
-	mil = { lines = id(74620958449148), dot = id(137312662635806), size = 1 },
-	lpvo = { lines = id(121356320050927), dot = id(71201709953505), size = 1 },
+	pso = { lines = id(109753941849116), dot = id(88632673098822), size = 1 }, -- (Jan 2 2027) heavier lines: the glass is small now
+	mil = { lines = id(139179818725333), dot = id(133239501382999), size = 1 },
+	pgo = { lines = id(88318760162827), dot = id(100294304890394), size = 1 }, -- the rocket's ladder: 1, 2, 3 = how far, in hundreds
+	lpvo = { lines = id(92114805393017), dot = id(118627574923273), size = 1 },
 }
 local INK, LIT = Color3.fromRGB(8, 8, 9), Color3.fromRGB(176, 44, 26)
 local old = pg:FindFirstChild("ScopeViewGui")
@@ -28,7 +29,7 @@ local function new(class, props, parent)
 end
 local MID = Vector2.new(0.5, 0.5)
 -- the picture: a square a little taller than the screen's height share of the glass (the glass is 0.8 of the ring image)
-local eye = new("Frame", { Name = "Eye", AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.08, 1.08), BackgroundTransparency = 1, ZIndex = 2 }, gui)
+local eye = new("Frame", { Name = "Eye", AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.46, 0.46), BackgroundTransparency = 1, ZIndex = 2 }, gui)
 new("UIAspectRatioConstraint", { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height, AspectType = Enum.AspectType.ScaleWithParentSize }, eye)
 local full = { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5) }
 local function image(name, img, z, parent)
@@ -40,12 +41,12 @@ local marks = image("Marks", "", 3)
 local dot = image("Dot", "", 4)
 local glass = new("CanvasGroup", { Name = "Glass", Size = UDim2.fromScale(0.84, 0.84), AnchorPoint = MID, Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 5 }, eye)
 new("UICorner", { CornerRadius = UDim.new(0.5, 0) }, glass)
-local shade = image("Shadow", SHADOW, 1, glass)
-shade.Size = UDim2.fromScale(2.4, 2.4)
+local shade = image("Shadow", SHADOW, 5)
+glass.Visible = false
 local ring = image("Ring", RING, 6)
 -- everything outside the eyepiece
 local walls = {}
-for i = 1, 4 do walls[i] = new("Frame", { Name = "Wall" .. i, BackgroundColor3 = Color3.fromRGB(6, 6, 6), BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 1 }, gui) end
+for i = 1, 4 do walls[i] = new("Frame", { Name = "Wall" .. i, BackgroundColor3 = Color3.fromRGB(6, 6, 6), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1, Visible = false }, gui) end
 local function layoutWalls()
 	local v, p, s = gui.AbsoluteSize, eye.AbsolutePosition - gui.AbsolutePosition, eye.AbsoluteSize
 	local x0, x1, y0, y1 = math.floor(p.X) + 1, math.ceil(p.X + s.X) - 1, math.floor(p.Y) + 1, math.ceil(p.Y + s.Y) - 1
@@ -55,6 +56,7 @@ local function layoutWalls()
 	walls[4].Position, walls[4].Size = UDim2.fromOffset(x0, y1), UDim2.fromOffset(x1 - x0, math.max(0, v.Y - y1))
 end
 
+task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ ring, shade, marks }) end) end) -- there the first time you aim
 local shown, open_, kick, kickV = nil, 0, 0, 0
 local offX, offY, velX, velY = 0, 0, 0, 0
 local lastLook, lit = nil, 0
@@ -94,7 +96,7 @@ RunService:BindToRenderStep("ScopeView", Enum.RenderPriority.Camera.Value + 5, f
 	_G.SCOPE_VIEW = on
 	if not on then
 		if gui.Enabled then gui.Enabled = false hud(false) end
-		open_, lastLook = 0, nil
+		open_, lastLook, _G.SCOPE_AIM = 0, nil, nil
 		return
 	end
 	local want = RETICLES[_G.WEAPON_RETICLE or "mil"] or RETICLES.mil
@@ -105,7 +107,6 @@ RunService:BindToRenderStep("ScopeView", Enum.RenderPriority.Camera.Value + 5, f
 		dot.Visible = want.dot ~= nil
 	end
 	gui.Enabled = true
-	hud(true)
 	open_ += ((_G.IS_ADS == true and 1 or 0) - open_) * math.min(1, dt * (_G.IS_ADS == true and 9 or 16))
 	local cam = workspace.CurrentCamera
 	-- how fast the glass is being swung: the eye lags behind the tube
@@ -132,16 +133,34 @@ RunService:BindToRenderStep("ScopeView", Enum.RenderPriority.Camera.Value + 5, f
 	local ox, oy = math.clamp(offX + bx, -0.34, 0.34), math.clamp(offY + by, -0.34, 0.34)
 	-- coming up to the eye: the tube is far away (small hole), then opens to a full picture
 	local far = (1 - open_)
-	shade.Position = UDim2.fromScale(0.5 + ox * 1.1, 0.5 + oy * 1.1)
-	shade.Size = UDim2.fromScale(2.55 - far * 1.5 - math.clamp(kick, -0.1, 0.45) * 1.1, 2.55 - far * 1.5 - math.clamp(kick, -0.1, 0.45) * 1.1)
-	eye.Size = UDim2.fromScale(1.08 + math.clamp(kick, -0.12, 0.4) * 0.22 + far * 0.12, 1.08 + math.clamp(kick, -0.12, 0.4) * 0.22 + far * 0.12)
-	eye.Position = UDim2.new(0.5, 0, 0.5, 0)
+	shade.Position = UDim2.fromScale(0.5 + ox * 0.14, 0.5 + oy * 0.14)
+	local hole = 1 - far * 0.12 - math.clamp(kick, -0.1, 0.45) * 0.24
+	shade.Size = UDim2.fromScale(hole, hole)
+	local wide = 0.46 + math.clamp(kick, -0.12, 0.4) * 0.10 + far * 0.10
+	eye.Size = UDim2.fromScale(wide, wide)
+	-- (Jan 1 2027) the whole glass jumps with the shot, the cross with it, and the next round goes where the cross is (_G.SCOPE_AIM)
+	local jump = math.clamp(kick, -0.06, 0.4) * 0.13
+	eye.Position = UDim2.new(0.5, 0, 0.5 - jump, 0)
+	_G.SCOPE_AIM = Vector2.new(math.atan(jump * 2 * math.tan(math.rad(cam.FieldOfView) / 2)), 0)
+	_G.SCOPE_POSE = Vector3.new(-ox * 0.035 * wide, jump + oy * 0.035 * wide, kick) -- SightView: the gun hangs on the ring
 	ring.Position = UDim2.fromScale(0.5 - ox * 0.035, 0.5 - oy * 0.035)
 	ring.Rotation = 0
 	lit += (dark() - lit) * math.min(1, dt * 3)
 	marks.ImageColor3 = INK:Lerp(LIT, lit)
-	marks.ImageTransparency = 0.04 + 0.10 * lit
+	marks.ImageTransparency = 0
 	layoutWalls()
 end)
 
 -- (feel 1) Dec 26 2026
+
+-- (recoil 1) Jan 1 2027
+
+-- (small 1) Jan 1 2027
+
+-- (round 1) Jan 1 2027
+
+-- (ready 1) Jan 1 2027
+
+-- (scope 1) Jan 2 2027
+
+-- (guns 5) Jan 2 2027

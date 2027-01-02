@@ -152,15 +152,17 @@ end)
 -- shots -------------------------------------------------------------------------
 local function gunshot(gun, spec, fx)
 	local sid = spec and spec.fireSoundId
+	local can = spec and (gun:FindFirstChild("SUPR", true) or gun:FindFirstChild("SUPP", true)) ~= nil -- a silencer on it
+	if can and not spec.silent then sid = "rbxassetid://9119135228" end
 	if type(sid) ~= "string" or sid == "" or sid == "rbxassetid://0" then return end
 	local host = gun:FindFirstChild("Handle", true) or gun.PrimaryPart
 	if not host then return end
 	local s = Instance.new("Sound")
 	s.SoundId = sid
-	s.Volume = spec.silent and 0.4 or 0.85
+	s.Volume = can and 0.5 or spec.silent and 0.4 or 0.85
 	s.RollOffMode = Enum.RollOffMode.InverseTapered
-	s.RollOffMinDistance = spec.silent and 5 or 14
-	s.RollOffMaxDistance = spec.silent and 40 or 450
+	s.RollOffMinDistance = can and 7 or spec.silent and 5 or 14
+	s.RollOffMaxDistance = can and 130 or spec.silent and 40 or 450
 	s.Parent = host
 	s:Play()
 	Debris:AddItem(s, 3)
@@ -271,3 +273,5 @@ if weaponFx then
 end
 
 -- (holster 1) Dec 25 2026
+
+-- (silencer 1) Jan 1 2027

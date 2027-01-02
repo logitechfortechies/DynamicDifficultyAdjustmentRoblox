@@ -148,7 +148,7 @@ function M.mount(view, ctx)
 		if busy or not remote or not sel then return end
 		local sp = S.SPELLS[sel]
 		if S.level(player, sel) <= 0 then
-			if sp.gachaOnly then openCases() else say(sp.name .. " is still sealed. The Purify Shrine unseals it.", RED) end
+			if sp.admin then say(sp.name .. " is an admin spell.", RED) elseif sp.gachaOnly then openCases() else say(sp.name .. " is still sealed. The Purify Shrine unseals it.", RED) end
 			return
 		end
 		if S.loadout(player)[slot] == sel then return end
@@ -243,7 +243,7 @@ function M.mount(view, ctx)
 		rarL.Text = ('%s   \u{00B7}   %s'):format(sp.element, sp.ultimate and "ULTIMATE" or (tier and tier.long or "SHRINE SPELL"))
 		rarL.TextColor3 = tier and tier.color or col
 		titleL.Text = track(sp.name) .. "   " .. (sp.jp or "")
-		statusL.Text = lv > 0 and ("LEVEL %d / %d"):format(lv, S.MAX_LEVEL) or (sp.gachaOnly and "GRIMOIRE CASE" or "SEALED")
+		statusL.Text = lv > 0 and ("LEVEL %d / %d"):format(lv, S.MAX_LEVEL) or (sp.admin and "ADMIN ONLY" or sp.gachaOnly and "GRIMOIRE CASE" or "SEALED")
 		statusL.TextColor3 = lv > 0 and C.GREEN or C.DIM
 		descL.Text = sp.desc or ""
 		do
@@ -293,7 +293,7 @@ function M.mount(view, ctx)
 			elseif here and lv > 0 then
 				label, bg, tc = "\u{2713}  EQUIPPED", Color3.fromRGB(30, 38, 33), C.GREEN
 			elseif lv <= 0 then
-				label, bg, tc = sp.gachaOnly and "\u{2605}  ONMYO GRIMOIRE CASE" or "SEALED", Color3.fromRGB(38, 40, 46), sp.gachaOnly and GOLD or C.DIM
+				label, bg, tc = sp.admin and "ADMIN ONLY" or sp.gachaOnly and "\u{2605}  ONMYO GRIMOIRE CASE" or "SEALED", Color3.fromRGB(38, 40, 46), sp.gachaOnly and not sp.admin and GOLD or C.DIM
 			end
 			s.btn.Text, s.btn.BackgroundColor3, s.btn.TextColor3 = label, bg, tc
 		end
@@ -317,3 +317,5 @@ function M.mount(view, ctx)
 end
 
 return M
+
+-- (admin spells 1) Jan 2 2027

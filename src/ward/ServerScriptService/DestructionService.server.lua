@@ -332,6 +332,7 @@ local function damageBuilding(m, amount, pos, normal, attacker, kind)
 		st.thresh = math.max(st.thresh, want)
 		local r = blast and math.clamp(3 + amount / 110, 4, 10) or 3.2
 		breach(m, st, pos, normal, r)
+		if blast or want >= 2 then Wreck.looseGlass(m, -normal, true) end
 	end
 	if st.hp <= 0 then
 		if st.resist then
@@ -390,6 +391,7 @@ local function restore(m, st)
 	st.ruin = nil
 	local dmg = m:FindFirstChild("Damage")
 	if dmg then dmg:Destroy() end
+	Wreck.mendLoose(m)
 	for _, p in ipairs(st.cols) do p.CanCollide = true end
 	st.hp, st.down, st.thresh, st.breaches = st.max, false, 0, {}
 	m:SetAttribute("BuildingHP", math.floor(st.max))
@@ -421,7 +423,7 @@ local function explode(pos, opts)
 	local radius = opts.radius or 12
 	local kind = opts.kind or "grenade"
 	local attacker = opts.player
-	if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") then attacker = nil end
+	if not (type(attacker) == "table" and attacker.credit) and (typeof(attacker) ~= "Instance" or not attacker:IsA("Player")) then attacker = nil end -- (NpcAs: a soldier)
 	if not opts.silent then fx:FireAllClients({ kind = "explode", pos = pos, radius = radius, style = kind, n = opts.normal }) end -- spells bring their own look (SpellFxKit.serverBlast)
 	noise(pos, opts.noise or radius * 9)
 	if _G.TLN_War and _G.TLN_War.blast then task.spawn(_G.TLN_War.blast, pos, radius, opts.damage or 0, attacker)
@@ -470,6 +472,7 @@ local function explode(pos, opts)
 			end
 		end
 	end
+	if type(attacker) == "table" then attacker = nil end
 	Wreck.blast(pos, radius, opts.building or 200, attacker) -- (town 1)
 	-- buildings: the nearest point of each building's colliders inside the blast
 	refreshCols()
@@ -575,22 +578,30 @@ local Attach = require(Modules:WaitForChild("WeaponAttachments"))
 local RunS = game:GetService("RunService")
 local function launcherOf(player, ch)
 	local up
-	for _, m in ipairs(ch:GetChildren()) do if m:GetAttribute("_TLNServerWeapon") and m:GetAttribute("WeaponId") == "AK12" and m:GetAttribute("Hidden") ~= true then up = m break end end
+	for _, m in ipairs(ch:GetChildren()) do if m:GetAttribute("_TLNServerWeapon") and (m:GetAttribute("WeaponId") == "AK12" or m:GetAttribute("WeaponId") == "AK12M") and m:GetAttribute("Hidden") ~= true then up = m break end end
 	if not up then return nil end
+	if up:GetAttribute("WeaponId") == "AK12M" then return 15 end
 	local part, lv = Attach.fitted(Attach.setFor(player, "AK12"), "grip")
 	if part ~= "GPL" then return nil end
 	return Attach.PARTS.GPL.blast[lv] or 13
 end
 local function launch(player, ch, root, dir, radius)
-	local g = grenadePart()
-	g.Anchored, g.CanCollide = true, false
+	local vf = HG:FindFirstChild("Vehicles")
+	local vog = vf and vf:FindFirstChild("TLN_VOG25") -- (Jan 2 2027) the round itself, not a hand grenade
+	local g = vog and vog:Clone() or grenadePart()
+	local turn = vog and vog:GetAttribute("Turn") or CFrame.identity
+	g.Name, g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch = "LiveGrenade", true, false, false, false
+	local a0, a1, tr = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Trail")
+	a0.Position, a1.Position, a0.Parent, a1.Parent = Vector3.new(0, 0.1, 0), Vector3.new(0, -0.1, 0), g, g
+	tr.Attachment0, tr.Attachment1, tr.Lifetime, tr.Color, tr.LightInfluence, tr.FaceCamera = a0, a1, 0.3, ColorSequence.new(Color3.fromRGB(150, 146, 140)), 1, true
+	tr.Transparency, tr.Parent = NumberSequence.new(0.55, 1), g
 	local pos = root.Position + Vector3.new(0, 1.7, 0) + dir * 3
 	local wall = RaycastParams.new()
 	wall.FilterType = Enum.RaycastFilterType.Exclude
 	local skip = { ch, grenades }
 	wall.FilterDescendantsInstances = skip
 	local vel, t0, conn = dir * 170 + Vector3.new(0, 6, 0), os.clock(), nil
-	g.CFrame = CFrame.lookAt(pos, pos + dir)
+	g.CFrame = CFrame.lookAt(pos, pos + dir) * turn
 	g.Parent = grenades
 	local function land(at)
 		conn:Disconnect()
@@ -611,7 +622,7 @@ local function launch(player, ch, root, dir, radius)
 		end
 		if hit then land(hit.Position + hit.Normal * 0.5) return end
 		pos += step
-		g.CFrame = CFrame.lookAt(pos, pos + vel)
+		g.CFrame = CFrame.lookAt(pos, pos + vel) * turn
 		if os.clock() - t0 > 4 then land(pos) end
 	end)
 end
@@ -623,7 +634,7 @@ throwRemote.OnServerEvent:Connect(function(player, dir)
 	local root = ch and ch:FindFirstChild("HumanoidRootPart")
 	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 or ch:GetAttribute("Downed") then return end
-	if os.clock() - (lastThrow[player] or 0) < 1.1 then return end
+	if os.clock() - (lastThrow[player] or 0) < (launcherOf(player, ch) and 1.55 or 1.05) then return end
 	if ServerInventory.GetTotalQuantity(player, "Grenade") < 1 then return end
 	if not ServerInventory.RemoveById(player, "Grenade", 1) then return end
 	lastThrow[player] = os.clock()
@@ -738,3 +749,9 @@ task.spawn(function() Wreck.start({ fx = fx, noise = noise, hurtBox = hurtBox })
 -- (crew 1) Dec 26 2026
 
 -- (stance 1) Dec 26 2026
+
+-- (npc blast) Jan 1 2027
+
+-- (ak12m 1) Jan 2 2027
+
+-- (everything breaks 1) Jan 2 2027

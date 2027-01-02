@@ -83,7 +83,7 @@ WeaponUpgrades.WEAPONS = {
 
 -- level n of a stat costs price x STEP[n] x the stat's weight, plus SCRAP[n] Scrap
 local STEP   = { 1, 1.6, 2.4, 3.4, 4.6 }
-local SCRAP  = { 1, 1, 2, 3, 4 }
+local SCRAP  = { 0, 0, 0, 0, 0 } -- (Jan 2 2027, Alex) no Scrap for now. It was { 1, 1, 2, 3, 4 }
 local WEIGHT = { damage = 1.4, capacity = 1.0, reload = 0.8, rate = 1.2 }
 
 function WeaponUpgrades.spec(weaponId)
@@ -175,3 +175,5 @@ return WeaponUpgrades
 -- (rifles 1) Dec 25 2026
 
 -- (guns 2) Dec 25 2026
+
+-- (no scrap 1) Jan 2 2027

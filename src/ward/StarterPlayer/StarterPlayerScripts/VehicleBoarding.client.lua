@@ -84,10 +84,20 @@ local function tankWay(d, seat, seatCF, from)
 			{ 1.00, seatCF, "sit" },
 		}, 1
 	end
+	if e.cab then -- a truck: a foot on the step, a hand on the door, in
+		local s = (from and from.X or p.X) >= 0 and 1 or -1
+		return {
+			{ 0.00, at(s * (X + 2.0), STAND, p.Z + 0.6, -s, 0), "stand" },
+			{ 0.22, at(s * (X + 1.2), STAND, p.Z + 0.5, -s, 0), "reach", { near = Vector3.new(s * (X - 0.5), 5.8, p.Z - 0.8) } },
+			{ 0.54, at(s * (X + 0.2), p.Y - 0.4, p.Z + 0.2, -s, -0.2), "step", { near = Vector3.new(s * (X - 0.9), p.Y + 1.9, p.Z + 0.9), far = Vector3.new(s * (X - 1.4), p.Y + 1, p.Z - 1) } },
+			{ 0.80, at(s * X * 0.5, p.Y + 0.2, p.Z + 0.05, -s * 0.35, -0.94), "duck" },
+			{ 1.00, seatCF, "sit" },
+		}, s
+	end
 	-- the crew: over the side at the height of the hatch
 	local h = e.hatch or p
 	local s = (from and from.X or (e.exit == "R" and 1 or -1)) >= 0 and 1 or -1
-	local deck = h.Y > 7.4 and (d.class == "IFV" and 7.6 or 5.9) or h.Y
+	local deck = h.Y > 7.4 and ((d.class == "IFV" or d.class == "CARRIER") and 7.6 or 5.9) or h.Y
 	local z = h.Z + 1.2
 	return {
 		{ 0.00, at(s * (X + 2.0), STAND, z, -s, 0), "stand" },

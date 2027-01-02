@@ -27,6 +27,7 @@ local AWAY = 0.28 -- back into the pouch
 local CALL = {
 	smoke = { item = "Grenade", aim = true, throw = true, verb = "THROW" },
 	humvee = { item = "FieldRadio", work = "radio", sec = 1.5 }, ifv = { item = "FieldRadio", work = "radio", sec = 1.5 }, tank = { item = "FieldRadio", work = "radio", sec = 1.5 },
+	carrier = { item = "FieldRadio", work = "radio", sec = 1.5 }, heavy = { item = "FieldRadio", work = "radio", sec = 1.5 }, rockets = { item = "FieldRadio", work = "radio", sec = 1.5 }, heli = { item = "FieldRadio", work = "radio", sec = 1.5 }, lift = { item = "FieldRadio", work = "radio", sec = 1.5 }, jet = { item = "FieldRadio", work = "radio", sec = 1.5 },
 	rally = { work = "rally", sec = 0.9 },
 	purify = { work = "pray", sec = 1.5 }, focus = { work = "pray", sec = 1.5 }, blessing = { work = "pray", sec = 1.5 },
 }
@@ -282,3 +283,5 @@ RunService.Heartbeat:Connect(function()
 end)
 for _, a in ipairs({ "WarClass", "Role" }) do player:GetAttributeChangedSignal(a):Connect(function() _G.ItemsAway() end) end
 player.CharacterAdded:Connect(function() clear() end)
+
+-- (steel 1) Jan 1 2027

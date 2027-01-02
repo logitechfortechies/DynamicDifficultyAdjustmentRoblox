@@ -5,7 +5,7 @@
 --   a person     50    150    100        players, soldiers, allies
 --   an anomaly  110    300    110        an ordinary one; bigger ones and later rounds have more (EnemyConfig MaxHealth 100 = these numbers)
 --
--- A gun takes its damage off the part it hits: rifles 45-49, subsonic 50-70 (the table is WeaponRealism.DAMAGE, the WAR numbers WarConfig.GUNS).
+-- A gun takes its damage off the part it hits: sonic 35-48, subsonic 50-80 (the table is WeaponRealism.DAMAGE, the WAR numbers WarConfig.GUNS).
 --   head or body empty = dead. A limb empty = broken: a leg makes you slow, an arm shakes the gun and slows the reload; an anomaly loses the arm.
 --   A hit on the head or a limb also takes a third of itself off the body; a limb that is already broken passes everything on.
 -- Humanoid.Health stays what it was for every other script: it is the BODY, as a share of MaxHealth (a person: 100 Health = 150 points).
@@ -228,3 +228,5 @@ function B.dropArm(model, key)
 	Debris:AddItem(a, 7)
 end
 return B
+
+-- (numbers 1) Jan 1 2027

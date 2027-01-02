@@ -414,7 +414,7 @@ local function readyIn(id)
 	local t = player:GetAttribute("SpellReady_" .. id)
 	return t and math.max(0, t - srvNow()) or 0
 end
-local function kegare() return player:GetAttribute("Kegare") or 0 end
+local function kegare() return S.free(player) and 999 or player:GetAttribute("Kegare") or 0 end
 
 local held = {} -- id -> { t0, hasted }
 local ultHold
@@ -430,7 +430,7 @@ local function sealCard(c)
 	K.frame(c.seal, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.88, 0, 0, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = Color3.fromRGB(150, 34, 26), BackgroundTransparency = 0.35, ZIndex = 21 })
 	local t = K.text(c.seal, "封\n印", { size = 30, color = Color3.fromRGB(150, 30, 22), x = Enum.TextXAlignment.Center, sz = UDim2.fromScale(1, 1), z = 22 })
 	t.TextYAlignment = Enum.TextYAlignment.Center
-	t.Font = Enum.Font.SourceSansBold
+	t.Font = Enum.Font.RobotoCondensed
 end
 local function tryCast(id)
 	if SEALED then
@@ -453,7 +453,7 @@ local function tryCast(id)
 	local sp = S.SPELLS[id]
 	local lv = S.level(player, id)
 	if lv <= 0 then
-		showToast(sp.gachaOnly and ("%s is Gacha-locked  ·  unbox in Onmyo Grimoire Case"):format(sp.name) or ("%s is sealed  ·  unseal it at the Purify Shrine"):format(sp.name), DIM)
+		showToast(sp.admin and (sp.name .. " is an admin spell") or sp.gachaOnly and ("%s is Gacha-locked  ·  unbox in Onmyo Grimoire Case"):format(sp.name) or ("%s is sealed  ·  unseal it at the Purify Shrine"):format(sp.name), DIM)
 		return true
 	end
 	-- (??? spells) HYAKKI while its standard stands: the key sends the parade where you aim, no cast pose, no cost
@@ -512,7 +512,7 @@ end)
 task.spawn(function() -- what you chose last time
 	while true do
 		local set = _G.TLN_SETTINGS
-		if SEALED or workspace:GetAttribute("MatchMode") == "War" then row.Visible = warBar
+		if SEALED or workspace:GetAttribute("MatchMode") == "War" and not S.owner(player) then row.Visible = warBar
 		elseif barOn ~= nil then row.Visible = barOn end
 		barLine()
 		task.wait(1)
@@ -577,7 +577,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if not gui.Enabled then return end
 	local vp = workspace.CurrentCamera.ViewportSize
 	uiScale.Scale = math.clamp(vp.Y / 1000, 0.75, 1.25)
-	SEALED = workspace:GetAttribute("MatchMode") == "War"
+	SEALED = workspace:GetAttribute("MatchMode") == "War" and not S.owner(player)
 	if SEALED then
 		row.Visible = warBar and _G.SCOPE_VIEW ~= true
 		kegCount.Text = "-"
@@ -1366,7 +1366,7 @@ FX.charge = function(d)
 	local char = d.caster and d.caster.Character
 	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
 	if not torso then return end
-	local col, col2 = d.color, d.color2 or col
+	local col, col2 = d.color, d.color2 or d.color
 	local coreCol = d.coreColor or Color3.new(1, 1, 1)
 	fireGod(d.caster, (d.t or 1) + 0.6)
 	local att = Instance.new("Attachment")
@@ -2029,8 +2029,8 @@ FX.cinematic = function(d)
 	local col2 = d.color2 or col
 	local coreCol = d.coreColor or Color3.new(1, 1, 1)
 	local dur = math.clamp(tonumber(d.duration) or 0.95, 0.55, 1.5)
-	local isUnknown = (sp and sp.gachaRarity == "Unknown") -- ??? spells (SpellUnknownFx draws the rest)
-	local isMythic = (sp and sp.gachaRarity == "Mythic") or isUnknown
+	local isUnknown = (sp and (sp.look or sp.gachaRarity) == "Unknown") -- ??? spells (SpellUnknownFx draws the rest)
+	local isMythic = (sp and (sp.look or sp.gachaRarity) == "Mythic") or isUnknown
 
 	local char = caster and caster.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -2638,3 +2638,9 @@ end)
 -- (gear 1) Dec 26 2026
 
 -- (bar 1) Dec 26 2026
+
+-- (colour 1) Jan 1 2027
+
+-- (admin spells 1) Jan 2 2027
+
+-- (owner 1) Jan 2 2027

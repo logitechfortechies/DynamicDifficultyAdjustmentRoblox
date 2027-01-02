@@ -351,7 +351,7 @@ local function noRoom()
 	local g = Instance.new("ScreenGui") g.Name, g.ResetOnSpawn, g.DisplayOrder = "NoRoom", false, 20
 	local t = Instance.new("TextLabel")
 	t.AnchorPoint, t.Position, t.Size, t.BackgroundTransparency = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 0.84), UDim2.fromOffset(420, 26), 1
-	t.FontFace, t.TextSize, t.TextColor3, t.TextStrokeTransparency = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium), 18, Color3.fromRGB(232, 224, 210), 0.5
+	t.FontFace, t.TextSize, t.TextColor3, t.TextStrokeTransparency = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 18, Color3.fromRGB(232, 224, 210), 0.5
 	t.Text, t.Parent, g.Parent = "NO ROOM TO LIE DOWN HERE", g, pg
 	game:GetService("TweenService"):Create(t, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.9), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	game:GetService("Debris"):AddItem(g, 1.5)

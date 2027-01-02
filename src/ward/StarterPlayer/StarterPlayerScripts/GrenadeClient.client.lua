@@ -28,16 +28,16 @@ local last = 0
 local Attach = require(HG.Modules:WaitForChild("WeaponAttachments"))
 local function launcherUp()
 	for _, m in ipairs(player.Character and player.Character:GetChildren() or {}) do
-		if m:GetAttribute("_TLNServerWeapon") and m:GetAttribute("WeaponId") == "AK12" and m:GetAttribute("Hidden") ~= true then
-			return Attach.fitted(Attach.setFor(player, "AK12"), "grip") == "GPL"
-		end
+		local id = m:GetAttribute("_TLNServerWeapon") and m:GetAttribute("Hidden") ~= true and m:GetAttribute("WeaponId")
+		if id == "AK12M" then return true end -- (Jan 2 2027) here it is part of the gun
+		if id == "AK12" then return Attach.fitted(Attach.setFor(player, "AK12"), "grip") == "GPL" end
 	end
 	return false
 end
 local thump = Instance.new("Sound")
 thump.SoundId, thump.Volume, thump.PlaybackSpeed, thump.Parent = "rbxassetid://9118173988", 0.55, 1.5, script
 _G.ThrowGrenade = function(posed) -- posed: the arm is thrown by ItemHands already
-	if os.clock() - last < 1.1 then return false end
+	if os.clock() - last < (launcherUp() and 1.7 or 1.1) then return false end
 	if (player:GetAttribute("Grenades") or 0) <= 0 then return false end
 	last = os.clock()
 	local dir = camera.CFrame.LookVector
@@ -47,6 +47,9 @@ _G.ThrowGrenade = function(posed) -- posed: the arm is thrown by ItemHands alrea
 	remote:FireServer(dir)
 	if gl then
 		thump:Play()
+		if _G.HandWork and _G.IS_ADS ~= true and (player:GetAttribute("Grenades") or 0) > 1 then -- the next round goes in
+			task.delay(0.22, function() if _G.IS_RELOADING ~= true then pcall(_G.HandWork, "round40", nil, 1.35) end end)
+		end
 		if _G.ShowHint then pcall(_G.ShowHint, "GRENADES LEFT  -  " .. math.max(0, (player:GetAttribute("Grenades") or 1) - 1), "info") end
 		return true
 	end
@@ -68,3 +71,5 @@ end
 -- (rifles 1) Dec 25 2026
 
 -- (gear 1) Dec 26 2026
+
+-- (ak12m 1) Jan 2 2027

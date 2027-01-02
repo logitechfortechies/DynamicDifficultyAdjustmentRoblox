@@ -51,8 +51,10 @@ MenuKit.SND = {
 
 local function family(name) return "rbxasset://fonts/families/" .. name .. ".json" end
 function MenuKit.font(name, weight) return Font.new(family(name), weight or Enum.FontWeight.Regular) end
-function MenuKit.oswald(w) return Font.new(family("Oswald"), w or Enum.FontWeight.Medium) end
-function MenuKit.gotham(w) return Font.new(family("RobotoCondensed"), w or Enum.FontWeight.Regular) end
+-- (Jan 1 2027) the letters of every screen in all three places are set here. HEAD = headings and numbers, TEXT = everything you read, the typewriter = notes and the title screen
+MenuKit.HEAD, MenuKit.TEXT = "rbxasset://fonts/families/Oswald.json", "rbxasset://fonts/families/RobotoCondensed.json" -- (Jan 2 2027, Alex: the first ones were better)
+function MenuKit.oswald(w) return Font.new(MenuKit.HEAD, w or Enum.FontWeight.Medium) end
+function MenuKit.gotham(w) return Font.new(MenuKit.TEXT, w or Enum.FontWeight.Regular) end
 function MenuKit.typewriter() return Font.new(family("SpecialElite"), Enum.FontWeight.Regular) end
 
 -- thin spaces between letters: the tracked caps of the title screen (Roblox has no letter spacing)
@@ -63,7 +65,7 @@ function MenuKit.track(s)
 end
 
 -- nothing in the kit is drawn smaller than this on the 1920x1080 canvas
-MenuKit.MIN_TEXT = 14
+MenuKit.MIN_TEXT = 16
 
 function MenuKit.new(class, props)
 	local o = Instance.new(class)
@@ -444,3 +446,7 @@ end
 return MenuKit
 
 -- (stance 2) Dec 26 2026
+
+-- (letters 1) Jan 1 2027
+
+-- (letters 2) Jan 2 2027

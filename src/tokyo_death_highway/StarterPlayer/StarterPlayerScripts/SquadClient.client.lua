@@ -33,17 +33,22 @@ local function now() return workspace:GetServerTimeNow() end
 ---------------------------------------------------------------------------- the wheel
 -- (Dec 25 2026) drawn by WheelKit, the same ring as the weapon wheel. The tools of your class have their own keys now (ClassClient, U and I).
 local WheelKit = require(Modules:WaitForChild("WheelKit"))
-local PICTURE = { FollowMe = 1, Salute = 2, Point = 3, Cheer = 4, Help = 5, Wave = 6, Thanks = 7, Hold = 8, HoldFire = 10, FallBack = 11, Ride = 12 }
-local NOTE = { FollowMe = "Soldiers close by come with you.", Salute = "For the ones who earned it.", Point = "Shoot that one, or go and look there.", Cheer = "Everybody near hears it.", Help = "A medic comes, the others cover you.", Wave = "Everybody near hears it.", Thanks = "Everybody near hears it.", Hold = "Whoever is with you stays here.", HoldFire = "No shots until something comes for you. Say it again to lift it.", FallBack = "Everybody back to you.", Ride = "Into the vehicle next to you." }
+local PICTURE = { FollowMe = 1, Salute = 2, Point = 3, Cheer = 4, Help = 5, Wave = 6, Thanks = 7, Hold = 8, HoldFire = 10, FallBack = 11, Ride = 12, Attack = 13, Defend = 14, Suppress = 15, Grenade = 16, Smoke = 17, AntiTank = 18, Spread = 19, GetOut = 20, ManGun = 21, Drive = 22, Regroup = 23 }
+local NOTE = { FollowMe = "Soldiers close by come with you.", Salute = "For the ones who earned it.", Point = "Shoot that one, or go and look there.", Cheer = "Everybody near hears it.", Help = "A medic comes, the others cover you.", Wave = "Everybody near hears it.", Thanks = "Everybody near hears it.", Hold = "Whoever is with you stays here.", HoldFire = "No shots until something comes for you. Say it again to lift it.", FallBack = "Everybody back, away from them.", Ride = "Into the vehicle next to you.",
+	Attack = "They take the place you look at.", Defend = "They hold the place you look at.", Suppress = "They shoot at the place you look at.", Grenade = "One of them throws it where you look.", Smoke = "One of them throws it where you look.",
+	AntiTank = "Whoever has a launcher uses it.", Spread = "More room between them. Say it again to close up.", Regroup = "Everybody close to you.", GetOut = "Everybody out of the vehicle.", ManGun = "One of them takes the gun of your vehicle.", Drive = "One of them takes the wheel. Point at a place to go there." }
 local wheel = WheelKit.new("ShoutWheel", 45, { kicker = "SIGNAL" })
-do
+local pages, page = {}, 1
+for k, ids in ipairs(R.SHOUT_PAGES) do
 	local list = {}
-	for i, s in ipairs(R.SHOUTS) do
-		list[i] = { name = s.label, sub = s.say and ("\u{201C}" .. s.say .. "\u{201D}") or "", note = NOTE[s.id], shout = s,
+	pages[k] = list
+	for i, id in ipairs(ids) do
+		local s = R.SHOUT_BY_ID[id]
+		list[i] = { kind = ids.name, name = s.label, sub = s.say and ("\u{201C}" .. s.say .. "\u{201D}") or "", note = NOTE[s.id], shout = s,
 			draw = function(holder, big) if PICTURE[s.id] then WheelKit.gesture(holder, PICTURE[s.id], s.id == "Help" and C.RED or C.BONE) end end }
 	end
-	wheel.set(list)
 end
+wheel.set(pages[1])
 local open_ = false
 local function canOpen()
 	if _G.MENU_OPEN or MenuKit.hasFocus() then return false end
@@ -56,15 +61,33 @@ local function openWheel()
 	open_ = true
 	MenuKit.pushFocus("ShoutWheel")
 	wheel.idle = "Tell your squad something."
-	wheel.show({ { Keybinds.label("Shouts"), "Let go to use it" }, { "Middle", "Cancel" } })
+	if page ~= 1 then page = 1 wheel.set(pages[1]) end
+	wheel.show({ { Keybinds.label("Shouts"), "Let go to use it" }, { "Scroll", "Vehicles and signs" }, { "Middle", "Cancel" } })
 end
+-- the other page: the mouse wheel, or the right button
+local function turnPage()
+	page = page % #pages + 1
+	wheel.set(pages[page])
+	wheel.show({ { Keybinds.label("Shouts"), "Let go to use it" }, { "Scroll", page == 1 and "Vehicles and signs" or "Orders" }, { "Middle", "Cancel" } })
+end
+local turned = 0
+UIS.InputChanged:Connect(function(input)
+	if open_ and input.UserInputType == Enum.UserInputType.MouseWheel and os.clock() - turned > 0.22 then turned = os.clock() turnPage() end
+end)
+UIS.InputBegan:Connect(function(input)
+	if open_ and (input.UserInputType == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.ButtonR1) then turnPage() end
+end)
 local function aimPoint()
 	local cam = workspace.CurrentCamera
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Exclude
-	rp.FilterDescendantsInstances = { player.Character }
+	local own = { player.Character }
+	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local vs = workspace:FindFirstChild("Vehicles")
+	for _, v in ipairs(h and h.SeatPart and vs and vs:GetChildren() or {}) do if h.SeatPart:IsDescendantOf(v) then own[2] = v end end -- (from inside a vehicle: not its own steel)
+	rp.FilterDescendantsInstances = own
 	local ray = cam:ViewportPointToRay(cam.ViewportSize.X / 2, cam.ViewportSize.Y / 2)
-	local hit = workspace:Raycast(ray.Origin, ray.Direction * 400, rp)
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * 560, rp)
 	return hit and hit.Position or (ray.Origin + ray.Direction * 120)
 end
 local function closeWheel(use)
@@ -258,3 +281,5 @@ end)
 -- (wheel 1) Dec 25 2026
 
 -- (calls 1) Dec 25 2026
+
+-- (orders 2) Jan 1 2027

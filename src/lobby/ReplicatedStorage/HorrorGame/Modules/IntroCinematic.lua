@@ -240,7 +240,7 @@ function Intro._run(S, root)
 	gui.Parent = pg
 	S.gui = gui
 
-	local function oswald(w) return Font.new("rbxasset://fonts/families/Oswald.json", w or Enum.FontWeight.Medium) end
+	local function oswald(w) return Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold) end
 	local ELITE = Font.new("rbxasset://fonts/families/SpecialElite.json")
 	local BONE, DIMC, RED = rgb(232, 224, 210), rgb(150, 145, 138), rgb(178, 34, 34)
 	local function label(parent, props)

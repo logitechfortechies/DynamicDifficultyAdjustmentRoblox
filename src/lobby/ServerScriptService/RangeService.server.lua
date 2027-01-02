@@ -50,8 +50,10 @@ local UNIQUES = {
 	{ id = "Anom_Brute",    name = "Kegare-oni (brute)", hp = 420, speed = 4,   walk = "Zombie Walk 3", attackSpeed = 0.55 },
 	{ id = "Anom_Screamer", name = "Onryo (screamer)",   hp = 70,  speed = 5,   walk = "Zombie Walk 4", oneShot = "Screamer Shriek", every = 5 },
 	{ id = "Anom_Crawler",  name = "Haiyori (crawler)",  hp = 70,  speed = 3.5, walk = "Crawler Crawl", idle = "Crawler Idle", oneShot = "Crawler Lunge", every = 3, hit = "Crawler Hit" },
-	{ id = "Anom_Gaki",     name = "Gaki (spitter)",     hp = 130, speed = 4.5, walk = "Zombie Walk 1", oneShot = "Gaki Spit", every = 3.5, spit = true },
-	{ id = "Anom_Runner",   name = "Track runner",       hp = 100, speed = 14,  walk = "Runner Run" },
+	{ id = "Anom_Gaki",     name = "Gaki (spitter)",     hp = 130, speed = 4.5, walk = "Claw Walk", oneShot = "Gaki Spit", every = 3.5, spit = true },
+	{ id = "Anom_Runner",   name = "Track runner",       hp = 100, speed = 14,  walk = "Swarm Run" },
+	{ id = "Anom_Mukuro1",  name = "Mukuro (husk)",      hp = 110, speed = 8,   walk = "Claw Walk" },
+	{ id = "Anom_Mukuro3",  name = "Mukuro (all fours)", hp = 75,  speed = 11,  walk = "Mukuro Gallop", idle = "Mukuro Crouch", attack = "Mukuro Pounce" },
 	{ id = "Anom_Worker",   name = "Tobi worker",        hp = 100, speed = 4.5 },
 	{ id = "Anom_Doctor",   name = "Doctor",             hp = 100, speed = 4.5 },
 	{ id = "Anom_Maid",     name = "Housekeeper",        hp = 100, speed = 4.5 },
@@ -195,7 +197,7 @@ local function basicSpec(runner)
 		template = list[math.random(1, #list)],
 		hp = runner and 70 or 100,
 		speed = runner and 13 or 4.5,
-		walk = runner and "Runner Run" or ("Zombie Walk " .. math.random(1, 4)),
+		walk = runner and "Swarm Run" or "Claw Walk",
 	}
 end
 
@@ -204,9 +206,9 @@ local function uniqueSpec()
 	if not u then return nil end
 	return {
 		template = uniqueFolder[u.id], hp = u.hp, speed = u.speed,
-		walk = u.walk or ("Zombie Walk " .. math.random(1, 4)),
+		walk = u.walk or "Claw Walk",
 		oneShot = u.oneShot, every = u.every, idle = u.idle, hit = u.hit,
-		attackSpeed = u.attackSpeed, spit = u.spit,
+		attackSpeed = u.attackSpeed, attack = u.attack, spit = u.spit,
 	}
 end
 
@@ -297,7 +299,7 @@ local function spawnNpc(spec)
 		if walk then walk:Stop(0.3) end
 		if spec.oneShot then
 			-- an idle loop under the one-shots, so they never stand in the bind pose
-			play(animator, spec.idle or ("Zombie Idle " .. math.random(1, 2)), true, Enum.AnimationPriority.Idle)
+			play(animator, spec.idle or "Claw Idle", true, Enum.AnimationPriority.Idle)
 			while alive and m.Parent do
 				play(animator, spec.oneShot, false, Enum.AnimationPriority.Action)
 				if spec.spit then
@@ -306,7 +308,7 @@ local function spawnNpc(spec)
 				task.wait(spec.every + math.random())
 			end
 		else
-			play(animator, "Zombie Attack", true, Enum.AnimationPriority.Action, spec.attackSpeed or 0.8)
+			play(animator, spec.attack or spec.attackSpeed and "Zombie Attack" or ({ "Claw Slash R", "Claw Slash L", "Claw Slam" })[math.random(3)], true, Enum.AnimationPriority.Action, spec.attackSpeed or 0.8)
 		end
 	end)
 	hum.Died:Once(function()

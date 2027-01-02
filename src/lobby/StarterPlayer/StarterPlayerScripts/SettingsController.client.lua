@@ -40,6 +40,7 @@ local CAM_DEFAULTS = {
 
 local DEFAULTS = {
 	MasterVolume    = 100,
+	MusicVolume     = 100,
 	MuteNarrator    = false,
 	NarratorMode    = 0, -- 0 = Dual (121.5 + Oracle Kagura), 1 = Signal 121.5 Only, 2 = Oracle Kagura Only
 	FOV             = 70,
@@ -131,6 +132,8 @@ end
 ---------------------------------------------------------------------------
 local master = SoundService:FindFirstChild("TLN_Master") or Instance.new("SoundGroup")
 master.Name = "TLN_Master"; master.Parent = SoundService
+local music = master:FindFirstChild("TLN_Music") or Instance.new("SoundGroup") -- (Jan 2 2027) the music alone
+music.Name = "TLN_Music"; music.Parent = master
 local function claimSound(d)
 	if d:IsA("Sound") and d.SoundGroup == nil then d.SoundGroup = master end
 end
@@ -349,7 +352,7 @@ if not perfHud then
 	lbl.Name = "Readout"
 	lbl.Size = UDim2.fromScale(1, 1)
 	lbl.BackgroundTransparency = 1
-	lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	lbl.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	lbl.TextSize = 13
 	lbl.TextXAlignment = Enum.TextXAlignment.Right
 	lbl.TextColor3 = Color3.fromRGB(180, 176, 168)
@@ -393,6 +396,7 @@ end)
 -- 7) Master Apply Function
 local function apply(changedKey)
 	master.Volume = S.MasterVolume / 100
+	music.Volume = (tonumber(S.MusicVolume) or 100) / 100
 	player:SetAttribute("MuteNarrator", S.MuteNarrator == true)
 	player:SetAttribute("NarratorMode", math.clamp(math.floor(tonumber(S.NarratorMode) or 0), 0, 2))
 	if type(_G.TLN_OnNarratorSettingsChanged) == "function" then
@@ -440,7 +444,7 @@ local function apply(changedKey)
 	end
 	applyFps()
 	if changedKey == "AvatarRigMode" then
-		local rigRem = remotesFolder:FindFirstChild("AvatarRigChange")
+		local rigRem = RS:WaitForChild("HorrorGame"):WaitForChild("Remotes"):FindFirstChild("AvatarRigChange")
 		if rigRem and rigRem:IsA("RemoteEvent") then
 			rigRem:FireServer(math.clamp(math.floor(tonumber(S.AvatarRigMode) or 0), 0, 2))
 		end
@@ -940,6 +944,7 @@ local function populateRESettings(scrollContainer, compact)
 
 	addSection("SOUND")
 	addSlider("MasterVolume", "Volume", 0, 100, 1, "%d%%")
+	addSlider("MusicVolume", "Music", 0, 100, 1, "%d%%")
 	addToggle("MuteNarrator", "Mute the radio voices", "You still see what they say.")
 	addCycle("NarratorMode", "Who talks to you", "The voices you hear while you are out.", {
 		"BOTH",
@@ -1410,3 +1415,7 @@ end)
 -- (aim 1) Dec 25 2026
 
 -- (order 1) Dec 26 2026
+
+-- (rig 1) Jan 1 2027
+
+-- (music 1) Jan 2 2027

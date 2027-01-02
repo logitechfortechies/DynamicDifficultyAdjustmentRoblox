@@ -7,6 +7,18 @@ E.ID = {
 	Federation = "rbxassetid://133359074980012", Great = "rbxassetid://125307234911843", Jade = "rbxassetid://139531404998553",
 	Yomikawa = "rbxassetid://105047976267578", -- the shrine town: wish tablet, gate, moon on the river
 }
+-- (Jan 1 2027) the branches of each nation, and its flag as a flat picture (the cloth itself: FlagKit)
+E.ORDER = { { "Army", "ARMY" }, { "Marines", "MARINES" }, { "Air", "AIR FORCE" }, { "Special", "SPECIAL FORCES" } }
+E.BRANCH = {
+	Sakura = { Army = E.ID.Sakura, Marines = "rbxassetid://100610561171574", Air = "rbxassetid://92322703553847", Special = "rbxassetid://110796280830981" },
+	Federation = { Army = "rbxassetid://107684194190211", Marines = E.ID.Federation, Air = "rbxassetid://115103226557136", Special = "rbxassetid://78132730709466" },
+	Jade = { Army = "rbxassetid://97345895939042", Marines = "rbxassetid://73445949188200", Air = E.ID.Jade, Special = "rbxassetid://113767142911134" },
+	Union = { Army = "rbxassetid://99846085234959", Marines = E.ID.Union, Air = "rbxassetid://105283870760262", Special = "rbxassetid://124596632732564" },
+	Dragon = { Army = E.ID.Dragon, Marines = "rbxassetid://127887646542694", Air = "rbxassetid://110982830629287", Special = "rbxassetid://83358404853614" },
+	Great = { Army = "rbxassetid://135703247291721", Marines = "rbxassetid://112198615217049", Air = "rbxassetid://120647719967575", Special = E.ID.Great },
+}
+E.FLAG = { Sakura = "rbxassetid://96774833556337", Federation = "rbxassetid://115547603390484", Jade = "rbxassetid://94711490584828", Union = "rbxassetid://112502134401873", Dragon = "rbxassetid://99342916792456", Great = "rbxassetid://140376032661795" } -- the Noobians have none
+
 function E.wear(rig, army)
 	local id = E.ID[army]
 	local arm = rig and (rig:FindFirstChild("LeftUpperArm") or rig:FindFirstChild("Left Arm"))
@@ -34,3 +46,7 @@ function E.wear(rig, army)
 	return p
 end
 return E
+
+-- (branches 1) Jan 1 2027
+
+-- (flags 2) Jan 1 2027

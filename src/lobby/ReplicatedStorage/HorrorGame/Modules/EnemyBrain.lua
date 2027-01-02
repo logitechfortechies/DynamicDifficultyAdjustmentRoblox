@@ -1314,9 +1314,30 @@ function EnemyBrain:moveToward(dest, running)
 		local moved = Vector3.new(pos.X - (self._stuckPos and self._stuckPos.X or pos.X), 0, pos.Z - (self._stuckPos and self._stuckPos.Z or pos.Z)).Magnitude
 		self._stuckPos = pos
 		self._stuckAt = now
+		if not self._aimDest or (self._aimDest - dest).Magnitude > 4 then self._aimDest, self._best, self._noGain = dest, dist, 0
+		elseif dist < self._best - 1.5 then self._best, self._noGain = dist, 0
+		else
+			self._noGain += 1
+			if self._noGain >= 5 then
+				self._noGain, self._best = 0, dist
+				self._noDirectUntil, self.waypoints, self.nextRepathAt = now + 6, nil, 0
+				if self.state == "Patrol" then
+					self.patrolDestination, self.nextPatrolAt = nil, now + 2 + math.random() * 3
+					self.humanoid:MoveTo(pos)
+					return
+				end
+			end
+		end
 		if moved < 0.85 and dist > (cfg.AttackRange or 4.5) and self.humanoid.WalkSpeed > 1 then
 			self._stuckCount = (self._stuckCount or 0) + 1
-			if self._canJump and self._stuckCount <= 2 then
+			local low = false
+			if self._canJump and self._stuckCount <= 2 and dist > 0.5 then
+				local q = RaycastParams.new()
+				q.FilterType, q.FilterDescendantsInstances, q.RespectCanCollide = Enum.RaycastFilterType.Exclude, { workspace:FindFirstChild("Enemies") or self.model, self.model }, true
+				local dir = flatDiff.Unit * 4
+				low = workspace:Raycast(pos - Vector3.new(0, 2, 0), dir, q) ~= nil and workspace:Raycast(pos + Vector3.new(0, 2, 0), dir, q) == nil
+			end
+			if low then
 				self.humanoid.Jump = true
 			end
 			if NavHelper then
@@ -1339,6 +1360,8 @@ function EnemyBrain:moveToward(dest, running)
 	local directOk = dist <= (cfg.DirectMoveDistance or 18)
 	if directOk and NavHelper then
 		directOk = NavHelper.hasDirectClearance(pos, dest, self._agentRadius or 2.0, 2.5, self.model)
+		self._clear = directOk and (self._clear or 0) + 1 or 0
+		if (self.waypoints and self._clear < 3) or now < (self._noDirectUntil or 0) then directOk = false end
 	end
 	if directOk then
 		if self.waypoints then
@@ -1418,16 +1441,28 @@ function EnemyBrain:moveToward(dest, running)
 		self.waypointIndex = idx
 		local curWp = wps[idx]
 		if curWp then
-			if curWp.Action == Enum.PathWaypointAction.Jump and self._canJump then
+			if curWp.Action == Enum.PathWaypointAction.Jump and self._canJump and now >= (self._jumpAt or 0) and Vector3.new(curWp.Position.X - pos.X, 0, curWp.Position.Z - pos.Z).Magnitude < 5 then
+				self._jumpAt = now + 1.3
 				self.humanoid.Jump = true
 			end
 			self.humanoid:MoveTo(curWp.Position)
+			self._lastWp = curWp.Position
 			return
 		else
-			self.waypoints = nil
+			self.waypoints, self._lastWp = nil, nil
 			self.nextRepathAt = 0
+			if dist > 6 then -- this is as near as it gets: stay, look for another way in a moment
+				self._ends = self._endDest and (self._endDest - dest).Magnitude < 5 and (self._ends or 0) + 1 or 1
+				self._endDest = dest
+				if self._ends >= 2 then
+					self._ends, self._waitUntil, self.nextRepathAt = 0, now + 1.5, now + 1.5
+					if self.state == "Patrol" then self.patrolDestination = nil end
+				end
+			end
 		end
 	end
+	if dist > 6 and now < (self._waitUntil or 0) then self.humanoid:MoveTo(self.root.Position) return end
+	if self._pathPending and self._lastWp then self.humanoid:MoveTo(self._lastWp) return end
 
 	self.humanoid:MoveTo(dest)
 end
@@ -2405,3 +2440,9 @@ return EnemyBrain
 -- (body 1) Dec 25 2026
 
 -- (stance 1) Dec 26 2026
+
+-- (walk 1) Jan 1 2027
+
+-- (walk 2) Jan 1 2027
+
+-- (walk 3) Jan 1 2027

@@ -13,6 +13,9 @@ local rnd, V3 = Random.new(), Vector3.new
 local chunks = {}
 for _, d in ipairs(kit:WaitForChild("TK_Chunks"):GetDescendants()) do if d:IsA("MeshPart") then table.insert(chunks, d) end end
 local SND = { stone = "rbxassetid://9125486602", metal = "rbxassetid://9120823488", blast = "rbxassetid://138533090376585" }
+local GLASS = { "rbxassetid://9114614607", "rbxassetid://9114614800", "rbxassetid://9114615010", "rbxassetid://9113850745" }
+local slivers, sharp = {}, 0
+for _, d in ipairs(kit:WaitForChild("TK_Shards", 20) and kit.TK_Shards:GetDescendants() or {}) do if d:IsA("MeshPart") then table.insert(slivers, d) end end
 local function at(pos) local p = Instance.new("Part") p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size, p.Position, p.Parent = true, false, false, false, 1, V3(0.4, 0.4, 0.4), pos, folder return p end
 local function sound(id, pos, vol, pitch, cut)
 	local a = at(pos)
@@ -52,9 +55,32 @@ local function throw(pos, n, color, power)
 		Debris:AddItem(c, rnd:NextNumber(3.5, 7))
 	end
 end
+-- (everything breaks 1) a pane goes: shards fall out of the whole frame, most of them the way the bullet went
+local function glass(e, loud)
+	local pos, s = e.cf.Position, e.size
+	local away = (pos - cam.CFrame.Position).Magnitude
+	if loud then sound(GLASS[rnd:NextInteger(1, #GLASS)], pos, 0.9, rnd:NextNumber(0.92, 1.12), 3.2) end
+	if away > 240 or #slivers == 0 then return end
+	local dir = typeof(e.dir) == "Vector3" and e.dir or e.cf.LookVector
+	local n = math.clamp(math.floor(math.max(s.X, s.Z) * s.Y / 3), 6, away > 90 and 9 or 20)
+	for _ = 1, n do
+		if sharp > 130 then break end
+		local c = slivers[rnd:NextInteger(1, #slivers)]:Clone()
+		c.Size *= V3(1, 1, 1) * rnd:NextNumber(0.6, 1.5)
+		c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow = false, true, false, false, false
+		c.CFrame = e.cf * CFrame.new(s.X * rnd:NextNumber(-0.48, 0.48), s.Y * rnd:NextNumber(-0.48, 0.48), s.Z * rnd:NextNumber(-0.48, 0.48)) * CFrame.Angles(rnd:NextNumber(-0.5, 0.5), rnd:NextNumber(-0.5, 0.5), rnd:NextNumber(0, 6))
+		c.Parent = folder
+		c.AssemblyLinearVelocity = dir * rnd:NextNumber(3, 17) + V3(rnd:NextNumber(-3, 3), rnd:NextNumber(-2, 3), rnd:NextNumber(-3, 3))
+		c.AssemblyAngularVelocity = V3(rnd:NextNumber(-10, 10), rnd:NextNumber(-10, 10), rnd:NextNumber(-10, 10))
+		sharp += 1
+		pcall(function() c.CollisionGroup = "DeadBody" end)
+		task.delay(rnd:NextNumber(4, 8), function() sharp -= 1 c:Destroy() end)
+	end
+end
 fx.OnClientEvent:Connect(function(d)
 	if type(d) ~= "table" or typeof(d.pos) ~= "Vector3" then return end
-	if d.kind == "piece" then throw(d.pos, d.n or 8, d.color) dust(d.pos, 14, 9) sound(SND.stone, d.pos, 0.8, rnd:NextNumber(1.3, 1.7), 2.4)
+	if d.kind == "glass" then for i, e in ipairs(type(d.list) == "table" and d.list or {}) do glass(e, i <= 3) end
+	elseif d.kind == "piece" then throw(d.pos, d.n or 8, d.color) dust(d.pos, 14, 9) sound(SND.stone, d.pos, 0.8, rnd:NextNumber(1.3, 1.7), 2.4)
 	elseif d.kind == "wreck" then
 		throw(d.pos, 3, Color3.fromRGB(60, 60, 62), 16) dust(d.pos, 8, 6, Color3.fromRGB(96, 92, 86)) sound(SND.metal, d.pos, 1, rnd:NextNumber(0.8, 1), 2.6)
 		if d.fire then
@@ -140,7 +166,7 @@ task.spawn(function()
 				for _, p in ipairs(workspace:GetPartBoundsInBox(CFrame.lookAt(root.Position + dir * (size.Z * 0.5 + sp * 0.12), root.Position + dir * 100) + V3(0, 2.5, 0), V3(size.X, size.Y, 5 + sp * 0.3), op)) do
 					local m = p:FindFirstAncestorOfClass("Model")
 					local k = m and m:GetAttribute("Prop")
-					if (k == "small" or k == "furn" or k == "pole" and sp > 14 or k == "tree" and sp > 20) and p.CanCollide then p.CanCollide = false task.delay(3, function() if p.Parent and not m:GetAttribute("Fall") then p.CanCollide = true end end) end
+					if (k == "small" or k == "furn" or (k == "stump" or k == "arch" or k == "stone") and (v:GetAttribute("MaxHP") or 0) >= 2000 or k == "pole" and sp > 14 or k == "tree" and sp > 20) and p.CanCollide then p.CanCollide = false task.delay(3, function() if p.Parent and not m:GetAttribute("Fall") then p.CanCollide = true end end) end
 				end
 			end
 		else task.wait(0.3) end
@@ -148,3 +174,4 @@ task.spawn(function()
 end)
 
 -- (crew 1) Dec 26 2026
+-- (everything breaks 1) Jan 2 2027

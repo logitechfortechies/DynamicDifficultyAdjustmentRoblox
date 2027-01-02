@@ -14,7 +14,7 @@ local R = {}
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
 ---------------------------------------------------------------------------------------- the seven classes of an army
-local WORDS = { treat = "Heal the one in front of you" } -- where the war says something that is only true in the war
+local WORDS = { mine = "Goes off under the dead", treat = "Heal the one in front of you" } -- where the war says something that is only true in the war
 local function tool(cls, id, cd)
 	local u = War.ability(cls, id)
 	local t = {}
@@ -25,28 +25,41 @@ local function tool(cls, id, cd)
 end
 local RALLY = { id = "rally", name = "RALLY", cd = 60, line = "+20% damage near you, 15 s" }
 local function quiet(t) t.quiet = true return t end -- on the wheel, not on the card
-local HEAL = { "HealthInjector", 2 }
--- (Alex, Dec 26 2026) the same things as in the WAR mode: guns, launcher, pistol, grenades, injectors and tools. more = lent as well as the gun.
--- What is left of the ammo, grenades and injectors goes back when you get home (RosterService). refill = a new one every so often
+-- (Alex, Dec 26 2026) the class system of the WAR mode, ported: guns, launcher, pistol, grenades, injectors, tools and their waiting times come out of
+-- WarConfig.CLASSES, so a change there changes both. Here: the rank it opens with, the bonus, and slower big calls (nobody else shares them).
+-- What is left of the ammo, grenades and injectors goes back when you get home (RosterService)
+local SLOW = { humvee = 180, carrier = 220, ifv = 300, tank = 420, heavy = 540, rockets = 480, artillery = 120, strike = 210 }
 local KIT = {
-	Assault  = { rank = 1, gun = "rifle", ammo = 150, more = { "pistol" }, mult = { gun = 1.12 }, bonus = { "Gun damage +12%" }, issue = { { "Grenade", 3 }, HEAL },
-		use = { tool("Assault", "smoke"), tool("Assault", "ration"), tool("Assault", "ammobox") } },
-	Medic    = { rank = 2, gun = "rifle", ammo = 120, more = { "pistol" }, mult = { heal = 1.5, revive = 2 }, aura = { radius = 16, hps = 1 }, bonus = { "Healing +50%. People near you heal slowly" },
-		issue = { { "HealthInjector", 4 }, { "Grenade", 1 } }, refill = War.CLASSES.Medic.refill, use = { tool("Medic", "treat"), tool("Medic", "medbag") } },
-	Recon    = { rank = 3, gun = "sniper", ammo = 35, more = { "pistol" }, mult = {}, seen = 0.8, bonus = { "Enemies notice you later" }, issue = { { "Grenade", 1 }, HEAL }, use = { tool("Recon", "glass") }, acts = { tool("Recon", "mark") } },
-	Heavy    = { rank = 5, gun = "mg", ammo = 400, more = { "Gustaf", "pistol" }, mult = { explosive = 1.25 }, guard = 0.15, slow = 0.93, bonus = { "Takes 15% less damage" }, issue = { { "Round84", 2 }, { "Grenade", 1 }, HEAL },
-		use = {}, own = { { name = "LAUNCHER", line = "Two shells for the whole trip" } } },
-	Engineer = { rank = 6, gun = "smg", ammo = 200, more = { "Shovel", "pistol" }, mult = { explosive = 1.5 }, issue = { { "Grenade", 2 }, HEAL }, bonus = { "Explosions +50%" },
-		use = { tool("Engineer", "build"), tool("Engineer", "repair") } },
-	Crewman  = { rank = 8, gun = "smg", ammo = 200, more = { "pistol" }, mult = { gun = 1.06 }, issue = { { "Grenade", 1 }, HEAL }, bonus = { "Gun damage +6%" },
-		use = { tool("Crewman", "humvee", 180), tool("Crewman", "ifv", 300), tool("Crewman", "tank", 420), quiet(tool("Engineer", "repair")) } },
-	Command  = { rank = 10, gun = "smg", ammo = 200, more = { "pistol" }, mult = {}, issue = { { "Grenade", 1 }, HEAL }, bonus = {}, use = { tool("Command", "glass"), RALLY }, acts = { tool("Command", "artillery", 120), tool("Command", "strike", 210) } },
+	Assault  = { rank = 1, mult = { gun = 1.12 }, bonus = { "Gun damage +12%" } },
+	Medic    = { rank = 2, mult = { heal = 1.5, revive = 2 }, aura = { radius = 16, hps = 1 }, bonus = { "Healing +50%. People near you heal slowly" } },
+	Recon    = { rank = 3, mult = {}, seen = 0.8, bonus = { "Enemies notice you later" } },
+	Heavy    = { rank = 5, mult = { explosive = 1.25 }, guard = 0.15, slow = 0.93, bonus = { "Takes 15% less damage" }, own = { { name = "LAUNCHER", line = "Two shells for the whole trip" } } },
+	Engineer = { rank = 6, mult = { explosive = 1.5 }, bonus = { "Explosions +50%" } },
+	Crewman  = { rank = 8, mult = { gun = 1.06 }, bonus = { "Gun damage +6%" }, plus = { quiet(tool("Engineer", "repair")) } },
+	Command  = { rank = 10, mult = {}, bonus = {}, plus = { RALLY } },
 }
+for cls, k in pairs(KIT) do
+	local w = War.CLASSES[cls]
+	k.more, k.issue, k.use, k.refill = {}, {}, {}, w.refill
+	for i, e in ipairs(w.gear) do
+		local id, n = e[1], e[2]
+		if i == 1 then k.gun = id
+		elseif id == "ammo:" .. k.gun then k.ammo = n
+		elseif id == "ammo:tube" then table.insert(k.issue, { id, n + 1 }) -- (there one more is in the tube)
+		elseif id == "pistol" or id == "tube" or id == "Shovel" then table.insert(k.more, id)
+		elseif n and not id:find("^ammo:") then table.insert(k.issue, { id, n }) end
+	end
+	for _, u in ipairs(w.use) do table.insert(k.use, tool(cls, u.id, SLOW[u.id])) end
+	for _, u in ipairs(k.plus or {}) do table.insert(k.use, u) end
+	if w.acts then k.acts = {} for _, u in ipairs(w.acts) do table.insert(k.acts, tool(cls, u.id, SLOW[u.id])) end end
+end
 -- the Iron Pact's crewmen call their own machines
 local function named(list, army)
 	local t = {}
 	for i, u in ipairs(list or {}) do
 		t[i] = u
+		local v = War.CALLS[u.id] and u.id ~= "strike" and War.vehicle(u.id, army)
+		if v and War.VEHICLE[v] then t[i] = table.clone(u) t[i].veh, t[i].name, t[i].line = v, War.VEHICLE[v][1], War.VEHICLE[v][2] end
 		if u.pact and War.PACT[army] then t[i] = table.clone(u) for k, v in pairs(u.pact) do t[i][k] = v end end
 	end
 	return t
@@ -161,7 +174,7 @@ function R.loanList(id, get)
 	local g = R.gunOf(id, get)
 	local out = g and { { g, 1 } } or {}
 	for _, k in ipairs(r.more or {}) do
-		local x = k == "pistol" and War.item(r.army, "pistol", get) or k
+		local x = (k == "pistol" or k == "tube") and War.item(r.army, k, get) or k
 		if x and get(x) and x ~= g then table.insert(out, { x, 1 }) end
 	end
 	return out
@@ -182,7 +195,7 @@ function R.issueList(id, get)
 		if d and d.ammoId then table.insert(out, { d.ammoId, r.ammo or 60 }) end
 	end
 	local seen = {}
-	for _, e in ipairs(r.issue or {}) do table.insert(out, e) end
+	for _, e in ipairs(r.issue or {}) do table.insert(out, e[1] == "ammo:tube" and { War.item(r.army, e[1], get) or "Round84", e[2] } or e) end
 	if r.army then -- rounds for the pistol
 		local x = War.item(r.army, "pistol", get)
 		local d = x and get(x)
@@ -220,10 +233,27 @@ R.SHOUTS = {
 	{ id = "Help", label = "HELP!", say = "Help!", mark = "self", color = rgb(226, 64, 52) },
 	{ id = "Wave", label = "WAVE", say = "Oi!", anim = "rbxassetid://128777973" },
 	{ id = "Thanks", label = "THANKS", say = "Thanks!", anim = "Player/Salute" },
-	{ id = "Hold", label = "HOLD UP", say = "Hold here!", mark = "self", color = rgb(110, 190, 220) },
+	{ id = "Hold", label = "HOLD HERE", say = "Hold here!", mark = "self", color = rgb(110, 190, 220) },
 	{ id = "HoldFire", label = "STAY QUIET", say = "Quiet!" },
 	{ id = "FallBack", label = "FALL BACK", say = "Fall back!", mark = "self", color = rgb(226, 140, 52) },
 	{ id = "Ride", label = "GET IN", say = "Get in!", mark = "self", color = rgb(232, 224, 210) },
+	-- (Jan 1 2027) aim = it goes to the place you look at
+	{ id = "Attack", label = "ATTACK", say = "Take that place!", anim = "rbxassetid://128853357", mark = "aim", aim = true, color = rgb(226, 64, 52) },
+	{ id = "Defend", label = "DEFEND", say = "Hold that place!", anim = "rbxassetid://128853357", mark = "aim", aim = true, color = rgb(110, 190, 220) },
+	{ id = "Suppress", label = "COVER FIRE", say = "Keep their heads down!", anim = "rbxassetid://128853357", mark = "aim", aim = true, color = rgb(226, 140, 52) },
+	{ id = "Grenade", label = "GRENADE", say = "Grenade, over there!", mark = "aim", aim = true, color = rgb(226, 140, 52) },
+	{ id = "Smoke", label = "SMOKE", say = "Smoke, over there!", mark = "aim", aim = true, color = rgb(232, 224, 210) },
+	{ id = "AntiTank", label = "HIT THE TANK", say = "Launcher, on that one!", mark = "aim", aim = true, color = rgb(226, 64, 52) },
+	{ id = "Spread", label = "SPREAD OUT", say = "Spread out!" },
+	{ id = "Regroup", label = "REGROUP", say = "On me!", mark = "self", color = rgb(255, 196, 70) },
+	{ id = "GetOut", label = "GET OUT", say = "Everybody out!" },
+	{ id = "ManGun", label = "TAKE THE GUN", say = "Get on the gun!", aim = true },
+	{ id = "Drive", label = "DRIVE", say = "You drive!" },
+}
+-- the two pages of the [V] wheel (SquadClient)
+R.SHOUT_PAGES = {
+	{ name = "ORDERS", "FollowMe", "Attack", "Defend", "Hold", "Suppress", "Grenade", "Smoke", "AntiTank", "Help", "FallBack", "Spread", "Point" },
+	{ name = "VEHICLES AND SIGNS", "Ride", "GetOut", "ManGun", "Drive", "Regroup", "HoldFire", "Salute", "Wave", "Cheer", "Thanks" },
 }
 R.SHOUT_BY_ID = {}
 for _, s in ipairs(R.SHOUTS) do R.SHOUT_BY_ID[s.id] = s end
@@ -245,3 +275,13 @@ return R
 -- (no heat 1) Dec 26 2026
 
 -- (kit 1) Dec 26 2026
+
+-- (kit 2) Dec 26 2026
+
+-- (kit 3) Dec 26 2026
+
+-- (orders 2) Jan 1 2027
+
+-- (steel 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027

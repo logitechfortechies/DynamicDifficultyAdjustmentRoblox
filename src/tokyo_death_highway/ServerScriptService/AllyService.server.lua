@@ -661,7 +661,7 @@ local function buildAlly(tpl, post, kit, role)
 	local t1 = Instance.new("TextLabel")
 	t1.BackgroundTransparency = 1
 	t1.Size = UDim2.new(1, 0, 0.6, 0)
-	t1.Font = Enum.Font.Oswald
+	t1.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t1.TextScaled = true
 	t1.TextColor3 = Color3.fromRGB(236, 230, 216)
 	t1.TextStrokeTransparency = 0.6
@@ -1224,7 +1224,7 @@ local function run(post, tpl)
 	local function face(pos, alpha)
 		local flat = Vector3.new(pos.X, root.Position.Y, pos.Z)
 		if (flat - root.Position).Magnitude < 0.5 then return end
-		root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, flat), alpha)
+		require(game:GetService("ServerStorage").NpcTurn).to(root, flat, alpha)
 	end
 	local function broadcast(from, to, hitSomething)
 		for _, p in ipairs(nearbyPlayers(root.Position, 380)) do
@@ -1477,7 +1477,7 @@ local function run(post, tpl)
 				moveTo(homePos, d > 22 and 18 or d > 9 and 14 or 9)
 			else
 				if goal then stop() end
-				if entry.yaw then root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * CFrame.Angles(0, entry.yaw, 0), 0.12) end
+				if entry.yaw then require(game:GetService("ServerStorage").NpcTurn).look(root, CFrame.Angles(0, entry.yaw, 0).LookVector, 0.12) end
 			end
 			mode = "guard"
 			return
@@ -1493,7 +1493,7 @@ local function run(post, tpl)
 		elseif mode == "guard" then
 			if not atHome and mobile then mode = "return" return end
 			if now >= nextScan then nextScan, scanYaw = now + 3 + math.random() * 3, math.random(-45, 45) end
-			root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * home.Rotation * CFrame.Angles(0, math.rad(scanYaw), 0), 0.06)
+			require(game:GetService("ServerStorage").NpcTurn).look(root, (home.Rotation * CFrame.Angles(0, math.rad(scanYaw), 0)).LookVector, 0.12)
 			if now >= modeUntil and mobile and (roamR > 0 or patrolTo) then
 				local p
 				if patrolTo then
@@ -1504,7 +1504,7 @@ local function run(post, tpl)
 				end
 				if p and flatDist(p, root.Position) > 3 then
 					roamGoal, mode = p, "roam"
-					moveTo(p, 7, patrolTo and nil or roamR * 2 + 6)
+					moveTo(p, 7, if patrolTo then nil else roamR * 2 + 6)
 				else
 					modeUntil = now + 5
 				end
@@ -1519,7 +1519,7 @@ local function run(post, tpl)
 		elseif mode == "linger" then
 			if flatDist(root.Position, homePos) > roamR + 10 then mode = "return" return end
 			if now >= nextScan then nextScan, scanYaw = now + 2 + math.random() * 2, math.random(-70, 70) end
-			root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * lingerBase * CFrame.Angles(0, math.rad(scanYaw), 0), 0.06)
+			require(game:GetService("ServerStorage").NpcTurn).look(root, (lingerBase * CFrame.Angles(0, math.rad(scanYaw), 0)).LookVector, 0.12)
 			if now >= modeUntil then
 				if roamR > 0 and not patrolTo and math.random() < 0.4 then
 					local p = roamPoint()
@@ -1878,7 +1878,7 @@ local function run(post, tpl)
 				if over then
 					local seat = hum.SeatPart
 					SB().unseat(m, hum, seat.Position + seat.CFrame.RightVector * (((entry.slot or 1) % 2 == 0) and 8 or -8))
-					entry.ride, entry.rode = nil, nil
+					entry.ride, entry.rode, entry.rideSeat = nil, nil, nil
 				else
 					setState("ride")
 					target = nil
@@ -1889,7 +1889,9 @@ local function run(post, tpl)
 				end
 			elseif over then entry.ride, entry.rode = nil, nil
 			else
-				local seat = SB().freeSeats(v)[1]
+				local seat = entry.rideSeat and v:FindFirstChild("Seats") and v.Seats:FindFirstChild(entry.rideSeat)
+				if seat and seat.Occupant then entry.rideSeat, seat = nil, nil end
+				seat = seat or SB().freeSeats(v)[1]
 				if not seat then
 					entry.ride = nil
 					callout(pick({ "It's full.", "No seat left. I'll run behind." }), true)
@@ -2178,6 +2180,7 @@ local function run(post, tpl)
 		local spd = Vector3.new(v.X, 0, v.Z).Magnitude
 		local aimingGun = engaged and target ~= nil and armedGun
 		if hum.AutoRotate == aimingGun then hum.AutoRotate = not aimingGun end
+		if (spd > 1.2 and not aimingGun) or hum.SeatPart then require(game:GetService("ServerStorage").NpcTurn).free(root) end
 		local legT = nil
 		if spd > 1.2 then
 			setCrouch(false)
@@ -2824,6 +2827,36 @@ _G.TLN_AllyHearShout = function(player, id, aim)
 	if not r or not h or h.Health <= 0 then return end
 	local now = os.clock()
 	local inWard = not IS_LOBBY and player:GetAttribute("InGame") == true
+	if inWard then -- (orders 2) the new orders, in the words these people know
+		if id == "GetOut" then for _, e in ipairs(teamOf(player)) do e.ride, e.rode, e.rideSeat = nil, nil, nil end return end
+		if id == "ManGun" or id == "Drive" then
+			local s = SB()
+			local v = s and (s.carOf(char) or aim and s.carNear(aim, 14) or s.carNear(r.Position, 50))
+			local seats = v and v:FindFirstChild("Seats")
+			local free
+			for _, n in ipairs(id == "Drive" and { "DriveSeat" } or { "Gunner", "Commander" }) do local x = seats and seats:FindFirstChild(n) if x and not x.Occupant and not free then free = n end end
+			local who
+			for _, e in ipairs(teamOf(player)) do if not who and not e.ride then who = e end end
+			if not who then for _, a in ipairs(alliesNear(r.Position, FOLLOW_R, function(e) return canErrand(e, "cover") end)) do if not who then joinTeam(player, a.e) who = a.e end end end
+			if not who then return end
+			if not free then who.say(v and "Somebody sits there." or "What vehicle?", true) return end
+			who.ride, who.rideSeat, who.rideUntil, who.rode, who.stay = v, free, now + 600, nil, nil
+			if id == "Drive" then require(game:GetService("ServerStorage"):WaitForChild("VehicleBot")).goal[v] = { follow = player, stop = 24 } end
+			who.say(id == "Drive" and "I'll drive." or "I'm on the gun.", true)
+			return
+		end
+		if id == "Smoke" then
+			local e = teamOf(player)[1] or (alliesNear(r.Position, FOLLOW_R, function(a) return a.role.weapon ~= nil end)[1] or {}).e
+			if not e or not aim or not _G.TLN_ClassUse then return end
+			if now < (e.smokeAt or 0) then e.say("No smoke left. Give me a minute.", true) return end
+			e.smokeAt = now + 45
+			e.say("Smoke out!", true)
+			e.gesture("talk", 1)
+			task.delay(0.8, function() _G.TLN_ClassUse.smoke(player, aim) end)
+			return
+		end
+		id = ({ Attack = "Point", Suppress = "Point", Grenade = "Point", AntiTank = "Point", Defend = "Hold", Regroup = "FollowMe", Spread = "Hold" })[id] or id
+	end
 	-- (npc brain) at home and on a post somewhere quiet: whoever is close turns round and answers
 	if not inWard and id ~= "Salute" and id ~= "Wave" and id ~= "Cheer" and id ~= "Thanks" then
 		local a = alliesNear(r.Position, SOCIAL_R, easy)[1]
@@ -3250,3 +3283,7 @@ end
 -- (solid 1) Dec 25 2026
 
 -- (body 1) Dec 25 2026
+
+-- (turn 1) Jan 1 2027
+
+-- (orders 2) Jan 1 2027

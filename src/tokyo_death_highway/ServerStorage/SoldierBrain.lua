@@ -8,10 +8,14 @@
 --   sq:makeHostile(player)   sq:toAllies(tag)   sq:destroy()   sq.alive
 -- WAR mode (Dec 25 2026): side = 1 | 2 (friends share a side, not an army), hp, gun, march = running speed, onMan(soldier) at a death,
 --   sq:advance(position, spread) sends them to a place
+-- (Jan 1 2027) roles = { "Heavy", "Medic", ... } one for each man (SoldierRoles: gun, health, how he fights). What they think is in SoldierMind: they move
+-- forward half by half, storm a place, call for the medic, bring the launcher to a tank, hide from armour, fall back when too few are left.
+--   sq:add(CFrame, role)   one more man for a squad that lost some      SB.of[model] -> the soldier
 local Players, RS, SS = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 local HG = RS:WaitForChild("HorrorGame")
 local Modules, Remotes = HG:WaitForChild("Modules"), HG:WaitForChild("Remotes")
 local Army = require(Modules:WaitForChild("ArmyData"))
+local Turn = require(SS:WaitForChild("NpcTurn"))
 local LocalAnimations = require(Modules:WaitForChild("LocalAnimations"))
 local Nav = require(Modules:WaitForChild("NavHelper"))
 local LocoBlend = require(Modules:WaitForChild("LocoBlend"))
@@ -20,7 +24,9 @@ local Holster = require(Modules:WaitForChild("HolsterKit"))
 local Body = require(game:GetService("ReplicatedStorage").HorrorGame.Modules:WaitForChild("BodyHealth"))
 local WeaponModels = HG:WaitForChild("WeaponModel")
 local shot = Remotes:WaitForChild("AllyShot", 20)
-local SB = { squads = {}, nades = {} }
+local SB = { squads = {}, nades = {}, of = setmetatable({}, { __mode = "k" }) }
+local Roles = require(SS:WaitForChild("SoldierRoles"))
+local Registry = require(Modules:WaitForChild("ItemRegistry"))
 local Brain -- EnemyBrain: parry, stagger and kick go through it, the same as a player's
 local function brainOf(m)
 	if Brain == nil then local ok, b = pcall(require, Modules:WaitForChild("EnemyBrain")) Brain = ok and b or false end
@@ -71,11 +77,19 @@ end
 local Soldier = {}
 Soldier.__index = Soldier
 
-local function build(sq, i, cf)
-	local a = Army.ARMY[sq.army]
+local function specOf(id) return Army.spec(id) or Registry.get(id) end
+local function build(sq, i, cf, roleId)
+	local a = Army.ARMY[sq.army] or Army.ARMY.Sakura
+	local role = roleId and Roles.get(roleId) or nil
 	local tplF = SS:FindFirstChild("AllyTemplates")
-	local as = sq.looks and sq.looks[(i + sq.offset) % #sq.looks + 1] -- WAR: dressed like one of the classes
+	local as = role and role.look or sq.looks and sq.looks[(i + sq.offset) % #sq.looks + 1] -- WAR: dressed like one of the classes
 	local gunId = a.guns and a.guns[(i + sq.offset) % #a.guns + 1] or a.gun
+	if role then
+		local W = require(Modules:WaitForChild("WarConfig"))
+		local g = W.item(sq.army, role.gun, Registry.get)
+		local d = g and specOf(g)
+		if d and WeaponModels:FindFirstChild(d.modelName or "") then gunId = g end
+	end
 	local tpl = tplF and (as and tplF:FindFirstChild("R15_" .. sq.army .. "_" .. as) or tplF:FindFirstChild(("R15_%s_%d"):format(sq.army, (i - 1) % a.looks + 1)) or tplF:FindFirstChild("R15_Soldier_1"))
 	if not tpl then return nil end
 	local m = tpl:Clone()
@@ -96,12 +110,14 @@ local function build(sq, i, cf)
 	m:SetAttribute("Callsign", name)
 	m:SetAttribute("Template", tpl.Name)
 	local hum = m:FindFirstChildOfClass("Humanoid")
-	hum.MaxHealth, hum.Health = sq.hp or a.hp, sq.hp or a.hp
+	local full = role and role.hp or sq.hp or a.hp
+	hum.MaxHealth, hum.Health = full, full
+	if roleId then m:SetAttribute("Role", roleId) end
 	hum.BreakJointsOnDeath, hum.RequiresNeck = false, false
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	local root, head, hand = m:FindFirstChild("HumanoidRootPart"), m:FindFirstChild("Head"), m:FindFirstChild("RightHand")
-	local spec = Army.spec(gunId)
+	local spec = specOf(gunId)
 	local src = spec and WeaponModels:FindFirstChild(spec.modelName or "")
 	local muzzle = head
 	if src and hand then
@@ -143,7 +159,7 @@ local function build(sq, i, cf)
 	for _, d in ipairs(m:GetDescendants()) do if d:IsA("BasePart") and d:CanSetNetworkOwnership() then pcall(function() d:SetNetworkOwner(nil) end) end end
 
 	local self = setmetatable({ sq = sq, m = m, hum = hum, root = root, head = head, muzzle = muzzle, spec = spec, hip = hip, name = name, tag = bb, side = side, say_ = say, sayL = sl,
-		home = g, look = cf.LookVector, mag = tonumber(spec and spec.magazineSize) or 30, lastHP = sq.hp or a.hp, n = i, sayAt = 0, state = "watch" }, Soldier)
+		home = g, look = cf.LookVector, mag = tonumber(spec and spec.magazineSize) or 30, lastHP = full, n = i, roleId = roleId, role = role or Roles.ROLES.Assault, half = i % 2 + 1, shells = role and role.shells, smokes = role and role.smokes or 0, sayAt = 0, state = "watch" }, Soldier)
 	self.ammo = self.mag
 	-- the players' own rifle clips
 	local an = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
@@ -162,6 +178,7 @@ local function build(sq, i, cf)
 	self.gun, self.grip, self.rifleMuzzle, self.hand, self.held, self.pistolAmmo, self.look0 = m:FindFirstChild("Gun"), hand and hand:FindFirstChild("WeaponGrip"), muzzle, hand, "gun", 8, as
 	self.gripHome = self.grip and self.grip.C0
 	self:arm()
+	if _G.TLN_SoldierFace then _G.TLN_SoldierFace(m, sq.side) end -- (;setnpc) somebody's face
 	self.T = { idle = clip(fam .. " Idle", true), aim = clip(fam .. " Aim", true), shoot = clip(fam .. " Shoot", false), reload = clip(fam .. " Reload", false), crouch = clip(fam .. " Crouch Idle", true),
 		fwd = clip(fam .. " Walk Forward", true), back = clip(fam .. " Walk Back", true), left = clip(fam .. " Walk Left", true), right = clip(fam .. " Walk Right", true), run = clip(fam .. " Sprint", true),
 		cfwd = clip(fam .. " Crouch Walk", true), cback = clip(fam .. " Crouch Walk Back", true), cleft = clip(fam .. " Crouch Walk Left", true), cright = clip(fam .. " Crouch Walk Right", true) }
@@ -171,6 +188,7 @@ local function build(sq, i, cf)
 	hum.UseJumpPower, hum.JumpHeight = false, 4.2 -- a hop over a barrier, not a leap (Dec 25)
 	hum.HealthChanged:Connect(function(h) self:onHealth(h) end)
 	hum.Died:Connect(function() self:die() end)
+	SB.of[m] = self
 	return self
 end
 
@@ -183,10 +201,10 @@ function Soldier:say(text, force)
 	local at = now
 	task.delay(math.clamp(#text * 0.07, 1.8, 4), function() if self.sayAt == at and self.say_.Parent then self.say_.Enabled = false end end)
 end
-function Soldier:pose(name, on, fade)
+function Soldier:pose(name, on, fade, sure)
 	local t = self.T[name]
 	if not t then return end
-	if on and (name == "aim" or name == "idle") and (self.held ~= "gun" or os.clock() < (self.drawn or 0) - 0.1) then return end -- his hands are busy
+	if on and not sure and (name == "aim" or name == "idle") and (self.held ~= "gun" and self.held ~= "tube" or os.clock() < (self.drawn or 0) - 0.1) then return end -- his hands are busy
 	if on and not t.IsPlaying then t:Play(fade or 0.2) elseif not on and t.IsPlaying then t:Stop(fade or 0.2) end
 end
 function Soldier:crouch(on)
@@ -198,7 +216,11 @@ function Soldier:face(pos, a)
 	local to = flat(pos - self.root.Position)
 	if to.Magnitude < 0.5 then return end
 	self.hum.AutoRotate = false
-	self.root.CFrame = self.root.CFrame:Lerp(CFrame.lookAt(self.root.Position, self.root.Position + to), a or 0.35)
+	Turn.look(self.root, to, a)
+end
+function Soldier:free() -- he looks where he walks
+	Turn.free(self.root)
+	self.hum.AutoRotate = true
 end
 
 -- walking: straight if the way is clear, else along a path
@@ -230,7 +252,7 @@ function Soldier:step(now, dt)
 	if not g then return true end
 	local p = self.root.Position
 	if dist2(p, g) < 2 and math.abs(p.Y - self.hip - g.Y) < 5 then self:halt() return true end
-	self.hum.WalkSpeed = (self.speed or 11) * Body.legs(self.m)
+	self.hum.WalkSpeed = (self.speed or 11) * (self.role.slow or 1) * Body.legs(self.m)
 	self.moved = (self.moved or 0) * 0.8 + dist2(p, self.lastP or p) * 0.2
 	if dist2(p, self.lastP or p) < 0.25 * dt * (self.speed or 11) then self.stuck = (self.stuck or 0) + dt else self.stuck = 0 end
 	self.lastP = p
@@ -276,6 +298,7 @@ function Soldier:legs()
 		elseif l.Z > 0 then want = "back" else want = v.Magnitude > 13 and "run" or "fwd" end
 	end
 	if want and self.low and self.T["c" .. want] then want = "c" .. want end -- crouched, still moving
+	if want and self.leg and want ~= self.leg and want ~= self.legNext then self.legNext = want want = self.leg else self.legNext = nil end
 	if want ~= self.leg then
 		-- the new steps start where the old ones were in their stride (LocoBlend), so the legs never fold
 		local phase = self.leg and LocoBlend.phase(self.T[self.leg]) or nil
@@ -340,7 +363,33 @@ function Soldier:arm()
 			if what == "pistol" then self.pistolSpec = spec end
 		end
 	end
+	if self.shells then self:tube(c) end
 	self.carry = c
+end
+-- the launcher of a heavy: it rides on the back beside the machine gun
+function Soldier:tube(c)
+	local m, hand = self.m, self.hand
+	local id = SB.TUBE and SB.TUBE[self.sq.army] and specOf(SB.TUBE[self.sq.army]) and SB.TUBE[self.sq.army] or "Gustaf"
+	local spec = specOf(id)
+	local src = spec and WeaponModels:FindFirstChild(spec.modelName or "")
+	if not src then self.shells = nil return end
+	local g = src:Clone()
+	NpcGun.dress(g, id, m)
+	for _, d in ipairs(g:GetDescendants()) do if d:IsA("BasePart") then d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.Massless, d.CastShadow = false, false, false, false, true, false end end
+	local handle = g:FindFirstChild("Handle") or g:FindFirstChildWhichIsA("BasePart", true)
+	g.Name = "Tube"
+	local mo = Instance.new("Motor6D")
+	mo.Name, mo.Part0, mo.Part1 = "WeaponGripD", m.LowerTorso, handle
+	local muzzle = g:FindFirstChild("End", true) or handle
+	g.Parent = m
+	mo.Parent = handle
+	g:SetAttribute("NpcGun", nil)
+	c:add("tube", { model = g, motor = mo, home = Holster.grip(spec, hand), muzzle = muzzle, kind = "back", lift = 0.34, mark = function(on)
+		g.Name = on and "Gun" or "Tube"
+		g:SetAttribute("NpcGun", on and id or nil)
+		if on then self.muzzle = muzzle end
+	end })
+	self.tubeSpec, self.tubeModel = spec, g
 end
 function Soldier:hands(what, k)
 	local c = self.carry
@@ -352,12 +401,13 @@ function Soldier:hands(what, k)
 	if what == "pistol" then self.P = self.P or { idle = self.clip("Weapon/Pistol Idle", true), aim = self.clip("Weapon/Pistol Aim", true), shoot = self.clip("Weapon/Pistol Shoot", false) } end
 	local t = c:to(what, k, function()
 		if self.dead then return end
-		if what == "gun" then self:pose("idle", true, 0.15) elseif what == "pistol" and self.P.idle then self.P.idle:Play(0.15) end
+		if what == "gun" or what == "tube" then self:pose("idle", true, 0.15, true) elseif what == "pistol" and self.P.idle then self.P.idle:Play(0.15) end
 	end)
 	self.drawn = os.clock() + t
 	self.nextShot = math.max(self.nextShot or 0, self.drawn)
 	return t
 end
+SB.TUBE = { Union = "RPG7", Dragon = "RPG7", Great = "RPG7" } -- (Jan 2 2027) the Pact's heavies; everybody else has the Gustaf
 SB.PISTOL = { Union = "Handgun", Dragon = "Handgun", Great = "Handgun", Sakura = "USP", Federation = "USP", Jade = "USP" }
 -- a clip of the players' own body moves, loaded the first time it is needed
 function Soldier:act(key, fade, speed)
@@ -695,23 +745,25 @@ function Soldier:targets()
 end
 function Soldier:look_(now)
 	if now < (self.lookAt or 0) then return end
-	self.lookAt = now + 0.22 + math.random() * 0.12
+	self.lookAt = now + (self.target and 0.2 or 0.13) + math.random() * 0.08
 	local best
 	for i, c in ipairs(self:targets()) do
 		if i > 4 or (c[4] == "dead" and c[3] > 45) then if i > 4 then break end continue end
 		local seen, inTruck = self:canSee(c[1])
-		if seen then best = c best.truck = inTruck break end
+		if seen and not (inTruck and SB.steel(c[1])) then best = c best.truck = inTruck break end
 	end
 	if best then
 		self.target, self.kind, self.inTruck = best[1], best[4], best.truck
 		self.seenAt, self.lastSeen = now, best[5].Position
 		self.exposed = (self.exposed or 0) + 0.25
+		if self.target ~= self.aimed then self.aimed, self.aimFrom = self.target, now end
+		if best[4] ~= "dead" then self.sq.known[best[1]] = { pos = best[5].Position, t = now } end
 		if best[4] ~= "dead" then self.sq.contact = { pos = best[5].Position, t = now, who = best[1] } end
 	else
 		self.exposed = 0
 		if self.target and now - (self.seenAt or 0) > 1.2 then self.target = nil end
 		local c = self.sq.contact
-		if c and now - c.t < (self.sq.side and 5 or 14) then self.lastSeen = c.pos end
+		if c and now - c.t < (self.sq.side and 7 or 14) then self.lastSeen = c.pos end
 	end
 end
 function Soldier:fire(now, tt, kk, sp, anyWay)
@@ -726,7 +778,10 @@ function Soldier:fire(now, tt, kk, sp, anyWay)
 	local speed = r and r.AssemblyLinearVelocity.Magnitude or 0
 	local d = to.Magnitude
 	-- a fair fight: the first rounds go wide, moving and distance help you, standing in the open does not
-	local chance = kind == "dead" and 0.75 or math.clamp(0.50 - d / 330 - speed * 0.011 + math.min(self.exposed or 0, 4) * 0.045, 0.07, 0.58) * (self.sq.skill or 1) * Body.arms(self.m)
+	local chance = kind == "dead" and 0.75 or math.clamp(0.50 - d / 360 - speed * 0.010 + math.min(self.exposed or 0, 4) * 0.045, 0.07, kind == "human" and 0.66 or 0.58) * (self.sq.skill or 1) * Body.arms(self.m)
+	if kind ~= "dead" then -- his job, whether he stands still and kneels, whether rounds are coming his way
+		chance *= self.role.acc * (self.low and 1.1 or 1) * (self.root.AssemblyLinearVelocity.Magnitude > 7 and 0.7 or 1) * (now < (self.pressed or 0) and 0.7 or 1)
+	end
 	local from = self.muzzle.Position
 	local at = goal
 	local hitIt = math.random() < chance
@@ -745,7 +800,7 @@ function Soldier:fire(now, tt, kk, sp, anyWay)
 				-- the gun decides, and where it lands (BodyHealth): a rifle round from a soldier counts as 10 points on a player
 				local dmg = Body.npc(kind, spec)
 				if t.Name:find("^Boss_") then dmg *= 0.3 end -- the big ones are for the players
-				if kind == "player" then t:SetAttribute("LastHitFrom", from) end
+				t:SetAttribute("LastHitFrom", from)
 				if self.sq.side then
 					t:SetAttribute("LastHitName", self.name) t:SetAttribute("LastHitSide", self.sq.side) t:SetAttribute("LastHitWhen", os.clock())
 				end
@@ -754,12 +809,20 @@ function Soldier:fire(now, tt, kk, sp, anyWay)
 		elseif self.inTruck then
 			local seat = th and th.SeatPart
 			if seat and hit.Instance:IsDescendantOf(seat:FindFirstAncestorOfClass("Model") or seat) then
-				local hooks = SS:FindFirstChild("GameHooks")
-				local api = hooks and hooks:FindFirstChild("ConvoyServiceAPI")
-				if api then pcall(api.Invoke, api, "DamageHull", 5) end
+				local car = seat:FindFirstAncestorOfClass("Model")
+				while car and car.Parent and car.Parent.Name ~= "Vehicles" and car.Parent ~= workspace do car = car.Parent end
+				if self.sq.side and _G.TLN_VehicleHurt and car and car:IsA("Model") then _G.TLN_VehicleHurt(car, tonumber(spec.damage) or 40, self:who(), self.role.gun == "mg" and "hmg" or "bullet", from, hit.Position, hit.Instance)
+				else
+					local hooks = SS:FindFirstChild("GameHooks")
+					local api = hooks and hooks:FindFirstChild("ConvoyServiceAPI")
+					if api then pcall(api.Invoke, api, "DamageHull", 5) end
+				end
 			end
 		end
 	end
+	local other = not hitIt and SB.of[t] -- it went past his ear: he keeps his head down for a moment
+	if other then other.pressed = now + 0.9 end
+	self.firedAt = now
 	local info = { flesh = hit ~= nil and hitIt and hit.Instance:IsDescendantOf(t), n = hit and hit.Normal, part = hit and hit.Instance }
 	local struck = hit ~= nil and (info.flesh or not hit.Instance:IsDescendantOf(t))
 	local kick = sp and self.P and self.P.shoot or self.T.shoot
@@ -800,7 +863,7 @@ function Soldier:suppress(now, pos)
 end
 
 -- cover: a spot that something solid hides, with a step to the side (or up) from which they can shoot
-function Soldier:findCover(threat, near)
+function Soldier:findCover(threat, near, to)
 	local me = near or self.root.Position
 	local ex = seeThrough(self.sq)
 	for _, n in ipairs({ "Enemies", "Allies" }) do local f = workspace:FindFirstChild(n) if f then ex[#ex + 1] = f end end
@@ -811,9 +874,9 @@ function Soldier:findCover(threat, near)
 	local a0 = math.random() * math.pi * 2
 	for i = 0, 15 do
 		local ang = a0 + i / 16 * math.pi * 2
-		for _, r in ipairs({ 6, 13, 22 }) do
+		for _, r in ipairs(self.sq.side and { 6, 13, 22, 32, 43 } or { 6, 13, 22 }) do
 			local p = me + Vector3.new(math.cos(ang) * r, 0, math.sin(ang) * r)
-			if dist2(p, self.sq.centre) < self.sq.leash then
+			if dist2(p, self.sq.centre) < self.sq.leash + (to and 30 or 0) and (not to or dist2(p, to) < dist2(self.root.Position, to) - 4) then
 				local g = workspace:Raycast(p + Vector3.new(0, 5, 0), Vector3.new(0, -11, 0), q)
 				if g and g.Normal.Y > 0.75 and math.abs(g.Position.Y - self.home.Y) < 4 then
 					local low = g.Position + Vector3.new(0, 1.7, 0)
@@ -837,7 +900,7 @@ function Soldier:findCover(threat, near)
 								end
 							end
 							if peek then
-								local s = dist2(self.root.Position, g.Position) + math.abs(td - 48) * 0.35 + (up and 0 or 4)
+								local s = dist2(self.root.Position, g.Position) * (to and 0.5 or 1) + math.abs(td - (self.role.near + self.role.far) * 0.42) * 0.35 + (up and 0 or 4) + (to and dist2(g.Position, to) * 0.7 or 0)
 								if not bestS or s < bestS then best, bestS = { pos = g.Position, peek = peek, up = up }, s end
 							end
 						end
@@ -854,6 +917,7 @@ function Soldier:onHealth(h)
 	self.lastHP = h
 	if h >= was or self.dead then return end
 	self.hitAt = os.clock()
+	self:struck(self.hitAt)
 	if self.sq.quietUntil and os.clock() < self.sq.quietUntil then self.sq.quietUntil = nil self:say(pick(SAY.loud), true) end
 	local by = Players:GetPlayerByUserId(tonumber(self.m:GetAttribute("LastHitBy")) or 0)
 	if self.sq.stance ~= "hostile" and by then self.sq:makeHostile(by) end
@@ -979,8 +1043,9 @@ function Soldier:fight(now)
 		else self:legs() return end
 	end
 	if self:closeFight(now) then self:legs() return end
-	if self:dodge(now) then self:crouch(false) self:pose("aim", false) self:aimSync(nil) self.hum.AutoRotate = true self:step(now, sq.dt) self:legs() return end
+	if self:dodge(now) then self:crouch(false) self:pose("aim", false) self:aimSync(nil) self:free() self:step(now, sq.dt) self:legs() return end
 	self:look_(now)
+	if self:job(now) then self:legs() return end -- the launcher, the wounded, a wall to build (SoldierMind)
 	if sq.side and not self.target and self.lastSeen and now - (self.seenAt or 0) > 6 then
 		self.lastSeen, self.cover, self.state = nil, nil, "stand"
 		if sq.flanker == self then sq.flanker = nil end
@@ -998,7 +1063,7 @@ function Soldier:fight(now)
 		self:crouch(true)
 		if order and order.kind == "follow" and dist2(self.root.Position, self.home) > 5 then self:go(self.home, 8) end
 		self:step(now, sq.dt)
-		if not self.goal then self:face(tp, 0.2) self:pose("aim", true) self:aimSync(tp) else self.hum.AutoRotate = true self:pose("aim", false) self:aimSync(nil) end
+		if not self.goal then self:face(tp, 0.2) self:pose("aim", true) self:aimSync(tp) else self:free() self:pose("aim", false) self:aimSync(nil) end
 		self:legs()
 		return
 	end
@@ -1034,7 +1099,7 @@ function Soldier:fight(now)
 		local lim = order and order.kind == "follow" and 3.5 or sq.side and 5 or 4
 		if far > lim then
 			self:crouch(quiet)
-			self.hum.AutoRotate = true
+			self:free()
 			self:go(self.home, quiet and 8 or far > 26 and 19 or order and order.kind == "follow" and math.max(9, math.min(17, far * 1.1)) or sq.march or 9)
 		elseif not self.goal then
 			self:crouch(self.kneel == true or quiet)
@@ -1054,9 +1119,10 @@ function Soldier:fight(now)
 	end
 	-- pick what to do next
 	if now > (self.thinkAt or 0) and not self.reloadUntil then
-		self.thinkAt = now + 0.6 + math.random() * 0.5
+		self.thinkAt = now + 0.35 + math.random() * 0.3
 		if sq.flanker == self and now > (self.flankUntil or 0) then sq.flanker = nil end
-		if self.state ~= "flank" and not sq.flanker and sq.aliveN >= 3 and self.n ~= 1 and self.kind ~= "dead" and not order and now > (sq.flankAt or 0) and dist2(self.root.Position, tp) > 26 then
+		if self:decide(now, tp, t, hidden, under, order) then -- (SoldierMind)
+		elseif self.state ~= "flank" and not sq.flanker and sq.aliveN >= 3 and self.n ~= 1 and self.kind ~= "dead" and not order and now > (sq.flankAt or 0) and dist2(self.root.Position, tp) > 26 then
 			-- one of them goes around the side while the others keep them busy
 			local side = flat(tp - sq.centre).Unit:Cross(Vector3.yAxis) * (math.random() < 0.5 and 1 or -1)
 			local spot = Nav.snapToGround(tp + side * 34 + flat(sq.centre - tp).Unit * 14 + Vector3.new(0, 4, 0), self.m, 6, 20)
@@ -1103,14 +1169,14 @@ function Soldier:fight(now)
 	elseif s == "hide" then
 		self:crouch(true)
 		if now > (self.stateUntil or 0) and not self.reloadUntil and not under then
-			self.state, self.stateUntil = "peek", now + 1.7 + math.random() * 1.3
+			self.state, self.stateUntil = "peek", now + (self.role.keeps and 3 or 1.9) + math.random() * 1.4
 			if self.cover and not self.cover.up then self:go(self.cover.peek, 9) end
-			self.burst = math.random(3, 5)
+			self.burst = math.random(self.role.burst[1], self.role.burst[2])
 		end
 	elseif s == "peek" then
 		self:crouch(self.cover ~= nil and not self.cover.up)
 		if now > (self.stateUntil or 0) or (under and math.random() < 0.10) then
-			self.state, self.stateUntil = "hide", now + 1.0 + math.random() * 1.6
+			self.state, self.stateUntil = "hide", now + 0.7 + math.random() * 1.1
 			if self.cover then
 				self:go(self.cover.pos, 11)
 				if not self.target or dist2(self.cover.pos, tp) < 12 or math.random() < 0.18 then self.cover = nil end -- not the same corner for ever
@@ -1129,7 +1195,7 @@ function Soldier:fight(now)
 	-- eyes and gun on them, unless they are running
 	local sprint = s == "tocover" or s == "flank"
 	if sprint and self.goal then
-		self.hum.AutoRotate = true
+		self:free()
 		self:pose("aim", false)
 		self:aimSync(nil)
 	else
@@ -1143,12 +1209,16 @@ function Soldier:fight(now)
 		tok[t] = tok[t] or {}
 		local n = 0
 		for o, at in pairs(tok[t]) do if o ~= self and now - at < 0.5 then n += 1 end end
-		if n < 2 or self.kind == "dead" then
+		if n < (self.kind == "player" and 2 or 3) or self.kind == "dead" then
 			tok[t][self] = now
 			if self:fire(now) then
 				self.burst = (self.burst or 4) - 1
 				self.nextShot = now + 1 / math.min(tonumber(self.spec.fireRate) or 8, 9)
-				if self.burst <= 0 then self.burst = math.random(3, 5) self.nextShot = now + 0.55 + math.random() * 0.75 end
+				if self.burst <= 0 then
+					local q = self.role
+					self.burst = math.random(q.burst[1], q.burst[2])
+					self.nextShot = now + q.rest[1] + math.random() * (q.rest[2] - q.rest[1]) + math.clamp(dist2(self.root.Position, tp) / 400, 0, 0.35)
+				end
 			end
 		else self.nextShot = now + 0.3 end
 	elseif not t and covering and s ~= "hide" and not sprint and self.kind ~= "dead" and hidden < 9 then self:suppress(now, tp) end
@@ -1340,10 +1410,12 @@ function Squad:out(say) -- out of the truck
 		end
 	end
 end
-function SB.freeSeats(v)
+function SB.freeSeats(v) -- only the places for passengers: a soldier in the commander's or the gunner's seat took the gun away from the driver
 	local list = {}
+	local VData = require(Modules:WaitForChild("VehicleData"))
+	local data = VData.any(v)
 	for _, d in ipairs(v:GetDescendants()) do
-		if (d:IsA("Seat") or d:IsA("VehicleSeat")) and not d.Occupant and not d.Disabled and not d.Name:find("Drive") and not d.Name:find("Gun") and not d.Name:find("Turret") then list[#list + 1] = d end
+		if (d:IsA("Seat") or d:IsA("VehicleSeat")) and not d.Occupant and not d.Disabled and not d.Name:find("Drive") and not d.Name:find("Gun") and not d.Name:find("Turret") and d.Name ~= "Commander" and d.Name ~= "Pilot" and not (data and VData.isCrew(data, d.Name)) then list[#list + 1] = d end
 	end
 	return list
 end
@@ -1367,6 +1439,7 @@ function Soldier:board(seat)
 	self:crouch(false)
 	self:pose("aim", false)
 	self:aimSync(nil)
+	Turn.free(self.root)
 	seat:Sit(self.hum)
 end
 -- the same for the people of AllyService: into a seat and out of it, and a knife in the hand while the rifle hangs on the back
@@ -1393,7 +1466,8 @@ function Squad:tickOrder(now)
 	local o = self.order
 	if not o then return end
 	local r = rootOf(o.by)
-	if not r or (o.untilT and now > o.untilT) then self:out() self:drop() return end
+	if (not r and o.by ~= false) or (o.untilT and now > o.untilT) then self:out() self:drop() return end
+	if not r then return end -- (nobody's order: they fell back on their own)
 	if o.kind == "follow" then
 		self.centre = r.Position
 		if now < (o.at or 0) then return end
@@ -1535,13 +1609,25 @@ _G.TLN_SoldierHearShout = function(player, id, aim)
 	local r = rootOf(player)
 	local side = player:GetAttribute("WarSide")
 	if not r then return false end
+	if SB.driverHears(player, id, aim) then return true end
 	local best, bd
+	-- whoever leads the side is heard by all of it
+	local wide, all = player:GetAttribute("WarClass") == "Command" and (id == "Attack" or id == "Defend" or id == "FallBack" or id == "Regroup" or id == "Spread" or id == "HoldFire"), {}
 	for sq in pairs(SB.squads) do
 		if sq.alive and sq.side and sq.side == side then
 			local _, d = sq:nearestTo(r.Position)
-			if d and sq.order and sq.order.by == player then d -= 1000 elseif d and sq.order then d += 500 end
-			if d and d < (id == "Help" and 150 or 70) and (not bd or d < bd) then best, bd = sq, d end
+			local far = d and d > (id == "Help" and 150 or (id == "ManGun" or id == "Drive" or id == "AntiTank") and 110 or 75)
+			if d and sq.order and sq.order.by == player then d -= 1000 elseif d and sq.order and sq.order.by then d += 500 end
+			if d and id == "Help" then for _, s in ipairs(sq.men) do if not s.dead and s.role.heals then d -= 300 break end end end
+			if d and id == "AntiTank" then local t = 0 for _, s in ipairs(sq.men) do if not s.dead then t += s.shells or 0 end end d -= t * 300 end
+			if d and not far and (not bd or d < bd) then best, bd = sq, d end
+			if d and wide and d < 600 then all[#all + 1] = sq end
 		end
+	end
+	if wide and #all > 0 then
+		local ok = false
+		for _, sq in ipairs(all) do if sq:hear(player, id, aim) then ok = true end end
+		return ok
 	end
 	return best ~= nil and best:hear(player, id, aim) or false
 end
@@ -1580,12 +1666,13 @@ function Squad:destroy()
 end
 
 function SB.squad(o)
-	local sq = setmetatable({ army = o.army, stance = o.stance or "hostile", leash = o.leash or 60, men = {}, firing = setmetatable({}, { __mode = "k" }), offset = o.offset or 0, skill = o.skill, alive = true, side = o.side, looks = o.looks, hp = o.hp, march = o.march, onMan = o.onMan,
+	local sq = setmetatable({ army = o.army, stance = o.stance or "hostile", leash = o.leash or 60, men = {}, known = setmetatable({}, { __mode = "k" }), roles = o.roles, firing = setmetatable({}, { __mode = "k" }), offset = o.offset or 0, skill = o.skill, alive = true, side = o.side, looks = o.looks, hp = o.hp, march = o.march, onMan = o.onMan,
 		onHostile = o.onHostile, onWiped = o.onWiped }, Squad)
 	local c = Vector3.zero
 	for _, cf in ipairs(o.at) do c += cf.Position end
 	sq.centre = c / #o.at
-	for i, cf in ipairs(o.at) do local s = build(sq, i, cf) if s then sq.men[#sq.men + 1] = s end end
+	for i, cf in ipairs(o.at) do local s = build(sq, i, cf, o.roles and o.roles[i]) if s then sq.men[#sq.men + 1] = s end end
+	sq.size = #sq.men
 	sq.aliveN = #sq.men
 	sq.nadeAt = os.clock() + 9 + math.random() * 12
 	if sq.aliveN == 0 then sq.alive = false return sq end
@@ -1611,6 +1698,7 @@ function SB.squad(o)
 				for _, s in ipairs(sq.men) do if not s.dead then c += s.root.Position k += 1 end end
 				if k > 0 then sq.centre = c / k end
 			end
+			do local ok, err = pcall(sq.tactics, sq, now) if not ok and not sq.warnedT then sq.warnedT = true warn("[SoldierMind] " .. tostring(err)) end end
 			if sq.order then local ok, err = pcall(sq.tickOrder, sq, now) if not ok then sq.order = nil warn("[SoldierBrain] order: " .. tostring(err)) end end
 			for _, p in ipairs(Players:GetPlayers()) do
 				local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
@@ -1630,7 +1718,36 @@ function SB.squad(o)
 	end)
 	return sq
 end
+-- one more man for a squad that is short of people: he runs to the others
+function Squad:add(cf, roleId)
+	local i = 0
+	for _, s in ipairs(self.men) do i = math.max(i, s.n) end
+	local s = build(self, i + 1, cf, roleId)
+	if not s then return nil end
+	for k = #self.men, 1, -1 do if self.men[k].dead then table.remove(self.men, k) end end
+	self.men[#self.men + 1] = s
+	self.aliveN += 1
+	self.size = math.max(self.size or 0, self.aliveN)
+	s.home = self.goalPos or self.centre
+	s.fresh = os.clock() + 20
+	return s
+end
+SB.Soldier, SB.Squad, SB.SAY = Soldier, Squad, SAY
+require(SS:WaitForChild("SoldierMind"))(SB, { pick = pick, flat = flat, dist2 = dist2, aimAt = aimAt, seeThrough = seeThrough, hurtHuman = hurtHuman, folder = folder, hook = hook, rootOf = rootOf, specOf = specOf,
+	Army = Army, Nav = Nav, NpcGun = NpcGun, Body = Body, Modules = Modules, Remotes = Remotes, seenShare = seenShare })
 _G.TLN_SB = SB
 return SB
 
 -- (stance 1) Dec 26 2026
+
+-- (houses 1) Dec 26 2026
+
+-- (face 1) Dec 26 2026
+
+-- (seats 1) Jan 1 2027
+
+-- (turn 1) Jan 1 2027
+
+-- (mind 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027

@@ -969,11 +969,11 @@ local function spawnOneHostileHuman()
 	bb.AlwaysOnTop = false
 	bb.Adornee = head
 	local t1 = Instance.new("TextLabel")
-	t1.Size = UDim2.new(1, 0, 0, 16); t1.BackgroundTransparency = 1; t1.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+	t1.Size = UDim2.new(1, 0, 0, 16); t1.BackgroundTransparency = 1; t1.FontFace = Font.new("rbxassetid://12187375422", Enum.FontWeight.Bold)
 	t1.TextScaled = true; t1.TextColor3 = Color3.fromRGB(214, 58, 48); t1.TextStrokeTransparency = 0.25
 	t1.Text = gear.unit; t1.Parent = bb
 	local t2 = Instance.new("TextLabel")
-	t2.Size = UDim2.new(1, 0, 0, 12); t2.Position = UDim2.fromOffset(0, 15); t2.BackgroundTransparency = 1; t2.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	t2.Size = UDim2.new(1, 0, 0, 12); t2.Position = UDim2.fromOffset(0, 15); t2.BackgroundTransparency = 1; t2.FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.Bold)
 	t2.TextScaled = true; t2.TextColor3 = Color3.fromRGB(224, 186, 118); t2.TextStrokeTransparency = 0.4
 	t2.Text = ""; t2.Parent = bb
 	local hpBg = Instance.new("Frame")

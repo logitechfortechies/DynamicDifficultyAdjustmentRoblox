@@ -53,7 +53,7 @@ local TABLES = {
 	Armory = { rolls = { 2, 3 }, label = "Armory Cabinet", bonusAmmo = true,
 		onUnlock = { { id = "M4", q = 1 }, { id = "AmmoRifle", q = 30 } }, entries = {
 		{ "M4", 12, 1, 1 }, { "Type20", 12, 1, 1 }, { "AK12", 6, 1, 1 }, { "PP19", 7, 1, 1 }, { "SVD", 4, 1, 1 }, { "M249", 2, 1, 1 }, { "PKP", 2, 1, 1 }, { "QBZ191", 6, 1, 1 }, { "STV215", 6, 1, 1 }, { "Shotgun", 16, 1, 1 }, { "AmmoRifle", 24, 20, 30 }, { "AmmoShotgun", 20, 6, 10 },
-		{ "Ammo9mm", 16, 12, 20 }, { "GunPowder", 12, 2, 4 }, { "HuntingRifle", 8, 1, 1 }, { "Ammo308", 14, 4, 8 }, { "M95", 3, 1, 1 }, { "Gustaf", 3, 1, 1 }, { "Ammo50", 7, 3, 5 }, { "Round84", 5, 1, 2 },
+		{ "Ammo9mm", 16, 12, 20 }, { "GunPowder", 12, 2, 4 }, { "HuntingRifle", 8, 1, 1 }, { "Ammo308", 14, 4, 8 }, { "M95", 3, 1, 1 }, { "Gustaf", 2, 1, 1 }, { "RPG7", 2, 1, 1 }, { "RocketPG7", 4, 1, 2 }, { "Ammo50", 7, 3, 5 }, { "Round84", 5, 1, 2 },
 		{ "Grenade", 16, 2, 3 },
 	} },
 	Evidence = { rolls = { 2, 3 }, label = "Evidence Locker", bonusAmmo = true,
@@ -63,7 +63,7 @@ local TABLES = {
 	} },
 }
 local AMMO_FOR = { Handgun = { "Ammo9mm", 12 }, USP = { "Ammo9mm", 12 }, Shotgun = { "AmmoShotgun", 6 }, M4 = { "AmmoRifle", 20 }, Type20 = { "AmmoRifle", 20 }, AK12 = { "AmmoRifle", 20 }, M249 = { "AmmoRifle", 60 }, PKP = { "AmmoRifle", 60 }, SVD = { "Ammo308", 10 }, PP19 = { "Ammo9mm", 24 }, QBZ191 = { "AmmoRifle", 20 }, STV215 = { "AmmoRifle", 20 }, Magnum44 = { "Ammo44", 5 },
-	SMG = { "Ammo9mm", 24 }, HuntingRifle = { "Ammo308", 5 }, M95 = { "Ammo50", 5 }, Gustaf = { "Round84", 2 }, Judge = { "AmmoShotgun", 5 }, ASVAL = { "Ammo9x39", 20 }, Minigun = { "AmmoBelt", 60 } }
+	SMG = { "Ammo9mm", 24 }, HuntingRifle = { "Ammo308", 5 }, M95 = { "Ammo50", 5 }, Gustaf = { "Round84", 2 }, RPG7 = { "RocketPG7", 2 }, Judge = { "AmmoShotgun", 5 }, ASVAL = { "Ammo9x39", 20 }, Minigun = { "AmmoBelt", 60 } }
 local LOOT_LIFETIME = 180 -- unclaimed loot is cleared at the next wave after this long
 local BAG_LIFETIME = 600
 
@@ -88,7 +88,7 @@ end
 local function spawnPickup(id, qty, center, index, count)
 	local template = templates:FindFirstChild(id)
 	if not template or not ItemRegistry.get(id) then return end
-	if workspace:GetAttribute("MatchMode") == "War" and (id == "Gustaf" or id == "Round84") then return end
+	if workspace:GetAttribute("MatchMode") == "War" and (id == "Gustaf" or id == "Round84" or id == "RPG7" or id == "RocketPG7") then return end
 	local m = template:Clone()
 	for _, d in ipairs(m:GetDescendants()) do
 		if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false end
@@ -373,7 +373,7 @@ hooks:WaitForChild("DropBag").Event:Connect(function(position, list, ownerName)
 	tag.MaxDistance = 60; tag.LightInfluence = 0.4; tag.Parent = body
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1); t.BackgroundTransparency = 1; t.TextScaled = true
-	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+	t.FontFace = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 	t.TextColor3 = Color3.fromRGB(232, 224, 210); t.TextStrokeTransparency = 0.4
 	t.Text = string.upper(bag.Name); t.Parent = tag
 
@@ -407,3 +407,5 @@ print("[LootService] Active - " .. #containers:GetChildren() .. " containers")
 -- (guns 2) Dec 25 2026
 
 -- (war 1) Dec 26 2026
+
+-- (guns 5) Jan 2 2027

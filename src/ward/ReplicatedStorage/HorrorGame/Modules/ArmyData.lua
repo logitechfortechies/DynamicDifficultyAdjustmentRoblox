@@ -13,8 +13,8 @@ end
 local QUIET = Registry.ASVAL and Registry.ASVAL.fireSoundId
 -- (Dec 25 2026) players carry these too now (WeaponRealism). In a soldier's hands both are silenced: NpcGun.FIT puts the parts on.
 A.GUNS = {
-	QBZ191 = gun("Type20", { modelName = "TLN_QBZ191", name = "QBZ-191", fireSoundId = QUIET, damage = 20, fireRate = 9, magazineSize = 30, silent = true, fxClass = "silenced", npcOnly = true }),
-	STV215 = gun("Type20", { modelName = "TLN_STV215", name = "STV-215", fireSoundId = QUIET, damage = 22, fireRate = 8, magazineSize = 30, silent = true, fxClass = "silenced", npcOnly = true }),
+	QBZ191 = gun("Type20", { modelName = "TLN_QBZ191", name = "QBZ-191", fireSoundId = QUIET, damage = 50, fireRate = 7, magazineSize = 30, silent = true, fxClass = "silenced", npcOnly = true }),
+	STV215 = gun("Type20", { modelName = "TLN_STV215", name = "STV-215", fireSoundId = QUIET, damage = 55, fireRate = 6.5, magazineSize = 30, silent = true, fxClass = "silenced", npcOnly = true }),
 }
 function A.spec(id)
 	return id and (A.GUNS[id] or Registry[id]) or nil
@@ -64,3 +64,7 @@ function A.callsign(army, n)
 	return a.rank[(n - 1) % #a.rank + 1] .. " " .. a.calls[(n - 1) % #a.calls + 1]
 end
 return A
+
+-- (subsonic 1) Jan 1 2027
+
+-- (numbers 1) Jan 1 2027

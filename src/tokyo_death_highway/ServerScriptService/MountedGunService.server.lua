@@ -45,6 +45,7 @@ local R = math.rad
 local VData = require(Modules:WaitForChild("VehicleData"))
 
 local states = {} -- [model] = { [mountName] = state }
+local function real(p) return typeof(p) == "Instance" and p or nil end -- (a soldier stands in for a player: NpcAs)
 
 local function vehFrame(m)
 	local ch = m:FindFirstChild("Chassis")
@@ -171,7 +172,7 @@ end
 local function strike(st, d, player, part, pos, normal, dir, from)
 	local v = childOf(part, vehicles)
 	if v then
-		if _G.TLN_VehicleHurt then _G.TLN_VehicleHurt(v, d.vehicle or d.damage, player, d.hurt or "bullet", from, pos, part) end
+		if _G.TLN_VehicleHurt then _G.TLN_VehicleHurt(v, d.vehicle or d.damage, player, d.hurt or "bullet", from, pos, part, { pen = d.pen, heat = d.heat, normal = normal, dir = dir }) end -- (ArmourData: in, blocked, bounced)
 		return 3, v
 	end
 	local em = bodyOf(part)
@@ -198,7 +199,7 @@ local function strike(st, d, player, part, pos, normal, dir, from)
 	end
 	if not d.splash then
 		local ws = worldShotHook()
-		if ws then pcall(function() ws:Fire(player, part, pos, normal, d.damage * (d.building or 1)) end) end
+		if ws then pcall(function() ws:Fire(real(player), part, pos, normal, d.damage * (d.building or 1)) end) end
 	end
 	return 1
 end
@@ -269,6 +270,7 @@ local function shell(st, player)
 	local function step(dt)
 		local nv = v - Vector3.new(0, Data.DROP * dt, 0)
 		local go = (v + nv) / 2 * dt
+		if d.rocket and _G.TLN_Intercept and flown > 30 and _G.TLN_Intercept(pos, go, from, player) then if con then con:Disconnect() end return true end -- the APS got it
 		local hit = workspace:Raycast(pos, go, params)
 		if hit then
 			if con then con:Disconnect() end
@@ -287,9 +289,75 @@ local function shell(st, player)
 	con = RunService.Heartbeat:Connect(function(dt) for _ = 1, 2 do if step(math.min(dt, 0.1) / 2) then return end end end)
 end
 
+-- rockets in an arc: the tubes turn to the place the gunner chose from above (st.lob) and every rocket comes down somewhere near it
+local LOBG = 70
+local function arc(from, to, pace)
+	local T = 1.5 + (to - from).Magnitude / pace
+	return (to - from + Vector3.new(0, LOBG * T * T / 2, 0)) / T, T
+end
+local function lay(st, dt) -- the box comes round and up
+	local d, m = st.data, st.model
+	local wy, wp, state = 0, 0, nil
+	if st.lob then
+		local from = muzzleCFrame(st, st.gun, R(st.yaw + st.centre), R(st.pitch)).Position
+		local far = Vector3.new(st.lob.X - from.X, 0, st.lob.Z - from.Z).Magnitude
+		if far < d.min then state = "TOO CLOSE" elseif far > d.max then state = "TOO FAR"
+		elseif m.Chassis.AssemblyLinearVelocity.Magnitude > 3 then state = "STAND STILL"
+		else
+			local l = baseFrame(st):VectorToObjectSpace((arc(from, st.lob, d.pace)).Unit)
+			wy, wp = math.deg(math.atan2(-l.X, -l.Z)), math.clamp(math.deg(math.asin(math.clamp(l.Y, -1, 1))), st.low, st.high)
+			state = "TURNING"
+		end
+	end
+	local tv, el = (st.cfg:GetAttribute("Traverse") or 30) * dt * (m:GetAttribute("Mod_Turret") == 0 and 0.25 or 1), (st.cfg:GetAttribute("Elevate") or 16) * dt
+	local dy = (wy - st.yaw + 180) % 360 - 180
+	st.yaw = (st.yaw + math.clamp(dy, -tv, tv) + 180) % 360 - 180
+	st.pitch += math.clamp(wp - st.pitch, -el, el)
+	st.laid = state == "TURNING" and math.abs(dy) < 1.5 and math.abs(wp - st.pitch) < 1.5
+	if st.laid then state = "READY" end
+	if m:GetAttribute("Lob_" .. st.name) ~= state then m:SetAttribute("Lob_" .. st.name, state) end
+	local t = os.clock()
+	if t - st.lastAimRep > 0.08 then
+		st.lastAimRep = t
+		local v = Vector2.new(math.floor(st.yaw * 10) / 10, math.floor(st.pitch * 10) / 10)
+		if m:GetAttribute("Aim_" .. st.name) ~= v then m:SetAttribute("Aim_" .. st.name, v) end
+	end
+end
+local function lob(st, player)
+	local d = st.data
+	local cf = muzzleCFrame(st, st.gun, R(st.yaw + st.centre), R(st.pitch)) * CFrame.new(math.random(-18, 18) / 10, math.random(-9, 9) / 10, 0)
+	local from = cf.Position
+	local a, q = math.random() * math.pi * 2, math.sqrt(math.random()) * d.near * (0.5 + (st.lob - from).Magnitude / 800)
+	local to = st.lob + Vector3.new(math.cos(a) * q, 0, math.sin(a) * q)
+	local v, T = arc(from, to, d.pace)
+	refreshFilter(st.model, player)
+	local params = RaycastParams.new()
+	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, rayParams.FilterDescendantsInstances
+	fx:FireAllClients({ v = st.model, m = st.name, g = st.gun, fly = v, from = from, l = 1, drop = LOBG, life = T + 1 })
+	spend(st)
+	local pos, t0, con = from, 0, nil
+	con = RunService.Heartbeat:Connect(function(dt)
+		dt = math.min(dt, 0.1)
+		t0 += dt
+		local nv = v - Vector3.new(0, LOBG * dt, 0)
+		local go = (v + nv) / 2 * dt
+		local hit = workspace:Raycast(pos, go, params)
+		if hit then
+			con:Disconnect()
+			local kind, veh = strike(st, d, player, hit.Instance, hit.Position, hit.Normal, go.Unit, from)
+			fx:FireAllClients({ v = st.model, m = st.name, g = st.gun, land = hit.Position, n = hit.Normal, k = kind, l = 1 })
+			burst(st, d, player, hit.Position + hit.Normal * 0.6, veh, hit.Normal)
+			return
+		end
+		pos, v = pos + go, nv
+		if t0 > T + 3 or pos.Y < -150 then con:Disconnect() end
+	end)
+end
+
 -- a missile goes where the gunner looks until it meets something
 local function missile(st, player)
 	local d = st.data
+	if d.muzzles then st.shots = (st.shots or 0) + 1 end
 	local cf, dir = aimDir(st, d, st.gun)
 	local rail = d.rails and st.w.left and st.model:FindFirstChild("Missile" .. (Data.RAILS[9 - math.clamp(left(st) or 8, 1, 8)] or 1))
 	if rail and rail.PrimaryPart then -- it leaves its own rail, straight ahead, and turns to where you look on the way
@@ -331,13 +399,20 @@ local function missile(st, player)
 	con = RunService.Heartbeat:Connect(function(dt)
 		if not p.Parent then con:Disconnect() return end
 		v = math.min(d.speed, v + 260 * dt)
-		if st.model.Parent and not st.model:GetAttribute("Wreck") and st.gunner == player then -- on the wire
+		if st.model.Parent and not st.model:GetAttribute("Wreck") and (st.gunner == player or st.npc ~= nil and real(player) == nil) then -- on the wire
 			local mz = muzzleCFrame(st, st.gun, R(st.yaw + st.centre), R(st.pitch))
 			local want = (mz.Position + mz.LookVector * math.max((pos - mz.Position):Dot(mz.LookVector) + 45, 60) - pos).Unit
 			if want:Dot(dir) > 0.2 then dir = dir:Lerp(want, math.min(1, dt * 4.5)).Unit end
 		end
 		refreshFilter(st.model, player)
 		local step = dir * v * dt
+		if flown > 30 and _G.TLN_Intercept and _G.TLN_Intercept(pos, step, cf.Position, player) then -- shot down by an APS
+			con:Disconnect()
+			p.Anchored, p.Transparency = true, 1
+			for _, e in ipairs(p:GetDescendants()) do if e:IsA("ParticleEmitter") then e.Enabled = false end end
+			Debris:AddItem(p, 1.5)
+			return
+		end
 		local hit = workspace:Raycast(pos, step * 1.15, rayParams)
 		flown += step.Magnitude
 		if hit or flown > d.range or os.clock() - t0 > 7 then
@@ -479,7 +554,7 @@ remote.OnServerEvent:Connect(function(p, model, mountName, kind, x, y)
 	local st = stateFor(p, model, mountName)
 	if not st then return end
 	if kind == "aim" then
-		if type(x) ~= "number" or type(y) ~= "number" or x ~= x or y ~= y then return end
+		if type(x) ~= "number" or type(y) ~= "number" or x ~= x or y ~= y or st.data.kind == "lob" then return end
 		st.yaw, st.pitch = clampAim(st, x, y)
 		local t = os.clock()
 		if t - st.lastAimRep > 0.08 then
@@ -496,6 +571,9 @@ remote.OnServerEvent:Connect(function(p, model, mountName, kind, x, y)
 		if type(x) == "number" then pick(st, x) end
 	elseif kind == "load" then
 		if type(x) == "number" then load(st, x) end
+	elseif kind == "lob" then -- a place on the ground, or nothing: the tubes go back to rest
+		if st.data.kind ~= "lob" then return end
+		st.lob = typeof(x) == "Vector3" and x == x and x.Magnitude < 5000 and x or nil
 	end
 end)
 
@@ -512,6 +590,7 @@ _G.TLN_VehicleRearm = function(model, part)
 		end
 		publish(st)
 	end
+	if _G.TLN_VehicleRefit and _G.TLN_VehicleRefit(model) then took = true end -- tiles and APS charges too (ArmourService)
 	return took
 end
 
@@ -528,7 +607,7 @@ _G.TLN_MountedGun = {
 	mounts = function(model)
 		local out = {}
 		for name, st in pairs(states[model] or {}) do
-			out[name] = { seat = st.seat, gun = st.gun, guns = st.guns, data = st.data, manned = st.seat.Occupant ~= nil }
+			out[name] = { seat = st.seat, alt = st.alt, gun = st.gun, guns = st.guns, data = st.data, manned = st.seat.Occupant ~= nil }
 		end
 		return out
 	end,
@@ -552,6 +631,8 @@ _G.TLN_MountedGun = {
 		return on
 	end,
 	pick = function(model, mountName, n) local st = npcState(model, mountName) if st then pick(st, n) return true end return false end,
+	load = function(model, mountName, n) local st = npcState(model, mountName) if st then load(st, n) return true end return false end,
+	lob = function(model, mountName, pos) local st = npcState(model, mountName) if st and st.data.kind == "lob" then st.lob = pos return true end return false end,
 	ready = function(model, mountName) local st = states[model] and states[model][mountName] return st ~= nil and now() >= math.max(st.w.readyAt, st.w.lockUntil) end,
 	-- where it points now
 	now = function(model, mountName) local st = states[model] and states[model][mountName] if st then return st.yaw, st.pitch end end,
@@ -595,13 +676,15 @@ RunService.Heartbeat:Connect(function(dt)
 				local p, occ = holder(st)
 				local ok = occ ~= nil and not m:GetAttribute("Wreck") and ((p ~= nil and st.gunner == p) or (p == nil and st.npc ~= nil and occ.Parent == st.npc))
 				if st.firing and w.left and st.gunner and left(st) <= 0 then stopMount(st) end
+				if p == nil and st.npc and ok and st.firing then p = require(SS:WaitForChild("VehicleBot")).who(st.npc) end
+				if d.kind == "lob" then if not ok then st.lob = nil end lay(st, dt) end
 				if st.firing and ok and t >= w.lockUntil then
 					if d.mag then -- it has to be loaded
-						if t >= w.readyAt and t >= w.nextAt then
+						if t >= w.readyAt and t >= w.nextAt and (d.kind ~= "lob" or st.laid) then
 							w.rounds -= 1
 							w.nextAt = t + (d.gap or 1)
 							if w.rounds <= 0 then w.readyAt, w.rounds = t + d.reload * (m:GetAttribute("Mod_Gun") == 0 and 1.8 or 1), d.mag end
-							if d.kind == "missile" then missile(st, p) else shell(st, p) end
+							if d.kind == "missile" then missile(st, p) elseif d.kind == "lob" then lob(st, p) else shell(st, p) end
 							publish(st)
 							if _G.ReportEnemyNoise then pcall(_G.ReportEnemyNoise, vehFrame(m).Position, d.noise) end
 						end

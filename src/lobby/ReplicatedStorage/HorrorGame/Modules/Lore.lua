@@ -1,7 +1,7 @@
 --!nocheck
 -- Lore (ReplicatedStorage.HorrorGame.Modules, Dec 25 2026): what the LORE page of the main menu says. Words only; LoreBook draws it.
 -- Entry: name, line (typed, under the name), body, and one picture: wide = a photo, tall = a poster, emblem = a nation of Emblems.
--- facts = { { "SIDE", "Iron Pact" }, ... }   need = { "FilesFound" | "RoadFiles", how many, "how to open it" } keeps it shut until then.
+-- flag = a nation of Emblems.FLAG: its flag and the emblems of its branches instead of the one emblem.   facts = { { "SIDE", "Iron Pact" }, ... }   need = { "FilesFound" | "RoadFiles", how many, "how to open it" } keeps it shut until then.
 -- Never write what the first Highway loop hides, or who opened the well, in an entry without a need.
 local L = {}
 -- the world map (Tools\\world_map): 3 x 2 pieces, and one small picture of all of it. at = middle (0-1) and how close, for the WorldMap screen
@@ -44,29 +44,31 @@ Sirens. The town is closed. At 23:41 the dead reach the gate of the radio statio
 02:40. 3rd Platoon stops answering. At 05:00 a convoy leaves for the capital.]] },
 	} },
 	{ name = "THE NATIONS", list = {
-		{ name = "Sakura Country", line = "Their home. Their streets.", emblem = "Sakura", facts = { { "STATE", "Republic" }, { "SIDE", "Pacific Coalition" }, { "ARMY", "Sakura Defense Force" }, { "POWER", "Regional power" }, { "CAPITAL", "Tokoyo" } }, body = [[The war came to them. The Union landed in the north, and the Defense Force has been falling back ever since.
+		{ name = "Sakura Country", line = "Their home. Their streets.", flag = "Sakura", emblem = "Sakura", facts = { { "STATE", "Republic" }, { "SIDE", "Pacific Coalition" }, { "ARMY", "Sakura Defense Force" }, { "POWER", "Regional power" }, { "CAPITAL", "Tokoyo" } }, body = [[The war came to them. The Union landed in the north, and the Defense Force has been falling back ever since.
 
 The 34th Regiment was sent to hold Yomikawa. Half of them had never held a rifle before. The ones who are left hold the Sanctuary.]] },
-		{ name = "The Federation", line = "Marines from across the sea. They came to help.", emblem = "Federation", facts = { { "STATE", "Republic" }, { "SIDE", "Pacific Coalition" }, { "ARMY", "Federation Marines" }, { "POWER", "Superpower" }, { "CAPITAL", "New City DC" } }, body = [[An old friend of Sakura Country, from the other side of the ocean. The beach took their marines nine hours.
+		{ name = "The Federation", line = "Marines from across the sea. They came to help.", flag = "Federation", emblem = "Federation", facts = { { "STATE", "Republic" }, { "SIDE", "Pacific Coalition" }, { "ARMY", "Federation Marines" }, { "POWER", "Superpower" }, { "CAPITAL", "New City DC" } }, body = [[An old friend of Sakura Country, from the other side of the ocean. The beach took their marines nine hours.
 
 They have the best supplies of anybody here. They hold the checkpoints on the highway and the wall in front of the capital.]] },
-		{ name = "The Union", line = "They think they came to save the north.", emblem = "Union", facts = { { "STATE", "Socialist state" }, { "SIDE", "Iron Pact" }, { "ARMY", "Naval Infantry" }, { "POWER", "Superpower" }, { "CAPITAL", "Mosscowgrad" } }, body = [[They started it. Their marines crossed the sea in one night and broke the northern line.
+		{ name = "The Union", line = "They think they came to save the north.", flag = "Union", emblem = "Union", facts = { { "STATE", "Socialist state" }, { "SIDE", "Iron Pact" }, { "ARMY", "Naval Infantry" }, { "POWER", "Superpower" }, { "CAPITAL", "Mosscowgrad" } }, body = [[They started it. Their marines crossed the sea in one night and broke the northern line.
 
 Then the dead got up on both sides of it. Now there is no line, and the radio only says one thing. The ones who are still alive want to go home. Some of them will share their bread with you. Some of them will shoot.]] },
-		{ name = "Dragon Nation", line = "Nobody asked them to come.", emblem = "Dragon", facts = { { "STATE", "Totalist state" }, { "SIDE", "Iron Pact" }, { "ARMY", "Expeditionary Force" }, { "POWER", "Superpower" }, { "CAPITAL", "Longdu" } }, body = [[They fight next to the Union: fast troops, long marches, their own supplies dropped from the sky.
+		{ name = "Dragon Nation", line = "Nobody asked them to come.", flag = "Dragon", emblem = "Dragon", facts = { { "STATE", "Totalist state" }, { "SIDE", "Iron Pact" }, { "ARMY", "Expeditionary Force" }, { "POWER", "Superpower" }, { "CAPITAL", "Longdu" } }, body = [[They fight next to the Union: fast troops, long marches, their own supplies dropped from the sky.
 
 Their orders were to win a war in the north. Nobody has sent them new ones.]] },
-		{ name = "Great Nation", line = "They did not come to invade. They came to keep a promise.", emblem = "Great", facts = { { "STATE", "Socialist state" }, { "SIDE", "Iron Pact" }, { "ARMY", "Great Nation Commandos" }, { "POWER", "Minor power" }, { "CAPITAL", "Đế Đô" } }, body = [[In their own language, Đại Quốc. They are in the Iron Pact, but they took no part in the invasion. They fight only if the Union itself is attacked.
+		{ name = "Great Nation", line = "They did not come to invade. They came to keep a promise.", flag = "Great", emblem = "Great", facts = { { "STATE", "Socialist state" }, { "SIDE", "Iron Pact" }, { "ARMY", "Great Nation Commandos" }, { "POWER", "Minor power" }, { "CAPITAL", "Đế Đô" } }, body = [[In their own language, Đại Quốc. They are in the Iron Pact, but they took no part in the invasion. They fight only if the Union itself is attacked.
 
 Many of their people worked in the north before the war, as mechanics and builders. The commandos you meet came to bring them home.]] },
-		{ name = "Jade Island", line = "A small island with good machines and long nights.", emblem = "Jade", facts = { { "STATE", "Democracy" }, { "SIDE", "Pacific Coalition" }, { "ARMY", "Jade Island Aircrews" }, { "POWER", "Minor power" }, { "CAPITAL", "Yucheng" } }, body = [[Small, careful, and never without a radio. Its aircrews were sent north when the war began.
+		{ name = "Jade Island", line = "A small island with good machines and long nights.", flag = "Jade", emblem = "Jade", facts = { { "STATE", "Democracy" }, { "SIDE", "Pacific Coalition" }, { "ARMY", "Jade Island Aircrews" }, { "POWER", "Minor power" }, { "CAPITAL", "Yucheng" } }, body = [[Small, careful, and never without a radio. Its aircrews were sent north when the war began.
 
 Then something started to talk on the emergency channel, and they could not find the ground any more.]] },
-		{ name = "The Noobians", line = "Not one of them is a soldier.", emblem = "Yomikawa", facts = { { "STATE", "None" }, { "SIDE", "Their own" }, { "ARMY", "Also none" } }, body = [[A shopkeeper, a nurse, a monk, somebody who was only here for the weekend. The people of Yomikawa who made it up the hill.
+		{ name = "The Noobians", line = "The first people of the valley. Not one of them is a soldier.", emblem = "Yomikawa", facts = { { "STATE", "None" }, { "SIDE", "Their own" }, { "ARMY", "Also none" } }, body = [[They were in this valley before the castle, before the road and before the first map. Yellow hands, blue shirts, green trousers. Nobody remembers who started it, and nobody has ever changed it.
 
-The soldiers called them noobs, because they had never held a gun. They liked it. They kept it.
+They build things. They fall off them. They get up again.
 
-They know the streets, they know the old prayers, and they are still here.]] },
+Two hundred years ago they found what sleeps under the hill, and they were the only ones clever enough to leave it alone.
+
+The soldiers call them noobs, because they had never held a gun. They liked it. They kept it.]] },
 	} },
 	{ name = "THE CURSE", list = {
 		{ name = "Kegare", line = "It was in the water first.", tall = 119820671210352, body = [[The black water inside the dead. The army calls it Kegare, which means something unclean.
@@ -78,12 +80,19 @@ Green herb gives you time. Use it.]] },
 		{ name = "The Dead", line = "The warning came two days too late.", tall = 94535015255824, body = [[They were clerks, nurses, police, soldiers from every side. They still try to do what they did every day.
 
 They hunt by sound, not by light. A shot brings all of them. Kick one down and finish it on the ground, and nobody else will hear.]] },
+		{ name = "Know Your Friends", line = "A notice from the first week. Signed: Capt. H. Arai.", emblem = "Sakura", body = [["If something moves sluggish and broken, it's not your friend."
+
+The living bend. Watch the elbows, the knees, the hands. The dead forget how. They wear our uniforms and our faces, but they do not move like us.
+
+Do not call out a name. Do not wait for an answer.
+
+Written underneath, in pencil: Whoever wrote this never met a runner.]] },
 		{ name = "Signal 121", line = "If it knows your name, turn it off.", tall = 72290752296345, body = [[121.5 is the emergency channel. Every army listens to it. Since the first night, something else is on it.
 
 It is loudest before they come. It learns voices, and it starts with your family.]] },
-		{ name = "The Warning", line = "Two hundred years old.", emblem = "Yomikawa", need = { "FilesFound", 3, "Find 3 files in the Ward." }, body = [[Two hundred years ago a sickness came to this valley. The elders of the north did not kill it. They said it was a visitor that had been treated badly.
+		{ name = "The Warning", line = "Two hundred years old.", emblem = "Yomikawa", need = { "FilesFound", 3, "Find 3 files in the Ward." }, body = [[Two hundred years ago a sickness came to this valley. The Noobians did not kill it. They said it was a visitor that had been treated badly.
 
-They gave it a place to sleep, in a stone, at the bottom of a well. They put a ring of willow sticks around it. They asked everybody who came after them for one thing only.
+They gave it a place to sleep, in a stone, at the bottom of a well. They put a ring of stakes around it and painted them yellow, blue and green, so that nobody could say he had not seen it. They asked everybody who came after them for one thing only.
 
 Leave the stone where it is.]] },
 		{ name = "The Well", line = "It was not an accident.", wide = 115262813170876, need = { "FilesFound", 6, "Find 6 files in the Ward." }, body = [[The signs said they were building a shopping street under Hoshizora. They were digging to the well.
@@ -116,9 +125,13 @@ Her younger brother Daisuke is a sergeant in 3rd Platoon. At 02:40 on 3 November
 		{ name = "Capt. Arai", line = "The rules on the wall are his.", emblem = "Sakura", body = [[2nd Company, 34th Regiment. He was the first one to write down that the dead follow sound and not light.
 
 Most of the people who are alive here are alive because they read it.]] },
-		{ name = "The Keeper", line = "Somebody going down, somebody coming up, and a stone.", emblem = "Yomikawa", body = [[Looks after the shrine, as the family always has. Takes the black water out of whatever you carry up, and teaches the old papers to anybody who wants to learn.
+		{ name = "The Keeper", line = "Somebody going down, somebody coming up, and a stone.", emblem = "Yomikawa", body = [[A Noobian, like everybody in the family before. Looks after the shrine, as they always have. Takes the black water out of whatever you carry up, and teaches the old papers to anybody who wants to learn.
 
 Asks one thing. Close the gate behind you.]] },
 	} },
 }
 return L
+
+-- (noobians 1) Jan 1 2027
+
+-- (noobians 2) Jan 1 2027

@@ -26,6 +26,11 @@ K.GUNS = {
 	M4           = { out = "TLN_M4", item = "M4", len = 4.4 },
 	Type20       = { out = "TLN_Type20", item = "Type20", len = 4.45 },
 	ASVAL        = { out = "TLN_ASVAL", item = "ASVAL", len = 4.4 },
+	AK12M        = { out = "TLN_AK12M", item = "AK12M", len = 5.09 },
+	RPG7         = { out = "TLN_RPG7", item = "RPG7", len = 6.5, rename = { Round = "Shell" } },
+	SIG552       = { out = "TLN_SIG552", item = "SIG552", len = 4.24 },
+	M16          = { out = "TLN_M16", item = "M16", len = 5.3 },
+	VSS          = { out = "TLN_VSS", item = "VSS", len = 4.5 },
 	Magnum       = { out = "TLN_Magnum", item = "Magnum44", len = 2.3 },
 	Marakov      = { out = "TLN_Marakov", item = "Handgun", len = 1.36 },
 	Shotgun      = { out = "TLN_Shotgun", item = "Shotgun", len = 4.6 },
@@ -51,6 +56,9 @@ K.MELEE = {
 K.ALIAS = { PumpShotgun = "Shotgun" }
 -- skin id -> upload name of the gun it belongs to
 K.SKINS = {
+	WS_AK12M_Takemikazuchi = "AK12M", WS_AK12_Morozko = "AK12", WS_AK12_ZharPtitsa = "AK12", WS_QBZ191_Nian = "QBZ191", WS_QBZ191_Qinglong = "QBZ191",
+	WS_SIG552_Susanoo = "SIG552", WS_M16_Amaterasu = "M16",
+	WS_VSS_Tsukuyomi = "VSS",
 	WS_PM9_Kamaitachi = "SMG", WS_PM9_Tanuki = "SMG", WS_SMG_Hazard = "SMG", WS_SMG_YomiCrimson = "SMG",
 	WS_SFP9_Karasu = "USP", WS_SFP9_Hagoromo = "USP", WS_USP_Printstream = "USP",
 	WS_Miroku_Kintsugi = "Judge", WS_Miroku_Tsuchigumo = "Judge", WS_Judge_SakuraBrass = "Judge",
@@ -80,6 +88,7 @@ local function load_(assetId)
 			if gun and gun ~= "SK" and gun ~= "WS" then
 				gun = K.ALIAS[gun] or gun
 				by[gun] = by[gun] or {}
+				if by[gun][group] then group ..= "B" end -- a big mesh comes in two pieces of the same name (glbpack halve)
 				by[gun][group] = d
 			end
 		end
@@ -218,13 +227,14 @@ function K.ammo()
 				m.Parent = f
 				n += 1
 			end
-			local gun = RS.HorrorGame.WeaponModel:FindFirstChild("TLN_Gustaf")
+			for _, kind in ipairs({ { "TLN_Gustaf", "Round84" }, { "TLN_RPG7", "RocketPG7" } }) do
+			local gun = RS.HorrorGame.WeaponModel:FindFirstChild(kind[1])
 			local shell = gun and gun:FindFirstChild("Shell")
 			if shell and base:IsA("Model") then
-				local old = f:FindFirstChild("Round84")
+				local old = f:FindFirstChild(kind[2])
 				if old then old:Destroy() end
 				local m = Instance.new("Model")
-				m.Name = "Round84"
+				m.Name = kind[2]
 				local p = shell:Clone()
 				for _, c in ipairs(p:GetChildren()) do if not c:IsA("SurfaceAppearance") then c:Destroy() end end
 				p.Name, p.Transparency, p.CanTouch, p.CanQuery, p.CanCollide = "Part", 0, true, true, base.PrimaryPart ~= nil and base.PrimaryPart.CanCollide
@@ -237,6 +247,7 @@ function K.ammo()
 				m:PivotTo(base:GetPivot())
 				m.Parent = f
 				n += 1
+			end
 			end
 		end
 	end
@@ -280,7 +291,7 @@ function K.run(a)
 				table.insert(out, "attachments " .. K.attachments(groups))
 			elseif K.GUNS[gun] then
 				local s = K.GUNS[gun]
-				if groups.Launcher then table.insert(out, K.launcher(groups)) end
+				if groups.Launcher and gun ~= "AK12M" then table.insert(out, K.launcher(groups)) end
 				local m = K.model(groups, s, gun)
 				swap(HG.WeaponModel, m, "")
 				props(s.item, m)
@@ -336,3 +347,9 @@ function K.run(a)
 	return table.concat(out, ", ")
 end
 return K
+
+-- (exclusive 1) Jan 1 2027
+
+-- (guns 5) Jan 2 2027
+
+-- (ak12m 1) Jan 2 2027

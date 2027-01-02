@@ -276,10 +276,11 @@ local function mark(p, tex, cf, w, h, color, on, hold, fade, trans)
 	r.fade = fade
 	r.live = true
 	if on and on:IsA("BasePart") and not on:IsA("Terrain") and not on.Anchored then
+		part.Anchored = false -- before the weld: an anchored hole stops the whole vehicle it sits on
+		part.AssemblyLinearVelocity = on.AssemblyLinearVelocity
 		local w2 = Instance.new("WeldConstraint")
 		w2.Part0, w2.Part1 = part, on
 		w2.Parent = part
-		part.Anchored = false
 		r.weld = w2
 	end
 	return r
@@ -362,7 +363,8 @@ function M.world(pos, normal, part, power, opts)
 			task.delay(0.03, sound, "ricochet", pos, 0.8, rnd:NextNumber(0.95, 1.2))
 		end
 	end
-	if s.hole and opts.noHole ~= true and not (part and part:GetAttribute("RangeTarget")) then
+	local shell = part and part:IsA("BasePart") and not part:IsA("Terrain") and not part.Anchored and part.Transparency >= 0.95 -- the hull of a vehicle: nobody sees a hole on it
+	if s.hole and opts.noHole ~= true and not shell and not (part and part:GetAttribute("RangeTarget")) then
 		local w = rnd:NextNumber(s.hole[2], s.hole[3]) * math.clamp(0.75 + power * 0.25, 0.8, 1.35)
 		local set = TEX[s.hole[1]]
 		local cf = lookAlong(pos, n)
@@ -512,3 +514,5 @@ function M.warm()
 end
 
 return M
+
+-- (hull 1) Dec 26 2026

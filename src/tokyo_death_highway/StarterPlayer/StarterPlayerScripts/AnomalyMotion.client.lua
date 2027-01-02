@@ -199,7 +199,7 @@ RunService.PreSimulation:Connect(function(dt)
 							set(r, "la", ANG(hang * (1 - armL) + rad(((g.upL or 0) - wob) * free * (1 - k) + x("la") - tw * (r.tw.arm or 0) * 0.6), 0, -rad(x("laOut"))), armL * still)
 						end
 						local roll = AMP * (g.head or 0) * (0.6 + 0.4 * noise(now * 0.23, r.seed + 9)) * (1 - k * 0.5) + x("headRoll") + tw * (r.tw.head or 0) * 0.6
-						set(r, "neck", ANG(0, rad(r.yaw + x("headYaw") + tw * (r.tw.head or 0)), 0) * ANG(rad(r.pitch * 0.8 - x("head")) + (g.crawl and 0 or -rad(torX) * 0.6), 0, rad(roll)), 0.35)
+						set(r, "neck", ANG(0, rad(r.yaw + x("headYaw") + tw * (r.tw.head or 0)), 0) * ANG(rad(r.pitch * 0.8 - x("head")) + (g.crawl and 0 or -rad(torX) * 0.6), 0, rad(roll)), g.quad and 1 or 0.35) -- on all fours the clip lifts the head
 						if fps > 0 then
 							r.holdAt = now + 1 / fps * (0.7 + math.random() * 0.8)
 							r.film = r.film or {}
@@ -222,3 +222,5 @@ task.spawn(function()
 		if on ~= was then was = on re:FireServer(on) end
 	end
 end)
+
+-- (blocks 1) Jan 2 2027

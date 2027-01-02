@@ -501,6 +501,17 @@ EnemyConfig.Types.Hanayome = like("Screamer", {
 	ShriekCooldown = 14, ShriekRadius = 170,
 })
 
+-- Mukuro (Jan 2 2027): infected so long that nothing of a person is left. One kind walks and hits hard, the other runs on all fours and jumps.
+-- Their Animations are their own (ZombieRoundDirector fills them).
+for name, d in pairs({
+	Mukuro = { "Ganado", { MaxHealth = 110, WalkSpeed = 8.5, RunSpeed = 14, CanRun = true, AttackDamage = 15, AttackRange = 5.6, GrabChance = 0.15 } },
+	MukuroQuad = { "GanadoSprint", { MaxHealth = 75, WalkSpeed = 9, RunSpeed = 18, CanRun = true, AttackDamage = 13, AttackRange = 5.8, GrabChance = 0, SightRange = 60 } },
+}) do
+	local t = like(d[1], d[2])
+	t.Animations = table.clone(EnemyConfig.Types[d[1] ].Animations)
+	EnemyConfig.Types[name] = t
+end
+
 function EnemyConfig.get(enemyType)
 	local resolved = enemyType or EnemyConfig.DefaultType
 	local cfg = EnemyConfig.Types[resolved]
@@ -529,3 +540,5 @@ function EnemyConfig.rollLoot(enemyType)
 end
 
 return EnemyConfig
+
+-- (blocks 1) Jan 2 2027

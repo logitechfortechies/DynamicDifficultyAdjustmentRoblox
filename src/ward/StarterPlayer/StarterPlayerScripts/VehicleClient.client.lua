@@ -260,7 +260,8 @@ local function dressTracks(c)
 		local z = -1e9
 		for _, w in ipairs(c.wheels) do if w.side == t.side then z = math.max(z, w.z) end end
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-		a0.CFrame, a1.CFrame = c.toVeh * CFrame.new(t.x - 1.05, 0.08, z), c.toVeh * CFrame.new(t.x + 1.05, 0.08, z)
+		local wide = c.wheeled and 0.55 or 1.05
+		a0.CFrame, a1.CFrame = c.toVeh * CFrame.new(t.x - wide, 0.08, z), c.toVeh * CFrame.new(t.x + wide, 0.08, z)
 		a0.Name, a1.Name, a0.Parent, a1.Parent = "TrackA", "TrackB", ch, ch
 		local tr = Instance.new("Trail")
 		tr.Attachment0, tr.Attachment1 = a0, a1
@@ -466,7 +467,12 @@ local function trackVisuals(c, dt, t)
 			w.dy = dy
 		end
 		if tr then w.spin = (w.spin + tr.v / w.r * dt) % (math.pi * 2) end
-		w.motor.Transform = CFrame.new(0, dy, 0) * CFrame.fromAxisAngle(w.axis, w.spin)
+		w.motor.Transform = CFrame.new(0, dy, 0) * (w.turn and CFrame.Angles(0, -(c.vsteer or 0) * 0.5 * w.turn, 0) or CFrame.identity) * CFrame.fromAxisAngle(w.axis, w.spin)
+	end
+	if c.wheeled then -- my own hands, or a guess from the way somebody else's comes round
+		local want = mine and c.steer or c.seat and c.seat.SteerFloat or 0
+		if not mine and want == 0 and math.abs(v) > 2 then want = math.clamp(-ch.AssemblyAngularVelocity:Dot(up) / math.max(math.abs(v) * T.LOCK, 0.05) * (v < 0 and -1 or 1), -1, 1) end
+		c.vsteer = (c.vsteer or 0) + (want - (c.vsteer or 0)) * math.min(1, dt * 7)
 	end
 	local slide = still and 0 or math.abs(vel:Dot(right))
 	local yaw = still and 0 or math.abs(ch.AssemblyAngularVelocity:Dot(up))
@@ -501,7 +507,7 @@ local function trackVisuals(c, dt, t)
 		e.PlaybackSpeed = D.engine.low + f * (D.engine.high - D.engine.low)
 		e.Volume = Drive.dead(c) and 0 or c.vol
 	end
-	local cl = math.clamp(top / 16, 0, 1)
+	local cl = D.clatter.volume > 0 and math.clamp(top / 16, 0, 1) or 0
 	if cl > 0.04 then
 		if not c.clatter.IsPlaying then c.clatter:Play() end
 		c.clatter.Volume, c.clatter.PlaybackSpeed = cl * D.clatter.volume, 0.7 + math.clamp(top / 60, 0, 1) * 0.9

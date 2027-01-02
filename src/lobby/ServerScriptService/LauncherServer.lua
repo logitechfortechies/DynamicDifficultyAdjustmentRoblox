@@ -52,7 +52,7 @@ function M.fire(player, char, origin, dir, stats, damage)
 		if o then table.insert(skip, o) end
 	end
 	params.FilterDescendantsInstances = skip
-	fx:FireAllClients("fire", shot, player, origin, dir, SPEED, DROP)
+	fx:FireAllClients("fire", shot, player, origin, dir, SPEED, DROP, char, stats.modelName)
 	if player:GetAttribute("InGame") == true then burn(player, char, origin, dir, stats.perk or {}) end
 	local pos, vel, t0 = origin, dir * SPEED, os.clock()
 	local conn
@@ -93,3 +93,5 @@ function M.fire(player, char, origin, dir, stats, damage)
 	end)
 end
 return M
+
+-- (guns 5) Jan 2 2027

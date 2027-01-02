@@ -70,12 +70,17 @@ local function guns()
 	local out = {}
 	local base = lobby:FindFirstChild("Base")
 	local f = base and base:FindFirstChild("Props")
-	for _, m in ipairs(f and f:GetChildren() or {}) do if m.Name == "SW_Howitzer" then table.insert(out, m) end end
+	for _, m in ipairs(f and f:GetChildren() or {}) do if m.Name == "SW_Howitzer" or m:GetAttribute("Rocket") then table.insert(out, m) end end
 	table.sort(out, function(a, b) return a:GetPivot().Position.X < b:GetPivot().Position.X end)
 	return out
 end
 local up = CFrame.new(0, 20.1, -20.2) * CFrame.Angles(math.rad(34), 0, 0)
 local function fire(gun)
+	if gun:GetAttribute("Rocket") then -- the HIMARS (RocketKit): two rockets each
+		local shot, mz = require(HG.Modules:WaitForChild("RocketShot")), gun:GetPivot() * gun:GetAttribute("Muzzle")
+		shot(mz, gun) task.delay(1.9, shot, mz, gun)
+		return
+	end
 	local cf = gun:GetPivot() * up
 	local cam = workspace.CurrentCamera.CFrame.Position
 	local d = (cam - cf.Position).Magnitude
@@ -122,3 +127,5 @@ task.spawn(function()
 		end
 	end
 end)
+
+-- (rockets 1) Jan 2 2027

@@ -18,7 +18,7 @@ local C, OSW, W = MK.C, MK.oswald, Enum.FontWeight
 local text, frame, new = MK.text, MK.frame, MK.new
 local CX, RX = Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
 local playerGui = player:WaitForChild("PlayerGui")
-local OURS, THEIRS = Color3.fromRGB(128, 160, 190), Color3.fromRGB(204, 62, 50)
+local OURS, THEIRS = Color3.fromRGB(64, 156, 255), Color3.fromRGB(255, 66, 46)
 local function now() return workspace:GetServerTimeNow() end
 local Kit = {}
 
@@ -123,7 +123,8 @@ function Kit.card(parent, i, top)
 		gear.Text = d.gear or ""
 		local u = {}
 		for _, e in ipairs(d.bonus or {}) do u[#u + 1] = ('<font color="#DCD6CA">%s</font>'):format(e) end
-		for _, e in ipairs(d.use or {}) do if e.quiet then continue end u[#u + 1] = ('<font color="#CEAE74">%s</font>  %s'):format(e.name, e.line) end
+		local many = #(d.use or {}) > 4 -- (Jan 2 2027) the words are on the [Q] wheel
+		for _, e in ipairs(d.use or {}) do if e.quiet then continue end u[#u + 1] = ('<font color="#CEAE74">%s</font>  %s'):format(e.name, many and "" or e.line) end
 		for _, e in ipairs(d.acts or {}) do if e.cd > 3 then u[#u + 1] = ('<font color="#CEAE74">%s</font>'):format(e.name) end end
 		uses.Text = table.concat(u, "\n")
 		shade.BackgroundTransparency = d.locked and 0.45 or 1
@@ -333,7 +334,7 @@ function Kit.fx(ctx)
 		local last = shots[#shots]
 		warnAt(pos, last and last.t + last.flight - now() + 0.5 or 8, "ARTILLERY", side)
 		for _, s in ipairs(shots) do
-			task.delay(math.max(0, s.t - now()), shotFrom, s.from, s.gun)
+			task.delay(math.max(0, s.t - now()), s.rocket and require(script.Parent:WaitForChild("RocketShot")) or shotFrom, s.from, s.gun)
 			task.delay(math.max(0, s.t + s.flight - 1.07 - now()), comesDown, s.to, s.from.Position)
 		end
 	end
@@ -341,3 +342,7 @@ function Kit.fx(ctx)
 	return FX
 end
 return Kit
+
+-- (short 1) Jan 2 2027
+
+-- (rockets 1) Jan 2 2027

@@ -277,13 +277,16 @@ end)
 local MACHINES = {
 	{ "TLN_Abrams", "tank", "abrams", "abram", "m1a2", "m1" }, { "TLN_Bradley", "ifv", "bradley", "brad", "m2a4", "m2", "ifv", "apc" },
 	{ "TLN_T80", "tank", "t80bvm", "t80vbm", "t80", "bvm" }, { "TLN_T14", "tank", "t14armata", "armata", "t14" },
+	{ "TLN_Leopard", "tank", "leopard2a8", "leopard2", "leopard", "leo" }, { "TLN_T90", "tank", "t90m", "t90" }, { "TLN_BMPT", "tank", "bmptterminator", "terminator", "bmpt" },
+	{ "TLN_AAV7", "tank", "aav7", "aav" }, { "TLN_LAV25", "ifv", "lav25", "lav" }, { "TLN_BTR80", "tank", "btr80a", "btr80", "btr" }, { "TLN_HIMARS", "tank", "himars", "rockets" }, { "TLN_Grad", "tank", "grad", "bm21" },
+	{ "TLN_Viper", "air", "viper", "ah1z", "cobra" }, { "TLN_Ka52", "air", "ka52", "alligator" },
 	{ "TLN_HMV", "car", "humvees", "humvee", "hummer", "hmv" }, { "TLN_Tigr", "car", "tigr", "tiger", "gaz" },
 	{ "TLN_Apache", "air", "apache", "ah64" }, { "TLN_Hind", "air", "hind", "mi24", "krokodil" }, { "TLN_Blackhawk", "air", "blackhawk", "uh60", "hawk" }, { "TLN_Hip", "air", "hip", "mi8" },
 }
 local NATIONS = { "Federation", "Sakura", "Jade", "Union", "Dragon", "Great" }
 local PACT = { Union = true, Dragon = true, Great = true }
-local PACT_MADE = { TLN_T80 = true, TLN_T14 = true, TLN_Tigr = true, TLN_Hind = true, TLN_Hip = true }
-local PACT_NAME = { tank = "TLN_T80", car = "TLN_Tigr", air = "TLN_Hind", ifv = "TLN_T80" }
+local PACT_MADE = { TLN_T80 = true, TLN_T14 = true, TLN_Tigr = true, TLN_Hind = true, TLN_Hip = true, TLN_T90 = true, TLN_BMPT = true, TLN_BTR80 = true, TLN_Grad = true, TLN_Ka52 = true }
+local PACT_NAME = { tank = "TLN_T80", car = "TLN_Tigr", air = "TLN_Hind", ifv = "TLN_BMPT" }
 local HALF = { tank = Vector3.new(8.4, 0, 18), ifv = Vector3.new(7.4, 0, 14.4), car = Vector3.new(5.2, 0, 11) }
 local function bringVehicle(player, args, name, kind, list, exact)
 	local root = characterRoot(player)
@@ -327,16 +330,17 @@ define("Humvee", { "hmv", "vehicle", "humvees", "hummer" }, ";humvee <tigr> <nat
 	bringVehicle(player, args, "TLN_HMV", "car", "humvee, tigr")
 end)
 define("Tank", { "tanks", "armour", "armor" }, ";tank <abrams|bradley|t80|t14> <nation> - a tank or fighting vehicle in front of you", function(player, args)
-	bringVehicle(player, args, "TLN_Abrams", "tank", "abrams, bradley, t80, t14")
+	bringVehicle(player, args, "TLN_Abrams", "tank", "abrams, leopard, bradley, t80, t90, t14, bmpt, aav7, lav, btr, himars, grad")
 end)
 define("Ifv", { "ifvs", "apc" }, ";ifv <nation> - a Bradley in front of you, six soldiers fit in the back", function(player, args)
 	bringVehicle(player, args, "TLN_Bradley", "ifv", "bradley, t80, t14, abrams")
 end)
 define("Heli", { "helicopter", "helicopters", "helis", "chopper", "choppers" }, ";helicopter <apache|hind|blackhawk|hip> <nation> - a helicopter in front of you", function(player, args)
-	bringVehicle(player, args, "TLN_Apache", "air", "apache, hind, blackhawk, hip")
+	bringVehicle(player, args, "TLN_Apache", "air", "apache, viper, hind, ka52, blackhawk, hip")
 end)
 for _, m in ipairs({ { "Abrams", { "abram", "m1a2" }, 1 }, { "Bradley", { "brad" }, 2 }, { "T80", { "t-80", "t80bvm" }, 3 }, { "T14", { "t-14", "armata" }, 4 },
-	{ "Tigr", { "tiger", "gaz" }, 6 }, { "Apache", {}, 7 }, { "Hind", {}, 8 }, { "Blackhawk", { "hawk", "black" }, 9 }, { "Hip", {}, 10 } }) do
+	{ "Leopard", { "leo", "leopard2" }, 5 }, { "T90", { "t-90", "t90m" }, 6 }, { "Bmpt", { "terminator" }, 7 }, { "Aav7", { "aav" }, 8 }, { "Lav25", { "lav" }, 9 }, { "Btr80", { "btr", "btr-80" }, 10 }, { "Himars", {}, 11 }, { "Grad", { "bm21" }, 12 }, { "Viper", { "ah1z", "cobra" }, 13 }, { "Ka52", { "ka-52", "alligator" }, 14 },
+	{ "Tigr", { "tiger", "gaz" }, 16 }, { "Apache", {}, 17 }, { "Hind", {}, 18 }, { "Blackhawk", { "hawk", "black" }, 19 }, { "Hip", {}, 20 } }) do
 	define(m[1], m[2], ";" .. string.lower(m[1]) .. " <nation> - brings one, in front of you", function(player, args)
 		if args[1] == "hawk" then args = { args[2] } end
 		bringVehicle(player, args, MACHINES[m[3]][1], MACHINES[m[3]][2], "a nation: federation, sakura, jade, union, dragon, great", true)
@@ -824,3 +828,5 @@ print("[ChatCommands] Active - say ;help in chat for the admin command list")
 -- (door 1) Dec 26 2026
 
 -- (rides 1) Dec 26 2026
+
+-- (steel 1) Jan 1 2027

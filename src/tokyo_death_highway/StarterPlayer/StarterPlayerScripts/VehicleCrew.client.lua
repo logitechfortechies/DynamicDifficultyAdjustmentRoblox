@@ -4,7 +4,7 @@
 -- and what is broken, and how the hull is doing. The lower left corner stays with your own body (BodyHud).
 --   [Q] next gun   [1] [2] kind of round   [RMB] sight   [T] measure the distance / the commander: point at something
 -- (Dec 26) the same card for everything that drives and flies: trucks (gear, handbrake, horn) and helicopters (height, fuel) too.
---   [C] next free seat   [F] hatch   [G] smoke   [R] repair (hold)   [L] who may get in   [X] get out
+--   [C] next free seat   [F] hatch   [G] smoke   [T] APS   [R] repair (hold)   [L] who may get in   [X] get out
 local RS = game:GetService("ReplicatedStorage")
 local HG = RS:WaitForChild("HorrorGame")
 local Modules = HG:WaitForChild("Modules")
@@ -13,6 +13,7 @@ local Players, RunService, UIS, Debris, TweenService = game:GetService("Players"
 local VData = require(Modules:WaitForChild("VehicleData"))
 local Guns = require(Modules:WaitForChild("MountedGunData"))
 local Drive = require(Modules:WaitForChild("VehicleDrive"))
+local Steel = require(Modules:WaitForChild("ArmourData"))
 local H = require(Modules:WaitForChild("HudLayout"))
 local MK = require(Modules:WaitForChild("MenuKit"))
 local Keybinds = require(Modules:WaitForChild("Keybinds"))
@@ -99,7 +100,8 @@ local function build(m, seat, d)
 	for _, e in ipairs(d.seats) do if e[2] ~= "ride" then rows[#rows + 1] = e[1] end end
 	local rides = {}
 	for _, e in ipairs(d.seats) do if e[2] == "ride" then rides[#rides + 1] = e[1] end end
-	crewBox = box(d.air and 166 or 142, 3)
+	local plated = Steel.PLATES[m:GetAttribute("Vehicle") or m.Name] ~= nil
+	crewBox = box(d.air and 166 or plated and 168 or 142, 3)
 	new("Frame", { BackgroundColor3 = C.ACCENT, BorderSizePixel = 0, Size = UDim2.fromOffset(3, 15), Position = UDim2.fromOffset(12, 11), Parent = crewBox })
 	text(crewBox, d.name:upper(), 17, C.BONE, 23, 8, 130, 20, nil, W.Bold)
 	ui.lock = text(crewBox, "", 13, C.SOFT, 110, 8, 92, 20, Enum.TextXAlignment.Right)
@@ -117,6 +119,19 @@ local function build(m, seat, d)
 		ui.fuel = text(crewBox, "", 13, C.SOFT, 12, 139, 90, 16)
 		ui.alt = text(crewBox, "", 13, C.SOFT, 110, 139, 92, 16, Enum.TextXAlignment.Right)
 		ui.fuelBar = bar(crewBox, 12, 157, 190, 4)
+	end
+	if plated then -- APS: how many missiles it can still stop. The kit: on which sides the tiles are whole
+		new("Frame", { BackgroundColor3 = C.LINE, BackgroundTransparency = 0.85, BorderSizePixel = 0, Position = UDim2.fromOffset(12, 143), Size = UDim2.fromOffset(WIDTH - 24, 1), Parent = crewBox })
+		local aps = Steel.guard(m) ~= nil -- only a few machines have one
+		if aps then
+			text(crewBox, "APS", 13, C.DIM, 12, 146, 30, 18)
+			ui.aps = {}
+			for i = 1, Steel.APS.charges do ui.aps[i] = new("Frame", { BackgroundColor3 = C.AMBER, BorderSizePixel = 0, Position = UDim2.fromOffset(42 + (i - 1) * 16, 151), Size = UDim2.fromOffset(12, 8), Parent = crewBox }) end
+			ui.apsT = text(crewBox, "", 13, C.SOFT, 46 + Steel.APS.charges * 16, 146, 50, 18)
+		end
+		text(crewBox, "ARMOUR KIT", 13, C.DIM, aps and 136 or 12, 146, 76, 18)
+		ui.kit = {}
+		for i, k in ipairs(Steel.SECTORS) do ui.kit[k] = new("Frame", { BackgroundColor3 = C.SOFT, BorderSizePixel = 0, Position = UDim2.fromOffset((aps and 212 or 88) + (i - 1) * 15, 151), Size = UDim2.fromOffset(11, 8), Parent = crewBox }) end
 	end
 	-- from above
 	local top = new("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(212, 5), Size = UDim2.fromOffset(98, d.air and 156 or 132), Parent = crewBox })
@@ -137,6 +152,12 @@ local function build(m, seat, d)
 	part("TrackR", d.half.X - 0.9, 0, 7, d.half.Z * 1.75 * px)
 	part("Engine", 0, d.half.Z * 0.66 * (d.engineFront and -1 or 1), d.half.X * 1.05 * px, d.half.Z * 0.42 * px)
 	end
+	if plated and art then -- the three of the hull, where they are
+		local w, h = d.half.X * px + 4, d.half.Z * px + 4
+		for k, e in pairs({ HF = { 0, -h, w * 1.3, 3 }, HL = { -w, 0, 3, h * 1.1 }, HR = { w, 0, 3, h * 1.1 } }) do
+			ui.kit[k .. "2"] = new("Frame", { BackgroundColor3 = C.SOFT, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, e[1], 0.53, e[2]), Size = UDim2.fromOffset(e[3], e[4]), ZIndex = 3, Parent = top })
+		end
+	end
 	if art and art.turret then
 		ui.turret = new("ImageLabel", { BackgroundTransparency = 1, Image = art.image or ART.image, ImageRectSize = Vector2.new(ART.cell, ART.cell), ImageRectOffset = Vector2.new(art.turret[1], art.turret[2]) * ART.cell, ImageColor3 = C.BONE, AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, art.pivot[1] * px, 0.53, art.pivot[2] * px), Size = UDim2.fromOffset(S, S), ZIndex = 4, Parent = top })
@@ -145,13 +166,17 @@ local function build(m, seat, d)
 	ui.keys = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(WIDTH, 22), LayoutOrder = 4, Parent = root })
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12), Parent = ui.keys })
 	key(ui.keys, Keybinds.keyName("Crouch"), "Seat", 1)
+	if d.lob and seat.Name ~= "Seat1" then key(ui.keys, "MouseButton2", "Aim from above", 0) end
 	if d.air then
 		if seat.Name == "Pilot" then key(ui.keys, "Space", "Up", 2) key(ui.keys, "LeftShift", "Down", 3) end
 	elseif d.car then
 		if seat.Name == "DriveSeat" then key(ui.keys, "Space", "Handbrake", 2) key(ui.keys, Keybinds.keyName("Melee"), "Horn", 3) key(ui.keys, Keybinds.keyName("Shove"), "Lights", 4) end
 	else
 		if VData.HATCH[seat.Name] then key(ui.keys, Keybinds.keyName("Parry"), "Hatch", 2) end
-		if VData.isCrew(d, seat.Name) then key(ui.keys, Keybinds.keyName("Grab"), "Smoke", 3) key(ui.keys, Keybinds.keyName("Reload"), "Repair", 4) end
+		if VData.isCrew(d, seat.Name) then
+			if Steel.guard(m) then key(ui.keys, Keybinds.keyName("Melee"), "APS", 3) end
+			key(ui.keys, Keybinds.keyName("Grab"), "Smoke", 4) key(ui.keys, Keybinds.keyName("Reload"), "Repair", 5)
+		end
 	end
 	-- the way out stays there
 	ui.leave = new("Frame", { Name = "Leave", BackgroundTransparency = 1, Size = UDim2.fromOffset(WIDTH, 28), LayoutOrder = 5, Parent = root })
@@ -195,6 +220,20 @@ local function step()
 	local f = math.clamp(hp / max, 0, 1)
 	ui.hp.Text = ("ARMOUR  %d%%"):format(math.ceil(f * 100))
 	ui.hpBar.Size, ui.hpBar.BackgroundColor3 = UDim2.fromScale(f, 1), f < 0.3 and C.RED or C.SOFT
+	if ui.aps then
+		local n, on, at = m:GetAttribute("APS") or 0, m:GetAttribute("APSOn"), m:GetAttribute("APSNext")
+		local t = now()
+		local blink = on and (t * 4) % 1 < 0.5 -- awake
+		for i, x in ipairs(ui.aps) do
+			local full = i <= n and not at
+			x.BackgroundColor3, x.BackgroundTransparency = on and i <= n and (blink and C.BONE or C.AMBER) or full and C.AMBER or C.RED, (full or on and i <= n) and 0 or 0.55
+		end
+		ui.apsT.Text = on and ("ON  %d"):format(math.max(0, math.ceil(on - t))) or at and ("%d s"):format(math.max(0, math.ceil(at - t))) or ""
+		ui.apsT.TextColor3 = on and C.AMBER or C.SOFT
+	end
+	if ui.kit then
+		for k, x in pairs(ui.kit) do local on = m:GetAttribute("Kit_" .. k:sub(1, 2)) == true x.BackgroundColor3, x.BackgroundTransparency = on and C.SOFT or C.RED, on and 0.1 or 0.55 end
+	end
 	local info = not d.air and Drive.info(m)
 	local ch = m:FindFirstChild("Chassis")
 	local vel = ch and ch.AssemblyLinearVelocity or Vector3.zero
@@ -216,6 +255,7 @@ local function step()
 	local bad
 	for n, label in pairs(BROKE) do
 		local x = m:GetAttribute("Mod_" .. n) or 1
+		if m:GetAttribute("Wheeled") and n:find("Track") then label = n == "TrackL" and "LEFT WHEELS" or "RIGHT WHEELS" end
 		if ui[n] then ui[n].BackgroundTransparency = x >= 1 and 1 or x <= 0 and 0.25 or 0.62 ui[n].BackgroundColor3 = x <= 0 and C.RED or C.AMBER end
 		if x <= 0 and (not bad or n:find("Track")) then bad = label .. (d.air and " HIT" or " BROKEN") end
 	end
@@ -263,7 +303,8 @@ local function step()
 		if q.mag then
 			local wait_ = math.max(0, ready - now())
 			ui.heat.Size, ui.heat.BackgroundColor3 = UDim2.fromScale(none and 0 or math.clamp(1 - wait_ / q.reload, 0, 1), 1), wait_ > 0 and C.SOFT or C.AMBER
-			ui.state.Text, ui.state.TextColor3 = none and "EMPTY" or wait_ > 0 and ("LOADING %.1f"):format(wait_) or "READY", none and C.RED or wait_ > 0 and C.SOFT or C.AMBER
+			ui.state.Text, ui.state.TextColor3 = none and "EMPTY" or wait_ > 0 and ("LOADING %.1f"):format(wait_) or q.mag > 1 and ("READY  %d"):format(m:GetAttribute("Rounds_" .. mt.name) or q.mag) or "READY", none and C.RED or wait_ > 0 and C.SOFT or C.AMBER
+			if q.kind == "lob" and wait_ <= 0 and not none then local l = m:GetAttribute("Lob_" .. mt.name) ui.state.Text, ui.state.TextColor3 = l == "READY" and ui.state.Text or l or "AIM", l == "READY" and C.AMBER or C.SOFT end
 		else
 			local heat, over = m:GetAttribute("Heat_" .. mt.name) or 0, m:GetAttribute("Overheat_" .. mt.name) == true
 			ui.heat.Size, ui.heat.BackgroundColor3 = UDim2.fromScale(math.clamp(heat, 0, 1), 1), (over or heat > 0.8) and C.RED or C.AMBER
@@ -306,6 +347,9 @@ UIS.InputBegan:Connect(function(i, gp)
 	if Keybinds.is(i, "Crouch") then input:FireServer("seat") MK.sound(MK.SND.click, 0.25)
 	elseif not d.air and not d.car and Keybinds.is(i, "Parry") then input:FireServer("hatch")
 	elseif not d.air and not d.car and Keybinds.is(i, "Grab") then input:FireServer("smoke")
+	elseif not d.air and not d.car and Keybinds.is(i, "Melee") and Steel.guard(m) and VData.isCrew(d, seat.Name) then
+		if not m:GetAttribute("APSOn") and not m:GetAttribute("APSNext") then input:FireServer("aps") end
+		MK.sound(MK.SND.click, 0.3)
 	elseif not d.air and not d.car and Keybinds.is(i, "Reload") then repairing = true input:FireServer("repair", true)
 	elseif not d.air and not d.car and i.KeyCode == Enum.KeyCode.L then input:FireServer("lock") MK.sound(MK.SND.click, 0.25)
 	elseif Keybinds.is(i, "WeaponCycle") and mt and #mt.guns > 1 then

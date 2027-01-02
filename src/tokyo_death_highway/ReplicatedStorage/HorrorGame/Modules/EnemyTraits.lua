@@ -37,7 +37,7 @@ T.Soldier = { combo = { 0.4, 3 }, feint = 0.3, leap = 0.15, pace = 1.04, grab = 
 	gait = { lean = 8, run = 14, side = 3, head = 6, lock = 95, armL = 1, armR = 1, twitch = 0.5 }, idle = "salute" }
 T.Chef = { can = "throw", item = "CombatKnife", combo = { 0.45, 2 }, pace = 0.95, grab = { 0.2, 0.2, "hold" },
 	gait = { lean = 6, run = 12, side = 9, head = 12, lock = 90, armL = 0.5, armR = 1.2, twitch = 0.6 }, idle = "chop" }
-T.Tourist = { can = "flash", stalk = 0.3, burst = { 1.2, 0.8, 1.35, 0.6 }, grab = { 0.15, 0.3, "hold" },
+T.Tourist = { stalk = 0.3, burst = { 1.2, 0.8, 1.35, 0.6 }, grab = { 0.15, 0.3, "hold" },
 	gait = { lean = -8, run = 4, side = 11, head = 26, lock = 130, armL = 0.7, armR = 0.7, upR = 20, fps = 9, twitch = 1.5 }, idle = "camera" }
 T.Drowned = { pace = 0.82, quiet = true, stalk = 0.35, grab = { 0.5, 0.35, "drag" },
 	gait = { lean = 16, run = 20, side = 13, head = -34, lock = 70, armL = 0.05, armR = 0.05, limp = "L", twitch = 0.3 }, idle = "sway" }
@@ -59,8 +59,19 @@ T.Bosozoku = { combo = { 0.45, 3 }, feint = 0.3, hitrun = 0.3, pace = 1.05, grab
 	gait = { lean = -5, run = 14, side = 12, head = 14, lock = 100, armL = 1.2, armR = 0.8, twitch = 1 }, idle = "smoke" }
 T.Racer = { leap = 0.6, hitrun = 0.7, pace = 1.1, burst = { 2.2, 0.5, 1.2, 0.6 }, quiet = true,
 	gait = { lean = 16, run = 32, side = 4, head = 0, lock = 70, armL = 0.5, armR = 0.5, twitch = 0.8 }, idle = "stretch" }
+-- Jan 2 2027: the shrine, and those who have nothing left
+T.Miko = { stalk = 0.8, watched = true, hold = 3.6, leap = 0.3, rush = 1.9, quiet = true, grab = { 0.2, 0.45, "hold" },
+	gait = { lean = 2, run = 14, side = 1, head = -26, lock = 175, armL = 0.3, armR = 0.3, fps = 8, twitch = 0.7 }, idle = "sway" }
+T.Monk = { combo = { 0.35, 2 }, pace = 0.92, stalk = 0.3, grab = { 0.25, 0.3, "hold" },
+	gait = { lean = 6, run = 12, side = 10, head = 0, lock = 90, armL = 0.9, armR = 0.5, limp = "L", twitch = 0.5 }, idle = "bow" }
+T.Mukuro1 = { combo = { 0.5, 3 }, feint = 0.2, leap = 0.25, grab = { 0.15, 0.2, "throw" }, gait = { lean = 4, run = 6, side = 7, head = 14, lock = 120, armL = 1, armR = 1, twitch = 1.6 } }
+T.Mukuro2 = { combo = { 0.6, 3 }, pace = 1.05, leap = 0.2, grab = { 0.15, 0.2, "throw" }, gait = { lean = 4, run = 8, side = 9, head = 0, lock = 70, armL = 1, armR = 1, limp = "R", twitch = 1 } }
+T.Mukuro3 = { leap = 0.8, hitrun = 0.55, pace = 1.12, burst = { 2.2, 0.5, 1.2, 0.6 }, gait = { crawl = true, quad = true, lock = 80, twitch = 1.6 } }
+T.Mukuro4 = { leap = 0.6, hitrun = 0.4, pace = 1.05, quiet = true, gait = { crawl = true, quad = true, lock = 150, twitch = 1 } }
 T.DEFAULT = { feint = 0.15, gait = { lean = 6, run = 10, side = 5, head = 10, lock = 90, armL = 0.7, armR = 0.7, twitch = 0.8 }, idle = "sway" }
 local M = { T = T }
 function M.name(model) return model:GetAttribute("Anomaly") or model.Name:match("Anom_(%w+)") or "" end
 function M.of(model) return T[M.name(model)] or T.DEFAULT end
 return M
+
+-- (blocks 1) Jan 2 2027

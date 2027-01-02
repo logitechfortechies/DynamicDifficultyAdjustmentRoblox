@@ -358,7 +358,12 @@ end
 
 -- a player's level for a spell (0 = still sealed). Studio QA: workspace attribute QA_AllSpells
 -- (a number) overrides every level.
+-- (Jan 2 2027) the owner of the game: every spell, in every mode; in a battle they cost him nothing. Never write this anywhere a player can read it
+S.OWNER = 487656533
+function S.owner(p) return p ~= nil and (p.UserId == S.OWNER or workspace:GetAttribute("QA_Owner") == true and game:GetService("RunService"):IsStudio()) end
+function S.free(p) return workspace:GetAttribute("MatchMode") == "War" and S.owner(p) end
 function S.level(player, id)
+	if S.owner(player) then return S.MAX_LEVEL end
 	local qa = workspace:GetAttribute("QA_AllSpells")
 	if type(qa) == "number" then return math.clamp(qa, 0, S.MAX_LEVEL) end
 	local v = player and player:GetAttribute("SpellLv_" .. id)
@@ -654,9 +659,13 @@ require(script.Parent:WaitForChild("SkinSet")).spells(S) -- folklore ranks on th
 function S.isMythicCard(id)
 	local sp = S.SPELLS[id]
 	if not sp then return false end
-	return sp.ultimate == true or sp.gachaRarity == "Mythic" or sp.gachaRarity == "Unknown" or sp.gachaRarity == "Covert" or sp.element == "FORBIDDEN"
+	return sp.ultimate == true or sp.gachaRarity == "Mythic" or sp.gachaRarity == "Unknown" or sp.gachaRarity == "Covert" or sp.gachaRarity == "Admin" or sp.element == "FORBIDDEN"
 end
 
 return S
 
 -- (real weapons 3) Dec 24 2026
+
+-- (admin spells 1) Jan 2 2027
+
+-- (owner 1) Jan 2 2027
